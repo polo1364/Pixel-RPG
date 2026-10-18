@@ -25,7 +25,7 @@
             </header>
             <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
             <div class="pw-stage">
-                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，沿道路走到盡頭或走入房門自動切圖，E 互動"></canvas>
+                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
                 <div class="pw-minimap"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
@@ -750,6 +750,11 @@
                 if (!event.repeat) { inputs.delete(`key:${key}`); inputs.set(`key:${key}`, KEY_DIRECTIONS[key]); }
             } else if ((key === 'b' || key === 'c') && !event.altKey && !event.ctrlKey && !event.metaKey) {
                 event.preventDefault();if(!event.repeat)root.PixelLife.open(key==='b'?'bag':'character');
+            } else if ((key === 'r' || key === 'f') && !event.altKey && !event.ctrlKey && !event.metaKey) {
+                // R rides or dismounts, F inspects what is nearby; both act only while their button is usable.
+                event.preventDefault(); if (event.repeat) return;
+                const button = el(key === 'r' ? 'pw-mount' : 'pw-inspect');
+                if (!button.hidden && !button.disabled) button.click();
             } else if (key === 'e' || key === 'escape') {
                 event.preventDefault(); if (event.repeat) return;
                 if (key === 'e') interact(); else openMenu();
@@ -771,7 +776,8 @@
             button.addEventListener('contextmenu', event => event.preventDefault());
         });
         el('pw-inspect').onclick=inspection.nearby;
-        for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定（Esc）','pw-inspect':'查看附近人物、設施或入口資訊','pw-interact':'靠近人物或設施後互動（E）'}))if(el(id))el(id).title=text;
+        for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定（Esc）','pw-inspect':'查看附近人物、設施或入口資訊（F）','pw-interact':'靠近人物或設施後互動（E）'}))if(el(id))el(id).title=text;
+        for(const[id,key]of Object.entries({'pw-mount':'R','pw-inspect':'F','pw-interact':'E'}))el(id).setAttribute('aria-keyshortcuts',key);
         el('pw-menu').onclick = openMenu;
         el('pw-bag').onclick=()=>root.PixelLife.open('bag');
         el('pw-character').onclick=()=>root.PixelLife.open('character');
@@ -791,7 +797,7 @@
             const text = snapshot.riding ? (snapshot.activeId ? '下坐騎' : '取消騎乘') : '上坐騎';
             if (button.textContent !== text) button.textContent = text;
             button.disabled = modalOpen() || !!root.PixelTreasure?.pending;
-            button.title = snapshot.riding && !snapshot.activeId ? '此處暫時步行，返回村鎮或野外後恢復騎乘' : '選擇坐騎後，上下坐騎';
+            button.title = snapshot.riding && !snapshot.activeId ? '此處暫時步行，返回村鎮或野外後恢復騎乘（R）' : '選擇坐騎後，上下坐騎（R）';
         }
         function returnToVillage(){
             const entry=catalog.get('village');returnAnchor=null;

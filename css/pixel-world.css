@@ -58,7 +58,7 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 #pixel-world .pw-controls #pw-interact:disabled { opacity:1; background:#8a7a5c; color:#d8cfbd; }
 #pixel-world .pw-controls #pw-interact:disabled::before { background:#4b5a52; }
 #pixel-world .pw-controls :is(#pw-inspect,#pw-mount):active { transform:translateY(2px); box-shadow:0 1px #2a1e14; }
-#pixel-world .pw-controls #pw-interact kbd { margin-top:2px; font-size:10px; letter-spacing:0; opacity:.8; }
+#pixel-world .pw-controls #pw-interact kbd { display:none; }
 #pixel-world .pw-controls #pw-near { grid-area:near; margin:0 0 6px; padding:5px 8px; background:#e8dcc0; color:#3a2a18; border:0; border-top:3px solid #6b4a2a; border-bottom:3px solid #6b4a2a; border-radius:0; font-size:clamp(11px,3.2vw,13px); line-height:1.35; text-align:center; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 #pixel-world .pw-controls #pw-near:empty { display:none; }
 /* Short portrait phones cannot fit the map card beside the action column; keep only its coordinates, left under the HUD. */
