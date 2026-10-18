@@ -1,0 +1,809 @@
+(function (root) {
+    'use strict';
+    const D = root.PixelWorldData, R = root.PixelWorldRenderer;
+    const FADE_CONTROLS = '.pw-minimap,.pw-dpad,.pw-action,#pw-message';
+    const KEY_DIRECTIONS = {arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right'};
+    const REGION_PINS = [[34, 64], [22, 49], [38, 40], [10, 30], [15, 16], [36, 15], [51, 16], [66, 18], [80, 18], [93, 15]];
+
+    function create(bridge) {
+        const catalog = D.createCatalog(bridge.sources());
+        let active = false, map = null, position = null, ground = null, near = null, nearNpc = null;
+        let lastFrame = 0, frame = 0, previousFocus = null, previousViewport = null, returnAnchor = null;
+        let showLandmarks = root.PixelSettings?.getSnapshot().landmarks || false, modalFocus = null, entryTimer = null, settlementViewport = null;
+        let facing = 'down', walkTime = 0, moving = false;
+        let markerHUD = null;
+        let encounterRemaining = 0, portalLatch = null, nearStation = null, nearTreasure = null;
+        const inputs = new Map();
+        const panel = document.createElement('section');
+        panel.id = 'pixel-world'; panel.hidden = true;
+        panel.setAttribute('aria-label', '世界地圖探索');
+        panel.innerHTML = `
+            <header class="pw-header">
+                <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
+                <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><small class="pw-traveller-label">行旅之人</small><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
+                <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具（B）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span><kbd>B</kbd></button><button id="pw-character" title="角色裝備與人物狀態（C）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span><kbd>C</kbd></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
+            </header>
+            <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
+            <div class="pw-stage">
+                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，沿道路走到盡頭或走入房門自動切圖，E 互動"></canvas>
+                <canvas id="pw-labels" aria-hidden="true"></canvas>
+                <div class="pw-minimap"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
+                <div id="pw-message" role="status" aria-live="polite"></div>
+                <div class="pw-controls">
+                    <div class="pw-dpad" aria-label="移動方向">
+                        <button data-direction="up" aria-label="向上移動">▲</button>
+                        <button data-direction="left" aria-label="向左移動">◀</button>
+                        <span aria-hidden="true">✦</span><button data-direction="right" aria-label="向右移動">▶</button>
+                        <button data-direction="down" aria-label="向下移動">▼</button>
+                    </div>
+                    <div class="pw-action"><button id="pw-mount" type="button">上坐騎</button><button id="pw-inspect" hidden aria-label="查看附近物件資訊">查看資訊</button><span id="pw-near"></span><button id="pw-interact" disabled>互動 <kbd>E</kbd></button></div>
+                </div>
+            </div>
+            <dialog id="pw-dialog" aria-labelledby="pw-dialog-title">
+                <div class="pw-dialog-head"><div><span>仙途行旅</span><h2 id="pw-dialog-title"></h2></div><button id="pw-close-dialog" aria-label="關閉選單">關閉 ✕</button></div>
+                <div id="pw-dialog-body"></div>
+            </dialog>`;
+        document.body.append(panel);
+        const el = id => panel.querySelector(`#${id}`);
+        el('pw-task-tracker').addEventListener('toggle',()=>{markerHUD=null;measureInset();});
+        if(root.ResizeObserver){const overlays=new ResizeObserver(()=>{if(active)measureInset();});panel.querySelectorAll('.pw-header,'+FADE_CONTROLS).forEach(n=>overlays.observe(n));}
+        root.PixelReadability.observe(el('pw-dialog-body'));
+        const canvas = el('pw-canvas'), ctx = canvas.getContext('2d'), miniCtx = el('pw-mini').getContext('2d');
+        const labels = el('pw-labels'), labelCtx = labels.getContext('2d');
+        let labelPixelRatio = 0;
+        let viewWidth = 1, viewHeight = 1, viewInsetTop = 0, viewAvoid = [], fadeTargets = [];
+        const dialog = el('pw-dialog');
+        [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) ground = R.createGround(map);}));
+        const access = entry => D.checkAccess(entry, bridge.state(), bridge.context());
+        const mountSnapshot = () => root.PixelMounts.getSnapshot(bridge.state(), map?.entry.kind, !!root.PixelBattle?.active);
+        const stateSnapshot = () => ({active, mapId: map?.id || null, mapKind: map?.entry.kind || null, position: position && {...position}, facing, moving,
+            mountId: mountSnapshot().activeId, moveSpeed: mountSnapshot().speed, encounterRemaining,
+            animationFrame: root.PixelCharacterArt?.frame(facing, walkTime, moving, bridge.state().player.class), className: bridge.state().player.class,
+            nearPortal: near?.id || null, nearNpc: nearNpc?.id || null, nearStation: nearStation?.id || null, nearTreasure:nearTreasure?.id || null, menuOpen: modalOpen(), inputCount: inputs.size,showLandmarks});
+        const modalOpen = () => !!root.PixelBattle?.active || dialog.open || !!root.PixelLife?.active || !!root.PixelSlotsUI?.active || !!root.PixelSettings?.active;
+        const inspection=root.PixelWorldInspect.create(panel,canvas,()=>active&&map?{
+            map,position,catalog,view:{width:viewWidth,height:viewHeight,insetTop:viewInsetTop,avoid:viewAvoid},moving,blocked:modalOpen()||!!root.PixelTreasure?.pending||document.hidden,near,nearNpc,nearStation,nearTreasure,treasures:root.PixelTreasure?.boxes(map)||[],
+            npcs:root.PixelLife.npcs(map.id),npcsFor:root.PixelLife.npcs,access,
+        }:null,(kind,id)=>{
+            if(!active||modalOpen())return;
+            if(kind==='treasure'){clearInput();root.PixelTreasure.open(map,id);}
+            else if(kind==='npc'){clearInput();root.PixelLife.talk(id);}
+            else if(kind==='station'){
+                const station=map.stations.find(s=>s.id===id);
+                if(station&&Math.hypot(position.x-(station.x+.5)*32,position.y-(station.y+.5)*32)<54){
+                    const previous=nearNpc;nearNpc=null;nearStation=station;interact();nearNpc=previous;
+                }
+            }
+        });
+        function capturePosition() {
+            if (root.PixelIteration?.deferring || !active || !position || !map) return;
+            bridge.state().pixelWorld = {version:1,mapId:map.id,position:{...position},facing,spawnId:'village',
+                returnAnchor: returnAnchor && {id:returnAnchor.id,position:{...returnAnchor.position}}};
+        }
+        function restorePosition() {
+            const saved=bridge.state().pixelWorld;
+            let entry=saved && catalog.get(saved.mapId), point=saved?.position;
+            if (!entry || !access(entry).allowed || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+                setMap(catalog.get('village')); return;
+            }
+            setMap(entry,point,true);
+            facing=['down','left','right','up'].includes(saved.facing)?saved.facing:'down';
+            const anchor=saved.returnAnchor, origin=anchor && catalog.get(anchor.id);
+            if(origin && ['town','village','region','interior'].includes(origin.kind) && access(origin).allowed && anchor.position
+                && Number.isFinite(anchor.position.x) && Number.isFinite(anchor.position.y)
+                && D.canStand(D.makeMap(origin,catalog),anchor.position.x,anchor.position.y)) returnAnchor=anchor;
+            capturePosition();
+        }
+
+        function clearInput() {
+            inspection.clear();
+            moving = false; walkTime = 0;
+            inputs.clear(); panel.querySelectorAll('.pw-dpad button').forEach(button => button.classList.remove('pressed'));
+        }
+        function message(text) { el('pw-message').textContent = text; }
+        let announcedCuriosDay=null;
+        function announceCurios(force=false) {
+            const visit=root.PixelLife.curiosVisit();
+            if(!force&&announcedCuriosDay===visit.day)return;
+            announcedCuriosDay=visit.day;
+            const text=`奇物商人今日駐留：${visit.name}`;
+            el('pw-curios-announcement').textContent=text+' · 每日 00:00 重新抽選（台灣時間）';
+            message(text+'，可向藏珍閣詢問行蹤。');
+            root.addLog?.('系統',text+'。');
+            if(document.querySelector('#pj-panel[open][data-screen=curios]'))root.PixelJourney.refresh();
+            resize();
+        }
+        function resize() {
+            if (!active) return;
+            panel.style.setProperty('--pw-announcement-height',el('pw-curios-announcement').offsetHeight+'px');
+            markerHUD = null;
+            const box = canvas.getBoundingClientRect();
+            const scale = box.width > 900 ? 1.2 : 1;
+            // Keep camera and movement in world pixels; only increase the backing buffer.
+            viewWidth = Math.max(1, Math.round(box.width / scale));
+            viewHeight = Math.max(1, Math.round(box.height / scale));
+            labelPixelRatio = window.devicePixelRatio || 1;
+            const renderRatio = root.PixelSettings?.renderRatio(labelPixelRatio,scale) ?? Math.max(2, Math.min(labelPixelRatio, 2) * scale);
+            canvas.width = Math.round(viewWidth * renderRatio);
+            canvas.height = Math.round(viewHeight * renderRatio);
+            labels.width = Math.max(1, Math.round(box.width * labelPixelRatio));
+            labels.height = Math.max(1, Math.round(box.height * labelPixelRatio));
+            measureInset();
+        }
+        function measureInset(){
+            // The HUD overlays the canvas; when it spans the screen centre, keep the player framed below it.
+            const box=canvas.getBoundingClientRect(),hud=panel.querySelector('.pw-header').getBoundingClientRect();
+            const covers=hud.height&&hud.left<box.left+box.width/2&&hud.right>box.left+box.width/2;
+            viewInsetTop=covers?Math.max(0,Math.min(viewHeight*.6,(hud.bottom-box.top)*viewHeight/box.height)):0;
+            // A HUD in the top-left corner (wide screens) pushes the player down near map edges.
+            const sx=viewWidth/box.width,sy=viewHeight/box.height;
+            viewAvoid=covers||!hud.height?[]:[{left:(hud.left-box.left)*sx,right:(hud.right-box.left)*sx,top:(hud.top-box.top)*sy,bottom:(hud.bottom-box.top)*sy,push:'down'}];
+            // Small controls fade instead when the player walks underneath them.
+            fadeTargets=[...panel.querySelectorAll(FADE_CONTROLS)].map(node=>({node,rect:node.getBoundingClientRect()}));
+        }
+        function fadeControls(){
+            const box=canvas.getBoundingClientRect(),sx=box.width/viewWidth,sy=box.height/viewHeight;
+            const off=D.camera(map,position,viewWidth,viewHeight,viewInsetTop,viewAvoid),x=box.left+(position.x-off.x)*sx,y=box.top+(position.y-off.y)*sy;
+            const left=x-12*sx,right=x+12*sx,top=y-48*sy,bottom=y+2*sy;
+            for(const {node,rect} of fadeTargets)node.classList.toggle('pw-faded',!!rect.width&&rect.left<right&&rect.right>left&&rect.top<bottom&&rect.bottom>top);
+        }
+        function applyDisplaySettings(){showLandmarks=root.PixelSettings.getSnapshot().landmarks;resize();}
+        function markerObstacles(){
+            const story=bridge.state().pixelStory;
+            if(markerHUD&&markerHUD.story===story&&markerHUD.map===map)return markerHUD.rects;
+            const box=canvas.getBoundingClientRect(),sx=viewWidth/box.width,sy=viewHeight/box.height;
+            const rects=[...panel.querySelectorAll('.pw-header,.pw-location-body,.pw-minimap')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:(r.left-box.left)*sx,right:(r.right-box.left)*sx,top:(r.top-box.top)*sy,bottom:(r.bottom-box.top)*sy}));
+            markerHUD={story,map,rects};return rects;
+        }
+        function saveProgress(){
+            const reason=root.PixelSlotsUI?.blocked();
+            if(reason)return {ok:false,message:reason.replaceAll('切換角色','保存或返回主選單')};
+            if(root.PixelTreasure?.deferring||root.PixelBattle?.deferring||root.PixelIteration?.deferring)return {ok:false,message:'請先完成目前的結算。'};
+            if(!active)return {ok:false,message:'目前位於主選單。'};
+            const rollback=JSON.stringify(bridge.state());capturePosition();
+            try{if(!bridge.save())throw Error('存檔失敗，進度尚未寫入，請重試保存。');}
+            catch(error){gameState=JSON.parse(rollback);return {ok:false,message:error.message};}
+            return {ok:true,message:'角色進度與位置已保存。'};
+        }
+        function returnToMainMenu(){
+            const result=saveProgress();if(!result.ok)return result;
+            bridge.stopIdle();leave();
+            document.getElementById('game-main').style.display='none';
+            document.getElementById('character-creation').style.display='none';
+            document.getElementById('skill-selection').style.display='none';
+            document.getElementById('start-screen').style.display='flex';
+            return result;
+        }
+        function openDialog(title, className = '') {
+            clearInput(); modalFocus = document.activeElement;
+            el('pw-dialog-title').textContent = title;
+            el('pw-dialog-body').replaceChildren();
+            dialog.className = className;
+            if (!dialog.open) dialog.showModal();
+            el('pw-close-dialog').focus();
+        }
+        function closeDialog() {
+            if (dialog.open) {dialog.close();root.PixelServiceAccess?.clear('dialog');}
+            clearInput();
+            if (modalFocus?.isConnected && !dialog.contains(modalFocus)) modalFocus.focus();
+            else canvas.focus({preventScroll: true});
+        }
+        function resetEncounters() {
+            // Distance in world pixels: independent of frame rate and input device.
+            encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 9));
+        }
+        function setMap(entry, landing, restoring = false) {
+            root.PixelServiceAccess?.clear('map');
+            resetEncounters();
+            facing = 'down';
+            map = D.makeMap(entry, catalog);
+            root.PixelMounts.enterScene(bridge.state(), entry.kind);
+            updateMountButton();
+            position = D.safeLanding(map,landing,root.PixelLife?.npcs(map.id)||[]);
+            ground = R.createGround(map); near = null; nearStation = null; portalLatch = D.portalAt(map,position,28)?.id || null; clearInput();
+            el('pw-title').textContent = entry.name;
+            el('pw-task-tracker').open = false;
+            el('pw-kind').textContent = entry.group;
+            root.PixelStory?.refreshTracker();root.PixelLongform?.refreshTracker();root.PixelSidequests?.refreshTracker();
+            const safeZone=['town','village','interior'].includes(entry.kind),combatZone=['region','dungeon','time','element','endless'].includes(entry.kind);
+            el('pw-safety').dataset.zone=safeZone?'safe':combatZone?'combat':'exploration';
+            el('pw-safety').textContent=entry.kind==='region'?'戰鬥區 · 每戰 1 體力':safeZone?'安全區':combatZone?'戰鬥區 · 試煉之地':'場景探索';
+            root.PixelBattle?.updateMapHUD();
+            message('');
+            if (dialog.open) closeDialog();
+            root.PixelTreasure?.sync(map);
+            updateNearby();
+        }
+        // Finish startup settlements or resumed battles before opening the map.
+        function restoreSettlementViewport() {
+            if (settlementViewport === null) return;
+            document.querySelector('meta[name="viewport"]').setAttribute('content', settlementViewport);
+            settlementViewport = null;
+            document.body.classList.remove('pixel-entry-settlement');
+        }
+        function requestEntry() {
+            clearTimeout(entryTimer);
+            const attempt = () => {
+                entryTimer = null;
+                if (active) return;
+                if (document.getElementById('offline-rewards-modal').classList.contains('active')) {
+                    if (settlementViewport === null) {
+                        const viewport = document.querySelector('meta[name="viewport"]');
+                        settlementViewport = viewport.getAttribute('content');
+                        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0');
+                        document.body.classList.add('pixel-entry-settlement');
+                    }
+                } else restoreSettlementViewport();
+                if (bridge.ready()) { entryTimer = setTimeout(attempt, 250); return; }
+                if(enter()){
+                    const offline=bridge.state().offline;
+                    if(offline?.pendingRewards&&offline.rewardsClaimed!==true)
+                        message('離線收益已保留，尚未領取。'+root.PixelServiceAccess.contact('offline'));
+                }
+            };
+            // Enter before the next paint, so loading never flashes the legacy HUD.
+            attempt();
+        }
+        function enter() {
+            if (active) return true;
+            const blocked = bridge.ready();
+            if (blocked) { root.alert(blocked); return false; }
+            clearTimeout(entryTimer); entryTimer = null;
+            restoreSettlementViewport();
+            bridge.stopIdle();
+            previousFocus = document.activeElement;
+            const viewport = document.querySelector('meta[name="viewport"]');
+            previousViewport = viewport?.getAttribute('content');
+            viewport?.setAttribute('content', 'width=device-width, initial-scale=1.0');
+            document.getElementById('app-root').inert = true;
+            document.body.classList.add('pixel-world-active');
+            panel.hidden = false; active = true; returnAnchor = null;
+            root.PixelCharacterArt?.sprite(bridge.state().player.class);
+            restorePosition(); announceCurios(true); resize(); canvas.focus({preventScroll: true});
+            lastFrame = performance.now(); frame = requestAnimationFrame(tick);
+            return true;
+        }
+        function leave() {
+            if(root.PixelBattle?.active)return false;
+            clearTimeout(entryTimer); entryTimer = null;
+            restoreSettlementViewport();
+            if (!active) return;
+            capturePosition(); root.PixelLife?.close();root.PixelServiceAccess?.clear('leave');
+            clearInput(); if (dialog.open) dialog.close();
+            active = false; cancelAnimationFrame(frame);
+            panel.hidden = true; document.body.classList.remove('pixel-world-active');
+            document.getElementById('app-root').inert = false;
+            const viewport = document.querySelector('meta[name="viewport"]');
+            if (previousViewport !== null) viewport?.setAttribute('content', previousViewport);
+            previousFocus?.focus({preventScroll: true});
+            map = null; ground = null; position = null; returnAnchor = null;
+        }
+        function changeMap(id, portal) {
+            if(root.PixelBattle?.active)return false;
+            const entry = catalog.get(id), result = access(entry);
+            if (!result.allowed) { message(result.reason); return false; }
+            root.PixelServiceAccess?.clear('map');
+            const dungeon = type => !['town', 'village', 'region', 'interior'].includes(type);
+            if ((dungeon(entry.kind) && !dungeon(map.entry.kind)) || (entry.chronicle&&!map.entry.chronicle)) {
+                returnAnchor = {id: map.id, position: {...position}};
+            }
+            let landing = null;
+            if (['region', 'town', 'village'].includes(entry.kind)) {
+                const destination = D.makeMap(entry, catalog);
+                const reciprocal = destination.portals.find(p => p.target === map.id);
+                if (reciprocal) landing = portal?.road && reciprocal.road ? D.roadLanding(portal,position,reciprocal)
+                    : {x: (reciprocal.x + 0.5) * D.TILE, y: (reciprocal.y + 2.5) * D.TILE};
+            }
+            setMap(entry, landing);
+            if(portal?.road){facing=portal.edge;capturePosition();}
+            if (portal) message(`已抵達 ${entry.name} · 此次切圖未消耗資源`);
+            return true;
+        }
+        function updateNearby() {
+            near = map.portals.find(p => Math.hypot(position.x - (p.x + 0.5) * D.TILE, position.y - (p.y + 0.5) * D.TILE) < 58) || null;
+            nearNpc = root.PixelLife?.nearby(map.id,position) || null;
+            const currentNode = map.entry.questId && root.PixelLongformSystem?.view(bridge.state(),map.entry.questId)?.node?.id;
+            const stationNearby = s=>Math.hypot(position.x-(s.x+.5)*D.TILE,position.y-(s.y+.5)*D.TILE)<54;
+            nearStation = (currentNode && map.stations?.find(s=>s.nodeId===currentNode&&stationNearby(s))) || map.stations?.find(stationNearby) || null;
+            nearTreasure = (root.PixelTreasure?.boxes(map)||[]).filter(b=>!b.opened&&Math.hypot(position.x-(b.x+.5)*D.TILE,position.y-(b.y+.5)*D.TILE)<54).sort((a,b)=>Math.hypot(position.x-(a.x+.5)*32,position.y-(a.y+.5)*32)-Math.hypot(position.x-(b.x+.5)*32,position.y-(b.y+.5)*32))[0] || null;
+            const interact = el('pw-interact'), disabled = (!nearNpc && !nearStation && !nearTreasure && !near?.guardId) || modalOpen();
+            if (interact.disabled !== disabled) interact.disabled = disabled;
+            interact.hidden = !nearNpc && !nearStation && !nearTreasure && !near?.guardId;
+            el('pw-inspect').hidden=(!nearNpc&&!nearStation&&!near&&!nearTreasure)||modalOpen();
+            for (const [node, text] of [
+                [el('pw-near'), nearNpc ? `${nearNpc.name} · ${nearNpc.role}` : nearStation ? nearStation.label : nearTreasure ? '寶箱 · 可能有物資，也可能藏有陷阱' : near?.guardId&&!root.PixelGatekeepers.unlocked(bridge.state(),near.guardId)?`${near.label} · 先與${near.guardName}交談`:near ? near.label : ''],
+                [interact.firstChild, nearNpc ? (nearNpc.interaction||'交談')+' ' : nearStation?.service==='rest' ? '休息 ' : nearTreasure ? '查看寶箱 ' : '互動 '],
+                [el('pw-coordinates'), `${Math.floor(position.x / D.TILE)}, ${Math.floor(position.y / D.TILE)} · 北 ↑`],
+            ]) if (node.textContent !== text) node.textContent = text;
+        }
+        function groupEntries(group) {
+            if (group === 'time') return catalog.entries.filter(e => e.kind === 'time');
+            if (group === 'endless') {
+                const checkpoint = Math.max(1, Number(bridge.state().endlessMode?.checkpoint) || 1);
+                return checkpoint > 1 ? [catalog.get('endless/1'), catalog.get(`endless/${checkpoint}`)] : [catalog.get('endless/1')];
+            }
+            const [kind, sourceId] = group.split(':');
+            return catalog.entries.filter(e => e.kind === kind && (!sourceId || e.sourceId === sourceId));
+        }
+        function entryButton(entry, onClick, enabled) {
+            const status = access(entry), button = document.createElement('button');
+            button.className = 'pw-entry' + (status.allowed ? '' : ' locked');
+            const title = document.createElement('strong'); title.textContent = entry.name;
+            const description = document.createElement('small'); description.textContent = status.reason;
+            button.append(title, description);
+            if (enabled && !status.allowed) button.disabled = true;
+            button.addEventListener('click', () => onClick(entry));
+            return button;
+        }
+        function chooseDestinations(portal) {
+            const source=map.id, quote=id=>root.PixelTravel.destinationQuote(bridge.state(),catalog,bridge.context(),source,id,D.checkAccess);
+            openDialog('傳送陣','pw-teleport-dialog pw-teleport-map-dialog');
+            const body=el('pw-dialog-body'),note=document.createElement('p');note.className='pw-dialog-note';note.setAttribute('role','status');
+            note.textContent=`所在地：${map.entry.name} · 持有 ${bridge.state().player.gold.toLocaleString()} 靈石 · 每段路程 ${root.PixelTravel.RATE} 靈石`;
+            const candidates=[...catalog.entries],checkpoint=Number(bridge.state().endlessMode?.checkpoint)||1;
+            if(checkpoint>1)candidates.push(catalog.get(`endless/${checkpoint}`));
+            for(const quest of root.PixelLongformSystem.campaign(bridge.state())?.quests||[]){
+                if(!root.PixelLongformSystem.view(bridge.state(),quest.id).accepted)continue;
+                quest.rooms.forEach((_,room)=>candidates.push(catalog.get(`longform/${quest.id}/${room}`)));
+            }
+            const available=candidates.filter(e=>e&&e.id!==source&&access(e).allowed&&Number.isFinite(quote(e.id).cost));
+            const layout=document.createElement('div');layout.className='pw-teleport-atlas';
+            const chart=document.createElement('div'),legend=document.createElement('p');legend.className='pw-teleport-legend';legend.textContent='● 可傳送地點　◎ 目前位置　◆ 試煉入口';
+            const scroll=document.createElement('div');scroll.className='pw-teleport-map-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','傳送地圖，可捲動查看各地');
+            const world=document.createElement('div');world.className='pw-teleport-map';
+            const art=document.createElement('img');art.src='assets/pixel-world/world-overview.png';art.alt='山海十境世界地圖';world.append(art);
+            const svgNS='http://www.w3.org/2000/svg',roads=document.createElementNS(svgNS,'svg');roads.setAttribute('viewBox','0 0 100 100');roads.setAttribute('preserveAspectRatio','none');roads.classList.add('pw-teleport-route');world.append(roads);
+            const detail=document.createElement('aside');detail.className='pw-teleport-detail';detail.setAttribute('aria-label','選定傳送地點');
+            const coordinates=new Map(),pins=[];
+            const current=document.createElement('h3');current.textContent='選擇地圖上的傳送點';const instructions=document.createElement('p');instructions.textContent='點選地標查看目的地與費用。村鎮內的屋舍、副本難度與秘境樓層可在選定地標後切換。';detail.append(current,instructions);
+            function select(entry,pin){
+                detail.replaceChildren();for(const marker of pins)marker.button.setAttribute('aria-pressed',String(marker===pin));
+                const title=document.createElement('h3');title.textContent=pin.label;
+                const label=document.createElement('label');label.textContent='目的地';label.htmlFor='pw-teleport-destination';
+                const select=document.createElement('select');select.id='pw-teleport-destination';
+                for(const optionEntry of pin.entries){const option=document.createElement('option');option.value=optionEntry.id;option.textContent=optionEntry.name;select.append(option);}select.value=entry.id;
+                select.onchange=()=>showFare(pin.entries.find(e=>e.id===select.value));
+                const fare=document.createElement('div');fare.className='pw-teleport-fare';
+                function showFare(chosen){
+                    const price=quote(chosen.id);fare.replaceChildren();
+                    const category=document.createElement('p');category.textContent=chosen.group;
+                    const cost=document.createElement('strong');cost.textContent=`${price.cost} 靈石`;
+                    const route=document.createElement('p');route.className='pw-teleport-itinerary';route.textContent=price.path.map(id=>catalog.get(id)?.name||id).join(' → ');
+                    const remaining=document.createElement('p');remaining.textContent=price.allowed?`傳送後剩餘 ${(bridge.state().player.gold-price.cost).toLocaleString()} 靈石`:price.reason;
+                    const button=document.createElement('button');button.dataset.teleportTo=chosen.id;button.textContent=`傳送至 ${chosen.name}`;button.disabled=!price.allowed;button.onclick=()=>confirmDestination(chosen);
+                    fare.append(category,cost,route,remaining,button);
+                    roads.replaceChildren();const points=price.path.map(id=>coordinates.get(id)||coordinates.get(catalog.get(id)?.parentId)).filter(Boolean);
+                    if(points.length>1){const line=document.createElementNS(svgNS,'polyline');line.setAttribute('points',points.map(p=>p.join(',')).join(' '));roads.append(line);}
+                }
+                detail.append(title,label,select,fare);showFare(entry);
+            }
+            function pin(label,x,y,entries,special=false){
+                const reachable=entries.filter(e=>available.some(a=>a.id===e.id)),isCurrent=entries.some(e=>e.id===source);
+                if(!reachable.length&&!isCurrent)return;
+                const button=document.createElement('button');button.className='pw-teleport-pin';button.dataset.teleportPin=entries[0].id;button.dataset.kind=special?'special':'place';button.classList.toggle('current',isCurrent);
+                button.style.left=`${x}%`;button.style.top=`${y}%`;button.setAttribute('aria-pressed','false');
+                if(isCurrent)button.setAttribute('aria-current','location');
+                const name=document.createElement('span');name.textContent=(isCurrent?'◎ ':special?'◆ ':'● ')+label;
+                const fee=document.createElement('small');fee.textContent=isCurrent?'目前位置':`${Math.min(...reachable.map(e=>quote(e.id).cost))} 靈石${reachable.length>1?' 起':''}`;
+                button.append(name,fee);const marker={button,label,entries:reachable};pins.push(marker);
+                button.disabled=!reachable.length;button.onclick=()=>{select(reachable[0],marker);if(root.matchMedia('(max-width:760px)').matches)detail.scrollIntoView({block:'nearest',behavior:'instant'});};
+                for(const entry of entries)coordinates.set(entry.id,[x,y]);world.append(button);
+            }
+            const localEntries=id=>[catalog.get(id),...available.filter(e=>e.parentId===id)];
+            pin('青禾村',28,82,localEntries('village'));pin('青雲城',50,76,localEntries('town'));
+            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23]};
+            for(const v of root.PixelSettlements.villages)pin(v.name,...(villagePins[v.id]||v.pin),localEntries(`village/${v.id}`));
+            catalog.sources.regions.forEach((region,i)=>pin(region.name,...REGION_PINS[i],localEntries(region.id)));
+            for(const[id,x,y]of [['exp',30,71],['gold',10,56],['equipment',54,49],['material',63,87],['boss',7,43]]){const entries=groupEntries(`dungeon:${id}`);pin(entries[0].shortName,x,y,entries,true);}
+            pin('五行秘境',85,77,candidates.filter(e=>e.kind==='element'),true);pin('時辰秘境',86,55,groupEntries('time'),true);pin('無盡挑戰塔',70,44,groupEntries('endless'),true);
+            const hint=document.createElement('p');hint.className='pw-teleport-map-hint';hint.textContent='地圖可橫向與縱向捲動 · 僅標示已解鎖的傳送點';
+            scroll.append(world);chart.append(legend,scroll,hint);layout.append(chart,detail);body.append(note,layout);
+            const here=coordinates.get(source);if(here){scroll.scrollLeft=world.offsetWidth*here[0]/100-scroll.clientWidth/2;scroll.scrollTop=world.offsetHeight*here[1]/100-scroll.clientHeight/2;}
+            function confirmDestination(entry){
+                const price=quote(entry.id);if(!price.allowed){note.textContent=price.reason;return;}
+                openDialog('確認傳送','pw-teleport-dialog');const content=el('pw-dialog-body'),summary=document.createElement('p');summary.className='pw-dialog-note';
+                summary.textContent=`${map.entry.name} → ${entry.name} · ${price.distance} 段路程 · 費用 ${price.cost} 靈石。傳送後剩餘 ${bridge.state().player.gold-price.cost} 靈石。`;
+                const actions=document.createElement('div');actions.className='pw-teleport-actions';const confirm=document.createElement('button'),cancel=document.createElement('button');
+                confirm.textContent=`確認傳送 · ${price.cost} 靈石`;cancel.textContent='取消';cancel.onclick=()=>chooseDestinations(portal);let finished=false;
+                confirm.onclick=()=>{
+                    if(finished)return;
+                    const blocked=bridge.ready(),latest=quote(entry.id);
+                    if(blocked||root.PixelTreasure?.pending||map.id!==source||!root.PixelGatekeepers.unlocked(bridge.state(),portal.guardId)||Math.hypot(position.x-(portal.x+.5)*D.TILE,position.y-(portal.y+.5)*D.TILE)>=72){summary.textContent=blocked||'目前不能使用這座傳送陣，請回到法陣重新選擇。';return;}
+                    if(!latest.allowed||latest.cost!==price.cost){summary.textContent=latest.allowed?'費用已改變，請重新選擇目的地。':latest.reason;return;}
+                    capturePosition();const before=JSON.stringify(bridge.state()),oldMap=map,oldPosition=position,oldFacing=facing,oldAnchor=returnAnchor;
+                    const destination=D.makeMap(entry,catalog),arrival=destination.portals.find(p=>p.group==='longform');
+                    const landing=D.safeLanding(destination,arrival?{x:(arrival.x+.5)*D.TILE,y:(arrival.y+1.5)*D.TILE}:undefined,root.PixelLife.npcs(entry.id));
+                    finished=true;
+                    // Stage only position and fare. Publish the new scene after their single save succeeds.
+                    map=destination;position=landing;facing='down';returnAnchor=entry.chronicle||!['town','village','region','interior'].includes(entry.kind)?{id:source,position:{...oldPosition}}:null;
+                    bridge.state().player.gold-=latest.cost;
+                    try{if(!bridge.save())throw Error('存檔失敗');}
+                    catch(error){gameState=JSON.parse(before);map=oldMap;position=oldPosition;facing=oldFacing;returnAnchor=oldAnchor;finished=false;summary.textContent='傳送未完成：存檔失敗，靈石與位置已還原，可重試。';return;}
+                    setMap(entry,landing);capturePosition();root.PixelBattle?.updateMapHUD();message(`已抵達 ${entry.name} · 傳送花費 ${latest.cost} 靈石`);
+                };
+                actions.append(cancel,confirm);content.append(summary,actions);confirm.focus();
+            }
+
+        }
+        function choosePortal(portal, parent = null) {
+            if(portal.group==='longform'){chooseDestinations(portal);return;}
+            if(map.id==='town'&&['dungeon','element'].includes(portal.group)){
+                openDialog(portal.label,'pw-hub-dialog');
+                const hint=document.createElement('p'),list=document.createElement('div');
+                hint.className='pw-dialog-note';hint.textContent=portal.group==='dungeon'?'先選擇試煉種類，再選難度。':'先選擇五行，再選擇樓層。';
+                list.className='pw-hub-options';
+                const details=portal.group==='dungeon'?{
+                    exp:['修','#d6ac73','經驗修煉'],gold:['財','#dec47a','靈石收益'],equipment:['器','#9bc0ce','裝備蒐集'],material:['材','#abc68e','靈材蒐集'],boss:['戰','#d79d8c','首領挑戰'],
+                }:{metal:['金','#d8bf7b','金行'],wood:['木','#a7c98e','木行'],water:['水','#95c5dc','水行'],fire:['火','#dc9d87','火行'],earth:['土','#c8af8f','土行']};
+                for(const [sourceId,[symbol,color,description]] of Object.entries(details)){
+                    const group=portal.group+':'+sourceId,entries=groupEntries(group);if(!entries.length)continue;
+                    const button=document.createElement('button'),mark=document.createElement('span'),text=document.createElement('span'),title=document.createElement('strong'),note=document.createElement('small');
+                    button.type='button';button.className='pw-hub-option';button.dataset.portalGroup=group;button.style.setProperty('--hub-color',color);
+                    mark.className='pw-hub-symbol';mark.textContent=symbol;mark.setAttribute('aria-hidden','true');
+                    title.textContent=entries[0].shortName;const available=entries.filter(e=>access(e).allowed).length;
+                    note.textContent=available?description+' · '+available+' / '+entries.length+(portal.group==='dungeon'?' 階可進入':' 層可進入'):access(entries[0]).reason;
+                    button.disabled=!available;text.append(title,note);button.append(mark,text);
+                    button.onclick=()=>choosePortal({...portal,group,label:entries[0].shortName},portal);list.append(button);
+                }
+                el('pw-dialog-body').append(hint,list);list.querySelector('button:not(:disabled)')?.focus();return;
+            }
+            openDialog(portal.label);
+            if(parent){
+                const back=document.createElement('button');back.type='button';back.className='pw-hub-back';back.textContent='← 返回'+parent.label;back.onclick=()=>choosePortal(parent);el('pw-dialog-body').append(back);
+            }
+            const hint = document.createElement('p'); hint.className = 'pw-dialog-note';
+            hint.textContent = '選擇目的地';
+            const list = document.createElement('div'); list.className = 'pw-entry-list';
+            for (const entry of groupEntries(portal.group)) list.append(entryButton(entry, chosen => {
+                // Recheck live rules (especially time-of-day) on the final click.
+                if (!changeMap(chosen.id, portal)) { hint.textContent = access(chosen).reason; }
+            }, true));
+            el('pw-dialog-body').append(hint, list);
+        }
+        function restAtBed() {
+            const blocked=bridge.ready();
+            if(blocked){message(blocked);return;}
+            const player=bridge.state().player, previousHp=player.hp;
+            if(!Number.isFinite(player.maxHp)||player.maxHp<=0||!Number.isFinite(previousHp)){
+                message('目前氣血資料異常，無法休息。');return;
+            }
+            if(previousHp>=player.maxHp){message('氣血已滿，無須休息。');return;}
+            player.hp=player.maxHp;
+            capturePosition();
+            if(bridge.save())message(`免費休息完成，回復 ${Math.ceil(player.hp-previousHp)} 點氣血，進度已保存。`);
+            else{player.hp=previousHp;message('休息未完成：存檔失敗，請重試或先匯出備份。');}
+            root.PixelBattle?.updateMapHUD();
+        }
+        function interact() {
+            if(root.PixelTreasure?.pending){root.PixelJourney.open('treasure');return;}
+            if(root.PixelBattle?.active)return false;
+            if (!active || modalOpen() || (!near && !nearNpc && !nearStation && !nearTreasure)) return;
+            clearInput();
+            if (nearNpc) {root.PixelLife.talk(nearNpc.id);return;}
+            if(nearTreasure&&!nearStation){root.PixelTreasure.open(map,nearTreasure.id);return;}
+            if(nearStation){
+                if(nearStation.service==='longform'){root.PixelLongform.interact(nearStation);return;}
+                if(nearStation.service==='tower'){root.PixelServiceAccess?.require('tower');return;}
+                if(nearStation.service==='elements'){root.PixelServiceAccess?.require('elements');return;}
+                if(nearStation.service==='timeDungeons'){root.PixelServiceAccess?.require('timeDungeons');return;}
+                if(nearStation.service==='dungeons'){root.PixelServiceAccess?.require('dungeons');return;}
+                if(nearStation.service==='rest'){restAtBed();return;}
+                if(nearStation.service==='rest-pending'){message('此處僅提供住宿登記；休養可前往青禾村客舍。');return;}
+                if(nearStation.service==='save'){capturePosition();message(bridge.save()?'進度與室內位置已保存。':'存檔失敗，請從角色名冊匯出備份。');}
+                else root.PixelLife.open(nearStation.service);
+                return;
+            }
+            if(!near?.road)usePortal(near);
+        }
+        function usePortal(portal) {
+            if(portal.road&&facing!==portal.edge)return;
+            clearInput();
+            if(portal.guardId&&!root.PixelGatekeepers.unlocked(bridge.state(),portal.guardId)){
+                message(`請先與${portal.guardName}完成交談，啟用「${portal.label}」法陣。`);return;
+            }
+            if (portal.id === 'exit' && (map.entry.kind!=='interior'||map.entry.chronicle) && returnAnchor) {
+                const anchor = returnAnchor; returnAnchor = null;
+                setMap(catalog.get(anchor.id), anchor.position); return;
+            }
+            if (portal.group) choosePortal(portal);
+            else changeMap(portal.target, portal);
+        }
+        function openMenu() {
+            if(root.PixelTreasure?.pending){root.PixelJourney.open('treasure');return;}
+            if(root.PixelBattle?.active)return false;
+            if (!active) return;
+            openDialog('行旅選單','pw-travel-dialog');
+            const body = el('pw-dialog-body');
+            const list = document.createElement('div'); list.className = 'pw-menu-sections';
+            const sections = [
+                ['隨身整備', [
+                    ['背包與道具', '隨時使用補給、整理行囊（B）', () => root.PixelLife.open('bag')],
+                    ['角色與裝備', '隨時查看人物與更換裝備（C）', () => root.PixelLife.open('character')],
+                    ['詳細屬性', '查看人物狀態、戰力與屬性來源', () => root.PixelLife.open('stats')],
+                ]],
+                ['自動規則', [
+                    ['補給設定', '自動喝藥開關與生命門檻', () => root.PixelLife.open('supplies')],
+                    ['自動整備設定', '保存後續自動換裝、分解與保護規則', () => root.PixelLife.open('autoGearSettings')],
+                ]],
+                ['系統設定', [
+                    ['遊戲設定', '聲音、畫面、控制與返回主選單', () => root.PixelSettings.open()],
+                    ['九職業角色名冊', '切換角色、匯入與匯出備份', () => root.PixelSlotsUI.open()],
+                    ['保存進度', '保存目前位置與角色資料', () => {capturePosition(); message(bridge.save()?'進度與位置已保存。':'存檔失敗，請從角色名冊匯出備份。');closeDialog();}],
+                    [showLandmarks ? '隱藏地標名稱' : '顯示地標名稱', '靠近時顯示額外地標名稱', () => {if(root.PixelSettings)root.PixelSettings.update({landmarks:!showLandmarks});else showLandmarks=!showLandmarks;closeDialog();}],
+                ]],
+            ];
+            const entries=sections.flatMap(([group,actions])=>actions.map(([text,hint,action])=>({group,text,hint,action})));
+            const common=['背包與道具','角色與裝備','詳細屬性','補給設定','自動整備設定','遊戲設定','九職業角色名冊','保存進度'];
+            let selected='常用入口';
+            const browser=document.createElement('div');browser.className='pw-menu-browser';
+            const toolbar=document.createElement('div');toolbar.className='pw-menu-searchbar';
+            const label=document.createElement('label');label.htmlFor='pw-menu-search';label.textContent='搜尋功能';
+            const search=document.createElement('input');search.id='pw-menu-search';search.type='search';search.placeholder='搜尋隨身整備、自動規則或系統設定';search.autocomplete='off';
+            const clear=document.createElement('button');clear.textContent='清除';clear.setAttribute('aria-label','清除搜尋');clear.hidden=true;
+            const status=document.createElement('p');status.className='pw-menu-status';status.setAttribute('role','status');
+            toolbar.append(label,search,clear);
+            const layout=document.createElement('div');layout.className='pw-menu-layout';
+            const nav=document.createElement('nav');nav.className='pw-menu-categories';nav.setAttribute('aria-label','功能分類');
+            list.id='pw-menu-results';list.tabIndex=0;list.setAttribute('aria-label','功能列表');
+            function render() {
+                const query=search.value.trim().toLocaleLowerCase(),words=query.split(/\s+/).filter(Boolean);
+                const matches=query ? entries.filter(entry=>words.every(word=>`${entry.text} ${entry.hint} ${entry.group}`.toLocaleLowerCase().includes(word)))
+                    : selected==='常用入口' ? common.map(text=>entries.find(entry=>entry.text===text)) : entries.filter(entry=>entry.group===selected);
+                clear.hidden=!search.value;
+                nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(!query&&button.dataset.menuCategory===selected)));
+                status.textContent=query ? `找到 ${matches.length} 個功能` : `${selected} · ${matches.length} 個功能`;
+                list.replaceChildren();list.scrollTop=0;
+                if (!matches.length) {
+                    const empty=document.createElement('p');empty.className='pw-menu-empty';empty.textContent='找不到符合的功能，試試其他名稱或用途，或清除搜尋查看分類。';list.append(empty);return;
+                }
+                const groups=query ? sections.map(([heading])=>heading) : [selected];
+                for(const heading of groups) {
+                    const actions=query ? matches.filter(entry=>entry.group===heading) : matches;
+                    if(!actions.length)continue;
+                    const section=document.createElement('section'),title=document.createElement('h3');section.dataset.menuGroup=heading;title.textContent=heading;section.append(title);
+                    const grid=document.createElement('div');grid.className='pw-menu-actions';
+                    for(const {group,text,hint,action} of actions) {
+                        const button=document.createElement('button'),strong=document.createElement('strong'),small=document.createElement('small');
+                        button.dataset.menuGroup=group;strong.textContent=text;small.textContent=hint;
+                        const icon=document.createElement('span');icon.className='pw-menu-symbol';icon.setAttribute('aria-hidden','true');icon.textContent=text==='遊戲設定'?'⚙':text[0];
+                        const art=root.PixelUIArt.menu(text);if(art)icon.replaceChildren(art);
+                        button.append(icon,strong,small);button.onclick=action;grid.append(button);
+                    }
+                    section.append(grid);list.append(section);
+                }
+            }
+            for(const heading of [selected,...sections.map(([heading])=>heading)]) {
+                const button=document.createElement('button'),text=document.createElement('span'),count=document.createElement('small');
+                button.dataset.menuCategory=heading;button.setAttribute('aria-controls',list.id);
+                text.textContent=heading;count.textContent=heading===selected ? common.length : entries.filter(entry=>entry.group===heading).length;count.setAttribute('aria-hidden','true');
+                button.append(text,count);button.onclick=()=>{selected=heading;search.value='';render();};nav.append(button);
+            }
+            search.addEventListener('input',event=>{if(!event.isComposing)render();});search.addEventListener('compositionend',render);
+            clear.onclick=()=>{search.value='';render();search.focus();};
+            layout.append(nav,list);
+            const footer=document.createElement('div');footer.className='pw-menu-footer';
+            const resume=document.createElement('button');resume.textContent='繼續行旅';resume.onclick=closeDialog;
+            footer.append(status,resume);browser.append(toolbar,layout,footer);body.append(browser);render();
+        }
+        function openAtlas() {
+            if(!root.PixelServiceAccess?.require('atlas'))return false;
+            if(root.PixelTreasure?.pending){root.PixelJourney.open('treasure');return;}
+            if(root.PixelBattle?.active)return false;
+            if (!active) return;
+            openDialog('山海全圖', 'pw-atlas-dialog');
+            const body = el('pw-dialog-body');
+            const wrapper = document.createElement('div'); wrapper.className = 'pw-atlas-layout';
+            const mapScroll = document.createElement('div'); mapScroll.className = 'pw-world-scroll';
+            const world = document.createElement('div'); world.className = 'pw-world-art';
+            const img = document.createElement('img'); img.src = 'assets/pixel-world/world-overview.png'; img.alt = '由青雲城、山麓通往天域與混沌界海的世界全景'; world.append(img);
+            const svgNS='http://www.w3.org/2000/svg',roads=document.createElementNS(svgNS,'svg');
+            roads.classList.add('pw-atlas-roads');roads.setAttribute('viewBox','0 0 100 100');roads.setAttribute('preserveAspectRatio','none');roads.setAttribute('aria-hidden','true');world.append(roads);
+            const coordinates=new Map(),roadGroups=[];
+            const kind=entry=>['town','village','interior'].includes(entry.kind)?'settlement':entry.kind==='region'?'region':'special';
+            const legend=document.createElement('ul');legend.className='pw-atlas-legend';legend.setAttribute('aria-label','地圖圖例');
+            for(const[type,label]of [['road','可通行道路'],['locked','未開放道路'],['settlement','城鎮／村落'],['region','野外'],['special','特殊入口'],['current','目前位置']]){
+                const item=document.createElement('li');item.dataset.atlasKind=type;item.textContent=label;legend.append(item);
+            }
+            const note=document.createElement('p');note.className='pw-atlas-note';note.textContent='沿道路步行切圖；點選地標查看路線與條件。特殊入口另依挑戰規則進入。';
+            const detail = document.createElement('aside'); detail.className = 'pw-world-detail';
+            const current = document.createElement('p'); current.className = 'pw-dialog-note'; current.textContent = `所在地：${map.entry.name}`;
+            detail.append(current);
+            const selected = document.createElement('div'); selected.setAttribute('aria-live', 'polite'); detail.append(selected);
+            function showEntries(title, entries, route) {
+                selected.replaceChildren();
+                selected.dataset.atlasKind=kind(entries[0]);
+                const selectedId=entries[0].kind==='interior'?entries[0].parentId:entries[0].id;
+                for(const button of world.querySelectorAll('.pw-world-pin'))button.setAttribute('aria-pressed',String(button.dataset.mapId===selectedId));
+                for(const group of roadGroups)group.classList.toggle('selected',group.dataset.from===selectedId||group.dataset.to===selectedId);
+                const heading = document.createElement('h3'); heading.textContent = title;
+                const directions = document.createElement('p'); directions.textContent = route;
+                selected.append(heading, directions);
+                const list = document.createElement('div'); list.className = 'pw-atlas-list';
+                for (const entry of entries) {
+                    const allowed=access(entry).allowed;
+                    const row = document.createElement('div'); row.className = 'pw-entry' + (allowed ? '' : ' locked');row.dataset.atlasKind=kind(entry);
+                    const name = document.createElement('strong'); name.textContent = entry.name;
+                    const status = document.createElement('small'); status.textContent = allowed?'已開放 · '+access(entry).reason:'未開放 · '+access(entry).reason;status.dataset.atlasState=allowed?'open':'locked';
+                    const node=root.PixelSettlements.node(entry.id);
+                    if(node&&access(entry).allowed)status.textContent='安全區 · 沿道路步行抵達';
+                    row.append(name, status); list.append(row);
+                }
+                selected.append(list);
+            }
+            function pin(label, x, y, entries, route) {
+                const button = document.createElement('button'); button.className = 'pw-world-pin';
+                button.dataset.mapId=entries[0].id;button.dataset.atlasKind=kind(entries[0]);
+                button.style.left = `${x}%`; button.style.top = `${y}%`;
+                const marker=document.createElement('span');marker.className='pw-pin-marker';marker.setAttribute('aria-hidden','true');marker.textContent=kind(entries[0])==='settlement'?'■':kind(entries[0])==='region'?'●':'◆';button.append(marker,document.createTextNode(label));
+                if (entries.some(e => e.id === map.id || e.id === map.entry.parentId)) {button.classList.add('current');button.setAttribute('aria-current','location');marker.textContent='◎';}
+                if (!entries.some(e => access(e).allowed)) {button.classList.add('locked');const lock=document.createElement('span');lock.setAttribute('aria-hidden','true');lock.textContent=' ×';button.append(lock);}
+                button.title=label+' · '+(kind(entries[0])==='special'?'特殊入口':kind(entries[0])==='settlement'?'城鎮／村落':'野外')+' · '+(entries.some(e=>access(e).allowed)?'已開放':access(entries[0]).reason);
+                button.onclick = () => showEntries(label, entries, button.dataset.roadDirections || route);
+                if(kind(entries[0])!=='special')coordinates.set(entries[0].id,{x,y});
+                world.append(button);
+            }
+            pin('青禾村', 28, 80, [catalog.get('village')], '行旅起點：青禾村口 ⇄ 青雲山麓 ⇄ 青雲城。可與村民交談、購買補給、整理裝備及保存行旅進度。');
+            pin('青雲城', 50, 76, [catalog.get('town')], '城北道路通往青雲山麓；城內特殊入口通往副本與秘境。');
+            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23]};
+            for(const v of root.PixelSettlements.villages)pin(v.name,...(villagePins[v.id]||v.pin),[catalog.get(`village/${v.id}`)],
+                `${catalog.get(v.region).name}西側支路 ↔ ${v.name}東側村口。村內有客舍、專職商鋪與居民房屋。`);
+            catalog.sources.regions.forEach((region, i) => pin(region.name, ...REGION_PINS[i], [catalog.get(region.id)],
+                `${i ? catalog.sources.regions[i - 1].name : '青雲城'} → ${region.name}${i < 9 ? ` → ${catalog.sources.regions[i + 1].name}` : ' · 世界盡頭'}`));
+            const dungeonPins = [['exp', 30, 71], ['gold', 9, 56], ['equipment', 54, 49], ['material', 63, 87], ['boss', 5.5, 43]];
+            dungeonPins.forEach(([id, x, y]) => {
+                const entries = groupEntries(`dungeon:${id}`);
+                pin(entries[0].shortName, x, y, entries, '青雲城 · 副本入口');
+            });
+            pin('五行秘境', 85, 77, catalog.entries.filter(e => e.kind === 'element'), '青雲城五行秘境入口 → 選擇金、木、水、火、土，每系十五層。');
+            pin('時辰秘境', 86, 55, groupEntries('time'), '由青雲城時辰入口進入，依當前干支時辰開放。');
+            pin('無盡挑戰塔', 70, 44, groupEntries('endless'), '由青雲城塔門進入；只可選第一層或既有檢查點。');
+            const links=new Set();
+            for(const[id,from]of coordinates){
+                const scene=D.makeMap(catalog.get(id),catalog);
+                const directions={up:'北口',down:'南口',left:'西口',right:'東口'};
+                world.querySelector(`.pw-world-pin[data-map-id="${id}"]`).dataset.roadDirections='道路連接 · '+scene.portals.filter(p=>p.road).map(p=>`${directions[p.edge]} ↔ ${catalog.get(p.target).name}`).join('；');
+                for(const exit of scene.portals.filter(p=>p.road&&coordinates.has(p.target))){
+                    const key=[id,exit.target].sort().join('|');if(links.has(key))continue;links.add(key);
+                    const to=coordinates.get(exit.target),group=document.createElementNS(svgNS,'g');
+                    group.dataset.from=id;group.dataset.to=exit.target;group.classList.add('pw-atlas-road');
+                    if(!access(catalog.get(id)).allowed||!access(catalog.get(exit.target)).allowed)group.classList.add('locked');
+                    const d=`M ${from.x} ${from.y} Q ${(from.x+to.x)/2+1.5} ${(from.y+to.y)/2} ${to.x} ${to.y}`;
+                    for(const layer of ['border','surface']){const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);path.setAttribute('vector-effect','non-scaling-stroke');path.classList.add(`pw-road-${layer}`);group.append(path);}
+                    roads.append(group);roadGroups.push(group);
+                }
+            }
+            showEntries(map.entry.name, [map.entry], '目前所在地');
+            mapScroll.append(world);const chart=document.createElement('div');chart.className='pw-atlas-chart';chart.append(legend,mapScroll,note);wrapper.append(chart, detail); body.append(wrapper);
+        }
+
+        function tick(now) {
+            if (!active) return;
+            announceCurios();
+            root.PixelMounts.syncExpiration(bridge.state());
+            root.PixelTreasure?.sync(map,modalOpen()||document.hidden);
+            const delta = Math.min((now - lastFrame) / 1000, 0.1); lastFrame = now;
+            moving = false;
+            let travelled = 0;
+            updateMountButton();
+            if (!modalOpen() && !root.PixelTreasure?.pending && !document.hidden && document.hasFocus()) {
+                const direction = Array.from(inputs.values()).at(-1);
+                if (direction) {
+                    facing = direction;
+                    const next = D.move(map, position, direction, delta, root.PixelLife?.npcs(map.id) || [], root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
+                    const crossing = D.portalCrossing(map, position, next, portalLatch, direction);
+                    const landing = crossing ? crossing.position : next;
+                    travelled = Math.hypot(landing.x - position.x, landing.y - position.y);
+                    moving = landing.x !== position.x || landing.y !== position.y;
+                    position = landing;
+                }
+            }
+            // Advance the gait only by the distance actually walked, including partial wall contact.
+            walkTime = moving ? walkTime + travelled / 125 : 0;
+            updateNearby();
+            // A contact fires once. Loading on a door or closing a chooser requires stepping off first.
+            if(portalLatch&&D.portalAt(map,position,28)?.id!==portalLatch)portalLatch=null;
+            const contact=D.portalAt(map,position);
+            const entered=travelled>0&&!modalOpen()&&contact&&contact.id!==portalLatch&&(!contact.road||facing===contact.edge);
+            if(entered){portalLatch=contact.id;usePortal(contact);}
+            if (!entered && travelled > 0 && map.entry.kind === 'region' && !near && !nearNpc
+                && bridge.state().player.ap >= 1 && bridge.state().player.hp > 0) {
+                encounterRemaining -= travelled;
+                if (encounterRemaining <= 0) {
+                    resetEncounters();
+                    root.PixelBattle?.encounter();
+                }
+            }
+            if (labelPixelRatio !== (window.devicePixelRatio || 1)) resize();
+            labelCtx.setTransform(1, 0, 0, 1, 0, 0);
+            labelCtx.clearRect(0, 0, labels.width, labels.height);
+            labelCtx.setTransform(labels.width / viewWidth, 0, 0, labels.height / viewHeight, 0, 0);
+            ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
+            R.draw(ctx, map, ground, position, {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid},
+                {near, showLandmarks, openedGates:bridge.state().pixelStory?.dialogue||{}, travelUnlocked:root.PixelTravel.unlocked(bridge.state(),map.id), labelCtx, className: bridge.state().player.class, facing, walkTime, moving, mountId:mountSnapshot().activeId,
+                    npcs:root.PixelLife?.npcs(map.id) || [],questMarkers:root.PixelQuestMarkers?.forMap(bridge.state(),map.id)||{},markerObstacles:markerObstacles(),nearNpc,treasures:root.PixelTreasure?.boxes(map)||[]});
+            inspection.update(ctx);
+            fadeControls();
+            R.minimap(miniCtx, map, position);
+            frame = requestAnimationFrame(tick);
+        }
+        function handleKey(event) {
+            if (!active) return;
+            const key = event.key.toLowerCase();
+            if (event.type === 'keyup') { inputs.delete(`key:${key}`); return; }
+            // Capture before legacy bubbling listeners; native Tab/button activation remain available.
+            event.stopImmediatePropagation();
+            if(root.PixelSettings?.active){root.PixelSettings.handleKey(event);return;}
+            if(root.PixelBattle?.active){if(gameState.pixelBattle?.challenge?.kind==='tower')root.PixelTower.handleKey(event);if(KEY_DIRECTIONS[key]||['e','m','b'].includes(key))event.preventDefault();return;}
+            if (root.PixelLife?.active || root.PixelSlotsUI?.active) {
+                if(key==='escape'){event.preventDefault();root.PixelLife?.close();root.PixelSlotsUI?.close();}
+                else root.PixelLife?.handleKey(event);
+                return;
+            }
+            if (key === 'tab' && dialog.open) return;
+            if (dialog.open) {
+                if (key === 'escape') {event.preventDefault(); closeDialog();}
+                return;
+            }
+            if(key==='escape'&&inspection.active){event.preventDefault();inspection.clear();return;}
+            if (KEY_DIRECTIONS[key]) {
+                event.preventDefault();
+                if (!event.repeat) { inputs.delete(`key:${key}`); inputs.set(`key:${key}`, KEY_DIRECTIONS[key]); }
+            } else if ((key === 'b' || key === 'c') && !event.altKey && !event.ctrlKey && !event.metaKey) {
+                event.preventDefault();if(!event.repeat)root.PixelLife.open(key==='b'?'bag':'character');
+            } else if (key === 'e' || key === 'escape') {
+                event.preventDefault(); if (event.repeat) return;
+                if (key === 'e') interact(); else openMenu();
+            } else if (key === ' ') event.preventDefault();
+        }
+        document.addEventListener('keydown', handleKey, true);
+        document.addEventListener('keyup', handleKey, true);
+        window.addEventListener('blur', clearInput);
+        document.addEventListener('visibilitychange', clearInput);
+        window.addEventListener('resize', () => {clearInput(); resize();});
+        panel.querySelectorAll('[data-direction]').forEach(button => {
+            button.addEventListener('pointerdown', event => {
+                if (modalOpen() || !active) return;
+                event.preventDefault(); button.setPointerCapture(event.pointerId);
+                inputs.set(`pointer:${event.pointerId}`, button.dataset.direction); button.classList.add('pressed');
+            });
+            const release = event => {inputs.delete(`pointer:${event.pointerId}`); button.classList.remove('pressed');};
+            ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
+            button.addEventListener('contextmenu', event => event.preventDefault());
+        });
+        el('pw-inspect').onclick=inspection.nearby;
+        for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定（Esc）','pw-inspect':'查看附近人物、設施或入口資訊','pw-interact':'靠近人物或設施後互動（E）'}))if(el(id))el(id).title=text;
+        el('pw-menu').onclick = openMenu;
+        el('pw-bag').onclick=()=>root.PixelLife.open('bag');
+        el('pw-character').onclick=()=>root.PixelLife.open('character');
+        el('pw-settings').onclick=()=>root.PixelSettings.open();
+        el('pw-interact').onclick = interact; el('pw-close-dialog').onclick = closeDialog;
+        dialog.addEventListener('cancel', event => {event.preventDefault(); closeDialog();});
+        dialog.addEventListener('close', clearInput);
+        el('pw-mount').addEventListener('click', () => {
+            if (map?.entry.kind === 'interior' || modalOpen() || root.PixelTreasure?.pending) return;
+            clearInput();
+            if (!mountSnapshot().selectedId) {root.PixelLife.open('mounts'); return;}
+            message(root.PixelMounts.perform('toggle').message);
+        });
+        function updateMountButton() {
+            const snapshot = mountSnapshot(), button = el('pw-mount');
+            button.hidden = map?.entry.kind === 'interior';
+            const text = snapshot.riding ? (snapshot.activeId ? '下坐騎' : '取消騎乘') : '上坐騎';
+            if (button.textContent !== text) button.textContent = text;
+            button.disabled = modalOpen() || !!root.PixelTreasure?.pending;
+            button.title = snapshot.riding && !snapshot.activeId ? '此處暫時步行，返回村鎮或野外後恢復騎乘' : '選擇坐騎後，上下坐騎';
+        }
+        function returnToVillage(){
+            const entry=catalog.get('village');returnAnchor=null;
+            if(active){setMap(entry);capturePosition();}
+            else{const village=D.makeMap(entry,catalog);bridge.state().pixelWorld={version:1,mapId:'village',position:{x:(village.spawn.x+.5)*D.TILE,y:(village.spawn.y+.5)*D.TILE},facing:'down',spawnId:'village',returnAnchor:null};}
+        }
+        return {visitLongform:(questId,room)=>changeMap(`longform/${questId}/${room}`),visitTower:floor=>changeMap(`endless/${floor}`),visitElement:(id,floor)=>changeMap(`element/${id}/${floor}`),visitTimeDungeon:id=>changeMap(`time/${id}`),visitDungeon:(id,difficulty)=>changeMap(`dungeon/${id}/${difficulty}`),enter, requestEntry, leave, openAtlas,returnToVillage,resetEncounters, getSnapshot: stateSnapshot, capturePosition,clearInput,closeDialog,message,applyDisplaySettings,saveProgress,returnToMainMenu,
+            get active() {return active;}};
+    }
+    root.PixelWorldView = {create};
+    document.addEventListener('DOMContentLoaded', () => {
+        root.PixelWorld = create(root.PixelWorldBridge);
+        document.getElementById('pixel-world-entry')?.addEventListener('click', () => root.PixelWorld.enter());
+    });
+})(window);
