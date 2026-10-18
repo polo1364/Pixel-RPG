@@ -46,6 +46,9 @@
         document.body.append(panel);
         const el = id => panel.querySelector(`#${id}`);
         el('pw-task-tracker').addEventListener('toggle',()=>{markerHUD=null;measureInset();});
+        // The tracker drops down under the HUD; picking an entry or tapping elsewhere folds it again.
+        el('pw-task-tracker').querySelector('.pw-location-body').addEventListener('click',event=>{if(event.target.closest('button'))el('pw-task-tracker').open=false;});
+        document.addEventListener('pointerdown',event=>{const tracker=el('pw-task-tracker');if(tracker.open&&!tracker.contains(event.target))tracker.open=false;},true);
         if(root.ResizeObserver){const overlays=new ResizeObserver(()=>{if(active)measureInset();});panel.querySelectorAll('.pw-header,'+FADE_CONTROLS).forEach(n=>overlays.observe(n));}
         root.PixelReadability.observe(el('pw-dialog-body'));
         const canvas = el('pw-canvas'), ctx = canvas.getContext('2d'), miniCtx = el('pw-mini').getContext('2d');
@@ -745,6 +748,7 @@
                 return;
             }
             if(key==='escape'&&inspection.active){event.preventDefault();inspection.clear();return;}
+            if(key==='escape'&&el('pw-task-tracker').open){event.preventDefault();el('pw-task-tracker').open=false;return;}
             if (KEY_DIRECTIONS[key]) {
                 event.preventDefault();
                 if (!event.repeat) { inputs.delete(`key:${key}`); inputs.set(`key:${key}`, KEY_DIRECTIONS[key]); }
