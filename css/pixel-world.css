@@ -44,6 +44,29 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 /* Controls the player walks under turn see-through; they stay clickable. */
 #pixel-world :is(.pw-minimap,.pw-dpad,.pw-action,#pw-message) { transition:opacity .15s; }
 #pixel-world .pw-faded { opacity:.35; }
+/* Action column, xianxia style: an octagonal jade seal for the main action, bronze coins arcing around it,
+   and a scroll nameplate above. Fixed slots keep every button in place as prompts change. */
+#pixel-world .pw-controls .pw-action { --coin:clamp(48px,13vw,58px); --seal:clamp(76px,21vw,92px); display:grid; grid-template-columns:var(--coin) var(--seal); grid-template-rows:auto var(--coin) var(--coin); grid-template-areas:"near near" "mount act" "inspect act"; column-gap:10px; row-gap:8px; width:auto; max-width:none; align-items:end; pointer-events:none; }
+#pixel-world .pw-controls .pw-action > * { pointer-events:auto; }
+#pixel-world .pw-controls :is(#pw-inspect,#pw-mount) { width:var(--coin); height:var(--coin); min-width:0; min-height:0; margin:0; padding:0 2px; border-radius:50%!important; border:3px double #6b4a2a; background:#d9c58e; color:#3a2a18; box-shadow:0 3px #2a1e14; font-size:11px; line-height:1.15; letter-spacing:0; font-weight:bold; }
+#pixel-world .pw-controls #pw-mount { grid-area:mount; }
+#pixel-world .pw-controls #pw-inspect { grid-area:inspect; }
+#pixel-world .pw-controls #pw-interact { grid-area:act; align-self:center; position:relative; isolation:isolate; width:var(--seal); height:var(--seal); min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:#c9a35c; color:#f4ecd6; font-size:clamp(14px,3.9vw,17px); line-height:1.2; letter-spacing:1px; clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#pixel-world .pw-controls #pw-interact::before { content:""; position:absolute; inset:4px; z-index:-1; background:#2f6b57; clip-path:inherit; }
+#pixel-world .pw-controls #pw-interact:is(:hover,:focus-visible):not(:disabled)::before { background:#3c8169; }
+#pixel-world .pw-controls #pw-interact:active:not(:disabled) { transform:scale(.96); }
+#pixel-world .pw-controls #pw-interact:disabled { opacity:1; background:#8a7a5c; color:#d8cfbd; }
+#pixel-world .pw-controls #pw-interact:disabled::before { background:#4b5a52; }
+#pixel-world .pw-controls :is(#pw-inspect,#pw-mount):active { transform:translateY(2px); box-shadow:0 1px #2a1e14; }
+#pixel-world .pw-controls #pw-interact kbd { margin-top:2px; font-size:10px; letter-spacing:0; opacity:.8; }
+#pixel-world .pw-controls #pw-near { grid-area:near; margin:0 0 6px; padding:5px 8px; background:#e8dcc0; color:#3a2a18; border:0; border-top:3px solid #6b4a2a; border-bottom:3px solid #6b4a2a; border-radius:0; font-size:clamp(11px,3.2vw,13px); line-height:1.35; text-align:center; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+#pixel-world .pw-controls #pw-near:empty { display:none; }
+/* Short portrait phones cannot fit the map card beside the action column; keep only its coordinates, left under the HUD. */
+@media(max-width:760px) and (max-height:620px) and (orientation:portrait) {
+    #pixel-world .pw-stage .pw-minimap { top:286px; left:12px; right:auto; padding:2px 8px; }
+    #pixel-world .pw-stage .pw-minimap::before, #pixel-world .pw-stage .pw-minimap canvas { display:none; }
+    #pixel-world .pw-stage .pw-minimap span { padding:0; font-size:11px; }
+}
 #pixel-world .pw-action button { min-width:106px; min-height:52px; background:var(--px-line); color:var(--px-night); font-weight:bold; }
 #pw-dialog { position:fixed; inset:0; width:min(680px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px); margin:auto; padding:0; color:var(--px-inset); background:color-mix(in srgb,var(--px-night) 96.08%,transparent); border:1px solid var(--px-line-strong); border-radius:9px; box-shadow:0 25px 100px #0008; }
 #pw-dialog::backdrop { background:color-mix(in srgb,var(--px-shadow) 81.96%,transparent); backdrop-filter:blur(3px); }
