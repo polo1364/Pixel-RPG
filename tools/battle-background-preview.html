@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/">
+<title>各區戰鬥背景</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee9d9;color:#263f37;font-family:system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:26px;margin:0 0 8px}p{line-height:1.7;margin:0 0 16px}a{color:#345d52}nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #8f9e86;background:#f9f5e9;color:inherit;border-radius:5px;cursor:pointer}button[aria-pressed=true]{background:#365f52;color:#fff}.hero{margin:0;background:#163a35;border:2px solid #748b72;border-radius:6px;overflow:hidden}.hero img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}.hero figcaption{padding:12px;color:#f1eedc;font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{text-align:left;padding:0;overflow:hidden;background:#faf7ed}.card img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}.card span{display:block;padding:10px 12px}.card small{float:right;color:#617466}#status{margin-top:14px}button:focus-visible,a:focus-visible{outline:3px solid #d18a3c;outline-offset:3px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){main{padding:12px}.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body><main>
+<h1>各區戰鬥背景</h1><p>26 張獨立場景。點選下方縮圖查看大圖；進入戰鬥時會依所在地或挑戰種類切換。<a href="/">返回遊戲</a></p>
+<figure class="hero"><img id="large" alt=""><figcaption id="selected">載入中…</figcaption></figure>
+<nav aria-label="場景分類" id="filters"></nav><div class="grid" id="grid"></div><p id="status" role="status"></p>
+</main><script>
+'use strict';
+const grid=document.querySelector('#grid'),filters=document.querySelector('#filters'),large=document.querySelector('#large'),selected=document.querySelector('#selected'),status=document.querySelector('#status');
+fetch('assets/battles/backgrounds/catalog.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).then(items=>{
+ function select(item){large.src=item.asset;large.alt=item.name+'戰鬥背景';selected.textContent=item.group+' · '+item.name;}
+ function render(group){grid.replaceChildren();items.filter(i=>group==='全部'||i.group===group).forEach(item=>{const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span'),small=document.createElement('small');button.className='card';image.src=item.thumbnail;image.alt=item.name+'背景';image.loading='lazy';label.textContent=item.name;small.textContent=item.group;label.append(small);button.append(image,label);button.addEventListener('click',()=>{select(item);large.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});});grid.append(button);});filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===group)));status.textContent='顯示 '+grid.children.length+' 個場景';}
+ ['全部',...new Set(items.map(i=>i.group))].forEach(group=>{const b=document.createElement('button');b.textContent=group;b.addEventListener('click',()=>render(group));filters.append(b);});select(items[0]);render('全部');
+}).catch(()=>{selected.textContent='背景尚未載入';status.textContent='請確認本專案服務已啟動，再重新整理。';});
+</script></body></html>

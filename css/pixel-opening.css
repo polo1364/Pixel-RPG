@@ -1,0 +1,33 @@
+body.pixel-opening-active { overflow:hidden; }
+#pixel-opening { position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#080e16; color:#f4f0e8; font-family:"Microsoft JhengHei",sans-serif; overflow:hidden; }
+#pixel-opening[open] { display:grid; grid-template-rows:minmax(0,1fr) auto auto; }
+#pixel-opening::backdrop { background:#080e16; }
+#po-film-stage { position:relative; min-height:0; overflow:hidden; }
+#po-film-video { display:block; width:100%; height:100%; object-fit:contain; }
+#po-film-copy { position:absolute; bottom:4%; left:5%; right:5%; padding:16px 24px; text-align:center; background:linear-gradient(transparent,rgba(5,10,17,.8)); pointer-events:none; }
+#po-film-caption { margin:0; font-size:clamp(20px,2.7vw,38px); line-height:1.55; text-shadow:0 2px 4px #000; white-space:normal; }
+#po-film-speaker { margin:0 0 8px; color:#dfc28c; font-size:clamp(15px,1.4vw,22px); letter-spacing:.1em; }
+#po-film-title { position:absolute; inset:38% 0 auto; margin:0; text-align:center; font-size:clamp(32px,6vw,82px); letter-spacing:.2em; font-weight:500; color:#dfc28c; text-shadow:0 3px 8px #000; pointer-events:none; }
+#po-film-controls { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)); border-top:1px solid #354350; background:#0e1824; }
+#po-film-controls button { min-height:44px; border:1px solid #726343; border-radius:6px; padding:8px 16px; background:#18283a; color:#f4f0e8; font:inherit; cursor:pointer; }
+#po-film-controls button:hover { background:#263d52; }
+#po-film-controls button:focus-visible { outline:3px solid #ead09b; outline-offset:2px; }
+#po-film-clock { margin-right:auto; font-size:14px; color:#b4c4d4; font-variant-numeric:tabular-nums; }
+#po-film-status { margin:0; padding:0 16px; text-align:center; color:#dfc28c; background:#0e1824; font-size:15px; }
+#po-film-status:not(:empty) { padding-block:8px; }
+@media (max-width:600px) and (orientation:portrait) {
+    #po-film-stage { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+    #po-film-copy { position:static; padding:20px; min-height:145px; background:#080e16; }
+    #po-film-caption { font-size:21px; }
+    #po-film-title { top:30%; }
+    #po-film-controls { flex-wrap:wrap; gap:8px; padding:12px; }
+    #po-film-clock { flex-basis:100%; text-align:center; margin:0; }
+    #po-film-controls button { flex:1; padding:8px 5px; font-size:15px; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+    #po-film-controls { padding:6px 12px; gap:8px; }
+    #po-film-controls button { min-height:40px; padding:4px 12px; font-size:14px; }
+    #po-film-copy { bottom:2%; padding:8px 12px; }
+    #po-film-caption { font-size:20px; line-height:1.35; }
+    #po-film-speaker { font-size:14px; margin-bottom:2px; }
+}

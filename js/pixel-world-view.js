@@ -56,10 +56,12 @@
         let labelPixelRatio = 0;
         let viewWidth = 1, viewHeight = 1, viewInsetTop = 0, viewAvoid = [], fadeTargets = [];
         const dialog = el('pw-dialog');
-        [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) ground = R.createGround(map);}));
+        // Ground canvases are 13-66 MB each; free the old backing store at once instead of waiting for GC (long sessions crashed after ~30 map changes).
+        function replaceGround(next){if(ground&&ground!==next&&'width' in ground){ground.width=0;ground.height=0;}ground=next;}
+        [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) replaceGround(R.createGround(map));}));
         const access = entry => D.checkAccess(entry, bridge.state(), bridge.context());
         const mountSnapshot = () => root.PixelMounts.getSnapshot(bridge.state(), map?.entry.kind, !!root.PixelBattle?.active);
-        const stateSnapshot = () => ({active, mapId: map?.id || null, mapKind: map?.entry.kind || null, position: position && {...position}, facing, moving,
+        const stateSnapshot = () => ({active, view: {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid}, mapId: map?.id || null, mapKind: map?.entry.kind || null, position: position && {...position}, facing, moving,
             mountId: mountSnapshot().activeId, moveSpeed: mountSnapshot().speed, encounterRemaining,
             animationFrame: root.PixelCharacterArt?.frame(facing, walkTime, moving, bridge.state().player.class), className: bridge.state().player.class,
             nearPortal: near?.id || null, nearNpc: nearNpc?.id || null, nearStation: nearStation?.id || null, nearTreasure:nearTreasure?.id || null, menuOpen: modalOpen(), inputCount: inputs.size,showLandmarks});
@@ -180,7 +182,7 @@
         function openDialog(title, className = '') {
             clearInput(); modalFocus = document.activeElement;
             el('pw-dialog-title').textContent = title;
-            el('pw-dialog-body').replaceChildren();
+            el('pw-dialog-body').replaceChildren();dialog.querySelector(':scope>.pw-menu-footer')?.remove();
             dialog.className = className;
             if (!dialog.open) dialog.showModal();
             el('pw-close-dialog').focus();
@@ -203,7 +205,7 @@
             root.PixelMounts.enterScene(bridge.state(), entry.kind);
             updateMountButton();
             position = D.safeLanding(map,landing,root.PixelLife?.npcs(map.id)||[]);
-            ground = R.createGround(map); near = null; nearStation = null; portalLatch = D.portalAt(map,position,28)?.id || null; clearInput();
+            replaceGround(R.createGround(map)); near = null; nearStation = null; portalLatch = D.portalAt(map,position,28)?.id || null; clearInput();
             el('pw-title').textContent = entry.name;
             el('pw-task-tracker').open = false;
             el('pw-kind').textContent = entry.group;
@@ -216,6 +218,7 @@
             if (dialog.open) closeDialog();
             root.PixelTreasure?.sync(map);
             updateNearby();
+            root.PixelMusic?.refresh();
         }
         // Finish startup settlements or resumed battles before opening the map.
         function restoreSettlementViewport() {
@@ -279,7 +282,8 @@
             const viewport = document.querySelector('meta[name="viewport"]');
             if (previousViewport !== null) viewport?.setAttribute('content', previousViewport);
             previousFocus?.focus({preventScroll: true});
-            map = null; ground = null; position = null; returnAnchor = null;
+            map = null; replaceGround(null); position = null; returnAnchor = null;
+            root.PixelMusic?.refresh();
         }
         function changeMap(id, portal) {
             if(root.PixelBattle?.active)return false;
@@ -304,7 +308,7 @@
         }
         function updateNearby() {
             near = map.portals.find(p => Math.hypot(position.x - (p.x + 0.5) * D.TILE, position.y - (p.y + 0.5) * D.TILE) < 58) || null;
-            nearNpc = root.PixelLife?.nearby(map.id,position) || null;
+            nearNpc = root.PixelLife?.nearby(map.id,position,facing) || null;
             const currentNode = map.entry.questId && root.PixelLongformSystem?.view(bridge.state(),map.entry.questId)?.node?.id;
             const stationNearby = s=>Math.hypot(position.x-(s.x+.5)*D.TILE,position.y-(s.y+.5)*D.TILE)<54;
             nearStation = (currentNode && map.stations?.find(s=>s.nodeId===currentNode&&stationNearby(s))) || map.stations?.find(stationNearby) || null;
@@ -394,7 +398,7 @@
             }
             const localEntries=id=>[catalog.get(id),...available.filter(e=>e.parentId===id)];
             pin('青禾村',28,82,localEntries('village'));pin('青雲城',50,76,localEntries('town'));
-            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23]};
+            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23],lantern_ferry:[19,37]};
             for(const v of root.PixelSettlements.villages)pin(v.name,...(villagePins[v.id]||v.pin),localEntries(`village/${v.id}`));
             catalog.sources.regions.forEach((region,i)=>pin(region.name,...REGION_PINS[i],localEntries(region.id)));
             for(const[id,x,y]of [['exp',30,71],['gold',10,56],['equipment',54,49],['material',63,87],['boss',7,43]]){const entries=groupEntries(`dungeon:${id}`);pin(entries[0].shortName,x,y,entries,true);}
@@ -586,7 +590,7 @@
             layout.append(nav,list);
             const footer=document.createElement('div');footer.className='pw-menu-footer';
             const resume=document.createElement('button');resume.textContent='繼續行旅';resume.onclick=closeDialog;
-            footer.append(status,resume);browser.append(toolbar,layout,footer);body.append(browser);render();
+            footer.append(status,resume);browser.append(toolbar,layout);body.append(browser);body.after(footer);render();
         }
         function openAtlas() {
             if(!root.PixelServiceAccess?.require('atlas'))return false;
@@ -647,7 +651,7 @@
             }
             pin('青禾村', 28, 80, [catalog.get('village')], '行旅起點：青禾村口 ⇄ 青雲山麓 ⇄ 青雲城。可與村民交談、購買補給、整理裝備及保存行旅進度。');
             pin('青雲城', 50, 76, [catalog.get('town')], '城北道路通往青雲山麓；城內特殊入口通往副本與秘境。');
-            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23]};
+            const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23],lantern_ferry:[19,37]};
             for(const v of root.PixelSettlements.villages)pin(v.name,...(villagePins[v.id]||v.pin),[catalog.get(`village/${v.id}`)],
                 `${catalog.get(v.region).name}西側支路 ↔ ${v.name}東側村口。村內有客舍、專職商鋪與居民房屋。`);
             catalog.sources.regions.forEach((region, i) => pin(region.name, ...REGION_PINS[i], [catalog.get(region.id)],
@@ -715,6 +719,11 @@
                     resetEncounters();
                     root.PixelBattle?.encounter();
                 }
+            } else if (!entered && travelled > 0 && map.entry.kind === 'region' && !near && !nearNpc && el('pw-message').textContent === '') {
+                // Encounters pause silently without stamina or HP; tell the walking player why.
+                const p = bridge.state().player;
+                if (p.hp <= 0) message('氣血已盡，野外不會遇敵；請先休息或服藥恢復。');
+                else if (p.ap < 1) message('體力不足，野外暫時不會遇敵；體力會隨時間恢復。');
             }
             if (labelPixelRatio !== (window.devicePixelRatio || 1)) resize();
             labelCtx.setTransform(1, 0, 0, 1, 0, 0);

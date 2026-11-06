@@ -1,0 +1,175 @@
+/* Start menu only: leave character creation and the playable world untouched. */
+.pixel-onboarding #start-screen[style*="display: block"] { display:flex!important; }
+.pixel-onboarding #start-screen {
+    padding:64px 8vw;
+    align-items:center;
+    justify-content:flex-start;
+    isolation:isolate;
+    background:
+        linear-gradient(90deg,#101e25f5 0%,#101e25e8 24%,#101e2599 48%,#101e2520 78%),
+        linear-gradient(0deg,#101e25b3,transparent 40%,#101e2533),
+        url('../assets/pixel-world/world-overview.png') 65% center / cover no-repeat;
+}
+.pixel-onboarding #start-screen .menu-panel {
+    width:min(480px,100%);
+    max-width:480px;
+    margin:0;
+    padding:0!important;
+    gap:0;
+    background:none!important;
+    border:0!important;
+    box-shadow:none!important;
+}
+.pixel-onboarding #start-screen .menu-title {
+    border:0;
+    padding:0;
+}
+.pixel-onboarding #start-screen .po-eyebrow {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-size:11px;
+    letter-spacing:3px;
+    color:#d1bea0;
+}
+.pixel-onboarding #start-screen .po-eyebrow::before {
+    content:"";
+    width:32px;
+    height:1px;
+    background:#b9a47d;
+}
+.pixel-onboarding #start-screen h1 {
+    margin:28px 0 22px;
+    font:600 clamp(64px,6.3vw,96px)/1.2 "Noto Serif TC","Source Han Serif TC","PMingLiU",serif;
+    letter-spacing:.12em;
+    color:#f8f0df;
+    text-shadow:0 3px 24px #07141c66;
+}
+.pixel-onboarding #start-screen h1 span { display:block; padding-left:.55em; }
+.pixel-onboarding #start-screen .subtitle {
+    margin:0;
+    color:#d4dcd8;
+    font-size:14px;
+    line-height:2;
+    letter-spacing:2px;
+    text-align:left;
+}
+.pixel-onboarding #start-screen .menu-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    width:min(380px,100%);
+    margin:32px 0 0;
+}
+.pixel-onboarding #start-screen .menu-actions>button {
+    width:100%;
+    min-height:48px;
+    margin:0;
+    padding:12px 18px;
+    border:1px solid #44555352!important;
+    border-radius:3px!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    color:#e6eae5!important;
+    font:500 14px/1.5 "Microsoft JhengHei",sans-serif;
+    letter-spacing:1px;
+    text-shadow:none;
+    transform:none;
+    transition:background .18s,border-color .18s;
+}
+.pixel-onboarding #start-screen :is(#new-game-btn,#load-game-btn) {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    grid-column:1/-1;
+    min-height:58px;
+    padding:16px 22px;
+    text-align:left;
+}
+.pixel-onboarding #start-screen #new-game-btn {
+    order:0;
+    background:#2e2718!important;
+    border-color:#605339!important;
+    color:#bbd2db!important;
+    font-weight:700;
+}
+.pixel-onboarding #start-screen #load-game-btn { order:1; background:#14293280!important; }
+.pixel-onboarding #start-screen :is(#new-game-btn,#load-game-btn)>span[aria-hidden] {
+    font:24px/1 sans-serif;
+    opacity:.8;
+}
+.pixel-onboarding #start-screen #ps-roster-entry {
+    order:2;
+    grid-column:1/-1;
+    border-width:0 0 1px!important;
+    border-color:#4455532e!important;
+    border-radius:0!important;
+    color:#c6d2d0!important;
+}
+.pixel-onboarding #start-screen :is(#how-to-play-btn,#replay-opening-btn) {
+    order:3;
+    border-color:transparent!important;
+    padding:12px 4px;
+    color:#c6d2d0!important;
+    font-size:13px;
+}
+.pixel-onboarding #start-screen .menu-actions>button:hover:not(:disabled) {
+    background:#47616b66!important;
+    border-color:#445553!important;
+    filter:none;
+}
+.pixel-onboarding #start-screen #new-game-btn:hover:not(:disabled) { background:#322a1a!important; }
+.pixel-onboarding #start-screen .menu-actions>button:focus-visible {
+    outline:2px solid #e6d3ac;
+    outline-offset:4px;
+}
+.pixel-onboarding #start-screen .menu-actions>button:disabled { opacity:.45; }
+.pixel-onboarding #start-screen .po-home-note {
+    margin:30px 0 0;
+    color:#aabbb9;
+    font:12px/1.8 "Microsoft JhengHei",sans-serif;
+    letter-spacing:3px;
+}
+@media(max-width:700px) {
+    .pixel-onboarding #start-screen {
+        padding:max(36px,env(safe-area-inset-top)) 28px max(28px,env(safe-area-inset-bottom));
+        align-items:center;
+        background:
+            linear-gradient(90deg,#101e25eb,#101e2599),
+            linear-gradient(0deg,#101e25b3,transparent),
+            url('../assets/pixel-world/world-overview.png') 62% center / cover no-repeat;
+    }
+    .pixel-onboarding #start-screen .menu-panel { padding:0!important; }
+    .pixel-onboarding #start-screen h1 { font-size:64px; margin:24px 0 20px; }
+    .pixel-onboarding #start-screen .po-eyebrow { font-size:10px; letter-spacing:2px; }
+    .pixel-onboarding #start-screen .subtitle { font-size:13px; letter-spacing:1px; }
+    .pixel-onboarding #start-screen .menu-actions { margin-top:28px; }
+    .pixel-onboarding #start-screen .po-home-note { margin-top:20px; font-size:11px; }
+}
+@media(max-height:700px) and (min-width:701px) {
+    .pixel-onboarding #start-screen {
+        padding:28px 7vw;
+        background:
+            linear-gradient(90deg,#101e25f0,#101e25ad),
+            url('../assets/pixel-world/world-overview.png') 65% center / cover no-repeat;
+    }
+    .pixel-onboarding #start-screen .menu-panel {
+        width:min(900px,100%);
+        max-width:900px;
+        display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(0,380px);
+        align-items:center;
+        column-gap:48px;
+    }
+    .pixel-onboarding #start-screen h1 { font-size:64px; margin-top:20px; }
+    .pixel-onboarding #start-screen .menu-actions { margin:0; }
+    .pixel-onboarding #start-screen .po-home-note { grid-column:1/-1; margin-top:16px; }
+}
+@media(max-width:700px) and (max-height:700px) {
+    .pixel-onboarding #start-screen { align-items:flex-start; padding-top:28px; }
+    .pixel-onboarding #start-screen h1 { font-size:52px; margin:18px 0; }
+    .pixel-onboarding #start-screen .menu-actions { margin-top:20px; gap:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    html:not([data-px-motion=full]) .pixel-onboarding #start-screen .menu-actions>button { transition:none; }
+}

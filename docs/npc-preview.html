@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>山海行記 · NPC 正面外觀</title>
+<style>body{margin:0;padding:28px;background:#14261f;color:#eee4cd;font:15px 'Microsoft JhengHei',sans-serif}h1{font-size:26px;color:#ead5a3;margin:0 0 8px}p{color:#b9c5a6;margin:0 0 22px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}article{padding:10px;text-align:center;background:#20392b;border:1px solid #a9936655;border-radius:6px}canvas{display:block;width:128px;height:128px;margin:auto;image-rendering:pixelated}strong,small{display:block;margin:5px 0}small{color:#b9c5a6;font-size:12px}</style>
+<h1>山海行記 · NPC 正面外觀</h1><p>27 種造型 · 具名人物獨立外觀 · 同類型商人／引路人共用 · 以下以遊戲 48px 高度放大 2 倍展示</p><main></main>
+<script src="../js/pixel-npc-data.js"></script><script>
+(async()=>{
+const villagers={innkeeper:['禾嫂','客舍主人'],elder:['沈長青','青禾村長'],herbalist:['蘇青蘅','百草藥師'],smith:['陸鍛','爐火鐵匠'],trainer:['秦朔','演武場教頭'],treekeeper:['阿榆','守樹人']};
+const labels={...villagers,...Object.fromEntries([...PixelNPCData.townStory,...PixelNPCData.regions].map(n=>[n.id,[n.name,n.role]])),merchant:['行腳商人','同類型商人共用'],guide:['引路修士','同類型引路人共用']};
+const data=await fetch('../art-source/npcs/assets.json').then(r=>r.json());
+for(const id of Object.keys(labels)){
+ const a=data.records.find(a=>a.id===id),[name,role]=labels[id],card=document.createElement('article'),canvas=document.createElement('canvas'),title=document.createElement('strong'),caption=document.createElement('small');
+ canvas.width=64;canvas.height=64;canvas.setAttribute('aria-label',name+'正面像');title.textContent=name;caption.textContent=role;card.append(canvas,title,caption);document.querySelector('main').append(card);
+ const img=new Image();img.src='../'+a.path;await img.decode();const [x,y,right,bottom]=a.bounds,h=bottom-y,w=Math.round((right-x)/h*48),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(img,x,y,right-x,h,32-Math.round(w/2),8,w,48);
+}
+document.body.dataset.ready='true';
+})().catch(e=>{document.body.dataset.error=e.message;});
+</script></html>

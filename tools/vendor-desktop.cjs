@@ -1,0 +1,36 @@
+'use strict';
+// Explicit refresh tool. Normal builds use checked-in vendor bytes, never the network.
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const out = path.resolve(__dirname, '../desktop/vendor');
+async function main() {
+  await fs.mkdir(out, { recursive: true });
+  const sources = [];
+  async function download(url, filename) {
+    const response = await fetch(url);
+    if (!response.ok) throw Error(`${response.status}: ${url}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    await fs.writeFile(path.join(out, filename), bytes);
+    sources.push({ filename, url, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+    return bytes;
+  }
+  await download('https://cdn.tailwindcss.com/3.4.17', 'tailwind.js');
+  await download('https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js', 'gsap.min.js');
+  let css = (await download('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap', 'fonts.css')).toString();
+  let n = 0;
+  for (const url of new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)\s]+/g))) {
+    const name = `font-${++n}${path.extname(new URL(url).pathname)}`;
+    await download(url, name);
+    css = css.replaceAll(url, name);
+  }
+  await fs.writeFile(path.join(out, 'fonts.css'), css);
+  sources.find(x => x.filename === 'fonts.css').sha256 = crypto.createHash('sha256').update(css).digest('hex');
+  await download('https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE', 'TAILWIND-LICENSE.txt');
+  await download('https://cdn.jsdelivr.net/npm/gsap@3.13.0/README.md', 'GSAP-README.txt');
+  await download('https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/OFL.txt', 'MA-SHAN-ZHENG-LICENSE.txt');
+  await download('https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/OFL.txt', 'ZCOOL-LICENSE.txt');
+  await fs.writeFile(path.join(out, 'sources.json'), JSON.stringify(sources, null, 2));
+  console.log(`Vendored ${sources.length} resources including ${n} font files.`);
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,41 @@
+/* High-resolution pixel artwork needs filtered reduction in small UI slots. */
+html body img:is(
+    [src^="assets/items/"],
+    [src^="assets/equipment/"],
+    [src^="assets/companion-equipment/"],
+    [src^="assets/companions/"],
+    [src^="assets/pets/"],
+    [src^="assets/shops/items/"],
+    [src^="assets/cultivation/techniques/"],
+    [src^="assets/cultivation/alchemy/"],
+    [src^="assets/cultivation/forging/"],
+    [src^="assets/cultivation/legacy-forging/"],
+    [src^="assets/cards/"]
+) {
+    image-rendering: auto !important;
+    object-fit: contain !important;
+}
+
+/* Legacy treasure frames keep their existing responsive dimensions. */
+.pv-art.pj-art { background-image: none; }
+
+/* High-resolution inventory art is reduced to small UI slots, not enlarged pixel tiles. */
+html body img:is(
+    [src^="assets/items/"], [src^="assets/shops/items/"], [src^="assets/equipment/"],
+    [src^="assets/cultivation/alchemy/"], [src^="assets/cultivation/forging/"],
+    [src^="assets/cultivation/legacy-forging/"], [src^="assets/cultivation/techniques/"]
+) {
+    image-rendering: auto !important;
+}
+html body #pj-panel[data-screen=shards] img[src^="assets/cards/"] { image-rendering:auto !important; }
+
+/* Give small held-item silhouettes real screen space; retain the complete source image. */
+#pj-panel:is([data-screen=bag],[data-screen=character]) .pj-art img {
+    inset:1px;
+    width:calc(100% - 2px);
+    height:calc(100% - 2px);
+}
+#pj-panel[data-screen=character] .pj-detail-art { width:200px; height:200px; }
+@media(max-width:700px) {
+    #pj-panel[data-screen=character] .pj-detail-art { width:160px; height:160px; }
+}

@@ -1,0 +1,264 @@
+(function(root){
+    'use strict';
+    const captureSound=fn=>root.PixelAudio?root.PixelAudio.capture(fn):{value:fn(),sounds:[]};
+    let settlementSound=null;
+    let panel,ui={},phase='closed',regionId=null,enemy=null,lines=[],preparing=false,settling=false,saved=true,viewport=null;
+    const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+    const button=(text,fn,cls='')=>{const b=node('button',cls,text);b.type='button';b.onclick=e=>{if(e.detail<2)fn();};return b;};
+    const plain=value=>new DOMParser().parseFromString(String(value||''),'text/html').body.textContent;
+    const record=()=>gameState.pixelBattle;
+    function region(id){return RegionWorldSystem.regions.find(r=>r.id===id);}
+    const affixKinds={attack:'攻擊',defense:'防禦',recovery:'恢復',special:'特殊'};
+    function affixData(value){
+        const pool=[...(typeof PREFIX_AFFIXES==='undefined'?[]:PREFIX_AFFIXES),...(typeof INFIX_AFFIXES==='undefined'?[]:INFIX_AFFIXES),...(typeof SUFFIX_AFFIXES==='undefined'?[]:SUFFIX_AFFIXES),...(typeof REGIONAL_MONSTER_AFFIXES==='undefined'?[]:REGIONAL_MONSTER_AFFIXES)];
+        const source=typeof value==='string'?(typeof affixEffects==='undefined'?null:affixEffects[value])||pool.find(a=>a.id===value):value;
+        if(!source||typeof source!=='object')return {name:'未知詞綴',icon:'◇',kind:'special',description:'此詞綴尚無對應的效果說明。'};
+        const known=pool.find(a=>a.id===source.id&&a.name===source.name),e=source.effect||known?.effect||{};
+        const attack=['atkMultiplier','critRate','critDamage','armorPen','doubleAttackChance','damageVariance','stackingAtk','lowHpAtkBonus'].some(key=>Number(e[key])>0),defense=['defMultiplier','hpMultiplier','damageReduction','reflect','dodgeChance','lowHpDefMultiplier'].some(key=>Number(e[key])>0),recovery=Number(e.regen)>0||Number(e.lifeSteal)>0;
+        const special=e.elementalAttack||e.allStatsMultiplier||e.revive||e.resetChance||Number(attack)+Number(defense)+Number(recovery)>1;
+        const kind=special?'special':recovery?'recovery':attack?'attack':defense?'defense':source.type==='offensive'?'attack':source.type==='defensive'?'defense':'special';
+        return {name:plain(source.name)||'未知詞綴',icon:plain(source.icon)||'◇',kind,description:plain(source.description||source.desc||known?.description)||'此詞綴尚無對應的效果說明。'};
+    }
+    function showAffixes(affixes,selected=0){
+        if(phase!=='combat')return;ui.affixTitle.textContent=affixes[selected].name+' · '+affixKinds[affixes[selected].kind];ui.affixList.replaceChildren();
+        for(const affix of [affixes[selected],...affixes.filter((_,index)=>index!==selected)]){const row=node('li');row.dataset.kind=affix.kind;row.append(node('strong','',`${affix.icon} ${affix.name}`),node('small','',affixKinds[affix.kind]),node('p','',affix.description));ui.affixList.append(row);}
+        if(!ui.affixInfo.open)ui.affixInfo.showModal();ui.affixTitle.focus();ui.affixInfo.scrollTop=0;
+    }
+    function affixTags(foe){
+        const affixes=(Array.isArray(foe.affixes)?foe.affixes:[]).filter(Boolean).map(affixData),tags=node('div','pb-affixes');tags.setAttribute('aria-label','怪物詞綴');if(!affixes.length)return tags;
+        affixes.forEach((affix,index)=>{const tag=button(`${affix.icon} ${affix.name}`,()=>showAffixes(affixes,index),'pb-affix-tag');tag.dataset.kind=affix.kind;tag.title=`${affixKinds[affix.kind]} · ${affix.name}：${affix.description}`;tag.setAttribute('aria-label',tag.title);tag.setAttribute('aria-haspopup','dialog');tags.append(tag);});
+        const first=affixes[0],more=button(`${first.icon} ${first.name}${affixes.length>1?' +'+(affixes.length-1):''}`,()=>showAffixes(affixes),'pb-affix-tag pb-affix-summary');more.dataset.kind=first.kind;more.title=affixes.map(a=>a.name).join('、');more.setAttribute('aria-label','查看全部詞綴：'+more.title);more.setAttribute('aria-haspopup','dialog');tags.append(more);return tags;
+    }
+    function ensure(){
+        if(panel)return;
+        panel=node('dialog','pb-screen');panel.id='pb-screen';panel.setAttribute('aria-labelledby','pb-title');
+        const head=node('header','pb-header'),titles=node('div');ui.location=node('small');ui.title=node('h1','','山野交鋒');ui.title.id='pb-title';titles.append(ui.location,ui.title);
+        ui.status=node('span','pb-status');head.append(titles,ui.status);
+        ui.arena=node('section','pb-arena');ui.enemyCard=node('div','pb-enemy-card');ui.rank=node('small');ui.enemyName=node('h2');ui.enemyHP=node('progress','pb-enemy-hp');ui.enemyHP.max=100;ui.enemyText=node('span','pb-hp-text');ui.enemyGauge=node('progress','pb-atb');ui.enemyGauge.max=100;ui.enemyGauge.setAttribute('aria-label','敵方行動條');
+        const enemyIdentity=node('div','pb-identity');ui.enemyLevel=node('span','pb-level');enemyIdentity.append(ui.enemyName,ui.enemyLevel);ui.enemyCard.classList.add('pb-floating-card');ui.enemyCard.append(ui.rank,enemyIdentity,ui.enemyText,ui.enemyHP,ui.enemyGauge);
+        ui.figure=node('div','pb-figure');ui.enemyImage=node('img');ui.enemyImage.alt='';ui.enemyImage.onerror=()=>{ui.enemyImage.hidden=true;};ui.figure.append(ui.enemyImage);ui.damage=node('span','pb-damage');ui.figure.append(ui.damage);
+        ui.playerCard=node('section','pb-floating-card pb-player-card');ui.floatingName=node('h2');ui.playerLevel=node('span','pb-level');const playerIdentity=node('div','pb-identity');playerIdentity.append(ui.floatingName,ui.playerLevel);ui.floatingText=node('span','pb-hp-text');ui.floatingHP=node('progress','pb-player-hp');ui.floatingHP.max=100;ui.floatingHP.setAttribute('aria-label','角色氣血');ui.floatingGauge=node('progress','pb-atb');ui.floatingGauge.max=100;ui.floatingGauge.setAttribute('aria-label','角色行動條');ui.playerCard.append(node('small','pb-kind','行旅者'),playerIdentity,ui.floatingText,ui.floatingHP,ui.floatingGauge);
+        ui.arena.append(ui.enemyCard,ui.figure,ui.playerCard);ui.outcome=node('section','pb-outcome');ui.outcome.hidden=true;ui.arena.append(ui.outcome);
+        root.PixelReadability.observe(ui.outcome);
+        const bottom=node('div','pb-bottom');ui.player=node('section','pb-player');ui.portrait=node('img');ui.portrait.alt='';const info=node('div','pb-player-info');ui.playerName=node('h2');ui.playerHP=node('progress','pb-player-hp');ui.playerHP.max=100;ui.playerHP.setAttribute('aria-label','角色氣血');ui.playerText=node('span');ui.playerGauge=node('progress','pb-atb');ui.playerGauge.max=100;ui.playerGauge.setAttribute('aria-label','角色行動條');ui.charge=node('small','pb-charge');ui.skills=node('div','pb-skills');info.append(ui.playerName,ui.playerText,ui.playerHP,ui.playerGauge,ui.charge,ui.skills);ui.player.append(ui.portrait,info);
+        ui.playerClass=node('strong','pb-player-class');info.prepend(ui.playerClass);
+        const journal=node('section','pb-journal');ui.logToggle=button('交戰紀錄',()=>{const open=panel.dataset.journal!=='open';panel.dataset.journal=open?'open':'closed';ui.logToggle.setAttribute('aria-expanded',String(open));},'pb-log-toggle');ui.logToggle.setAttribute('aria-expanded','false');ui.logToggle.setAttribute('aria-controls','pb-combat-log');ui.enemyDetails=node('p','pb-enemy-details');journal.append(node('h3','','交戰紀錄'),ui.logToggle,ui.enemyDetails);ui.log=node('ol');ui.log.id='pb-combat-log';ui.log.setAttribute('aria-label','戰鬥紀錄');journal.append(ui.log);bottom.append(ui.player,journal);
+        const foot=node('footer','pb-footer');ui.note=node('p');ui.note.setAttribute('role','status');ui.actions=node('div');foot.append(ui.note,ui.actions);panel.append(head,ui.arena,bottom,foot);document.body.append(panel);
+        ui.affixInfo=node('dialog','pb-affix-info');ui.affixInfo.id='pb-affix-info';ui.affixInfo.setAttribute('aria-labelledby','pb-affix-title');ui.affixTitle=node('h2');ui.affixTitle.id='pb-affix-title';ui.affixTitle.tabIndex=-1;ui.affixTitle.setAttribute('autofocus','');ui.affixList=node('ul');ui.affixClose=button('返回戰鬥',()=>ui.affixInfo.close());ui.affixInfo.append(ui.affixTitle,node('p','pb-affix-legend','紅橘：攻擊　藍：防禦　綠：恢復　紫：特殊／混合'),ui.affixList,ui.affixClose);ui.affixInfo.addEventListener('keydown',e=>e.stopPropagation());panel.append(ui.affixInfo);
+        panel.addEventListener('cancel',e=>e.preventDefault());
+        panel.addEventListener('keydown',e=>{if(record()?.challenge?.kind==='tower')root.PixelTower.handleKey(e);});
+    }
+    function show(){
+        ensure();root.PixelWorld?.clearInput();root.PixelWorld?.closeDialog();
+        if(viewport===null){const meta=document.querySelector('meta[name="viewport"]');viewport=meta.content;meta.content='width=device-width, initial-scale=1.0';}
+        document.body.classList.add('pixel-battle-active');document.getElementById('app-root').inert=true;
+        if(!panel.open)panel.showModal();
+        ui.portrait.src=PixelCharacterArt.get(gameState.player.class).portrait;ui.playerName.textContent=`${gameState.player.name} · ${gameState.player.class}`;ui.playerClass.textContent=gameState.player.class;ui.floatingName.textContent=gameState.player.name;ui.floatingName.title=gameState.player.name;ui.playerLevel.textContent=`Lv.${gameState.player.level}`;
+        ui.skills.replaceChildren();for(const id of gameState.player.skills||[]){const skill=getManagedSkillSystem().getScaledSkill(id,getManagedSkillLevel());const pill=node('span','',skill.name);pill.title=skill.description||skill.desc||'';ui.skills.append(pill);}
+        updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.location.textContent=`仙途行旅 / ${region(regionId)?.name||'山野'} · 第 ${getBattleProgressValue(gameState.battleProgress)+1} 戰`;
+        ui.enemyGauge.value=0;ui.playerGauge.value=0;ui.floatingGauge.value=0;panel.dataset.journal='closed';ui.logToggle.setAttribute('aria-expanded','false');
+        root.PixelMusic?.refresh();
+    }
+    function hide(){
+        if(ui.affixInfo.open)ui.affixInfo.close();
+        root.PixelBattleVfx?.stop();
+        panel.close();phase='closed';document.body.classList.remove('pixel-battle-active');
+        if(viewport!==null){document.querySelector('meta[name="viewport"]').content=viewport;viewport=null;}
+        document.getElementById('app-root').inert=!!root.PixelWorld?.active;root.PixelWorld?.clearInput();root.PixelWorld?.resetEncounters();root.PixelWorld?.requestEntry();
+        document.getElementById('pw-canvas')?.focus({preventScroll:true});updateMapHUD();
+        root.PixelMusic?.refresh();
+    }
+    function encounter(){
+        if(phase!=='closed'||isBattleInProgress||isExploreEncounterPending||battleEndCallback||root.PixelLife?.active||root.PixelSlotsUI?.active||root.PixelJourney?.active)return false;
+        const world=root.PixelWorld?.getSnapshot(),r=world?.active&&region(world.mapId),index=RegionWorldSystem.regions.indexOf(r);
+        if(!r||world.menuOpen||!isRuntimeRegionUnlocked(index)||gameState.endlessMode?.active)return false;
+        if(gameState.player.ap<1||gameState.player.hp<=0)return false;
+        regionId=r.id;
+        root.PixelWorld.capturePosition();const rollback=JSON.stringify(gameState);root.PixelWorldBridge.stopIdle();preparing=true;
+        try{
+            if(gameState.region!==index)changeRegion(index);
+            gameState.currentZodiacFloor=null;normalizeBattleProgressState();
+            if(gameState.player.ap>=gameState.player.maxAp||!gameState.apRegenTime)gameState.apRegenTime=Date.now();
+            gameState.player.ap--;
+            enemy=generateEnemy(REGIONS[index],RegionExpeditionSystem.isFinalBattle(gameState.battleProgress,index));
+            root.PixelGameDifficulty.applyEnemy(enemy,gameState.gameDifficulty);
+            gameState.activeEncounter=createActiveEncounterSnapshot(enemy,{});
+            if(!gameState.activeEncounter)throw new Error('敵人戰鬥資料無法保存。');
+            gameState.pixelBattle={version:1,phase:'combat',gameDifficulty:enemy.gameDifficulty,regionId,enemyId:enemy.catalogId,enemyName:enemy.name,origin:cloneEncounterValue(gameState.pixelWorld),rewards:[],logs:[]};
+        }catch(e){gameState=JSON.parse(rollback);root.PixelWorld.clearInput();root.PixelWorld.message(e.message);return false;}
+        finally{preparing=false;}
+        if(!persistGameSnapshot({recordOfflineTime:true,silent:true})){gameState=JSON.parse(rollback);enemy=null;root.PixelWorld.clearInput();root.PixelWorld.message('存檔失敗，尚未開始戰鬥，也未扣除體力。請釋出儲存空間後重試。');return false;}
+        root.playSound?.(enemy.isBoss||enemy.isSpecialBoss?'boss':'encounter');battle(enemy);return true;
+    }
+    function challenge(value,context,before){
+        if(phase!=='closed'||isBattleInProgress)return false;
+        root.PixelWorldBridge.stopIdle();root.PixelWorld.capturePosition();
+        enemy=root.PixelGameDifficulty.applyEnemy(value,gameState.gameDifficulty);regionId=RegionWorldSystem.regions[gameState.region]?.id||RegionWorldSystem.regions[0].id;
+        gameState.pixelBattle={version:1,phase:'combat',gameDifficulty:enemy.gameDifficulty,regionId,enemyName:enemy.name,origin:cloneEncounterValue(gameState.pixelWorld),rewards:[],logs:[],challenge:cloneEncounterValue(context)};
+        gameState.activeEncounter=createActiveEncounterSnapshot(enemy,{});
+        if(!gameState.activeEncounter||!persistGameSnapshot({recordOfflineTime:true,silent:true})){
+            gameState=JSON.parse(before);enemy=null;return false;
+        }
+        root.PixelJourney.close();root.playSound?.(enemy.isBoss||enemy.isSpecialBoss?'boss':'encounter');battle(enemy);return true;
+    }
+    function begin(value){
+        if(record()?.phase!=='combat')return;
+        root.PixelAudio?.discard(settlementSound);settlementSound=null;
+        enemy=value;regionId=record().regionId;phase='combat';lines=[];show();ui.title.textContent='山野交鋒';ui.status.textContent='自動戰鬥中';panel.dataset.phase='combat';ui.enemyCard.hidden=false;ui.figure.hidden=false;ui.outcome.hidden=true;
+        if(ui.affixInfo.open)ui.affixInfo.close();
+        ui.log.replaceChildren();ui.enemyName.textContent=enemy.baseName||plain(enemy.cleanDisplayName||enemy.name).replace(/^\[[^\]]+\]\s*/,'');ui.enemyName.title=ui.enemyName.textContent;ui.enemyLevel.textContent=`Lv.${enemy.level}`;ui.rank.textContent=enemy.isSpecialBoss?'特殊魔尊':enemy.isBoss?'區域魔尊':enemy.isElite?'精英妖王':'山野妖獸';
+        root.PixelMonsterArt?.clear(ui);ui.arena.style.backgroundImage='';ui.figure.classList.remove('pb-dungeon-art','pb-time-art','pb-element-art');ui.enemyImage.style.left='';ui.enemyImage.style.top='';
+        const art=RegionMonsterCatalog.getById(enemy.catalogId);ui.enemyImage.hidden=!art?.image;if(art?.image)ui.enemyImage.src=art.image;
+        ui.enemyImage.alt=enemy.baseName||enemy.name;ui.figure.dataset.fallback=enemy.icon||'妖';
+        ui.enemyHP.setAttribute('aria-label',`${enemy.baseName||enemy.name} 氣血`);updateEnemy(enemy.hp,enemy.maxHp||enemy.hp,false);
+        ui.enemyDetails.textContent='';showChallenge();summarizeEnemyInfo();
+        root.PixelMonsterArt?.apply(ui,enemy,record().challenge);
+        root.PixelBattleBackgrounds?.apply(ui.arena,regionId,record().challenge);
+        root.PixelBattleVfx?.start(ui.arena,gameState.player,enemy,[]);
+        resumePremiumCombatClassMechanicVfx(gameState.player);
+        ui.actions.replaceChildren(button(['dungeon','timeDungeon','fiveElement','tower'].includes(record().challenge?.kind)?'退出挑戰':record().challenge?'放棄試煉':'認輸回村',askSurrender));ui.note.textContent='自動出招中 · 戰鬥期間不能移動、切圖或切換角色。';ui.actions.firstChild.focus({preventScroll:true});panel.scrollTop=0;
+    }
+    function challengeSystem(c){if(c.kind==='longform')return root.PixelLongform;return c.kind==='tower'?root.PixelTower:c.kind==='fiveElement'?root.PixelElements:c.kind==='timeDungeon'?root.PixelTimeDungeons:c.kind==='dungeon'?root.PixelDungeons:root.PixelCultivation;}
+    function renderElementResult(){
+        const r=record(),c=r.challenge,f=root.PixelElements.floors(c.realmId).find(f=>f.constellationId===c.constellationId&&f.floorIndex===c.floorIndex);phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'五行試煉告捷':'暫退秘境';ui.status.textContent='挑戰結束';ui.location.textContent=`仙途行旅 / ${f.floor.name}`;
+        ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',r.outcome==='victory'?'通關所得':'重整行裝'));
+        if(r.outcome==='victory')ui.outcome.append(root.PixelElements.rewardList(r.rewards),node('p','','已保存本層通關及妖獸收錄。連勝加賞、旅伴掉落與其他原效果詳見戰鬥紀錄；無首通加賞。'));
+        else ui.outcome.append(node('p','','依原五行戰敗規則恢復一成氣血，野外進度重置；入場體力不退還。'));
+        ui.note.textContent=saved?'結算已保存，返回不會再次發獎。':'結算尚未寫入存檔，請重試保存；成功前不可離開。';
+        ui.actions.replaceChildren(button(saved?'返回五行秘境':'重試保存',()=>{if(!saved){saveResult();renderElementResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function renderTimeResult(){
+        const r=record(),result=r.challengeResult;phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'秘境告捷':'暫別秘境';ui.status.textContent='秘境結束';ui.location.textContent=`仙途行旅 / ${r.challenge.dungeonId}時 · ${TIME_CYCLE_DUNGEONS[r.challenge.dungeonId].name}`;
+        ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',r.outcome==='victory'?'通關所得':'重整行裝'));
+        if(result.rewards){ui.outcome.append(root.PixelTimeDungeons.rewards(result.rewards),node('p','','今日通關次數 +1。裝備依自動整備設定處理；修為依原修行加成與境界容量計入。'));if(result.held)ui.outcome.append(node('p','',`${result.held} 件裝備已保留，整理行囊後回秘境頁收取。`));}
+        else ui.outcome.append(node('p','',`已退還 ${result.refunded} 體力，不增加每日次數、不重置野外進度。氣血歸零，請先休息或補給。`));
+        ui.note.textContent=saved?'結算已保存，返回不會再次發獎。':'結算尚未寫入存檔，請重試保存；成功前不可離開。';
+        ui.actions.replaceChildren(button(saved?'返回時辰秘境':'重試保存',()=>{if(!saved){saveResult();renderTimeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function summarizeEnemyInfo(){
+        const text=ui.rank.textContent;if(text.length>40||text.split(' · ').length>2){ui.enemyDetails.textContent=text;ui.rank.textContent=text.split(' · ')[0];}ui.rank.title=ui.enemyDetails.textContent||text;
+    }
+    function showChallenge(){
+        const c=record().challenge;if(!c)return;
+        if(c.kind==='tower'){root.PixelTower.decorateBattle(ui,c);root.PixelBattleBackgrounds?.apply(ui.arena,regionId,c);summarizeEnemyInfo();return;}
+        if(c.kind==='fiveElement'){root.PixelElements.decorateBattle(ui,c);return;}
+        if(c.kind==='dungeon'){root.PixelDungeons.decorateBattle(ui,c);return;}
+        if(c.kind==='timeDungeon'){root.PixelTimeDungeons.decorateBattle(ui,c);return;}
+        if(c.kind==='longform'){ui.title.textContent='續作劇情交鋒';ui.location.textContent='仙途行旅 / 續作調查現場';return;}
+        ui.title.textContent=c.kind==='heart'?'心魔試煉':'破境渡劫';ui.location.textContent='仙途行旅 / 修行試煉';ui.rank.textContent='修行試煉 · Lv.'+enemy.level;ui.enemyImage.src=root.PixelCultivation.challengeArt(c);ui.enemyImage.hidden=false;
+    }
+    function renderDungeonResult(){
+        const r=record(),result=r.challengeResult;phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;
+        ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'試煉告捷':'重整行裝';ui.status.textContent='副本結束';
+        ui.location.textContent='仙途行旅 / '+DUNGEONS_DATA[r.challenge.dungeonId].name+' · '+DUNGEONS_DATA[r.challenge.dungeonId].difficulties[r.challenge.difficulty].name;
+        ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',r.outcome==='victory'?(result.isFirstClear?'首次通關':'再次凱旋'):'此番暫退'));
+        if(result.rewards){ui.outcome.append(node('p','',`用時 ${result.battleTime} 秒 · 今日通關次數 +1`),root.PixelDungeons.rewardList(result.rewards));if(result.held)ui.outcome.append(node('p','',`${result.held} 件裝備已保留，整理行囊後可在副本頁收取。`));ui.outcome.append(node('p','','裝備依自動整備設定穿戴、入袋或分解；以上為本次獲得紀錄。'));}
+        else ui.outcome.append(node('p','',`已退還 ${result.refunded} 體力，不增加每日次數、不重置野外進度。氣血歸零，請回村休息或使用藥品。`));
+        ui.note.textContent=saved?'結算已保存；返回副本頁可再次準備，不會重發獎勵。':'結算尚未寫入存檔，請重試保存；保存前不可離開。';
+        ui.actions.replaceChildren(button(saved?'返回副本頁':'重試保存',()=>{if(!saved){saveResult();renderDungeonResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function askSurrender(){if(phase!=='combat')return;ui.note.textContent=record().challenge?.kind==='longform'?'退出保留已保存的調查與證物，恢復少量氣血，可稍後重試。':record().challenge?.kind==='tower'?'退出按登塔戰敗結算：結束本次挑戰、恢復滿血，不退體力，今日不能再次進入。':record().challenge?.kind==='fiveElement'?'退出按原五行戰敗規則結算：不退還體力，恢復一成氣血、重置野外進度。':['dungeon','timeDungeon'].includes(record().challenge?.kind)?'退出按副本戰敗結算：氣血歸零，退還入場體力，不增加每日次數、不重置野外進度。':record().challenge?'放棄按試煉戰敗結算：氣血歸零，損失修為，不重置區域進度。':'認輸會按戰敗規則結算：恢復少量氣血、區域進度重置並返回青禾村。';ui.actions.replaceChildren(button('繼續戰鬥',()=>{showChallenge();ui.actions.replaceChildren(button(['dungeon','timeDungeon','fiveElement','tower'].includes(record().challenge?.kind)?'退出挑戰':record().challenge?'放棄試煉':'認輸回村',askSurrender));ui.note.textContent='自動戰鬥持續進行中。';}),button('確認認輸',()=>{if(phase==='combat')surrenderBattle();}));}
+    function updateEnemy(hp,max,animate=true){
+        if(!panel||phase!=='combat')return;const previous=Number(ui.enemyHP.dataset.hp);hp=Math.max(0,Math.floor(hp));max=Math.max(1,Math.floor(max));ui.enemyHP.dataset.hp=hp;ui.enemyHP.value=hp/max*100;ui.enemyCard.dataset.danger=String(hp/max<=.25);ui.enemyText.textContent=`${hp/max<=.25?'危急':'氣血'} ${hp.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`;
+        if(animate&&Number.isFinite(previous)&&previous>hp){ui.damage.textContent=`−${previous-hp}`;ui.damage.getAnimations().forEach(a=>a.cancel());if(!(root.PixelSettings?.reducedMotion() ?? matchMedia('(prefers-reduced-motion: reduce)').matches))ui.damage.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-38px)'}],{duration:850,fill:'forwards'});}
+    }
+    function updatePlayer(hp,max){
+        updateMapHUD();if(!panel||phase==='closed')return;ui.playerHP.value=Math.max(0,hp)/Math.max(1,max)*100;ui.playerText.textContent=`氣血 ${Math.max(0,Math.floor(hp))} / ${Math.floor(max)}　體力 ${Math.floor(gameState.player.ap)} / ${gameState.player.maxAp}`;
+        ui.floatingHP.value=ui.playerHP.value;ui.playerCard.dataset.danger=String(ui.playerHP.value<=25);ui.floatingText.textContent=`${ui.playerHP.value<=25?'危急':'氣血'} ${Math.max(0,Math.floor(hp)).toLocaleString('en-US')} / ${Math.max(1,Math.floor(max)).toLocaleString('en-US')}`;
+        const runtime=gameState.player.classCombat,gauge=Math.max(0,Math.min(12,Math.floor(Number(runtime?.ultimateGauge)||0)));
+        ui.charge.textContent=`${ClassUltimateSystem.catalog[gameState.player.class]?.ultimate?.name||'職業絕招'} · ${runtime?.ultimateReady?'絕招就緒':gauge+' / 12'}`;
+    }
+    function gauges(player,foe){if(phase==='combat'){ui.playerGauge.value=player;ui.floatingGauge.value=player;ui.enemyGauge.value=foe;}}
+    function stageEnemies(foes){
+        if(!panel)return;ui.arena.dataset.foes=String(foes.length);ui.arena.dataset.affixes=String(foes.some(foe=>foe.affixes?.length));ui.arena.querySelectorAll('.pb-extra-hud').forEach(card=>card.remove());
+        ui.enemyCard.querySelector('.pb-affixes')?.remove();ui.enemyCard.querySelector('.pb-identity').after(affixTags(foes[0]||{}));
+        foes.slice(1).forEach((foe,index)=>{const card=node('section','pb-floating-card pb-extra-hud');card.dataset.foeIndex=String(index+1);const identity=node('div','pb-identity'),name=node('h2','',foe.cleanDisplayName||foe.name||'妖獸'),level=node('span','pb-level',`Lv.${foe.level||1}`);name.title=name.textContent;identity.append(name,level);const hp=Math.max(0,Math.floor(foe.hp||0)),max=Math.max(1,Math.floor(foe.maxHp||foe.hp||1)),bar=node('progress','pb-enemy-hp');bar.max=100;bar.value=hp/max*100;bar.setAttribute('aria-label',name.textContent+' 氣血');card.dataset.danger=String(bar.value<=25);card.append(identity,node('span','pb-hp-text',`${bar.value<=25?'危急':'氣血'} ${hp.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`),bar);ui.arena.append(card);});
+        ui.arena.querySelectorAll('.pb-extra-hud').forEach((card,index)=>card.querySelector('.pb-identity').after(affixTags(foes[index+1])));
+        root.PixelBattleStatusUI?.start(ui.arena,gameState.player,foes);
+    }
+    function refreshStatus(value,context){if(phase==='combat')root.PixelBattleStatusUI?.refresh(gameState.player,value||enemy,context);}
+    function log(type,message){
+        if(!panel||!['combat','result'].includes(phase))return;
+        if(phase==='combat'&&['生肖','隨從'].includes(type))root.PixelBattleVfx?.companion(getActiveCompanion(),plain(message));
+        const text=`${type} · ${plain(message)}`;lines.push(text);if(lines.length>80)lines.shift();
+        const li=node('li','',text);ui.log.append(li);while(ui.log.childElementCount>80)ui.log.firstChild.remove();ui.log.scrollTop=ui.log.scrollHeight;
+    }
+    function loot(rewards,onContinue){if(!settling)return false;record().rewards=cloneEncounterValue(rewards,[]);onContinue?.();return true;}
+    function saveResult(){
+        saved=persistGameSnapshot({recordOfflineTime:true,silent:true});
+        if(saved&&settlementSound){root.PixelAudio?.release(settlementSound,record().outcome==='victory'?'victory':'defeat');settlementSound=null;}
+        return saved;
+    }
+    function finish(outcome,value,stats){
+        if(phase!=='combat'||record()?.phase!=='combat')return false;
+        if(ui.affixInfo.open)ui.affixInfo.close();
+        root.PixelBattleVfx?.stop();
+        // Defer the original settlement's intermediate saves, then commit rewards and receipt together.
+        settling=true;phase='result';record().phase='result';record().outcome=outcome;
+        if(outcome !== 'victory' && gameState.pixelMounts) gameState.pixelMounts.riding = false;
+        try{settlementSound=captureSound(()=>{if(record().challenge){record().challengeResult=challengeSystem(record().challenge).settle(outcome,record().challenge,value,stats);}else if(outcome==='victory'){victory(value,stats);root.PixelStory?.victory(record());root.PixelMounts?.victory(gameState,record());}else{defeat();root.PixelWorld?.returnToVillage();}});}
+        finally{settling=false;}
+        if(battleEndCallback){const done=battleEndCallback;battleEndCallback=null;done();}
+        root.PixelStory?.refreshTracker();record().logs=lines.slice(-40);saveResult();renderResult();return true;
+    }
+    function renderResult(){
+        const r=record();if(r.challenge){if(r.challenge.kind==='tower')renderTowerResult();else if(r.challenge.kind==='fiveElement')renderElementResult();else if(r.challenge.kind==='timeDungeon')renderTimeResult();else if(r.challenge.kind==='dungeon')renderDungeonResult();else renderChallengeResult();return;}phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'此戰告捷':'重整旗鼓';ui.status.textContent='交戰結束';
+        ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',r.outcome==='victory'?'山路又向前了一步。':'先活下來，再走下一程。'));
+        const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=node('div','pb-reward');if(reward.item)card.append(PixelUIArt.icon(PixelUIArt.itemPath(reward.item),'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.rarityLabel)card.append(node('small','',reward.rarityLabel));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
+        if(r.outcome!=='victory')ui.outcome.append(node('p','','已依原戰敗規則恢復少量氣血，區域戰鬥進度歸零。返回青禾村後，可到藥鋪補給。'));
+        ui.note.textContent=saved?'結算已保存；返回地圖不會再次發獎。':'結算尚未寫入存檔。請重試保存，成功前不會離開此頁。';
+        ui.actions.replaceChildren(button(saved?(r.outcome==='victory'?'返回原地':'返回青禾村'):'重試保存',()=>{if(!saved){saveResult();renderResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function renderChallengeResult(){
+        const r=record(),result=r.challengeResult;phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;
+        ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=result.title;ui.status.textContent=r.challenge.kind==='longform'?'交鋒結束':'試煉結束';
+        ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',result.title),node('p','',result.message));
+        if(r.challenge.kind==='longform'){
+            const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=node('div','pb-reward');if(reward.item)card.append(PixelUIArt.icon(PixelUIArt.itemPath(reward.item),'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
+        }
+        ui.note.textContent=saved?(r.challenge.kind==='longform'?'結算已保存；返回續作不會再次推進。':'結算已保存；確認後返回修行頁，不會再次結算。'):'結算尚未寫入存檔，請重試保存；保存前不可離開。';
+        ui.actions.replaceChildren(button(saved?(r.challenge.kind==='longform'?'返回續作記事':'返回修行頁'):'重試保存',()=>{if(!saved){saveResult();renderChallengeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function complete(){
+        if(phase!=='result'||!saved)return;
+        const receipt=record();gameState.pixelBattle=null;
+        if(!persistGameSnapshot({recordOfflineTime:true,silent:true})){gameState.pixelBattle=receipt;saved=false;renderResult();return;}
+        hide();
+        const page={tower:'tower',fiveElement:'elements',timeDungeon:'timeDungeons',dungeon:'dungeons',longform:'longform'}[receipt.challenge?.kind]||(receipt.challenge?'cultivation':null);
+        const resume=()=>{if(receipt.challenge?.kind==='tower')root.PixelTower.open();else if(receipt.challenge?.kind==='fiveElement')root.PixelElements.open(receipt.challenge.realmId,root.PixelElements.floors(receipt.challenge.realmId).find(f=>f.constellationId===receipt.challenge.constellationId&&f.floorIndex===receipt.challenge.floorIndex).floor.floor);else if(receipt.challenge?.kind==='timeDungeon')root.PixelTimeDungeons.open(receipt.challenge.dungeonId);else if(receipt.challenge?.kind==='dungeon')root.PixelDungeons.open(receipt.challenge.dungeonId,receipt.challenge.difficulty);else if(receipt.challenge?.kind==='longform')root.PixelLongform.openQuest(receipt.challenge.questId);else if(receipt.challenge)root.PixelJourney.open('cultivation');};
+        if(page&&root.PixelServiceAccess)root.PixelServiceAccess.withContinuation(page,resume);else resume();
+    }
+    function restore(){
+        root.PixelAudio?.discard(settlementSound);settlementSound=null;
+        const legacy=!record()&&root.PixelTower?.migrateLegacy();const r=record();if(!r||r.version!==1||!region(r.regionId))return false;
+        if(r.challenge&&(!challengeSystem(r.challenge).validChallenge(r.challenge)||(r.phase==='result'&&!r.challengeResult))){gameState.pixelBattle=null;clearActiveEncounter();return false;}
+        regionId=r.regionId;
+        if(r.phase==='result'){
+            clearActiveEncounter();phase='result';show();lines=Array.isArray(r.logs)?r.logs.slice():[];ui.log.replaceChildren(...lines.map(t=>node('li','',String(t))));saved=!legacy||persistGameSnapshot({recordOfflineTime:true,silent:true});renderResult();return true;
+        }
+        if(r.phase==='combat'&&normalizeActiveEncounter(gameState.activeEncounter)){
+            // An unfinished encounter and offline idle rewards must never settle the same interval.
+            recordOfflineTime();if(r.challenge?.kind==='fiveElement')root.PixelElements.prepareContext(r.challenge);resumeActiveEncounter();return true;
+        }
+        gameState.pixelBattle=null;clearActiveEncounter();return false;
+    }
+    function renderTowerResult(){
+        phase='result';panel.dataset.phase='result';panel.dataset.outcome=record().outcome;root.PixelTower.decorateBattle(ui,record().challenge);ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;root.PixelTower.renderResult(ui,{saved,retry:()=>{saveResult();renderTowerResult();},refresh:renderTowerResult});updatePlayer(gameState.player.hp,gameState.player.maxHp);
+    }
+    function nextTower(value,context,before){
+        if(phase!=='result'||!saved||record()?.challenge?.kind!=='tower')return false;phase='closed';const ok=challenge(value,context,before);if(!ok){phase='result';renderTowerResult();}return ok;
+    }
+    function updateMapHUD(){
+        const hp=document.getElementById('pw-hp'),ap=document.getElementById('pw-ap'),name=document.getElementById('pw-player-name');if(!hp||!gameState.player.class)return;
+        hp.textContent=`${Math.max(0,Math.floor(gameState.player.hp))} / ${gameState.player.maxHp}`;ap.textContent=`${Math.floor(gameState.player.ap)} / ${gameState.player.maxAp}`;name.textContent=`${gameState.player.name} · Lv.${gameState.player.level}`;
+        const label=document.querySelector('.pw-traveller-label');if(label)label.textContent=root.PixelHonors?.primaryName()||'行旅之人';
+        document.getElementById('pw-hp-bar').value=gameState.player.hp/Math.max(1,gameState.player.maxHp)*100;
+        document.getElementById('pw-ap-bar').value=gameState.player.ap/Math.max(1,gameState.player.maxAp)*100;
+        const exp=document.getElementById('pw-exp-bar');exp.max=Math.max(1,gameState.player.expToNext);exp.value=Math.max(0,gameState.player.exp);
+        document.getElementById('pw-exp').textContent=`${Math.floor(gameState.player.exp)} / ${gameState.player.expToNext}`;
+        const img=document.getElementById('pw-portrait'),src=PixelCharacterArt.get(gameState.player.class).creationPortrait;if(img.getAttribute('src')!==src)img.src=src;
+    }
+    root.PixelBattle={nextTower,refreshTower:()=>{if(phase==='result')renderTowerResult();},completeTower:complete,encounter,challenge,begin,finish,loot,log,updateEnemy,updatePlayer,gauges,stageEnemies,refreshStatus,restore,updateMapHUD,
+        get active(){return phase!=='closed';},get deferring(){return preparing||settling;},get phase(){return phase;}};
+})(window);

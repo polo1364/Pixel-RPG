@@ -1,0 +1,69 @@
+/* Semantic text on the existing paper surfaces. Values and signs remain literal. */
+:is(#pj-panel,#pl-service,#pw-dialog) .px-copy,
+:is(#pj-panel,#pl-service) .px-stats {color:#ccc8d1;white-space:pre-line;overflow-wrap:anywhere}
+:is(#pj-panel,#pl-service) .px-prose {font-size:17px;line-height:1.95}
+:is(#pj-panel,#pl-service,#pw-dialog) .px-key {color:#eac2b8;background:#312619;font-weight:700;padding:0 .12em;border-radius:2px}
+:is(#pj-panel,#pl-service,#pw-dialog) .px-speaker {display:block;width:fit-content;max-width:100%;color:#d3ced4;background:#372d1c;border:1px solid #8b818b;border-left:3px solid #436879;padding:4px 9px;margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:normal}
+:is(#pj-panel,#pl-service,#pw-dialog) .px-speaker[data-kind=evidence] {border-left-color:#436879}
+:is(#pj-panel,#pl-service,#pw-dialog) .px-speaker[data-kind=decision] {border-left-color:#a54530}
+:is(#pj-panel,#pl-service) .px-stats {font-size:15px;line-height:1.9;font-variant-numeric:tabular-nums}
+:is(#pj-panel,#pl-service) .px-stat-label {font-weight:600}
+:is(#pj-panel,#pl-service) .px-stat-row {display:block;padding:3px 0}
+:is(#pj-panel,#pl-service) .px-stat-row>.px-stat-label:first-child {display:inline-block;min-width:6.2em}
+:is(#pj-panel,#pl-service) .px-attack {color:#eac1b8}
+:is(#pj-panel,#pl-service) .px-defense {color:#c2d6e0}
+:is(#pj-panel,#pl-service) .px-health {color:#e2c0c9}
+:is(#pj-panel,#pl-service) .px-utility {color:#ecd6b4}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic {font:inherit;font-weight:600;letter-spacing:inherit;-webkit-text-fill-color:currentColor}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-attack {color:#ebc1b7}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-defense {color:#c1d4e1}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-health {color:#e3bfc9}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-utility {color:#ecd4b1}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) :is(.px-resource,.px-semantic.px-earth) {color:#ecd4b1}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) :is(.px-progression,.px-semantic.px-metal) {color:#d1c5dd}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic:is(.px-gain,.px-wood) {color:#b8e4d6}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic:is(.px-loss,.px-warning,.px-fire) {color:#e8bdba}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-water {color:#c1d4e1}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark.px-attack {color:#f0aa91}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark:is(.px-defense,.px-water) {color:#aed2e2}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark.px-health {color:#f3b1c8}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark:is(.px-utility,.px-resource,.px-earth) {color:#f0ce8b}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark:is(.px-progression,.px-metal) {color:#d5bbed}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark:is(.px-gain,.px-wood) {color:#a5d7bf}
+:is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-on-dark:is(.px-loss,.px-warning,.px-fire) {color:#f1aea3}
+/* Feature headings use the same meanings on the paper travel menu. */
+#pw-dialog [data-menu-group] :is(h3,button strong) {font-weight:700}
+#pw-dialog [data-menu-group="隨身整備"] :is(h3,button strong),#pw-dialog [data-menu-group="丹器製作"] :is(h3,button strong) {color:#ecd6b4}
+#pw-dialog [data-menu-group="修行成長"] :is(h3,button strong) {color:#d0c5dd}
+#pw-dialog [data-menu-group="收藏與養成"] :is(h3,button strong) {color:#b9e5d9}
+#pw-dialog [data-menu-group="探索挑戰"] :is(h3,button strong) {color:#eac1b8}
+#pw-dialog [data-menu-group="行程與記錄"] :is(h3,button strong) {color:#c2d6e0}
+#pw-dialog [data-menu-group="自動規則"] :is(h3,button strong) {color:#b9e5d9}
+#pw-dialog [data-menu-group="系統設定"] :is(h3,button strong) {color:#c2d6e0}
+#pj-panel .pk-bench .px-attack {color:#ebc1b7}
+#pj-panel .pk-bench .px-defense {color:#c1d4e1}
+#pj-panel .pk-bench .px-health {color:#e3bfc9}
+#pj-panel .pk-bench .px-utility {color:#ecd4b1}
+#pj-panel .pk-bench .px-gain {color:#b8e4d6}
+#pj-panel .pk-bench .px-loss {color:#e8bdba}
+:is(#pj-panel,#pl-service) .px-neutral,
+:is(#pj-panel,#pl-service) .px-total {color:#d3ced4}
+:is(#pj-panel,#pl-service) .px-gain,
+#pj-panel .pj-detail .pj-positive {color:#b9e5d9;font-weight:700}
+:is(#pj-panel,#pl-service) .px-loss,
+#pj-panel .pj-detail .pj-negative {color:#e9bdba;font-weight:700}
+#pj-panel .px-cost .px-stat:not(.px-stat-label) {color:#e9bdba;font-weight:700}
+#pj-panel .pf-level.px-stats {font-size:26px}
+:is(#pj-panel,#pl-service) .px-rarity {display:inline-block;color:#d3ced4;background:#372d1c;border:1px solid currentColor;border-left-width:4px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.6;letter-spacing:normal}
+:is(#pj-panel,#pl-service) .px-rarity:is([data-rarity=uncommon],[data-rarity=eternal]) {color:#b9e5d9}
+:is(#pj-panel,#pl-service) .px-rarity[data-rarity=fine] {color:#c2d6e0}
+:is(#pj-panel,#pl-service) .px-rarity:is([data-rarity=rare],[data-rarity=epic]) {color:#dcc6d3}
+:is(#pj-panel,#pl-service) .px-rarity:is([data-rarity=legendary],[data-rarity=world]) {color:#eac1b8}
+:is(#pj-panel,#pl-service) .px-rarity:is([data-rarity=mythic],[data-rarity=primordial]) {color:#ecd6b4}
+#pj-panel .px-enhancement {display:inline-block;margin:6px 8px;color:#b9e5d9;font-weight:700;font-size:13px}
+#pj-panel .pj-bag-cell .px-rarity {font-size:11px;padding:1px 4px;max-width:100%;margin-top:4px}
+#pj-panel .pj-bag-cell[aria-pressed=true] .px-rarity {background:#372d1c}
+:is(#pj-panel,#pl-service) :is(.pst-dialogue-actions,.ps-actions) button {min-height:44px}
+:is(#pj-panel,#pl-service) :is(.pst-dialogue-actions,.ps-actions) button:focus-visible {outline:3px solid #923d2a;outline-offset:2px}
+@media(max-width:620px){:is(#pj-panel,#pl-service) .px-prose {font-size:16px}:is(#pj-panel,#pl-service) .px-speaker {font-size:12px}}
+@media(forced-colors:active){:is(#pj-panel,#pl-service) .px-key {color:MarkText;background:Mark}:is(#pj-panel,#pl-service) .px-rarity {color:CanvasText;border-color:CanvasText}}

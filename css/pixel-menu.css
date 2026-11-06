@@ -1,0 +1,110 @@
+/* Categorized travel menu; other map dialogs keep their existing layout. */
+#pw-dialog.pw-travel-dialog {
+    width:min(960px,calc(100vw - 24px));
+    height:min(740px,calc(100dvh - 24px));
+    max-height:calc(100dvh - 24px);
+    overflow:hidden;
+}
+#pw-dialog.pw-travel-dialog[open] { display:flex; flex-direction:column; }
+#pw-dialog.pw-travel-dialog .pw-dialog-head { flex-shrink:0; padding:16px 22px; }
+#pw-dialog.pw-travel-dialog #pw-dialog-body { flex:1; min-height:0; max-height:none; padding:0; overflow:hidden; }
+#pw-dialog.pw-travel-dialog .pw-menu-browser { height:100%; display:flex; flex-direction:column; min-height:0; }
+#pw-dialog.pw-travel-dialog .pw-menu-searchbar {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px;
+    flex-shrink:0; padding:14px 20px; border-bottom:1px solid var(--px-stone);
+    background:var(--px-chalk);
+}
+#pw-dialog.pw-travel-dialog .pw-menu-searchbar label { font-size:13px; font-weight:700; color:var(--px-panel); }
+#pw-dialog.pw-travel-dialog #pw-menu-search {
+    width:100%; min-width:0; min-height:44px; padding:10px 12px;
+    border:1px solid var(--px-line-strong); border-radius:3px; background:var(--px-paper);
+    color:var(--px-panel); font:14px/1.5 "Microsoft JhengHei",sans-serif;
+}
+#pw-dialog.pw-travel-dialog #pw-menu-search::placeholder { color:var(--px-muted); }
+#pw-dialog.pw-travel-dialog .pw-menu-searchbar button { min-height:44px; padding:8px 12px; }
+#pw-dialog.pw-travel-dialog [hidden] { display:none!important; }
+#pw-dialog.pw-travel-dialog .pw-menu-layout {
+    display:grid; grid-template-columns:164px minmax(0,1fr); flex:1; min-height:0;
+}
+#pw-dialog.pw-travel-dialog .pw-menu-categories {
+    display:grid; align-content:start; gap:6px; min-height:0; overflow:auto;
+    padding:16px 12px; background:var(--px-inset); border-right:1px solid var(--px-stone);
+}
+#pw-dialog.pw-travel-dialog .pw-menu-categories button {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    min-width:0; min-height:46px; padding:10px 12px;
+    background:transparent; border:1px solid transparent; box-shadow:none;
+    color:var(--px-ink); text-align:left; font-size:14px; font-weight:600;
+}
+#pw-dialog.pw-travel-dialog .pw-menu-categories button small { font:12px/1.5 sans-serif; color:inherit; opacity:.8; }
+#pw-dialog.pw-travel-dialog .pw-menu-categories button:hover { background:var(--px-paper); }
+#pw-dialog.pw-travel-dialog .pw-menu-categories button[aria-pressed=true] {
+    background:var(--px-blue); color:var(--xy-text); border-color:var(--px-blue);
+}
+#pw-dialog.pw-travel-dialog .pw-menu-sections {
+    display:block; min-height:0; overflow:auto; padding:20px;
+    overscroll-behavior:contain; scrollbar-gutter:stable;
+}
+#pw-dialog.pw-travel-dialog .pw-menu-sections section+section { margin-top:22px; }
+#pw-dialog.pw-travel-dialog .pw-menu-sections h3 {
+    margin:0 0 12px; padding:0 0 10px; font-size:14px; letter-spacing:1px;
+    color:var(--px-panel); border-color:var(--px-stone);
+}
+#pw-dialog.pw-travel-dialog .pw-menu-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#pw-dialog.pw-travel-dialog .pw-menu-actions button {
+    display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:12px; row-gap:4px;
+    align-content:center; min-width:0; min-height:94px; padding:14px;
+    border:1px solid var(--px-stone); background:var(--px-chalk); box-shadow:none;
+    text-align:left;
+}
+#pw-dialog.pw-travel-dialog .pw-menu-actions button:hover { background:var(--px-inset); border-color:var(--px-muted); }
+#pw-dialog.pw-travel-dialog .pw-menu-actions strong { grid-column:2; font-size:15px; line-height:1.5; letter-spacing:0; }
+#pw-dialog.pw-travel-dialog .pw-menu-actions small { grid-column:2; margin:0; color:var(--px-ink); font-size:12px; line-height:1.6; }
+#pw-dialog.pw-travel-dialog .pw-menu-symbol,
+#pw-dialog.pw-travel-dialog .pu-menu-art { width:40px; height:40px; }
+#pw-dialog.pw-travel-dialog .pw-menu-symbol { grid-column:1; grid-row:1/3; }
+#pw-dialog.pw-travel-dialog [data-menu-group="角色整備"] strong { color:#ecd6b4; }
+#pw-dialog.pw-travel-dialog [data-menu-group="任務記事"] strong { color:#c2d6e0; }
+#pw-dialog.pw-travel-dialog [data-menu-group="修行成長"] strong { color:#d0c5dd; }
+#pw-dialog.pw-travel-dialog [data-menu-group="商店製作"] strong { color:#ecd6b4; }
+#pw-dialog.pw-travel-dialog [data-menu-group="收藏養成"] strong { color:#b9e5d9; }
+#pw-dialog.pw-travel-dialog [data-menu-group="探索挑戰"] strong { color:#eac1b8; }
+#pw-dialog.pw-travel-dialog [data-menu-group="系統記錄"] strong { color:#c2d6e0; }
+#pw-dialog.pw-travel-dialog .pw-menu-empty { margin:20px 0; color:var(--px-ink); font-size:14px; line-height:1.8; }
+#pw-dialog.pw-travel-dialog .pw-menu-footer {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    flex-shrink:0; padding:12px 20px; border-top:1px solid var(--px-stone); background:var(--px-chalk);
+}
+#pw-dialog.pw-travel-dialog .pw-menu-status { margin:0; color:var(--px-ink); font-size:12px; }
+#pw-dialog.pw-travel-dialog .pw-menu-footer button {
+    min-height:44px; padding:10px 22px; background:var(--xy-raised); color:var(--xy-text);
+    border-color:var(--px-panel); box-shadow:none; white-space:nowrap;
+}
+#pw-dialog.pw-travel-dialog .pw-menu-footer button:hover { background:var(--px-raised); }
+#pw-dialog.pw-travel-dialog :is(button,input,.pw-menu-sections):focus-visible { outline:2px solid var(--px-blue); outline-offset:2px; }
+@media(max-width:600px) {
+    #pw-dialog.pw-travel-dialog .pw-dialog-head { padding:12px 14px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-searchbar { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:10px 12px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-searchbar label { grid-column:1/-1; }
+    #pw-dialog.pw-travel-dialog .pw-menu-layout { display:flex; flex-direction:column; }
+    #pw-dialog.pw-travel-dialog .pw-menu-categories {
+        flex-shrink:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:8px;
+        border:0; border-bottom:1px solid var(--px-stone); overflow:visible;
+    }
+    #pw-dialog.pw-travel-dialog .pw-menu-categories button { justify-content:center; padding:8px 2px; font-size:12px; gap:0; min-height:44px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-categories button small { display:none; }
+    #pw-dialog.pw-travel-dialog .pw-menu-sections { flex:1; padding:14px 12px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-actions { grid-template-columns:1fr; gap:8px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-actions button { min-height:82px; padding:12px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-footer { padding:10px 12px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-footer button { padding:10px 14px; }
+}
+@media(max-height:500px) and (min-width:601px) {
+    #pw-dialog.pw-travel-dialog .pw-dialog-head { padding:8px 16px; }
+    #pw-dialog.pw-travel-dialog .pw-dialog-head>div>span { display:none; }
+    #pw-dialog.pw-travel-dialog .pw-dialog-head h2 { margin:0; font-size:18px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-searchbar { padding:8px 14px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-categories { padding:8px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-sections { padding:12px; }
+    #pw-dialog.pw-travel-dialog .pw-menu-footer { padding:8px 14px; }
+}

@@ -1,0 +1,4588 @@
+{
+  "phase": 2,
+  "description": "Static entry inventory. Includes dynamically generated markup literals; not proof of feature functionality. Map runtime and new village acceptance are recorded separately.",
+  "matrix": "PHASE1_FEATURE_MATRIX.md",
+  "features": [
+    {
+      "feature": "主選單、創角、出生技能",
+      "originalEntry": "new-game-btn、generateClassSelection、confirmSkill",
+      "plannedEntry": "像素開場／創角",
+      "gateSource": "名称、職業必選；最多三組技能選一組",
+      "saveDomain": "player.name/class/skills",
+      "phaseAndStatus": "1 已接入，原規則保留",
+      "matrixLine": 13
+    },
+    {
+      "feature": "職業專屬立繪與行走",
+      "originalEntry": "class-art.js；原地圖共用圖",
+      "plannedEntry": "創角、四向預覽、地圖角色",
+      "gateSource": "現行九個 class 名稱",
+      "saveDomain": "讀 player.class，不新增欄位",
+      "phaseAndStatus": "1 已接入",
+      "matrixLine": 14
+    },
+    {
+      "feature": "新手村及出生點",
+      "originalEntry": "原開場預設 town",
+      "plannedEntry": "青禾村／山麓村口",
+      "gateSource": "已建立角色即可",
+      "saveDomain": "pixelWorld：位置、朝向、安全出生點",
+      "phaseAndStatus": "1 已接入",
+      "matrixLine": 15
+    },
+    {
+      "feature": "十區與世界總覽",
+      "originalEntry": "region-world-system、pixel-world-view",
+      "plannedEntry": "世界總覽及實體入口",
+      "gateSource": "getRegionUnlockLevel、checkAccess",
+      "saveDomain": "region/regionDifficultyById",
+      "phaseAndStatus": "場景 1 已接入；3 野外單場交戰已接入；一般副本／時辰／五行秘境 7 已接入（時辰原排程限制保留）；無盡塔已接入；九線 ch00／ch01／ch02／ch03／ch04／ch05／ch06／ch07／ch08／ch09／ch10 及九個結局已接入；便利功能與全功能收尾待辦",
+      "matrixLine": 16
+    },
+    {
+      "feature": "角色與詳細屬性",
+      "originalEntry": "openCharacterModal/openStatsModal（game2.js）",
+      "plannedEntry": "行旅選單／角色",
+      "gateSource": "已有角色",
+      "saveDomain": "player、各計算後屬性",
+      "phaseAndStatus": "2 原生操作已接入，見 NATIVE_JOURNEY_ACCEPTANCE",
+      "matrixLine": 17
+    },
+    {
+      "feature": "角色檔、匯入匯出",
+      "originalEntry": "loadGame/saveGame/exportSave/handleImportFile",
+      "plannedEntry": "開場九欄／系統",
+      "gateSource": "原遷移／寫入驗證；覆蓋確認",
+      "saveDomain": "完整 payload",
+      "phaseAndStatus": "2 已接入：九欄／備份／匯入匯出",
+      "matrixLine": 18
+    },
+    {
+      "feature": "地圖位置、朝向、返回入口",
+      "originalEntry": "pixel-world-view",
+      "plannedEntry": "自動存檔／客舍／行旅保存",
+      "gateSource": "原地圖入場條件、碰撞檢查；無效回村",
+      "saveDomain": "pixelWorld",
+      "phaseAndStatus": "2 已接入",
+      "matrixLine": 19
+    },
+    {
+      "feature": "村民對話與生活服務",
+      "originalEntry": "新增 pixel-life",
+      "plannedEntry": "靠近六村民按 E／交談",
+      "gateSource": "青禾村、58px 距離；不鎖主線",
+      "saveDomain": "pixelStory.dialogue",
+      "phaseAndStatus": "2 已接入；職業 ch00／ch01／ch02／ch03／ch04／ch05／ch06／ch07／ch08／ch09／ch10 任務及九個結局已接入；便利功能與全功能收尾待辦",
+      "matrixLine": 20
+    },
+    {
+      "feature": "背包、容量、道具使用",
+      "originalEntry": "openBagModal、inventory-utils、bag-enhance",
+      "plannedEntry": "行旅選單／背包",
+      "gateSource": "物品類型、數量、容量、使用判斷",
+      "saveDomain": "inventory/maxInventory",
+      "phaseAndStatus": "2 原生操作已接入，見 NATIVE_JOURNEY_ACCEPTANCE",
+      "matrixLine": 21
+    },
+    {
+      "feature": "出生禮包",
+      "originalEntry": "starter-pack-system",
+      "plannedEntry": "背包／序章引導",
+      "gateSource": "既有一次性使用規則",
+      "saveDomain": "inventory、發放後各資料域",
+      "phaseAndStatus": "2 原生操作已接入，見 NATIVE_JOURNEY_ACCEPTANCE",
+      "matrixLine": 22
+    },
+    {
+      "feature": "穿脫、主副手／雙手",
+      "originalEntry": "equipment-hand-system、裝備視窗",
+      "plannedEntry": "角色／裝備",
+      "gateSource": "原槽位／雙手互斥規則",
+      "saveDomain": "player.equipment、inventory",
+      "phaseAndStatus": "2 原生操作已接入，見 NATIVE_JOURNEY_ACCEPTANCE",
+      "matrixLine": 23
+    },
+    {
+      "feature": "自動喝藥／指定藥品",
+      "originalEntry": "initAutoPotionConfig、喝藥設定",
+      "plannedEntry": "行旅選單／補給設定",
+      "gateSource": "原最大回復生命藥、閾值、兩秒冷卻；指定藥品原已停用",
+      "saveDomain": "autoPotionConfig/autoPotionThreshold；保留 selectedPotionId",
+      "phaseAndStatus": "8 補給設定已接入；指定藥品停用現況見 SUPPLIES_ACCEPTANCE",
+      "matrixLine": 24
+    },
+    {
+      "feature": "生命、體力自然恢復",
+      "originalEntry": "checkAndRecoverResources",
+      "plannedEntry": "狀態欄",
+      "gateSource": "原時間戳與上限",
+      "saveDomain": "player.hp/ap、hpRegenTime/apRegenTime",
+      "phaseAndStatus": "2 角色／詳細屬性可見；原計算保留",
+      "matrixLine": 25
+    },
+    {
+      "feature": "自動戰鬥、職業機制／絕招",
+      "originalEntry": "battle、combat-turn-runtime、skill-system",
+      "plannedEntry": "正面敵人戰鬥場景",
+      "gateSource": "原攻擊節奏、蓄力、觸發條件",
+      "saveDomain": "player、activeEncounter、stats",
+      "phaseAndStatus": "3 野外單場交戰已接入；九職業入口／恢復驗收見 PIXEL_BATTLE_ACCEPTANCE",
+      "matrixLine": 26
+    },
+    {
+      "feature": "放置探索／事件／區域進度",
+      "originalEntry": "startAutoExplore/startExplore、region-expedition-system",
+      "plannedEntry": "駐地修行入口",
+      "gateSource": "體力、事件冷卻、戰鬥互斥",
+      "saveDomain": "autoExplore、battleProgress、exploreEventCooldown",
+      "phaseAndStatus": "3 待接入；不得與地圖同跑",
+      "matrixLine": 27
+    },
+    {
+      "feature": "地圖敵人、死亡與重生",
+      "originalEntry": "本作新增，沿用 battle 計算",
+      "plannedEntry": "野外移動隨機遭遇／青禾村出生點",
+      "gateSource": "原區域資格、每場 AP 1、戰鬥互斥、原死亡規則",
+      "saveDomain": "pixelBattle、activeEncounter、pixelWorld",
+      "phaseAndStatus": "3 野外勝敗／原地返回／回村已接入；步行隨機遇敵已接入，見 RANDOM_ENCOUNTER_ACCEPTANCE",
+      "matrixLine": 28
+    },
+    {
+      "feature": "離線收益／待領清單",
+      "originalEntry": "checkOfflineRewards、offline-reward-model",
+      "plannedEntry": "載入結算視窗",
+      "gateSource": "時長、戰力快照、待領、容量",
+      "saveDomain": "offline",
+      "phaseAndStatus": "2 原生離線紀錄、滿包整理與重試已接入；計算沿用原流程",
+      "matrixLine": 29
+    },
+    {
+      "feature": "一般商店／恢復品",
+      "originalEntry": "openShopModal、general-shop-items",
+      "plannedEntry": "百草藥鋪／城鎮商人",
+      "gateSource": "原商品資格、價格、數量",
+      "saveDomain": "player.gold、inventory",
+      "phaseAndStatus": "2 原生補給交易已接入；4 製作及專門商店待接入",
+      "matrixLine": 30
+    },
+    {
+      "feature": "自動裝備／自動分解",
+      "originalEntry": "openAutoEquipSettings",
+      "plannedEntry": "裝備／自動處理",
+      "gateSource": "品質、套裝保護、原設定",
+      "saveDomain": "autoEquipment",
+      "phaseAndStatus": "4 自動整備已接入；原換裝／分解規則與隔離驗收見 AUTO_GEAR_ACCEPTANCE",
+      "matrixLine": 31
+    },
+    {
+      "feature": "裝備強化",
+      "originalEntry": "enhanceEquipment、bag-enhance",
+      "plannedEntry": "鐵匠／裝備详情",
+      "gateSource": "原等級上限、材料、靈石、成功率",
+      "saveDomain": "equipment/inventory/materials/gold",
+      "phaseAndStatus": "4 工坊已接入；原規則／存檔失敗還原見 WORKSHOP_ACCEPTANCE",
+      "matrixLine": 32
+    },
+    {
+      "feature": "重鑄／詞條鎖定",
+      "originalEntry": "reforge-lock-modal、重鑄流程",
+      "plannedEntry": "鐵匠／詞條重鑄",
+      "gateSource": "原消耗與保留詞條規則",
+      "saveDomain": "裝備詞條、materials、inventory",
+      "phaseAndStatus": "4 工坊已接入；原規則／存檔失敗還原見 WORKSHOP_ACCEPTANCE",
+      "matrixLine": 33
+    },
+    {
+      "feature": "裝備分解",
+      "originalEntry": "openSalvageModal",
+      "plannedEntry": "鐵匠／分解",
+      "gateSource": "原選取與保護規則",
+      "saveDomain": "inventory、shards/materials",
+      "phaseAndStatus": "4 工坊已接入；原規則／存檔失敗還原見 WORKSHOP_ACCEPTANCE",
+      "matrixLine": 34
+    },
+    {
+      "feature": "裝備品質／元素／套裝",
+      "originalEntry": "equipment-rarity-system、equipment-element-system",
+      "plannedEntry": "裝備資訊、效果摘要",
+      "gateSource": "原組合與效果計算",
+      "saveDomain": "裝備實例／player.equipment",
+      "phaseAndStatus": "4 待接入",
+      "matrixLine": 35
+    },
+    {
+      "feature": "碎片商店",
+      "originalEntry": "openShardShopModal",
+      "plannedEntry": "碎片商人",
+      "gateSource": "原兌換成本",
+      "saveDomain": "shards/inventory",
+      "phaseAndStatus": "4 已接入碎片商集；原價格／限購／即時補給及存檔還原見 SHARD_MARKET_ACCEPTANCE",
+      "matrixLine": 36
+    },
+    {
+      "feature": "碎片總覽／兌換",
+      "originalEntry": "openShardOverview/openShardExchangeModal",
+      "plannedEntry": "材料帳冊／兌換商人",
+      "gateSource": "原品類、比率、持有量",
+      "saveDomain": "各類 shards",
+      "phaseAndStatus": "4 已接入帳冊、卡牌及輪迴兌換；五行商人已依 7 接入，見 ELEMENTS_ACCEPTANCE，見 SHARD_MARKET_ACCEPTANCE",
+      "matrixLine": 37
+    },
+    {
+      "feature": "賭博商人",
+      "originalEntry": "openGamblerModal/performGamble",
+      "plannedEntry": "青雲城奇物商人",
+      "gateSource": "原碎片價格、免費抽取冷卻、機率與容量",
+      "saveDomain": "player.shards、inventory、gambler",
+      "phaseAndStatus": "4 已接入奇物商人；原七類／免費冷卻／機率及保存失敗還原見 CURIOS_ACCEPTANCE",
+      "matrixLine": 38
+    },
+    {
+      "feature": "套裝收藏",
+      "originalEntry": "openReincarnationSetModal",
+      "plannedEntry": "收藏冊／套裝商人",
+      "gateSource": "原收藏及兌換條件",
+      "saveDomain": "iteration、inventory、收藏資料",
+      "phaseAndStatus": "4 已接入收藏冊與收藏商；十一部位／穿戴效果／原生兌換見 CURIOS_ACCEPTANCE",
+      "matrixLine": 39
+    },
+    {
+      "feature": "煉丹／配方",
+      "originalEntry": "cultivation-expanded-ui/content/system",
+      "plannedEntry": "百草藥鋪／丹爐",
+      "gateSource": "原配方、境界、材料、製作品質與失敗規則",
+      "saveDomain": "player.cultivationSystem.alchemy、cultivation；保留舊 player.alchemy",
+      "phaseAndStatus": "4 製作介面已接入；50 丹方／確認／回滾；原效果缺項另列 CRAFTING_ACCEPTANCE",
+      "matrixLine": 40
+    },
+    {
+      "feature": "鍛造／器道",
+      "originalEntry": "cultivation-expanded-ui/content/system",
+      "plannedEntry": "鐵匠鋪／鍛爐",
+      "gateSource": "原配方、境界、材料、製作品質與失敗規則",
+      "saveDomain": "player.cultivationSystem.forging/artifacts；保留舊 player.forging",
+      "phaseAndStatus": "4 製作介面已接入；50 器方／成品記錄／回滾；穿戴與加成尚缺，見 CRAFTING_ACCEPTANCE",
+      "matrixLine": 41
+    },
+    {
+      "feature": "修煉境界／道行",
+      "originalEntry": "openCultivationModal、cultivation-system",
+      "plannedEntry": "修行選單／靜室",
+      "gateSource": "原境界、層次、道行規則",
+      "saveDomain": "player.cultivation",
+      "phaseAndStatus": "5 已接入十八境道途／升層／道藏；見 CULTIVATION_ACCEPTANCE",
+      "matrixLine": 42
+    },
+    {
+      "feature": "突破／渡劫／高階境界",
+      "originalEntry": "cultivation-system、post-immortal-realms、tribulation-modal",
+      "plannedEntry": "修行／突破",
+      "gateSource": "原修為、材料、條件與成功率",
+      "saveDomain": "cultivation、既有突破資料",
+      "phaseAndStatus": "5 已接入原生試煉／續戰／單次結算；原高階境界保留",
+      "matrixLine": 43
+    },
+    {
+      "feature": "靈根／品質",
+      "originalEntry": "detectSpiritRoot、修行頁",
+      "plannedEntry": "角色／靈根",
+      "gateSource": "原生成與養成條件",
+      "saveDomain": "player.spiritRoot/spiritRootQuality",
+      "phaseAndStatus": "5 介面與原升品已接入；靈根丹來源仍缺，見 DESTINY_ACCEPTANCE",
+      "matrixLine": 44
+    },
+    {
+      "feature": "天干地支、時辰加成、命格取得及升級",
+      "originalEntry": "switchCultivationTab('tiangan')、getTimeCycleBonus、obtainMingge/upgradeMingge",
+      "plannedEntry": "修行／天時命格",
+      "gateSource": "原時辰、MINGGE_DATA 及升級消耗",
+      "saveDomain": "player.mingge/minggeLevel",
+      "phaseAndStatus": "5 時辰／初悟／升級已接入；原 special 效果仍缺，見 DESTINY_ACCEPTANCE",
+      "matrixLine": 45
+    },
+    {
+      "feature": "功法",
+      "originalEntry": "cultivation-expanded-ui",
+      "plannedEntry": "藏經閣／功法",
+      "gateSource": "原境界、點數、功法資格、主修選擇與篩選",
+      "saveDomain": "player.cultivationSystem.techniqueLevels/primaryTechniques/cultivationPoints；保留舊 techniques/cultivationPoints",
+      "phaseAndStatus": "5 四十門研習／主修已接入；原效果與材料來源缺項見 TECHNIQUES_ACCEPTANCE",
+      "matrixLine": 46
+    },
+    {
+      "feature": "悟道／道途",
+      "originalEntry": "cultivation-expanded-ui/content",
+      "plannedEntry": "悟道臺",
+      "gateSource": "原點數、節點前置與道途規則",
+      "saveDomain": "player.cultivationSystem.enlightenment.points/learned；保留舊 player.enlightenment",
+      "phaseAndStatus": "5 節點／道途操作已接入；原效果缺項見 ENLIGHTENMENT_ACCEPTANCE",
+      "matrixLine": 47
+    },
+    {
+      "feature": "法寶",
+      "originalEntry": "craftTreasure／cultivation-expanded-ui/content",
+      "plannedEntry": "法寶閣／陸鍛",
+      "gateSource": "原七式煉製、自動替換、材料與機率；原無獨立強化／卸下",
+      "saveDomain": "player.cultivationSystem.artifacts/forging、player.treasures/forging",
+      "phaseAndStatus": "5 三欄／七式煉製已接入；擴充器物只讀；見 ARTIFACTS_ACCEPTANCE",
+      "matrixLine": 48
+    },
+    {
+      "feature": "心魔及其事件",
+      "originalEntry": "heart-demon-ui/system/events",
+      "plannedEntry": "心境臺／蘇青蘅",
+      "gateSource": "原打坐體力、清心丹材料、抗性與試煉懲罰",
+      "saveDomain": "player.heartDemon/ap/alchemy、player.cultivationSystem.alchemy",
+      "phaseAndStatus": "5 試煉／淨心已接入；事件只讀、原效果缺項另列；見 HEART_ACCEPTANCE",
+      "matrixLine": 49
+    },
+    {
+      "feature": "天賦",
+      "originalEntry": "openTalentsModal",
+      "plannedEntry": "天賦命盤／秦朔",
+      "gateSource": "原迭代點、逐階成本及等級上限；無額外前置",
+      "saveDomain": "iteration.talents/availableIP",
+      "phaseAndStatus": "5 十四天賦逐階升級已接入；見 BUILDS_ACCEPTANCE",
+      "matrixLine": 50
+    },
+    {
+      "feature": "技能管理、重置卷軸",
+      "originalEntry": "skill-reset-modal、skill-reset-system",
+      "plannedEntry": "角色／技能",
+      "gateSource": "原技能保留、重置物品與次數",
+      "saveDomain": "player.skills、inventory",
+      "phaseAndStatus": "2 提前接入出生技能查看／靈籙重置；其餘技能成長依 5 驗收",
+      "matrixLine": 51
+    },
+    {
+      "feature": "主流派／共鳴",
+      "originalEntry": "build-ui/archetypes/runtime/resonance",
+      "plannedEntry": "流派共鳴／秦朔",
+      "gateSource": "原來源與3／6／9點門檻、單一主修及戰鬥限制",
+      "saveDomain": "primaryArchetype/fiveElementStart",
+      "phaseAndStatus": "5 四道主修／五行起手已接入；見 BUILDS_ACCEPTANCE",
+      "matrixLine": 52
+    },
+    {
+      "feature": "隨從招募、上陣、養成",
+      "originalEntry": "openCompanionModal",
+      "plannedEntry": "旅伴選單／驛站",
+      "gateSource": "原取得、費用、養成要求",
+      "saveDomain": "companions",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 53
+    },
+    {
+      "feature": "隨從裝備／五行裝備",
+      "originalEntry": "companion-modal、game2 隨從展示、pixel-companions",
+      "plannedEntry": "旅伴／行裝庫",
+      "gateSource": "原槽位、套裝與強化規則",
+      "saveDomain": "companions.equipment/zodiacEquipment/ownedEquipment",
+      "phaseAndStatus": "6 十二生肖 36 件隨從行裝已接入裝卸、升級、分解與三件效果；五行秘境玩家套裝及商人已依 7 接入，見 ELEMENTS_ACCEPTANCE",
+      "matrixLine": 54
+    },
+    {
+      "feature": "靈獸、蛋、餵養、進化",
+      "originalEntry": "openPetModal、hatchPetEgg、awakenPet、salvagePet",
+      "plannedEntry": "靈獸選單／獸苑，含覺醒與分解",
+      "gateSource": "原材料、等級、進化／覺醒要求及分解確認",
+      "saveDomain": "pets",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 55
+    },
+    {
+      "feature": "卡牌裝備、升級、融合、分解",
+      "originalEntry": "openCardModal、luxury-collections",
+      "plannedEntry": "卡牌冊",
+      "gateSource": "原卡槽、品階、卡片與碎片要求",
+      "saveDomain": "cards",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 56
+    },
+    {
+      "feature": "修仙卡牌編隊、選卡、槽位與效果",
+      "originalEntry": "ensureCultivationCardState、handleCultivationDeckSlot、selectCultivationCardForSlot",
+      "plannedEntry": "卡牌冊／修仙編隊",
+      "gateSource": "isCultivationCardEligibleForSlot、原編隊限制",
+      "saveDomain": "cards.equipped/collection/shards/combat/stats",
+      "phaseAndStatus": "6 待接入，保留舊 slot1/slot2 相容欄位",
+      "matrixLine": 57
+    },
+    {
+      "feature": "圖鑑及收集獎勵",
+      "originalEntry": "openCodexModal、claimMonsterReward、pixel-codex",
+      "plannedEntry": "行旅選單／圖鑑",
+      "gateSource": "原發現、取得、擊殺里程碑與領取記錄",
+      "saveDomain": "codex、player、companions.shards、inventory",
+      "phaseAndStatus": "6 一般圖鑑已接入五類收錄、十境 130 妖獸與 4 奇遇魔尊、里程碑領獎及九欄隔離；五行秘境專用圖鑑已依 7 接入，見 ELEMENTS_ACCEPTANCE，見 CODEX_ACCEPTANCE.md",
+      "matrixLine": 58
+    },
+    {
+      "feature": "裝備／隨從／靈獸／卡牌展示",
+      "originalEntry": "game2 四個 DisplayModal",
+      "plannedEntry": "對應分類／展示",
+      "gateSource": "原唯讀展示／當前裝備",
+      "saveDomain": "讀取各對應資料域",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 59
+    },
+    {
+      "feature": "每日任務及刷新",
+      "originalEntry": "openDailyQuestsModal/getQuestEligibility、pixel-daily",
+      "plannedEntry": "行旅選單／每日委託",
+      "gateSource": "原每日重置、資格、刷新與領獎",
+      "saveDomain": "dailyQuests、player、titles",
+      "phaseAndStatus": "6 已接入告示板、接取／更新／領獎、三件與五件加賞、跨日與九欄隔離；一般副本進度已接入；塔內進度待 7，見 DAILY_ACCEPTANCE.md",
+      "matrixLine": 60
+    },
+    {
+      "feature": "成就",
+      "originalEntry": "achievements／既有進度觸發",
+      "plannedEntry": "旅程紀錄",
+      "gateSource": "原累計條件",
+      "saveDomain": "achievements/stats",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 61
+    },
+    {
+      "feature": "稱號、欄位、系列套裝",
+      "originalEntry": "openTitlesModal/getUnlockedTitleSlotCount",
+      "plannedEntry": "角色／稱號",
+      "gateSource": "原稱號資格、迭代次數及欄位",
+      "saveDomain": "titles",
+      "phaseAndStatus": "6 待接入",
+      "matrixLine": 62
+    },
+    {
+      "feature": "一般副本五種五難度",
+      "originalEntry": "challengeDungeon/startDungeonBattle/settleDungeonBattle、pixel-dungeons",
+      "plannedEntry": "行旅選單／城內及野外入口／副本試煉臺",
+      "gateSource": "原等級、AP、dailyLimit；氣血需大於零",
+      "saveDomain": "dungeons.records、pixelBattle、activeEncounter、player.pendingEquipmentReturns",
+      "phaseAndStatus": "7 已接入五處五階、原戰鬥／獎勵／首通、失敗退體力、滿包保留、讀檔續戰及收據，見 DUNGEONS_ACCEPTANCE.md",
+      "matrixLine": 63
+    },
+    {
+      "feature": "時辰秘境",
+      "originalEntry": "challengeTimeCycleDungeon/settleTimeCycleDungeon、pixel-time-dungeons",
+      "plannedEntry": "行旅選單／城內時辰入口／秘境試煉臺",
+      "gateSource": "原干支、AP、每日次數；氣血需大於零",
+      "saveDomain": "timeCycleDungeons、pixelBattle、activeEncounter、player.pendingEquipmentReturns",
+      "phaseAndStatus": "7 已接入五種原挑戰、跨時辰續戰、結算收據與滿包保留；原排程僅甲子／戊辰自然開放，見 TIME_DUNGEONS_ACCEPTANCE.md",
+      "matrixLine": 64
+    },
+    {
+      "feature": "五行七十五層",
+      "originalEntry": "challengeZodiacFloor/victory/defeat、pixel-elements",
+      "plannedEntry": "行旅選單／五行入口／試煉臺",
+      "gateSource": "原星宿／樓層等級、AP；氣血需大於零",
+      "saveDomain": "zodiac.progress/shards、pixelBattle、activeEncounter",
+      "phaseAndStatus": "7 已接入七十五層原挑戰、精華／圖鑑、續戰與收據；原獎勵欄位及提早返回缺項見 ELEMENTS_ACCEPTANCE.md",
+      "matrixLine": 65
+    },
+    {
+      "feature": "五行商人、圖鑑、怪物詳情",
+      "originalEntry": "exchangeZodiacSet、ZODIAC_SETS、zodiacCodex、pixel-elements",
+      "plannedEntry": "五行煉器師／秘境行商／妖獸圖鑑",
+      "gateSource": "原精華價格、每件限一次、通關收錄",
+      "saveDomain": "zodiac.shards/obtainedSets、zodiacCodex、inventory/equipment",
+      "phaseAndStatus": "7 已接入五十件原兌換與七十五筆圖鑑／詳情、自動整備原子保存；見 ELEMENTS_ACCEPTANCE.md",
+      "matrixLine": 66
+    },
+    {
+      "feature": "無盡塔／檢查點／結算",
+      "originalEntry": "startEndlessMode/showEndlessRewardWindow、pixel-tower",
+      "plannedEntry": "行旅選單／塔門／塔內試煉臺",
+      "gateSource": "原 30 級、10 AP、每日一次、檢查點；氣血需大於零",
+      "saveDomain": "endlessMode、pixelBattle、activeEncounter、player.shardsByType",
+      "phaseAndStatus": "7 已接入逐層挑戰、檢查點、原寶箱、20 層增益、50 層特殊獎勵及續戰收據，見 TOWER_ACCEPTANCE.md",
+      "matrixLine": 67
+    },
+    {
+      "feature": "迭代與保留項目",
+      "originalEntry": "openIterationModal/confirmIteration",
+      "plannedEntry": "修行／迭代",
+      "gateSource": "getIterationRequirementStatus",
+      "saveDomain": "iteration、pixelIteration、原保留及重置欄位",
+      "phaseAndStatus": "7 已接入原資格、重置預覽、原點數與保留、單次保存、回村及原生寶箱；見 ITERATION_ACCEPTANCE.md",
+      "matrixLine": 68
+    },
+    {
+      "feature": "九職業故事／任務冊",
+      "originalEntry": "新增；見故事架構",
+      "plannedEntry": "青禾村／青雲城 NPC、故事見聞錄",
+      "gateSource": "原區域資格；無額外系統鎖",
+      "saveDomain": "pixelStory.chapters/completed/claimed/mementos/dialogue",
+      "phaseAndStatus": "3–8 已接入任務引擎、ch00／ch01／ch02／ch03／ch04／ch05／ch06／ch07／ch08／ch09／ch10 共 99 篇完整章節、跨圖調查、章節回看、單次紀念物及保存；99 章均已接入，便利功能與全功能收尾待辦，見 STORY_ACCEPTANCE.md、FOOTHILLS_ACCEPTANCE.md、CAVERN_ACCEPTANCE.md、FOREST_ACCEPTANCE.md、ABYSS_ACCEPTANCE.md、CELESTIAL_ACCEPTANCE.md、RUINS_ACCEPTANCE.md、STELLAR_ACCEPTANCE.md、COURT_ACCEPTANCE.md、HEAVENS_ACCEPTANCE.md 與 CHAOS_ACCEPTANCE.md",
+      "matrixLine": 69
+    },
+    {
+      "feature": "日誌與篩選、清除",
+      "originalEntry": "filterLogs/clearBattleLog",
+      "plannedEntry": "行旅日誌",
+      "gateSource": "原日誌分類",
+      "saveDomain": "執行時日誌",
+      "phaseAndStatus": "8 標準日誌篩選／清除已接入；無盡塔獨立紀錄不在本頁，見 JOURNAL_ACCEPTANCE",
+      "matrixLine": 70
+    },
+    {
+      "feature": "音效／視覺回饋",
+      "originalEntry": "audio-enhance、combat-vfx-*、ui-motion",
+      "plannedEntry": "系統設定、互動回饋",
+      "gateSource": "原音效／狀態規則",
+      "saveDomain": "沿用原設定來源",
+      "phaseAndStatus": "8 待整合，舊介面保留",
+      "matrixLine": 71
+    },
+    {
+      "feature": "操作說明／快捷鍵",
+      "originalEntry": "openHowToPlay、game3 keydown",
+      "plannedEntry": "系統／說明",
+      "gateSource": "地圖攔截 A/S/E；選單／失焦停走",
+      "saveDomain": "無新增資料",
+      "phaseAndStatus": "地圖控制 1 已接入；全功能說明 8",
+      "matrixLine": 72
+    },
+    {
+      "feature": "HTTP 啟動與重複開啟",
+      "originalEntry": "tools/serve.py、start_server.bat",
+      "plannedEntry": "原啟動器 8322",
+      "gateSource": "本專案 workspace 身分檢查",
+      "saveDomain": "不涉及玩家存檔",
+      "phaseAndStatus": "既有保留，階段 1 回歸",
+      "matrixLine": 73
+    }
+  ],
+  "sources": [
+    {
+      "file": "index.html",
+      "sha256": "25df4d1d0b104e61fd25f14303fddfa1d4f65ff769ca4b4662535fefa50be852"
+    },
+    {
+      "file": "js/audio-enhance.js",
+      "sha256": "1cc4449a3d4991a0079b3ae76aa33f1f4f45ddc8d9d3179bdf7bd33a9100cf03"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "sha256": "9d66e488082a104435227f876fe72f7920c3ee3517abdec0701154038b076435"
+    },
+    {
+      "file": "js/build-archetypes.js",
+      "sha256": "8962f049965717c49a0f8e4e14907da61b405fa0b83d9ea00eb77d5da4dc69c1"
+    },
+    {
+      "file": "js/build-resonance.js",
+      "sha256": "53f00c037673b4b98cc4ca0a0a4d05dbb1b533bb13ad3f1c81c9e77c17016b45"
+    },
+    {
+      "file": "js/build-runtime.js",
+      "sha256": "3464ffa0c62b7c2b5dd9cbfaccfd32e88f99c049d7f9956d6c42ef5f2e2ad9b7"
+    },
+    {
+      "file": "js/build-ui.js",
+      "sha256": "a3c0f261ecebfb937824f47079286c9f6656e594370d7b8de6956cce924edc20"
+    },
+    {
+      "file": "js/class-art.js",
+      "sha256": "35d4902bd636e5f75cd27a18057a21f13b0c400657289ca8c1e6872b9e5cbcbe"
+    },
+    {
+      "file": "js/combat-action-resolver.js",
+      "sha256": "c1e3a8de0da1175dee7a830efa6154f2bb6f8a18112339acd7ded98a536df805"
+    },
+    {
+      "file": "js/combat-balance.js",
+      "sha256": "7ab60b701be632997794e925a970457e33154a5dff03c12496896e9280e0a14a"
+    },
+    {
+      "file": "js/combat-turn-runtime.js",
+      "sha256": "e457e1c628c0726bd634878c82558fa4d58f3b33c4c864e6055931d830f8cc8a"
+    },
+    {
+      "file": "js/combat-vfx-player.js",
+      "sha256": "7318c352136a32600c212761a15c8f3378a2646e6cc37895fb6885a41448736b"
+    },
+    {
+      "file": "js/combat-vfx-router.js",
+      "sha256": "68314419782d1432a7b131345e66f863c8414373e21926cc4d5573c746c0918c"
+    },
+    {
+      "file": "js/companion-pet-card-rarity.js",
+      "sha256": "2e078a6c68136f38cc9bc6fb8f41f7a266cf7cc518fd0994738081513bb03277"
+    },
+    {
+      "file": "js/cultivation-content.js",
+      "sha256": "23f9f06b018caebfc1059bafa10e7d0a5114dd6c68d39c0961548248278185b5"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "sha256": "434b4e7bfe9ab44d97b259cbd423b5305129eb3016caed514425ae5a87ecf2ab"
+    },
+    {
+      "file": "js/cultivation-system.js",
+      "sha256": "b4fe0ee042e8259db0841adf35d51a1e21847d00f6c278bf2554a844b9d0995c"
+    },
+    {
+      "file": "js/dungeon-visuals.js",
+      "sha256": "f1c977099612556eeb61bf5f9a58c5219ad9bbd93028c7db814d9886f1039057"
+    },
+    {
+      "file": "js/equipment-element-system.js",
+      "sha256": "c21c9ef7e9cf0bc42706b675389c7924947b44b788e71a25d0e8cf41f525c480"
+    },
+    {
+      "file": "js/equipment-hand-system.js",
+      "sha256": "3aa1e38bf0baeae934304df069eee063e2c59cdcd2949b1e0542abce4a1147bf"
+    },
+    {
+      "file": "js/equipment-rarity-system.js",
+      "sha256": "80c37fb65024649c46dafe65fef8682b6fe647fe3c128bfb1bce72e67476cab3"
+    },
+    {
+      "file": "js/five-elements-visuals.js",
+      "sha256": "55f1aeec7221293b12ed6448149133f5f5bced0c1713fa330e8ac3c6d9173aab"
+    },
+    {
+      "file": "js/game.js",
+      "sha256": "88cb6ea5a833947f41443b1989735cd959ab510005ffc2f88a8c7de2bb071cbd"
+    },
+    {
+      "file": "js/game2.js",
+      "sha256": "5075534889e7cd0ec1a4630bfbd05c55c1c924811133cf1bfa72df0b53b111ac"
+    },
+    {
+      "file": "js/game3.js",
+      "sha256": "73a36ccb5c87322c711bc346d99accc770f59679e6a107de209e475dbfde35e2"
+    },
+    {
+      "file": "js/general-shop-items.js",
+      "sha256": "771ce91bbcd7fd3704792536c4cca9dc7344140d499651f2ba51dfc7118e0ae6"
+    },
+    {
+      "file": "js/heart-demon-events.js",
+      "sha256": "d97f9c24b1bffbf6da44610e8b4ccacd2ab5d10eb2792692103e31d952c0713f"
+    },
+    {
+      "file": "js/heart-demon-system.js",
+      "sha256": "e93eb1096d940240546ddbd2933a725ecc2e3eb451b8e73a96c4d95a7c562512"
+    },
+    {
+      "file": "js/heart-demon-ui.js",
+      "sha256": "dd45fa3414a2cd6f8b99594014636c627fdd4eb9196be9ae63b2b1ed84b951f5"
+    },
+    {
+      "file": "js/inventory-utils.js",
+      "sha256": "f4e3c356e1a3013cc57d144707dbd09d8f8576f7e82efb5ca0d5c9a33e6f02ba"
+    },
+    {
+      "file": "js/left-panel-layout.js",
+      "sha256": "7a09829a8b7207cd6a17d9c24561257d8e417ce315370fb7cc4075d44f5eed39"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "sha256": "58c20c6b3a78e966c57667b019d1fe39c92548b2c9132f9a80406b2574165019"
+    },
+    {
+      "file": "js/luxury-collections.js",
+      "sha256": "ff84c48d2dba6364b05bdf7156f11dfb7be3537d3eb4647da92d58959d658de4"
+    },
+    {
+      "file": "js/menu-icons.js",
+      "sha256": "f4de9cd77e5c81ef0ffbf9330732d406746d47105e1a4028e314c2c53ed71b24"
+    },
+    {
+      "file": "js/modal-layout.js",
+      "sha256": "59af0b83e6ad957604e7a1b74d79ee15aa341029e08293f53cb6aea71d396ab5"
+    },
+    {
+      "file": "js/monster-combat-vfx-router.js",
+      "sha256": "bb4e2a16ea64d606bd2ed5419a41ba33f0c1f8f124df6618178418bd48bc9583"
+    },
+    {
+      "file": "js/monster-skills.js",
+      "sha256": "84913992fa622db4b9ef459556ef4bb92d4719128b4506a102814a9d92eeed0f"
+    },
+    {
+      "file": "js/offline-reward-model.js",
+      "sha256": "1c308f5d7361c4dd08c8a410d8aa7c7db82bc035371b68242bb8537593bb5a24"
+    },
+    {
+      "file": "js/pixel-battle.js",
+      "sha256": "01c6a52af7e1bbd1593f55bd00eac650a07199127ecb469158aa3b888860a0d4"
+    },
+    {
+      "file": "js/pixel-character-art.js",
+      "sha256": "a81422193b5e23ea8640ec1c5b6f8e118644c66a6f811911de2cdfedfd9852ce"
+    },
+    {
+      "file": "js/pixel-journey-data.js",
+      "sha256": "5a895015b9892c0c0c7d3bbcc305a5cec227cfdee49ec1d0afcdba26a08f7daa"
+    },
+    {
+      "file": "js/pixel-journey.js",
+      "sha256": "e09f36359998993ed6d88e4d5d98693b0a2b8064f7f50572736b2f4a491ca666"
+    },
+    {
+      "file": "js/pixel-life.js",
+      "sha256": "666469b3db8f9b4aefda942e7dbcee7aae624d1a1fa65a05ee0b132f67db173d"
+    },
+    {
+      "file": "js/pixel-npc-data.js",
+      "sha256": "cfd496d4e6f81e67bf5471d1b796be62301bf4494d8468bd2aed840a6f75ebc6"
+    },
+    {
+      "file": "js/pixel-onboarding.js",
+      "sha256": "00bf39ec39c82369c7d68d0565e67afea94044a1bd8f9b8b74f42e7d7ab22017"
+    },
+    {
+      "file": "js/pixel-save-slots.js",
+      "sha256": "7af151fffe5599b8c25e19d9339e65846552c030170425e0b343e131ca6e47e6"
+    },
+    {
+      "file": "js/pixel-slots-ui.js",
+      "sha256": "e8feda63621b2d65b6f5bfb133f76536a7d0e2e8c0ce311c28537b90f4aca830"
+    },
+    {
+      "file": "js/pixel-ui-art.js",
+      "sha256": "f78c7b67810eb8bb4a66c6ff11e55e2e0f8d26e9397dc5e9dba369ccf5159748"
+    },
+    {
+      "file": "js/pixel-world-bridge.js",
+      "sha256": "60d6f38cbdc342d7fe2945cec9dff4a270be69e0f5c1674ef9eada49d2ba1567"
+    },
+    {
+      "file": "js/pixel-world-data.js",
+      "sha256": "d8f11b54a5d69ade209634074baf77a1952677711aa0984f5a0dc9a3dc2c808d"
+    },
+    {
+      "file": "js/pixel-world-renderer.js",
+      "sha256": "5eb8bc4d1ebbd2bdf4259a34fd8bc6a036520e35c1d7f04c10a2525eab1110c6"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "sha256": "2c65fdc02ddb58bdf58fa6dabbb32900f0ef4135b913ca04f538f92fa5635353"
+    },
+    {
+      "file": "js/player-stat-calculator.js",
+      "sha256": "6c9ec53580496a01e042f690b57a4f87e9c9d2f0a755d3ced7de222b76873a03"
+    },
+    {
+      "file": "js/post-immortal-realms.js",
+      "sha256": "d84e5143fd77289b007d49ec008d0ffa56907e0f2e7da42ce627a8fbb87dc14a"
+    },
+    {
+      "file": "js/region-backgrounds.js",
+      "sha256": "635f9734ca0831a09efc906fe2dc601e5cabd31920b6dfec1827098270fe97b3"
+    },
+    {
+      "file": "js/region-expedition-system.js",
+      "sha256": "2eec129c31f9955619b41003881f6d410ad19ba113665767c4f6ecbb67e9c82e"
+    },
+    {
+      "file": "js/region-monster-catalog.js",
+      "sha256": "1a06fd893b37159d099f185d6ba0389ea7c1cd487d6ccc29f0967d912313bc7a"
+    },
+    {
+      "file": "js/region-realm-difficulty.js",
+      "sha256": "c5f0f90b3a2a0156293bd8502f348e2dc267f6a3660db6f51daa72544482fd63"
+    },
+    {
+      "file": "js/region-world-system.js",
+      "sha256": "91916998649677642e73f0c7078fd8917438c7bc88f7563425e6998f9eb028b4"
+    },
+    {
+      "file": "js/save-enhance.js",
+      "sha256": "475e503f91fa83b1b86611acd7517e037bec8d5a44395c4cbb2f98e21ae90688"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "sha256": "5e4d191166a0f28a42e9a5df72ace85591fd2fa8c91033425cc04882246aecd1"
+    },
+    {
+      "file": "js/skill-reset-system.js",
+      "sha256": "fc7282b6e934945f55a02aa50de1aa356790f044a6c95f344e7e37f10ef284bc"
+    },
+    {
+      "file": "js/skill-system.js",
+      "sha256": "ff9aec645885f36ccdbd74584c820e92ba2937bc7820a8aab336a6dfe2253a7e"
+    },
+    {
+      "file": "js/starter-pack-system.js",
+      "sha256": "c11e2bfbd54e57dc5d732a437f204820dbec3c317c0f2dd4cc567a6691910799"
+    },
+    {
+      "file": "js/ui-enhance.js",
+      "sha256": "8ee2f331f1f9f30b471f97beadc38ee234f86d81ee6d99eb92c9f6b7ecc79fc9"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "sha256": "a135cd4ad5e72cc1bb84804a9773d46a1b01312e04c1c230d68aff77b4dc804a"
+    }
+  ],
+  "modals": [
+    {
+      "id": "bag-modal",
+      "file": "index.html",
+      "line": 552,
+      "feature": "背包、容量、道具使用",
+      "matrixLine": 21
+    },
+    {
+      "id": "equipment-modal",
+      "file": "index.html",
+      "line": 567,
+      "feature": "穿脫、主副手／雙手",
+      "matrixLine": 23
+    },
+    {
+      "id": "reforge-lock-modal",
+      "file": "index.html",
+      "line": 578,
+      "feature": "重鑄／詞條鎖定",
+      "matrixLine": 33
+    },
+    {
+      "id": "region-modal",
+      "file": "index.html",
+      "line": 591,
+      "feature": "十區與世界總覽",
+      "matrixLine": 16
+    },
+    {
+      "id": "shop-modal",
+      "file": "index.html",
+      "line": 602,
+      "feature": "一般商店／恢復品",
+      "matrixLine": 30
+    },
+    {
+      "id": "salvage-modal",
+      "file": "index.html",
+      "line": 619,
+      "feature": "裝備分解",
+      "matrixLine": 34
+    },
+    {
+      "id": "shard-shop-modal",
+      "file": "index.html",
+      "line": 634,
+      "feature": "碎片商店",
+      "matrixLine": 36
+    },
+    {
+      "id": "how-to-play-modal",
+      "file": "index.html",
+      "line": 659,
+      "feature": "操作說明／快捷鍵",
+      "matrixLine": 72
+    },
+    {
+      "id": "iteration-modal",
+      "file": "index.html",
+      "line": 1479,
+      "feature": "迭代與保留項目",
+      "matrixLine": 68
+    },
+    {
+      "id": "skill-selection-modal",
+      "file": "index.html",
+      "line": 1547,
+      "feature": "技能管理、重置卷軸",
+      "matrixLine": 51
+    },
+    {
+      "id": "skill-reset-modal",
+      "file": "index.html",
+      "line": 1565,
+      "feature": "技能管理、重置卷軸",
+      "matrixLine": 51
+    },
+    {
+      "id": "talents-modal",
+      "file": "index.html",
+      "line": 1573,
+      "feature": "天賦",
+      "matrixLine": 50
+    },
+    {
+      "id": "shard-exchange-modal",
+      "file": "index.html",
+      "line": 1603,
+      "feature": "碎片總覽／兌換",
+      "matrixLine": 37
+    },
+    {
+      "id": "reincarnation-set-modal",
+      "file": "index.html",
+      "line": 1624,
+      "feature": "套裝收藏",
+      "matrixLine": 39
+    },
+    {
+      "id": "daily-quests-modal",
+      "file": "index.html",
+      "line": 1645,
+      "feature": "每日任務及刷新",
+      "matrixLine": 60
+    },
+    {
+      "id": "codex-modal",
+      "file": "index.html",
+      "line": 1670,
+      "feature": "圖鑑及收集獎勵",
+      "matrixLine": 58
+    },
+    {
+      "id": "titles-modal",
+      "file": "index.html",
+      "line": 1715,
+      "feature": "稱號、欄位、系列套裝",
+      "matrixLine": 62
+    },
+    {
+      "id": "title-replacement-modal",
+      "file": "index.html",
+      "line": 1746,
+      "feature": "稱號、欄位、系列套裝",
+      "matrixLine": 62
+    },
+    {
+      "id": "dungeons-modal",
+      "file": "index.html",
+      "line": 1754,
+      "feature": "一般副本五種五難度",
+      "matrixLine": 63
+    },
+    {
+      "id": "dungeon-detail-modal",
+      "file": "index.html",
+      "line": 1781,
+      "feature": "一般副本五種五難度",
+      "matrixLine": 63
+    },
+    {
+      "id": "dungeon-result-modal",
+      "file": "index.html",
+      "line": 1794,
+      "feature": "一般副本五種五難度",
+      "matrixLine": 63
+    },
+    {
+      "id": "endless-mode-modal",
+      "file": "index.html",
+      "line": 1807,
+      "feature": "無盡塔／檢查點／結算",
+      "matrixLine": 67
+    },
+    {
+      "id": "companion-modal",
+      "file": "index.html",
+      "line": 1880,
+      "feature": "隨從招募、上陣、養成",
+      "matrixLine": 53
+    },
+    {
+      "id": "zodiac-temple-modal",
+      "file": "index.html",
+      "line": 1967,
+      "feature": "五行七十五層",
+      "matrixLine": 65
+    },
+    {
+      "id": "zodiac-realm-modal",
+      "file": "index.html",
+      "line": 1979,
+      "feature": "五行七十五層",
+      "matrixLine": 65
+    },
+    {
+      "id": "zodiac-merchant-modal",
+      "file": "index.html",
+      "line": 1989,
+      "feature": "五行商人、圖鑑、怪物詳情",
+      "matrixLine": 66
+    },
+    {
+      "id": "zodiac-codex-modal",
+      "file": "index.html",
+      "line": 2003,
+      "feature": "五行商人、圖鑑、怪物詳情",
+      "matrixLine": 66
+    },
+    {
+      "id": "zodiac-monster-detail-modal",
+      "file": "index.html",
+      "line": 2015,
+      "feature": "五行商人、圖鑑、怪物詳情",
+      "matrixLine": 66
+    },
+    {
+      "id": "pet-modal",
+      "file": "index.html",
+      "line": 2021,
+      "feature": "靈獸、蛋、餵養、進化",
+      "matrixLine": 55
+    },
+    {
+      "id": "card-modal",
+      "file": "index.html",
+      "line": 2102,
+      "feature": "卡牌裝備、升級、融合、分解",
+      "matrixLine": 56
+    },
+    {
+      "id": "cultivation-modal",
+      "file": "index.html",
+      "line": 2177,
+      "feature": "修煉境界／道行",
+      "matrixLine": 42
+    },
+    {
+      "id": "tribulation-modal",
+      "file": "index.html",
+      "line": 2359,
+      "feature": "突破／渡劫／高階境界",
+      "matrixLine": 43
+    },
+    {
+      "id": "offline-rewards-modal",
+      "file": "index.html",
+      "line": 2390,
+      "feature": "離線收益／待領清單",
+      "matrixLine": 29
+    },
+    {
+      "id": "auto-equip-modal",
+      "file": "index.html",
+      "line": 2396,
+      "feature": "自動裝備／自動分解",
+      "matrixLine": 31
+    },
+    {
+      "id": "character-modal",
+      "file": "index.html",
+      "line": 2523,
+      "feature": "角色與詳細屬性",
+      "matrixLine": 17
+    },
+    {
+      "id": "stats-modal",
+      "file": "index.html",
+      "line": 2534,
+      "feature": "角色與詳細屬性",
+      "matrixLine": 17
+    },
+    {
+      "id": "equipment-display-modal",
+      "file": "index.html",
+      "line": 2541,
+      "feature": "裝備／隨從／靈獸／卡牌展示",
+      "matrixLine": 59
+    },
+    {
+      "id": "companion-display-modal",
+      "file": "index.html",
+      "line": 2553,
+      "feature": "裝備／隨從／靈獸／卡牌展示",
+      "matrixLine": 59
+    },
+    {
+      "id": "card-display-modal",
+      "file": "index.html",
+      "line": 2565,
+      "feature": "裝備／隨從／靈獸／卡牌展示",
+      "matrixLine": 59
+    },
+    {
+      "id": "pet-display-modal",
+      "file": "index.html",
+      "line": 2577,
+      "feature": "裝備／隨從／靈獸／卡牌展示",
+      "matrixLine": 59
+    },
+    {
+      "id": "gambler-modal",
+      "file": "index.html",
+      "line": 2589,
+      "feature": "賭博商人",
+      "matrixLine": 38
+    },
+    {
+      "id": "endless-challenge-modal",
+      "file": "index.html",
+      "line": 2674,
+      "feature": "無盡塔／檢查點／結算",
+      "matrixLine": 67
+    },
+    {
+      "id": "endless-reward-modal",
+      "file": "index.html",
+      "line": 2771,
+      "feature": "無盡塔／檢查點／結算",
+      "matrixLine": 67
+    },
+    {
+      "id": "endless-defeat-modal",
+      "file": "index.html",
+      "line": 2783,
+      "feature": "無盡塔／檢查點／結算",
+      "matrixLine": 67
+    },
+    {
+      "id": "build-archetype-modal",
+      "file": "index.html",
+      "line": 2795,
+      "feature": "主流派／共鳴",
+      "matrixLine": 52
+    }
+  ],
+  "handlers": [
+    {
+      "file": "index.html",
+      "line": 108,
+      "kind": "inline",
+      "expression": "generateCreationSkillOption()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 136,
+      "kind": "inline",
+      "expression": "openTimeCycleModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 159,
+      "kind": "inline",
+      "expression": "openSkillSelectionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 159,
+      "kind": "inline",
+      "expression": "if(event.key === 'Enter' || event.key === ' '){event.preventDefault();openSkillSelectionModal();}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 185,
+      "kind": "inline",
+      "expression": "setAutoPotionThreshold(this.value)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 304,
+      "kind": "inline",
+      "expression": "this.classList.toggle('is-expanded');this.setAttribute('aria-expanded',this.classList.contains('is-expanded')?'true':'false');",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 305,
+      "kind": "inline",
+      "expression": "if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 316,
+      "kind": "inline",
+      "expression": "openEquipmentModal('head')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 320,
+      "kind": "inline",
+      "expression": "openEquipmentModal('chest')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 324,
+      "kind": "inline",
+      "expression": "openEquipmentModal('gloves')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 328,
+      "kind": "inline",
+      "expression": "openEquipmentModal('legs')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 332,
+      "kind": "inline",
+      "expression": "openEquipmentModal('feet')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 338,
+      "kind": "inline",
+      "expression": "openEquipmentModal('weapon')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 342,
+      "kind": "inline",
+      "expression": "openEquipmentModal('offhand')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 346,
+      "kind": "inline",
+      "expression": "openEquipmentModal('earring')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 350,
+      "kind": "inline",
+      "expression": "openEquipmentModal('necklace')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 354,
+      "kind": "inline",
+      "expression": "openEquipmentModal('ring')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 361,
+      "kind": "inline",
+      "expression": "openCompanionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 410,
+      "kind": "inline",
+      "expression": "surrenderBattle()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 411,
+      "kind": "inline",
+      "expression": "toggleAutoExplore()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 441,
+      "kind": "inline",
+      "expression": "filterLogs('all')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 442,
+      "kind": "inline",
+      "expression": "filterLogs('戰鬥')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 443,
+      "kind": "inline",
+      "expression": "filterLogs('技能')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 444,
+      "kind": "inline",
+      "expression": "filterLogs('掉落')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 445,
+      "kind": "inline",
+      "expression": "filterLogs('系統')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 447,
+      "kind": "inline",
+      "expression": "clearBattleLog()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 461,
+      "kind": "inline",
+      "expression": "switchQuickTab('character', event)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 462,
+      "kind": "inline",
+      "expression": "switchQuickTab('shop', event)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 463,
+      "kind": "inline",
+      "expression": "switchQuickTab('growth', event)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 464,
+      "kind": "inline",
+      "expression": "switchQuickTab('system', event)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 472,
+      "kind": "inline",
+      "expression": "openCharacterModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 473,
+      "kind": "inline",
+      "expression": "openStatsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 474,
+      "kind": "inline",
+      "expression": "openBagModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 477,
+      "kind": "inline",
+      "expression": "openCompanionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 478,
+      "kind": "inline",
+      "expression": "openPetModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 479,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 480,
+      "kind": "inline",
+      "expression": "openCultivationModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 483,
+      "kind": "inline",
+      "expression": "toggleEquipmentMenu()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 485,
+      "kind": "inline",
+      "expression": "openSalvageModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 489,
+      "kind": "inline",
+      "expression": "openRegionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 490,
+      "kind": "inline",
+      "expression": "openDungeonsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 491,
+      "kind": "inline",
+      "expression": "startEndlessChallenge()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 492,
+      "kind": "inline",
+      "expression": "openZodiacTempleModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 499,
+      "kind": "inline",
+      "expression": "openShopModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 500,
+      "kind": "inline",
+      "expression": "openShardShopModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 501,
+      "kind": "inline",
+      "expression": "openShardOverview()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 502,
+      "kind": "inline",
+      "expression": "openGamblerModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 505,
+      "kind": "inline",
+      "expression": "openShardExchangeModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 506,
+      "kind": "inline",
+      "expression": "openReincarnationSetModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 513,
+      "kind": "inline",
+      "expression": "openDailyQuestsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 514,
+      "kind": "inline",
+      "expression": "openTalentsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 515,
+      "kind": "inline",
+      "expression": "openTitlesModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 518,
+      "kind": "inline",
+      "expression": "openIterationModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 522,
+      "kind": "inline",
+      "expression": "openCodexModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 529,
+      "kind": "inline",
+      "expression": "openHowToPlay()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 530,
+      "kind": "inline",
+      "expression": "exportSave()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 531,
+      "kind": "inline",
+      "expression": "importSave()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 536,
+      "kind": "inline",
+      "expression": "openEquipmentDisplayModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 537,
+      "kind": "inline",
+      "expression": "openCompanionDisplayModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 538,
+      "kind": "inline",
+      "expression": "openCardDisplayModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 539,
+      "kind": "inline",
+      "expression": "openPetDisplayModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 541,
+      "kind": "inline",
+      "expression": "handleImportFile(event)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 564,
+      "kind": "inline",
+      "expression": "closeBagModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 575,
+      "kind": "inline",
+      "expression": "closeEquipmentModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 586,
+      "kind": "inline",
+      "expression": "confirmReforgeWithoutLock()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 587,
+      "kind": "inline",
+      "expression": "cancelReforgeEquipment()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 599,
+      "kind": "inline",
+      "expression": "closeRegionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 616,
+      "kind": "inline",
+      "expression": "closeShopModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 631,
+      "kind": "inline",
+      "expression": "closeSalvageModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 650,
+      "kind": "inline",
+      "expression": "switchShopTab('equipment')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 651,
+      "kind": "inline",
+      "expression": "switchShopTab('consumable')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 652,
+      "kind": "inline",
+      "expression": "switchShopTab('special')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 656,
+      "kind": "inline",
+      "expression": "closeShardShopModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 666,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('quickstart')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 669,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('combat')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 672,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('gear')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 675,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('advanced')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 678,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('prestige')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 681,
+      "kind": "inline",
+      "expression": "switchHowToPlayTab('skills')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1473,
+      "kind": "inline",
+      "expression": "closeHowToPlay()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1542,
+      "kind": "inline",
+      "expression": "confirmIteration()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1543,
+      "kind": "inline",
+      "expression": "closeIterationModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1561,
+      "kind": "inline",
+      "expression": "closeSkillSelectionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1570,
+      "kind": "inline",
+      "expression": "confirmSkillReset()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1570,
+      "kind": "inline",
+      "expression": "closeSkillResetConfirm()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1594,
+      "kind": "inline",
+      "expression": "switchTalentTab('combat')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1595,
+      "kind": "inline",
+      "expression": "switchTalentTab('defense')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1596,
+      "kind": "inline",
+      "expression": "switchTalentTab('resource')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1600,
+      "kind": "inline",
+      "expression": "closeTalentsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1621,
+      "kind": "inline",
+      "expression": "closeShardExchangeModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1642,
+      "kind": "inline",
+      "expression": "closeReincarnationSetModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1667,
+      "kind": "inline",
+      "expression": "closeDailyQuestsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1678,
+      "kind": "inline",
+      "expression": "switchCodexTab('monsters')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1679,
+      "kind": "inline",
+      "expression": "switchCodexTab('equipment')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1680,
+      "kind": "inline",
+      "expression": "switchCodexTab('companions')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1681,
+      "kind": "inline",
+      "expression": "switchCodexTab('cards')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1696,
+      "kind": "inline",
+      "expression": "renderMonstersCodex()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1701,
+      "kind": "inline",
+      "expression": "renderMonstersCodex()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1712,
+      "kind": "inline",
+      "expression": "closeCodexModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1726,
+      "kind": "inline",
+      "expression": "switchTitleCategory('all')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1727,
+      "kind": "inline",
+      "expression": "switchTitleCategory('combat')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1728,
+      "kind": "inline",
+      "expression": "switchTitleCategory('collection')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1729,
+      "kind": "inline",
+      "expression": "switchTitleCategory('achievement')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1730,
+      "kind": "inline",
+      "expression": "switchTitleCategory('exploration')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1731,
+      "kind": "inline",
+      "expression": "switchTitleCategory('special')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1732,
+      "kind": "inline",
+      "expression": "switchTitleCategory('codex')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1735,
+      "kind": "inline",
+      "expression": "switchTitleOwnership('all')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1736,
+      "kind": "inline",
+      "expression": "switchTitleOwnership('unlocked')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1737,
+      "kind": "inline",
+      "expression": "switchTitleOwnership('locked')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1740,
+      "kind": "inline",
+      "expression": "renderTitles(currentTitleCategory)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1743,
+      "kind": "inline",
+      "expression": "closeTitlesModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1751,
+      "kind": "inline",
+      "expression": "closeTitleReplacementModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1771,
+      "kind": "inline",
+      "expression": "switchDungeonTab('normal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1772,
+      "kind": "inline",
+      "expression": "switchDungeonTab('timecycle')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1778,
+      "kind": "inline",
+      "expression": "closeDungeonsModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1789,
+      "kind": "inline",
+      "expression": "startDungeonChallenge()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1790,
+      "kind": "inline",
+      "expression": "closeDungeonDetailModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1802,
+      "kind": "inline",
+      "expression": "rechallengeDungeon()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1803,
+      "kind": "inline",
+      "expression": "closeDungeonResultModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1870,
+      "kind": "inline",
+      "expression": "startEndlessMode(false)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1873,
+      "kind": "inline",
+      "expression": "startEndlessMode(true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1876,
+      "kind": "inline",
+      "expression": "closeEndlessModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1964,
+      "kind": "inline",
+      "expression": "closeCompanionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1976,
+      "kind": "inline",
+      "expression": "closeZodiacTempleModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 1986,
+      "kind": "inline",
+      "expression": "closeZodiacRealmModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2000,
+      "kind": "inline",
+      "expression": "closeZodiacMerchantModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2005,
+      "kind": "inline",
+      "expression": "closeZodiacCodexModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2012,
+      "kind": "inline",
+      "expression": "closeZodiacCodexModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2017,
+      "kind": "inline",
+      "expression": "closeZodiacMonsterDetail()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2034,
+      "kind": "inline",
+      "expression": "switchPetTab('eggs')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2035,
+      "kind": "inline",
+      "expression": "switchPetTab('collection')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2036,
+      "kind": "inline",
+      "expression": "switchPetTab('materials')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2099,
+      "kind": "inline",
+      "expression": "closePetModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2163,
+      "kind": "inline",
+      "expression": "closeCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2166,
+      "kind": "inline",
+      "expression": "closeCultivationCardPicker()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2170,
+      "kind": "inline",
+      "expression": "closeCultivationCardPicker()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2190,
+      "kind": "inline",
+      "expression": "switchCultivationTab('realm')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2191,
+      "kind": "inline",
+      "expression": "switchCultivationTab('heartdemon')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2192,
+      "kind": "inline",
+      "expression": "switchCultivationTab('technique')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2193,
+      "kind": "inline",
+      "expression": "switchCultivationTab('alchemy')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2194,
+      "kind": "inline",
+      "expression": "switchCultivationTab('forging')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2195,
+      "kind": "inline",
+      "expression": "switchCultivationTab('enlightenment')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2196,
+      "kind": "inline",
+      "expression": "switchCultivationTab('spiritroot')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2197,
+      "kind": "inline",
+      "expression": "switchCultivationTab('tiangan')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2229,
+      "kind": "inline",
+      "expression": "HeartDemonUI.meditate()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2230,
+      "kind": "inline",
+      "expression": "HeartDemonUI.usePill()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2231,
+      "kind": "inline",
+      "expression": "HeartDemonUI.challenge()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2326,
+      "kind": "inline",
+      "expression": "upgradeSpiritRoot()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2345,
+      "kind": "inline",
+      "expression": "obtainMingge()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2356,
+      "kind": "inline",
+      "expression": "closeCultivationModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2385,
+      "kind": "inline",
+      "expression": "startTribulationFromModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2386,
+      "kind": "inline",
+      "expression": "closeTribulationModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2410,
+      "kind": "inline",
+      "expression": "toggleAutoEquip()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2426,
+      "kind": "inline",
+      "expression": "toggleAutoSalvage()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2434,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2438,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2442,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2446,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2450,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2454,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2458,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2462,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2466,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2470,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2474,
+      "kind": "inline",
+      "expression": "updateSalvageQuality()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2482,
+      "kind": "inline",
+      "expression": "toggleProtectSet()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2486,
+      "kind": "inline",
+      "expression": "toggleConsiderSet()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2513,
+      "kind": "inline",
+      "expression": "manualSalvageSelected()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2519,
+      "kind": "inline",
+      "expression": "closeAutoEquipSettings()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2525,
+      "kind": "inline",
+      "expression": "closeModal('character-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2536,
+      "kind": "inline",
+      "expression": "closeModal('stats-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2543,
+      "kind": "inline",
+      "expression": "closeModal('equipment-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2550,
+      "kind": "inline",
+      "expression": "closeModal('equipment-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2555,
+      "kind": "inline",
+      "expression": "closeModal('companion-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2562,
+      "kind": "inline",
+      "expression": "closeModal('companion-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2567,
+      "kind": "inline",
+      "expression": "closeModal('card-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2574,
+      "kind": "inline",
+      "expression": "closeModal('card-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2579,
+      "kind": "inline",
+      "expression": "closeModal('pet-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2586,
+      "kind": "inline",
+      "expression": "closeModal('pet-display-modal')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2591,
+      "kind": "inline",
+      "expression": "closeGamblerModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2639,
+      "kind": "inline",
+      "expression": "selectGamblerType('weapon')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2642,
+      "kind": "inline",
+      "expression": "selectGamblerType('armor')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2645,
+      "kind": "inline",
+      "expression": "selectGamblerType('accessory')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2650,
+      "kind": "inline",
+      "expression": "selectGamblerType('one_hand')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2651,
+      "kind": "inline",
+      "expression": "selectGamblerType('two_hand')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2652,
+      "kind": "inline",
+      "expression": "selectGamblerType('shield')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2653,
+      "kind": "inline",
+      "expression": "selectGamblerType('earring')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2656,
+      "kind": "inline",
+      "expression": "performGamble()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2765,
+      "kind": "inline",
+      "expression": "endlessBattle()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2766,
+      "kind": "inline",
+      "expression": "abandonEndlessChallenge()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2779,
+      "kind": "inline",
+      "expression": "continueNextFloor()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2780,
+      "kind": "inline",
+      "expression": "closeEndlessChallengeModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "index.html",
+      "line": 2791,
+      "kind": "inline",
+      "expression": "closeEndlessChallengeModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 149,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 516,
+      "kind": "inline",
+      "expression": "useBagConsumableByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 517,
+      "kind": "inline",
+      "expression": "sellBagItemByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 520,
+      "kind": "inline",
+      "expression": "quickEquipBagItemByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 521,
+      "kind": "inline",
+      "expression": "enhanceBagEquipmentByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 522,
+      "kind": "inline",
+      "expression": "reforgeBagEquipmentByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 523,
+      "kind": "inline",
+      "expression": "sellBagItemByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 524,
+      "kind": "inline",
+      "expression": "salvageBagItemByToken(' + actionToken + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 526,
+      "kind": "inline",
+      "expression": "quickEquipBagSpecialItemByToken(' + actionToken + ',\\'card\\',1)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 526,
+      "kind": "inline",
+      "expression": "quickEquipBagSpecialItemByToken(' + actionToken + ',\\'card\\',2)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 527,
+      "kind": "inline",
+      "expression": "quickEquipBagSpecialItemByToken(' + actionToken + ',\\'companion\\')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 528,
+      "kind": "inline",
+      "expression": "quickEquipBagSpecialItemByToken(' + actionToken + ',\\'pet\\')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 529,
+      "kind": "inline",
+      "expression": "openCompanionModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 555,
+      "kind": "listener",
+      "event": "mouseenter",
+      "expression": " cancelHoverHide)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 556,
+      "kind": "listener",
+      "event": "mouseleave",
+      "expression": " hideEquipComparison)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 557,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 560,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 775,
+      "kind": "inline",
+      "expression": "hideEquipComparison(true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 828,
+      "kind": "inline",
+      "expression": "hideEquipComparison(true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 842,
+      "kind": "listener",
+      "event": "mouseenter",
+      "expression": " show)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 843,
+      "kind": "listener",
+      "event": "mouseleave",
+      "expression": " hideEquipComparison)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 844,
+      "kind": "listener",
+      "event": "focusin",
+      "expression": " show)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 845,
+      "kind": "listener",
+      "event": "focusout",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 858,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 863,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 878,
+      "kind": "listener",
+      "event": "mouseenter",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 881,
+      "kind": "listener",
+      "event": "focusin",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 884,
+      "kind": "listener",
+      "event": "mouseleave",
+      "expression": " hideEquipComparison)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 885,
+      "kind": "listener",
+      "event": "focusout",
+      "expression": " hideEquipComparison)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 898,
+      "kind": "listener",
+      "event": "mouseover",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 905,
+      "kind": "listener",
+      "event": "mouseout",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 912,
+      "kind": "listener",
+      "event": "focusin",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/bag-enhance.js",
+      "line": 917,
+      "kind": "listener",
+      "event": "focusout",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/build-ui.js",
+      "line": 62,
+      "kind": "listener",
+      "event": "click",
+      "expression": " () => setPrimary(button.dataset.primary))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/build-ui.js",
+      "line": 106,
+      "kind": "listener",
+      "event": "click",
+      "expression": " open)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/build-ui.js",
+      "line": 107,
+      "kind": "listener",
+      "event": "click",
+      "expression": " close)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/build-ui.js",
+      "line": 108,
+      "kind": "listener",
+      "event": "change",
+      "expression": " event => setFiveElementStart(event.target.value))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/build-ui.js",
+      "line": 109,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " event => {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/combat-vfx-player.js",
+      "line": 676,
+      "kind": "listener",
+      "event": "resize",
+      "expression": " scheduleMountedReflow)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/combat-vfx-player.js",
+      "line": 677,
+      "kind": "listener",
+      "event": "orientationchange",
+      "expression": " scheduleMountedReflow)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 110,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.setFilter('${kind}','status',this.value)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 111,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.setFilter('${kind}','category',this.value)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 112,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.setFilter('${kind}','tier',this.value)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 154,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.upgrade('${entry.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 155,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.togglePrimary('${entry.id}',${!primary})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 192,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.craftItem('${kind}','${entry.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/cultivation-expanded-ui.js",
+      "line": 228,
+      "kind": "inline",
+      "expression": "CultivationExpandedUI.learn('${entry.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/dungeon-visuals.js",
+      "line": 74,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1662,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": "() => {try {const storedFileVersion = storage.getItem(FILE_VERSION_KEY)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1663,
+      "kind": "listener",
+      "event": "click",
+      "expression": "() => {if(window.PixelSlotsUI){window.PixelSlotsUI.beginCreation()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1663,
+      "kind": "listener",
+      "event": "click",
+      "expression": "loadGame)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1663,
+      "kind": "listener",
+      "event": "click",
+      "expression": "openHowToPlay)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1663,
+      "kind": "listener",
+      "event": "click",
+      "expression": "openAutoEquipSettings)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1664,
+      "kind": "listener",
+      "event": "click",
+      "expression": "confirmCharacter)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1664,
+      "kind": "listener",
+      "event": "click",
+      "expression": "backToMenu)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1664,
+      "kind": "listener",
+      "event": "click",
+      "expression": "confirmSkill)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1691,
+      "kind": "listener",
+      "event": "click",
+      "expression": "() => selectClass(cls.name,card))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1707,
+      "kind": "inline",
+      "expression": "selectCreationSkillOption(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1722,
+      "kind": "inline",
+      "expression": "toggleManagedSkillDetails(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1722,
+      "kind": "inline",
+      "expression": "event.stopPropagation();openSkillResetConfirm(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1722,
+      "kind": "inline",
+      "expression": "toggleManagedSkillDetails('${key}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1725,
+      "kind": "inline",
+      "expression": "selectSkillResetScroll('${scroll.subtype}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": "event => {if(event.key === 'Escape'){if(document.getElementById('skill-reset-modal')?.classList.contains('active')) closeSkillResetConfirm()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "pointerdown",
+      "expression": "event => {managedSkillPointerActive = true",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "pointerup",
+      "expression": "() => {managedSkillPointerActive = false",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "pointercancel",
+      "expression": "() => {managedSkillPointerActive = false",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "mouseover",
+      "expression": "event => {if(window.matchMedia?.('(hover:hover)').matches === false) return",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "mouseout",
+      "expression": "event => {if(window.matchMedia?.('(hover:hover)').matches === false) return",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "focusin",
+      "expression": "event => {const card = event.target.closest?.('.skill-management-slot,.skill-management-card')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 1732,
+      "kind": "listener",
+      "event": "focusout",
+      "expression": "event => {const card = event.target.closest?.('.skill-management-slot,.skill-management-card')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 2010,
+      "kind": "listener",
+      "event": "click",
+      "expression": "close)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3340,
+      "kind": "listener",
+      "event": "click",
+      "expression": "finish)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3527,
+      "kind": "inline",
+      "expression": "quickRechallengeZodiac()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3534,
+      "kind": "inline",
+      "expression": "closeZodiacRechallengeButton()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3603,
+      "kind": "inline",
+      "expression": "cultivateTechnique('${categoryId}','${tech.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3624,
+      "kind": "inline",
+      "expression": "craftAlchemyPill('${recipe.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3640,
+      "kind": "inline",
+      "expression": "craftTreasure('${recipe.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3657,
+      "kind": "inline",
+      "expression": "enlightenPath('${path.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 3834,
+      "kind": "inline",
+      "expression": "equipModalItem(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4077,
+      "kind": "inline",
+      "expression": "unequipItem('${effectiveSlot}');event.stopPropagation();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4084,
+      "kind": "inline",
+      "expression": "quickEnhanceEquipment('${effectiveSlot}');event.stopPropagation();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4088,
+      "kind": "inline",
+      "expression": "quickReforgeEquipment('${effectiveSlot}');event.stopPropagation();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4092,
+      "kind": "inline",
+      "expression": "unequipItem('${effectiveSlot}');event.stopPropagation();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4095,
+      "kind": "inline",
+      "expression": "event.stopPropagation();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4104,
+      "kind": "listener",
+      "event": "mouseenter",
+      "expression": "()=>setActionHover(true))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4104,
+      "kind": "listener",
+      "event": "mouseleave",
+      "expression": "()=>setActionHover(false))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4104,
+      "kind": "listener",
+      "event": "focusin",
+      "expression": "()=>setActionHover(true))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4104,
+      "kind": "listener",
+      "event": "focusout",
+      "expression": "event=>{if(!quickActions.contains(event.relatedTarget))setActionHover(false)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4356,
+      "kind": "inline",
+      "expression": "useConsumableByToken(${actionToken})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4360,
+      "kind": "inline",
+      "expression": "enhanceInventoryItemByToken(${actionToken})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4360,
+      "kind": "inline",
+      "expression": "reforgeInventoryItemByToken(${actionToken})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4378,
+      "kind": "inline",
+      "expression": "quickEquipInventoryItemByToken(${actionToken})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4405,
+      "kind": "inline",
+      "expression": "this.closest('.modal').remove()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4420,
+      "kind": "inline",
+      "expression": "this.closest('.modal').remove()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4438,
+      "kind": "inline",
+      "expression": "this.closest('.modal').remove()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4778,
+      "kind": "inline",
+      "expression": "openDungeonDetail('${dungeonId}','${difficulty}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4824,
+      "kind": "inline",
+      "expression": "challengeTimeCycleDungeon('${currentDungeon.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4905,
+      "kind": "inline",
+      "expression": "${unlocked ? `openZodiacRealmModal('${realmId}')` :''}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4906,
+      "kind": "inline",
+      "expression": "openZodiacMerchantModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4906,
+      "kind": "inline",
+      "expression": "openZodiacCodexModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4907,
+      "kind": "inline",
+      "expression": "${canChallenge ? `challengeZodiacFloor('${realmId}','${constId}',${idx})` :''}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4937,
+      "kind": "inline",
+      "expression": "showZodiacMonsterDetail('${monster.key}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4972,
+      "kind": "inline",
+      "expression": "switchZodiacSetTab('${setId}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 4977,
+      "kind": "inline",
+      "expression": "exchangeZodiacSet('${setId}','${slotKey}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5007,
+      "kind": "inline",
+      "expression": "unequipCompanion()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5024,
+      "kind": "inline",
+      "expression": "unequipZodiacEquipment('${gameState.companions.active}','${slot}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5063,
+      "kind": "inline",
+      "expression": "equipCompanion('${companionId}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5064,
+      "kind": "inline",
+      "expression": "decomposeZodiac('${companionId}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5093,
+      "kind": "inline",
+      "expression": "equipZodiacEquipment('${owned.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5096,
+      "kind": "inline",
+      "expression": "upgradeEquipment('${owned.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5098,
+      "kind": "inline",
+      "expression": "decomposeZodiacEquipment('${owned.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5276,
+      "kind": "inline",
+      "expression": "selectCultivationCardForSlot('${encodeURIComponent(String(card.uuid))}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5281,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": "event => {if(event.key === 'Escape' && document.getElementById('cultivation-card-picker')?.classList.contains('active')){event.preventDefault()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5294,
+      "kind": "inline",
+      "expression": "unequipCard(${slotNum});updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5356,
+      "kind": "inline",
+      "expression": "toggleFusionCardSelection('${group.series}','${group.rarity}',${idx},'${card.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5368,
+      "kind": "inline",
+      "expression": "performFusion('${group.series}','${group.rarity}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5375,
+      "kind": "inline",
+      "expression": "selectCultivationCard(decodeURIComponent('${cardActionToken}'))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5375,
+      "kind": "inline",
+      "expression": "upgradeCard(decodeURIComponent('${cardActionToken}'))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5375,
+      "kind": "inline",
+      "expression": "unequipCard(${equippedIndex + 1})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5375,
+      "kind": "inline",
+      "expression": "salvageCard(decodeURIComponent('${cardActionToken}'));updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5376,
+      "kind": "inline",
+      "expression": "upgradeCard(decodeURIComponent('${cardActionToken}'));updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5376,
+      "kind": "inline",
+      "expression": "unequipCard(${isEquippedInSlot1 ? 1 :2});updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5376,
+      "kind": "inline",
+      "expression": "equipCard(decodeURIComponent('${cardActionToken}'),1);updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5376,
+      "kind": "inline",
+      "expression": "equipCard(decodeURIComponent('${cardActionToken}'),2);updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5376,
+      "kind": "inline",
+      "expression": "salvageCard(decodeURIComponent('${cardActionToken}'));updateCardModal();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5380,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5388,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5388,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5392,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5400,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5400,
+      "kind": "inline",
+      "expression": "openCardModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5603,
+      "kind": "inline",
+      "expression": "claimOfflineRewards()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5607,
+      "kind": "inline",
+      "expression": "claimOfflineRewards()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5685,
+      "kind": "listener",
+      "event": "property",
+      "expression": "closeOfflineRewardsModal",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5685,
+      "kind": "listener",
+      "event": "property",
+      "expression": "closeOfflineRewardsModal",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5704,
+      "kind": "inline",
+      "expression": "confirmReforgeEquipment('${String(itemId).replace(/'/g,",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5819,
+      "kind": "inline",
+      "expression": "unequipPet();updateEquippedPetDisplay();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5829,
+      "kind": "inline",
+      "expression": "hatchPetEgg(${index});updatePetEggsList();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5833,
+      "kind": "inline",
+      "expression": "evolvePet('${pet.instanceId}');updateEquippedPetDisplay();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5834,
+      "kind": "inline",
+      "expression": "awakenPet('${pet.instanceId}');updateEquippedPetDisplay();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5862,
+      "kind": "inline",
+      "expression": "unequipPet();updateEquippedPetDisplay();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5862,
+      "kind": "inline",
+      "expression": "equipPet('${pet.instanceId}');updateEquippedPetDisplay();updatePetCollectionList();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5866,
+      "kind": "inline",
+      "expression": "if(confirm('確定要分解 ${pet.name}(等級${pet.level}) 嗎？')){salvagePet('${pet.instanceId}');updateEquippedPetDisplay();updatePetCollectionList();}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5872,
+      "kind": "inline",
+      "expression": "selectRegionRealmDifficulty(${index}, '${realm.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5903,
+      "kind": "inline",
+      "expression": "changeRegion(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5913,
+      "kind": "inline",
+      "expression": "previewRegion(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5946,
+      "kind": "inline",
+      "expression": "switchGeneralShopTab('recovery')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5947,
+      "kind": "inline",
+      "expression": "switchGeneralShopTab('battle')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5948,
+      "kind": "inline",
+      "expression": "switchGeneralShopTab('other')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5963,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',1,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5964,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',5,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5965,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',10,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5966,
+      "kind": "inline",
+      "expression": "setBuyQuantityMax('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5968,
+      "kind": "inline",
+      "expression": "updateTotalPrice('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5973,
+      "kind": "inline",
+      "expression": "buyGeneralItemBatch(${JSON.stringify(item)},\"${itemId}\")",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5988,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',1,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5989,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',5,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5990,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',10,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5991,
+      "kind": "inline",
+      "expression": "setBuyQuantityMax('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5993,
+      "kind": "inline",
+      "expression": "updateTotalPrice('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 5998,
+      "kind": "inline",
+      "expression": "buyGeneralItemBatch(${JSON.stringify(item)},\"${itemId}\")",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6015,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',1,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6016,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',5,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6017,
+      "kind": "inline",
+      "expression": "setBuyQuantity('${itemId}',10,${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6018,
+      "kind": "inline",
+      "expression": "setBuyQuantityMax('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6020,
+      "kind": "inline",
+      "expression": "updateTotalPrice('${itemId}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6025,
+      "kind": "inline",
+      "expression": "buyGeneralItemBatch(${JSON.stringify(item)},\"${itemId}\")",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6029,
+      "kind": "inline",
+      "expression": "buyGeneralItem(${JSON.stringify(item)})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6050,
+      "kind": "inline",
+      "expression": "buyCompanion('${companion.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6070,
+      "kind": "inline",
+      "expression": "buyCard('${card.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6079,
+      "kind": "inline",
+      "expression": "buyCardWithShards('${card.id}','${rarity}',${shardCost})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6123,
+      "kind": "inline",
+      "expression": "salvageInventoryItemByToken(${actionToken})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6141,
+      "kind": "inline",
+      "expression": "buyEquipment('${item.rarity}',${item.price})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6148,
+      "kind": "inline",
+      "expression": "switchConsumableTab('recovery')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6149,
+      "kind": "inline",
+      "expression": "switchConsumableTab('buff')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6150,
+      "kind": "inline",
+      "expression": "switchConsumableTab('exp')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6167,
+      "kind": "inline",
+      "expression": "buyConsumable(${JSON.stringify(item)})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6180,
+      "kind": "inline",
+      "expression": "buySpecialItem('set_box')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6191,
+      "kind": "inline",
+      "expression": "buySpecialItem('legendary_box')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6201,
+      "kind": "inline",
+      "expression": "buySpecialItem('bag_expand')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6262,
+      "kind": "inline",
+      "expression": "exchangeShardForEquipment('${item.setPiece}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6482,
+      "kind": "inline",
+      "expression": "claimMonsterReward('${monster.id}',${milestone});renderMonstersCodex();",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6686,
+      "kind": "inline",
+      "expression": "setPrimaryTitle(${slotIndex})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6686,
+      "kind": "inline",
+      "expression": "unequipTitleSlot(${slotIndex})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6688,
+      "kind": "inline",
+      "expression": "switchTitleSeries('${series}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6690,
+      "kind": "inline",
+      "expression": "claimTitle('${title.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6690,
+      "kind": "inline",
+      "expression": "unequipTitleSlot(0)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6690,
+      "kind": "inline",
+      "expression": "setPrimaryTitle(${equippedSlot})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6690,
+      "kind": "inline",
+      "expression": "equipTitle('${title.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6691,
+      "kind": "inline",
+      "expression": "selectTitleReplacementSlot(${slotIndex})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6725,
+      "kind": "inline",
+      "expression": "upgradeTalent('${seriesName}','${talentId}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6780,
+      "kind": "inline",
+      "expression": "claimQuestReward('${quest.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6780,
+      "kind": "inline",
+      "expression": "acceptQuest('${quest.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6780,
+      "kind": "inline",
+      "expression": "refreshQuest('${quest.id}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6910,
+      "kind": "listener",
+      "event": "beforeunload",
+      "expression": "saveCleanRuntimeStateOnUnload)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 6910,
+      "kind": "listener",
+      "event": "pagehide",
+      "expression": "saveCleanRuntimeStateOnUnload)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7098,
+      "kind": "listener",
+      "event": "property",
+      "expression": "(e) => {e.stopPropagation()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7101,
+      "kind": "listener",
+      "event": "property",
+      "expression": "(e) => {e.stopPropagation()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7103,
+      "kind": "listener",
+      "event": "property",
+      "expression": "(e) => {e.stopPropagation()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7129,
+      "kind": "listener",
+      "event": "property",
+      "expression": "(e) => {e.stopPropagation()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7181,
+      "kind": "listener",
+      "event": "beforeunload",
+      "expression": "saveCleanRuntimeStateOnUnload)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game.js",
+      "line": 7182,
+      "kind": "listener",
+      "event": "pagehide",
+      "expression": "saveCleanRuntimeStateOnUnload)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game2.js",
+      "line": 338,
+      "kind": "listener",
+      "event": "property",
+      "expression": "function(event){const modals = ['character-modal','stats-modal','equipment-display-modal','companion-display-modal','card-display-modal','pet-display-modal']",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game2.js",
+      "line": 339,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": "function(event){if(event.key === 'Escape'){const modals = ['character-modal','stats-modal','equipment-display-modal','companion-display-modal','card-display-mod",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game2.js",
+      "line": 686,
+      "kind": "inline",
+      "expression": "continueNextFloor()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game2.js",
+      "line": 687,
+      "kind": "inline",
+      "expression": "closeEndlessChallengeModal()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game2.js",
+      "line": 762,
+      "kind": "inline",
+      "expression": "selectEndlessBuff(${index})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game3.js",
+      "line": 1,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": "function(e){if(window.PixelWorld?.active || window.PixelJourney?.active || window.PixelBattle?.active)return",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game3.js",
+      "line": 6,
+      "kind": "listener",
+      "event": "click",
+      "expression": "function(e){",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/game3.js",
+      "line": 15,
+      "kind": "listener",
+      "event": "beforeunload",
+      "expression": "function(){try{if(typeof persistGameSnapshot==='function'){persistGameSnapshot({recordOfflineTime:true,silent:true})",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/heart-demon-ui.js",
+      "line": 21,
+      "kind": "inline",
+      "expression": "HeartDemonUI.openDetails('${type}')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/left-panel-layout.js",
+      "line": 6,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " fn)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/left-panel-layout.js",
+      "line": 55,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/left-panel-layout.js",
+      "line": 93,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "line": 233,
+      "kind": "inline",
+      "expression": "' + attr(action.onclick) + '",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "line": 922,
+      "kind": "inline",
+      "expression": "if(event.target===event.currentTarget&&(event.key===\\'Enter\\'||event.key===\\' \\')){event.preventDefault();handleCultivationDeckSlot(' + slotIndex + ')}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "line": 937,
+      "kind": "inline",
+      "expression": "if(event.target===event.currentTarget&&(event.key===\\'Enter\\'||event.key===\\' \\')){event.preventDefault();handleCultivationDeckSlot(' + slotIndex + ')}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "line": 944,
+      "kind": "inline",
+      "expression": "event.stopPropagation();unequipCard(' + slotNumber + ')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-card-renderer.js",
+      "line": 978,
+      "kind": "inline",
+      "expression": "if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();' + selectHandler + '(decodeURIComponent(\\'' + token + '\\'))}",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/luxury-collections.js",
+      "line": 297,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " install)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/menu-icons.js",
+      "line": 45,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " fn)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/menu-icons.js",
+      "line": 134,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/modal-layout.js",
+      "line": 87,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " fn)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/modal-layout.js",
+      "line": 93,
+      "kind": "listener",
+      "event": "click",
+      "expression": " prepareModalForOpen, true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-battle.js",
+      "line": 5,
+      "kind": "listener",
+      "event": "property",
+      "expression": "e=>{if(e.detail<2)fn()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-battle.js",
+      "line": 21,
+      "kind": "listener",
+      "event": "cancel",
+      "expression": "e=>e.preventDefault())",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-journey.js",
+      "line": 7,
+      "kind": "listener",
+      "event": "property",
+      "expression": "action",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-journey.js",
+      "line": 22,
+      "kind": "listener",
+      "event": "cancel",
+      "expression": "e=>{e.preventDefault()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-journey.js",
+      "line": 75,
+      "kind": "listener",
+      "event": "property",
+      "expression": "()=>{const wasDetail=dialog.classList.contains('pj-detail-open')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-journey.js",
+      "line": 161,
+      "kind": "listener",
+      "event": "property",
+      "expression": "()=>{total.textContent=`合計 ${item.price*(Number(input.value)||0)} 靈石`",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-life.js",
+      "line": 33,
+      "kind": "listener",
+      "event": "property",
+      "expression": "action",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-life.js",
+      "line": 44,
+      "kind": "listener",
+      "event": "cancel",
+      "expression": "e=>{e.preventDefault()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-life.js",
+      "line": 45,
+      "kind": "listener",
+      "event": "click",
+      "expression": "()=>setTimeout(()=>{",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-onboarding.js",
+      "line": 3,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " () => {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-onboarding.js",
+      "line": 42,
+      "kind": "listener",
+      "event": "click",
+      "expression": " syncSelection)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-onboarding.js",
+      "line": 43,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " event => {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-slots-ui.js",
+      "line": 132,
+      "kind": "listener",
+      "event": "property",
+      "expression": "action",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-slots-ui.js",
+      "line": 135,
+      "kind": "listener",
+      "event": "cancel",
+      "expression": "()=>root.PixelWorld?.clearInput())",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-slots-ui.js",
+      "line": 144,
+      "kind": "listener",
+      "event": "property",
+      "expression": "()=>importFile(input.files[0])",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-slots-ui.js",
+      "line": 150,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": "()=>{",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 51,
+      "kind": "listener",
+      "event": "load",
+      "expression": " () => {if (map) ground = R.createGround(map)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 234,
+      "kind": "listener",
+      "event": "click",
+      "expression": " () => onClick(entry))",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 297,
+      "kind": "listener",
+      "event": "property",
+      "expression": "action",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 300,
+      "kind": "listener",
+      "event": "property",
+      "expression": "closeDialog",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 336,
+      "kind": "listener",
+      "event": "property",
+      "expression": "() => showEntries(label, entries, route)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 421,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " handleKey, true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 422,
+      "kind": "listener",
+      "event": "keyup",
+      "expression": " handleKey, true)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 423,
+      "kind": "listener",
+      "event": "blur",
+      "expression": " clearInput)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 424,
+      "kind": "listener",
+      "event": "visibilitychange",
+      "expression": " clearInput)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 425,
+      "kind": "listener",
+      "event": "resize",
+      "expression": " () => {clearInput()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 427,
+      "kind": "listener",
+      "event": "pointerdown",
+      "expression": " event => {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 434,
+      "kind": "listener",
+      "event": "contextmenu",
+      "expression": " event => event.preventDefault())",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 436,
+      "kind": "listener",
+      "event": "property",
+      "expression": "openAtlas",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 436,
+      "kind": "listener",
+      "event": "property",
+      "expression": "openMenu",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 437,
+      "kind": "listener",
+      "event": "property",
+      "expression": "() => root.PixelLife.open('bag')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 437,
+      "kind": "listener",
+      "event": "property",
+      "expression": "interact",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 437,
+      "kind": "listener",
+      "event": "property",
+      "expression": "closeDialog",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 438,
+      "kind": "listener",
+      "event": "cancel",
+      "expression": " event => {event.preventDefault()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 439,
+      "kind": "listener",
+      "event": "close",
+      "expression": " clearInput)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 449,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " () => {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/pixel-world-view.js",
+      "line": 451,
+      "kind": "listener",
+      "event": "click",
+      "expression": " () => root.PixelWorld.enter())",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/region-backgrounds.js",
+      "line": 169,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " boot)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/save-enhance.js",
+      "line": 88,
+      "kind": "listener",
+      "event": "visibilitychange",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/save-enhance.js",
+      "line": 92,
+      "kind": "listener",
+      "event": "pagehide",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/save-enhance.js",
+      "line": 97,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " install)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 11,
+      "kind": "inline",
+      "expression": "closeShardOverview()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 13,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) { if (event.target === modal) closeShardOverview()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 15,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function () { render(button.dataset.category)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 29,
+      "kind": "inline",
+      "expression": "openShardDestination(\\'' + item.action + '\\')",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 72,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 75,
+      "kind": "listener",
+      "event": "click",
+      "expression": " openShardOverview)",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/shard-overview.js",
+      "line": 75,
+      "kind": "listener",
+      "event": "keydown",
+      "expression": " function (event) { if (event.key === 'Enter' || event.key === ' ') openShardOverview()",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-enhance.js",
+      "line": 1390,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " function () {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-enhance.js",
+      "line": 1493,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (e) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-enhance.js",
+      "line": 1508,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (e) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 67,
+      "kind": "listener",
+      "event": "pointermove",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 83,
+      "kind": "listener",
+      "event": "pointerout",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 329,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 371,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 390,
+      "kind": "listener",
+      "event": "click",
+      "expression": " function (event) {",
+      "status": "source-inspected; gameplay acceptance pending"
+    },
+    {
+      "file": "js/ui-motion.js",
+      "line": 416,
+      "kind": "listener",
+      "event": "DOMContentLoaded",
+      "expression": " init, { once: true })",
+      "status": "source-inspected; gameplay acceptance pending"
+    }
+  ]
+}

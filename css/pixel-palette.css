@@ -1,0 +1,134 @@
+/* Mountain travel: chalk, smoky ink, fired clay and a little weathered blue.
+   Native presentation only. Rarity, elements and game state keep their meanings. */
+:root {
+    --px-shadow:#211e24;
+    --px-night:#29262e;
+    --px-panel:#35313b;
+    --px-raised:#45404b;
+    --px-ink:#514853;
+    --px-muted:#645967;
+    --px-line-strong:#8b818b;
+    --px-line:#b0a4ad;
+    --px-stone:#cbc2c6;
+    --px-inset:#ded8d4;
+    --px-paper:#ece7df;
+    --px-chalk:#f7f3ec;
+    --px-clay:#a54530;
+    --px-clay-hover:#873823;
+    --px-blue:#436879;
+    --px-sage:#426550;
+    --px-hp:#ae5347;
+    --px-ap:#477184;
+    --px-focus:#a54530;
+}
+
+/* Flat surfaces and a restrained pixel edge, without metallic borders or glow. */
+:is(#pixel-world,#pb-screen,#pj-panel,#pl-service,#ps-slots) {
+    --jade:var(--px-panel); --deep-jade:var(--px-night);
+    --paper:var(--px-paper); --paper-light:var(--px-chalk);
+    --ink:var(--px-panel); --brass:var(--px-line); --mint:var(--px-stone);
+    --pixel-frame:0 0 0 2px var(--px-night),0 4px 0 2px #211e2440;
+    accent-color:var(--px-blue);
+}
+:is(#pixel-world,#pb-screen,#pj-panel,#pl-service,#ps-slots) button:focus-visible {
+    outline-color:var(--px-focus);
+}
+:is(#pw-dialog,#pj-panel,#pl-service,#ps-slots) { background:var(--px-paper); }
+:is(.pw-dialog-head,.pj-header) { background:var(--px-panel); border-bottom:3px solid var(--px-clay); }
+:is(#pw-dialog,#pj-panel,#pl-service,#ps-slots) button {
+    background:var(--px-chalk); color:var(--px-panel); border-color:var(--px-line);
+    box-shadow:0 2px 0 var(--px-stone);
+}
+:is(#pw-dialog,#pj-panel,#pl-service,#ps-slots) button:hover:not(:disabled) {
+    background:var(--px-inset); border-color:var(--px-muted);
+}
+#pixel-world :is(.pw-brand,.pw-traveller,.pw-header nav button,.pw-location,.pw-minimap,.pw-action>span,#pw-message) {
+    background:var(--px-panel); border-color:var(--px-line);
+}
+#pixel-world .pw-brand { border-bottom:3px solid var(--px-clay); }
+#pixel-world .pw-header nav button:hover { background:var(--px-raised); }
+#pixel-world .pw-portrait-frame { background:var(--px-raised); box-shadow:none; }
+#pixel-world .pw-dpad button { background:var(--px-panel); box-shadow:0 3px var(--px-night); }
+#pixel-world .pw-dpad button.pressed { background:var(--px-blue); color:var(--px-chalk); }
+#pixel-world .pw-action button { background:var(--px-clay); color:var(--px-chalk); border-color:var(--px-clay-hover); box-shadow:0 3px var(--px-night); }
+#pixel-world .pw-action button:disabled { background:var(--px-raised); color:var(--px-stone); }
+#pixel-world :is(.pw-meter progress,.pw-minimap canvas) { border-color:var(--px-line-strong); }
+.pw-meter progress::-webkit-progress-value { background:var(--px-hp); }
+.pw-meter-ap progress::-webkit-progress-value { background:var(--px-ap); }
+.pw-meter progress::-moz-progress-bar { background:var(--px-hp); }
+.pw-meter-ap progress::-moz-progress-bar { background:var(--px-ap); }
+#pixel-world .pw-meter>b { color:var(--px-chalk); }
+#pw-inspection { background:var(--px-panel); border-color:var(--px-line); }
+#pixel-world .pw-world-pin { background:var(--px-panel); color:var(--px-chalk); border-color:var(--px-line); }
+#pixel-world .pw-world-pin:hover:not(:disabled) { background:var(--px-raised); color:var(--px-chalk); }
+#pixel-world .pw-world-pin.locked { background:var(--px-night); color:var(--px-stone); border-color:var(--px-muted); }
+#pixel-world .pw-world-pin.current { background:var(--px-blue); color:var(--px-chalk); outline-color:var(--px-clay); }
+#pixel-world .pw-world-pin.current:hover:not(:disabled) { background:var(--px-blue); color:var(--px-chalk); }
+#pixel-world .pw-entry.locked strong { color:var(--px-panel); }
+#pixel-world .pw-entry.locked small { color:var(--px-ink); }
+#pixel-world .pw-menu-actions button { border-left-color:var(--px-clay); }
+#pixel-world .pw-menu-symbol { background:var(--px-panel); color:var(--px-chalk); }
+#pj-panel .pj-nav { background:var(--px-inset); }
+#pj-panel .pj-header .pj-page-caption { color:var(--px-stone); }
+#pj-panel .pj-nav button[aria-current=page],#pj-panel button[aria-pressed=true] {
+    background:var(--px-blue); color:var(--px-chalk); border-color:var(--px-blue); box-shadow:none;
+}
+#pj-panel button[aria-pressed=true] :is(strong,small) { color:var(--px-chalk); }
+#pj-panel button[aria-pressed=true]:hover:not(:disabled) { background:var(--px-blue); color:var(--px-chalk); }
+#pj-panel .pj-primary,#pj-panel .pj-identity>button {
+    background:var(--px-clay); color:var(--px-chalk); border-color:var(--px-clay-hover); box-shadow:0 2px var(--px-clay-hover);
+}
+#pj-panel .pj-primary:hover:not(:disabled) { background:var(--px-clay-hover); color:var(--px-chalk); }
+#pj-panel :is(.pj-art,.pj-identity-art) { background:var(--px-inset); color:var(--px-ink); box-shadow:none; }
+#pj-panel .pj-stack { background:var(--px-panel); color:var(--px-chalk); }
+#pj-panel :is(.pq-stamps,.ph-series-row)>span { color:var(--px-muted); }
+#pj-panel .pg-empty-seal { color:var(--px-chalk); }
+#pj-panel .pj-bag-cell>.pj-art { background:var(--px-inset); }
+#pj-panel :is(.pj-bag-grid,.pj-loadout .pj-slots) { background:var(--px-inset); box-shadow:none; }
+#pj-panel .pj-bag-cell { background:var(--px-chalk); box-shadow:0 2px var(--px-stone); }
+#pj-panel .pj-bag-cell[aria-pressed=true] { background:var(--px-blue); box-shadow:inset 0 0 0 2px var(--px-chalk); }
+.pj-bag-empty { background:var(--px-paper); box-shadow:none; }
+.pj-bag-emblem { background:var(--px-panel); border-color:var(--px-line); box-shadow:0 3px var(--px-stone); }
+.pj-positive { color:var(--px-sage); }.pj-negative { color:var(--px-clay); }
+.pr-cleared { color:var(--px-sage); }
+.pj-identity-vitals progress::-webkit-progress-value { background:var(--px-hp); }
+.pj-identity-vitals>div+div progress::-webkit-progress-value { background:var(--px-ap); }
+.pj-identity-vitals progress::-moz-progress-bar { background:var(--px-hp); }
+.pj-identity-vitals>div+div progress::-moz-progress-bar { background:var(--px-ap); }
+.pl-portrait { background:var(--px-inset); box-shadow:none; }
+#ps-slots .ps-grid img { background:none; }
+.pw-world-art>img,.pu-hero img { filter:saturate(.72); }
+
+/* The backdrop retains its illustration, with neutral shadows instead of green. */
+#pb-screen { background-color:#665d63; background-blend-mode:luminosity; }
+#pb-screen :is(.pb-header,.pb-enemy-card,.pb-footer) { background:var(--px-panel); }
+#pb-screen .pb-arena { background:#35313b15; }
+#pb-screen .pb-figure img { background:var(--px-night); border-color:var(--px-line); box-shadow:0 4px var(--px-night); }
+#pb-screen .pb-player>img { background:var(--px-inset); box-shadow:none; }
+#pb-screen button { background:var(--px-raised); box-shadow:0 2px var(--px-night); }
+#pb-screen button.pb-primary { background:var(--px-clay); color:var(--px-chalk); border-color:var(--px-clay-hover); }
+#pb-screen progress::-webkit-progress-value { background:var(--px-hp); }
+#pb-screen .pb-enemy-hp::-webkit-progress-value { background:#b87856; }
+#pb-screen .pb-atb::-webkit-progress-value { background:var(--px-ap); }
+#pb-screen progress::-moz-progress-bar { background:var(--px-hp); }
+#pb-screen .pb-enemy-hp::-moz-progress-bar { background:#b87856; }
+#pb-screen .pb-atb::-moz-progress-bar { background:var(--px-ap); }
+
+/* Entry screens use the same quiet ink and clay, including selected class cards. */
+body.pixel-onboarding,body.pixel-entry-settlement { background-color:var(--px-panel); background-blend-mode:luminosity; }
+body.pixel-onboarding::before { background:#29262e80; }
+.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) .menu-panel {
+    background:var(--px-night)!important; border-color:var(--px-line-strong)!important;
+    box-shadow:0 6px 0 #211e2466!important;
+}
+.pixel-onboarding button.menu-btn { background:var(--px-raised)!important; border-color:var(--px-line-strong)!important; }
+.pixel-onboarding button.menu-btn-primary { background:var(--px-clay)!important; border-color:var(--px-clay-hover)!important; color:var(--px-chalk)!important; }
+.pixel-onboarding button.menu-btn-ghost { background:transparent!important; }
+.pixel-onboarding #class-selection .class-choice-card { background:var(--px-panel)!important; border-color:var(--px-muted)!important; box-shadow:0 3px var(--px-shadow)!important; }
+.pixel-onboarding #class-selection .class-choice-card.is-selected { background:var(--px-raised)!important; border-color:#604539!important; box-shadow:inset 3px 0 #d59479!important; }
+.pixel-onboarding .class-choice-art { background:var(--px-raised); }
+.pixel-onboarding #character-name { color:var(--px-chalk); }
+.pixel-onboarding :is(button,input,[role=button]):focus-visible { outline-color:#604539; }
+@media(forced-colors:active) {
+    :is(#pixel-world,#pj-panel,#pb-screen,#ps-slots) button:focus-visible { outline-color:Highlight; }
+}

@@ -1,0 +1,59 @@
+/* C: pictogram + label. Count units are supplied by the combat projection. */
+#pb-screen[data-phase=combat] .pb-footer { position:sticky; bottom:0; z-index:6; flex-shrink:0; }
+#pb-screen[data-phase=combat] .pb-arena[data-status-hud=true][data-foes="1"] { min-height:680px; flex-shrink:0; }
+#pb-screen[data-phase=combat] .pb-arena[data-status-hud=true] .pb-floating-card { width:310px; padding:10px 12px; }
+#pb-screen[data-phase=combat] .pb-arena[data-status-hud=true]:not([data-foes="1"]) { min-height:1300px; }
+#pb-screen[data-phase=combat] .pb-arena[data-status-hud=true]:not([data-foes="1"]) .pb-floating-card { width:235px; }
+.pb-combat-details { margin-top:9px; border-top:1px solid #4b603966; }
+#pb-screen .pb-combat-group h3 { font-size:10px; color:#cbdbc1; padding:6px 0 3px; text-align:left; }
+#pb-screen .pb-combat-group[data-group=buff] h3 { color:#b7eda2; }
+#pb-screen .pb-combat-group[data-group=debuff] h3 { color:#ffb6a6; }
+.pb-token-list { display:flex; flex-wrap:wrap; gap:4px; }
+#pb-screen[data-phase=combat] button.pb-combat-token { pointer-events:auto; display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:2px 5px; align-items:center; max-width:100%; min-width:0; min-height:44px; padding:5px; border:1px solid #445547; border-radius:5px; background:#243d38; color:#f3f3df; font-size:11px; text-align:left; line-height:1.3; }
+.pb-combat-token .pb-skill-icon { grid-row:1 / 3; }
+.pb-token-name { grid-column:2 / 4; overflow-wrap:anywhere; }
+.pb-token-count { grid-column:2; font-size:10px; color:#e5e7d8; }
+.pb-token-stacks { grid-column:3; align-self:end; padding:1px 3px; background:#102a20; border:1px solid #4d5f3a80; border-radius:3px; font-size:10px; }
+.pb-skill-icon { width:28px; height:28px; display:grid; place-items:center; flex:none; border:1px solid #404e59; border-radius:4px; background:#365448; color:#e0efc1; }
+.pb-skill-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#pb-screen[data-phase=combat] .pb-combat-group[data-group=skill] .pb-combat-token { width:calc((100% - 8px)/3); grid-template-columns:1fr; justify-items:center; text-align:center; gap:4px; }
+.pb-combat-group[data-group=skill] :is(.pb-skill-icon,.pb-token-name,.pb-token-count) { grid-column:1; grid-row:auto; }
+#pb-screen[data-phase=combat] .pb-combat-token[data-state=cooldown] { background:#263539; border-color:#75838c; }
+#pb-screen .pb-combat-token[data-state=cooldown] .pb-skill-icon { background:#35414d; color:#c1b8e6; }
+#pb-screen .pb-combat-token[data-state=ready] .pb-token-count { color:#baf092; }
+#pb-screen .pb-combat-token[data-state=passive] .pb-token-count { color:#b6c7d9; }
+#pb-screen[data-phase=combat] .pb-combat-token[data-kind=buff] { border-color:#39603e; background:#26442e; }
+#pb-screen[data-phase=combat] .pb-combat-token[data-kind=debuff] { border-color:#603f39; background:#513634; }
+#pb-screen .pb-combat-token[data-kind=debuff] .pb-skill-icon { background:#482634; color:#ffb6c3; border-color:#603f39; }
+#pb-screen[data-phase=combat] button.pb-combat-more { pointer-events:auto; padding:4px 7px; min-width:44px; min-height:44px; font-size:11px; background:#283d38; color:#f5f3dc; }
+#pb-screen .pb-no-effects { display:block; padding-top:7px; font-size:10px; color:#b9c7ab; }
+#pb-screen .pb-combat-details [hidden] { display:none!important; }
+#pb-screen .pb-combat-token:focus-visible,#pb-screen .pb-combat-more:focus-visible { outline:3px solid #fff3c5; outline-offset:2px; }
+#pb-screen[data-phase=combat] .pb-player .pb-skills { display:none; }
+#pb-status-info { width:min(460px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:18px; overflow:auto; border:1px solid #4e6039; border-radius:8px; background:#143326; color:#f6f3d8; }
+#pb-status-info::backdrop { background:#09251b99; }
+#pb-screen #pb-status-info h2 { font-size:20px; color:#f6f3d8; }
+#pb-status-info .pb-status-detail { margin:12px 0; padding:10px; border-left:3px solid #485841; background:#243d38; overflow-wrap:anywhere; }
+#pb-status-info .pb-status-detail[data-kind=buff] { border-color:#39603e; }
+#pb-status-info .pb-status-detail[data-kind=debuff] { border-color:#603f39; }
+#pb-screen #pb-status-info :is(p,small,li) { color:#d5dfcb; font-size:12px; line-height:1.6; }
+#pb-screen #pb-status-info p { margin:6px 0; }
+#pb-status-info > button { width:100%; }
+@media(max-width:700px) {
+ #pb-screen[data-phase=combat] .pb-arena[data-status-hud=true][data-foes="1"] { min-height:760px; }
+ #pb-screen[data-phase=combat] .pb-arena[data-status-hud=true] .pb-floating-card { width:calc(50% - 18px); padding:7px; }
+ #pb-screen[data-phase=combat] .pb-arena[data-status-hud=true]:not([data-foes="1"]) { min-height:1700px; }
+ #pb-screen[data-phase=combat] .pb-arena[data-status-hud=true]:not([data-foes="1"]) .pb-floating-card { width:calc(54% - 24px); }
+ #pb-screen .pb-arena[data-status-hud=true] .pb-affix-tag { display:none; }
+ #pb-screen .pb-arena[data-status-hud=true] .pb-affix-summary { display:block; }
+ #pb-screen .pb-combat-group h3 { font-size:9px; }
+ #pb-screen[data-phase=combat] button.pb-combat-token { gap:2px 3px; padding:4px; font-size:10px; grid-template-columns:24px minmax(0,1fr) auto; }
+ #pb-screen[data-phase=combat] .pb-combat-group[data-group=skill] .pb-combat-token { grid-template-columns:1fr; }
+ .pb-skill-icon { width:24px; height:24px; }
+ .pb-skill-icon svg { width:18px; height:18px; }
+ .pb-token-count,.pb-token-stacks { font-size:9px; }
+}
+
+#pb-screen[data-phase=combat] .pb-combat-group[data-group=skill] .pb-combat-token:only-child { width:100%; grid-template-columns:28px minmax(0,1fr); justify-items:start; text-align:left; }
+#pb-screen .pb-combat-group[data-group=skill] .pb-combat-token:only-child .pb-skill-icon { grid-column:1; grid-row:1 / 3; }
+#pb-screen .pb-combat-group[data-group=skill] .pb-combat-token:only-child :is(.pb-token-name,.pb-token-count) { grid-column:2; }

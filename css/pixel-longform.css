@@ -1,0 +1,10 @@
+.plf-journal{color:var(--px-panel);max-width:1040px;margin:auto}
+.plf-heading h3{font-size:1.65rem;margin:.4rem 0}.plf-heading small{color:var(--px-muted)}
+.plf-volumes,.plf-quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.plf-journal button{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:left;padding:.65rem .8rem}
+.plf-journal [aria-current=page]{border-color:var(--px-clay);background:var(--px-inset);font-weight:700}
+.plf-page,.plf-evidence{padding:1.1rem;border:1px solid var(--px-line);border-radius:8px;background:var(--px-chalk);margin-bottom:1rem}
+.plf-prose{font-size:1.1rem;line-height:1.9;white-space:pre-line}.plf-note,.plf-context{line-height:1.7;color:var(--px-muted)}
+.plf-current,.plf-memento{font-weight:700;line-height:1.7}.plf-actions{display:flex;flex-direction:column;gap:.75rem}.plf-actions button{line-height:1.6}
+@media(max-width:650px){.plf-volumes,.plf-quests{grid-template-columns:repeat(2,minmax(0,1fr))}.plf-page,.plf-evidence{padding:.8rem}.plf-heading h3{font-size:1.3rem}}
+@media(max-width:400px){.plf-quests{grid-template-columns:1fr}}

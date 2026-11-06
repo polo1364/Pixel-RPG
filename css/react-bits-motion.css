@@ -1,0 +1,152 @@
+/* React Bits-inspired motion layer. Visual only: no layout dimensions. */
+:root {
+    --rb-pointer-x: 50%;
+    --rb-pointer-y: 50%;
+}
+
+.rb-interactive,
+.rb-tilt {
+    position: relative;
+    isolation: isolate;
+}
+
+#tab-content-panel .quick-btn.rb-interactive {
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+#tab-content-panel .quick-btn.rb-interactive::after {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--rb-pointer-x) var(--rb-pointer-y), rgba(255, 229, 151, 0.32) 0, rgba(218, 174, 76, 0.13) 18%, transparent 48%);
+    opacity: 0;
+    transform: scale(0.82);
+    transition: opacity 180ms ease, transform 260ms ease;
+}
+
+#tab-content-panel .quick-btn.rb-interactive:hover::after,
+#tab-content-panel .quick-btn.rb-interactive:focus-visible::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+#tab-content-panel .quick-btn.rb-interactive > * {
+    position: relative;
+    z-index: 1;
+}
+
+#tab-content-panel .quick-btn.rb-interactive:focus-visible {
+    outline: 2px solid #f2d78e;
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 1px rgba(255, 244, 198, 0.5), 0 0 16px rgba(214, 169, 69, 0.28);
+}
+
+.rb-tilt {
+    --rb-rotate-x: 0deg;
+    --rb-rotate-y: 0deg;
+    --rb-card-x: 50%;
+    --rb-card-y: 50%;
+    transform: perspective(900px) rotateX(var(--rb-rotate-x)) rotateY(var(--rb-rotate-y));
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform;
+}
+
+.rb-tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--rb-card-x) var(--rb-card-y), rgba(255, 236, 173, 0.19), transparent 42%);
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+.rb-tilt:hover::after,
+.rb-tilt:focus-within::after {
+    opacity: 1;
+}
+
+.rb-rarity-common { --rb-rarity: #b8b8b8; --rb-rarity-rgb: 184, 184, 184; }
+.rb-rarity-uncommon { --rb-rarity: #53d86a; --rb-rarity-rgb: 83, 216, 106; }
+.rb-rarity-fine { --rb-rarity: #27d7ff; --rb-rarity-rgb: 39, 215, 255; }
+.rb-rarity-rare { --rb-rarity: #3f8cff; --rb-rarity-rgb: 63, 140, 255; }
+.rb-rarity-epic { --rb-rarity: #b04cff; --rb-rarity-rgb: 176, 76, 255; }
+.rb-rarity-legendary { --rb-rarity: #ffb72e; --rb-rarity-rgb: 255, 183, 46; }
+.rb-rarity-mythic { --rb-rarity: #ff3f4f; --rb-rarity-rgb: 255, 63, 79; }
+.rb-rarity-eternal { --rb-rarity: #ff4df0; --rb-rarity-rgb: 255, 77, 240; }
+.rb-rarity-set { --rb-rarity: #00f0c8; --rb-rarity-rgb: 0, 240, 200; }
+
+[class*="rb-rarity-"] {
+    box-shadow: inset 0 0 0 1px rgba(var(--rb-rarity-rgb), 0.22), 0 0 13px rgba(var(--rb-rarity-rgb), 0.08);
+}
+
+[class*="rb-rarity-"]::before {
+    border-color: color-mix(in srgb, var(--rb-rarity) 66%, transparent) !important;
+}
+
+.rb-rarity-legendary,
+.rb-rarity-mythic,
+.rb-rarity-eternal,
+.rb-rarity-set {
+    animation: rb-rarity-breathe 3.2s ease-in-out infinite;
+}
+
+.battle-actor.rb-combat-critical,
+.battle-actor.rb-combat-combo,
+.battle-actor.rb-combat-dodge,
+.battle-actor[class*="rb-combat-element-"] {
+    z-index: 5;
+}
+
+.battle-actor.rb-combat-critical { filter: brightness(1.35) drop-shadow(0 0 14px rgba(255, 72, 72, 0.88)); }
+.battle-actor.rb-combat-combo { filter: brightness(1.25) drop-shadow(0 0 14px rgba(255, 212, 92, 0.82)); }
+.battle-actor.rb-combat-dodge { filter: saturate(0.75) drop-shadow(0 0 12px rgba(129, 222, 255, 0.86)); }
+.battle-actor.rb-combat-element-metal { filter: drop-shadow(0 0 15px rgba(255, 235, 156, 0.9)); }
+.battle-actor.rb-combat-element-wood { filter: drop-shadow(0 0 15px rgba(91, 222, 118, 0.9)); }
+.battle-actor.rb-combat-element-water { filter: drop-shadow(0 0 15px rgba(83, 175, 255, 0.9)); }
+.battle-actor.rb-combat-element-fire { filter: drop-shadow(0 0 16px rgba(255, 89, 53, 0.94)); }
+.battle-actor.rb-combat-element-earth { filter: drop-shadow(0 0 15px rgba(222, 171, 79, 0.9)); }
+
+.arena-stage.rb-background-transition {
+    transition: opacity 220ms ease, filter 260ms ease;
+}
+
+.arena-stage.rb-background-transition.is-changing-background {
+    opacity: 0.78;
+    filter: saturate(0.78) brightness(0.84);
+}
+
+@keyframes rb-rarity-breathe {
+    0%, 100% { box-shadow: inset 0 0 0 1px rgba(var(--rb-rarity-rgb), 0.22), 0 0 12px rgba(var(--rb-rarity-rgb), 0.08); }
+    50% { box-shadow: inset 0 0 0 1px rgba(var(--rb-rarity-rgb), 0.42), 0 0 18px rgba(var(--rb-rarity-rgb), 0.2); }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .rb-tilt {
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .rb-tilt::after,
+    #tab-content-panel .quick-btn.rb-interactive::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rb-tilt,
+    .rb-rarity-legendary,
+    .rb-rarity-mythic,
+    .rb-rarity-eternal,
+    .rb-rarity-set,
+    .arena-stage.rb-background-transition {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}

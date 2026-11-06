@@ -1,0 +1,19 @@
+#cultivation-realm-column,#cult-heartdemon-content,#heart-demon-summary-column{min-width:0}
+#heart-demon-summary-column{padding:14px;border:1px solid rgba(190,88,76,.55);background:linear-gradient(160deg,rgba(42,15,14,.94),rgba(10,8,7,.96));border-radius:10px}
+.heart-demon-heading-row{display:flex;align-items:center;justify-content:space-between;color:#f0d59b;margin-bottom:10px}
+#heart-demon-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.heart-demon-meter{display:grid;grid-template-columns:52px minmax(0,1fr) 78px;gap:8px;align-items:center;width:100%;padding:8px;color:#e9dfc5;background:rgba(0,0,0,.28);border:1px solid rgba(184,137,78,.28);border-radius:7px;text-align:left}
+.heart-demon-meter meter{width:100%;accent-color:#a84940}
+.heart-demon-meter.stage-clear{border-color:rgba(86,159,126,.45)}
+.heart-demon-meter.stage-growth{border-color:#b9893e}.heart-demon-meter.stage-corruption{border-color:#c65349}.heart-demon-meter.stage-eruption{border-color:#f13d31;box-shadow:0 0 14px rgba(241,61,49,.28)}
+#heart-demon-active-effects{margin:12px 0;padding:9px;color:#e2b78f;background:rgba(0,0,0,.24);border-left:3px solid #a94b42}
+.heart-demon-action-help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.heart-demon-help-item{display:flex;flex-direction:column;gap:4px;padding:10px;color:#d8c9ac;background:rgba(0,0,0,.25);border:1px solid rgba(184,137,78,.3);border-radius:7px;font-size:.82rem;line-height:1.5}
+.heart-demon-help-item strong{color:#f0d59b;font-size:.9rem}
+.heart-demon-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.heart-demon-actions button{padding:9px;border:1px solid #8f6b35;color:#f3dfaf;background:#271b0d;border-radius:6px}
+@media (max-width:600px){
+  #heart-demon-meters{grid-template-columns:1fr}
+  .heart-demon-action-help{grid-template-columns:1fr}
+  .heart-demon-actions{position:sticky;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));background:#130d08;padding:6px;z-index:2}
+  .heart-demon-actions button{font-size:12px;padding:8px 4px}
+}

@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {fresh}=require('./test-pixel-story.cjs');
+const out=path.resolve(__dirname,'../tmp/inn-rest-qa');fs.mkdirSync(out,{recursive:true});const checks=[],errors=[];
+function check(v,m){assert.ok(v,m);checks.push(m);}
+async function approach(p,cdp,mapId,bedIndex){
+ await p.evaluate(({mapId,bedIndex})=>{PixelWorld.leave();const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),map=D.makeMap(c.get(mapId),c),beds=map.stations.filter(s=>s.id.startsWith('bed:')),bed=beds[bedIndex];gameState.pixelWorld={version:1,mapId,position:{x:(bed.x+.5)*32,y:(bed.y+2.5)*32},facing:'up',spawnId:'village'};PixelWorld.enter();},{mapId,bedIndex});
+ if(cdp){const r=await p.locator('[data-direction=up]').boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});await p.clock.runFor(400);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+ else{await p.locator('#pw-canvas').focus();await p.keyboard.down('ArrowUp');await p.clock.runFor(400);await p.keyboard.up('ArrowUp');}
+ check(await p.evaluate(()=>PixelWorld.getSnapshot().nearStation?.startsWith('bed:')),mapId+' bed approached by input');
+}
+async function interact(p,cdp){if(cdp)await p.locator('#pw-interact').tap();else await p.keyboard.press('e');}
+async function wounded(p){return p.evaluate(()=>{gameState.player.hp=7;gameState.player.ap=31;gameState.player.gold=0;PixelBattle.updateMapHUD();return {inventory:JSON.stringify(gameState.inventory),exp:gameState.player.exp,map:PixelWorld.getSnapshot().mapId};});}
+(async()=>{const b=await chromium.launch();try{
+ for(const [mode,width,height]of[['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
+ const c=await b.newContext({viewport:{width,height},hasTouch:mode!=='desktop',isMobile:mode!=='desktop'}),p=await c.newPage(),cdp=mode==='desktop'?null:await c.newCDPSession(p);p.on('pageerror',e=>errors.push(e.message));await fresh(p);
+ // 橘團 wanders past the beds and takes E first; this loop is about resting, so keep her out of reach.
+ await p.evaluate(()=>{window.innNearby=PixelLife.nearby;PixelLife.nearby=()=>null;});
+ for(const bedIndex of [0,1]){
+  await approach(p,cdp,'interior/village/inn',bedIndex);const before=await wounded(p);await interact(p,cdp);
+  check(await p.evaluate(()=>gameState.player.hp===gameState.player.maxHp&&gameState.player.gold===0&&gameState.player.ap===31),mode+' bed '+bedIndex+' fully heals without gold or AP change');
+  check(await p.evaluate(b=>JSON.stringify(gameState.inventory)===b.inventory&&gameState.player.exp===b.exp&&PixelWorld.getSnapshot().mapId===b.map,before),mode+' rest does not grant items/XP or teleport');
+  check(await p.locator('#pw-message').innerText().then(t=>t.includes('免費休息完成')&&t.includes('進度已保存')),mode+' rest success visible');
+  check(await p.locator('#pw-hp-bar').evaluate(n=>n.value===100),mode+' HP bar refreshes immediately');
+  const saved=await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save'));await interact(p,cdp);await interact(p,cdp);
+  check(await p.evaluate(raw=>gameState.player.hp===gameState.player.maxHp&&localStorage.getItem('pixel_rpg_game_save')===raw,saved),mode+' repeated full-health interaction is a no-op');
+ }
+ await p.evaluate(()=>{PixelLife.nearby=window.innNearby;});
+ await p.evaluate(async()=>{await Promise.all([PixelWorldRenderer.interiorTiles,PixelWorldRenderer.interiorProps].map(i=>i.decode()));});await p.screenshot({path:path.join(out,mode+'.png'),animations:'disabled'});
+ await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);check(await p.evaluate(()=>gameState.player.hp===gameState.player.maxHp&&PixelWorld.getSnapshot().mapId==='interior/village/inn'),mode+' load preserves healed HP and inn position');
+ await approach(p,cdp,'interior/town/inn',0);await wounded(p);await interact(p,cdp);check(await p.evaluate(()=>gameState.player.hp===7&&gameState.player.gold===0)&&await p.locator('#pw-message').innerText().then(t=>t.includes('此處僅提供住宿登記')),mode+' other inn waits for pricing without healing or charge');
+ if(mode==='desktop'){
+  await approach(p,null,'interior/village/inn',0);await wounded(p);
+  await p.evaluate(()=>{window.originalRestSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='pixel_rpg_game_save')throw Error('test quota');return originalRestSet.call(this,k,v);};});await interact(p,null);
+  check(await p.evaluate(()=>gameState.player.hp===7)&&await p.locator('#pw-message').innerText().then(t=>t.includes('存檔失敗')),'save failure rolls back healing and reports failure');
+  await p.evaluate(()=>{Storage.prototype.setItem=originalRestSet;});await interact(p,null);check(await p.evaluate(()=>gameState.player.hp===gameState.player.maxHp),'save retry heals successfully');
+  await wounded(p);await p.evaluate(()=>{isBattleInProgress=true;});await interact(p,null);check(await p.evaluate(()=>gameState.player.hp===7),'battle prevents rest');await p.evaluate(()=>{isBattleInProgress=false;});
+  await p.evaluate(()=>{PixelWorld.leave();gameState.pixelWorld={version:1,mapId:'interior/village/inn',position:{x:528,y:560},facing:'down',spawnId:'village'};PixelWorld.enter();});await p.clock.runFor(20);await wounded(p);await p.keyboard.press('e');check(await p.evaluate(()=>gameState.player.hp===7),'cannot rest away from a bed');
+ }
+ await c.close();console.log(mode+' inn rest passed');
+ }
+ check(errors.length===0,'no runtime errors');fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks:checks.length,results:checks,errors},null,2));console.log('PASS inn rest '+checks.length);
+}finally{await b.close();}})().catch(e=>{console.error(e);fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({checks,errors,error:String(e)},null,2));process.exitCode=1;});

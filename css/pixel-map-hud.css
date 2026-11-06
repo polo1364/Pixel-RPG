@@ -1,0 +1,82 @@
+/* Approved C concept: one RO-style dark status window, scoped to the world map. */
+#pixel-world .pw-header {
+ --hud-bg:#131a17;--hud-panel:#1e2823;--hud-edge:#8d7a4b;--hud-text:#e8e4d4;--hud-muted:#a9ae98;
+ inset:calc(max(14px,env(safe-area-inset-top)) + var(--pw-announcement-height,0px)) auto auto max(14px,env(safe-area-inset-left));
+ width:min(560px,calc(100vw - 28px));min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:10px;
+ padding:0 12px 12px;background:var(--hud-bg);color:var(--hud-text);border:2px solid var(--xy-gold);border-radius:2px;
+ box-shadow:0 0 0 2px #0e1311,inset 0 0 0 1px #3b4a41,0 6px 18px #0006;pointer-events:none;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;text-shadow:none;
+}
+#pixel-world .pw-header #pw-task-tracker {position:static;display:block;grid-column:1/-1;grid-row:1;width:auto;min-width:0;margin:0 -12px;padding:0;background:var(--hud-panel);border:0;border-bottom:1px solid var(--hud-edge);box-shadow:none;pointer-events:auto;}
+#pixel-world #pw-task-tracker>summary {display:flex;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;list-style:none;color:var(--hud-text);}
+#pixel-world #pw-task-tracker>summary::before {content:none;}
+#pixel-world #pw-task-tracker>summary::-webkit-details-marker {display:none;}
+#pixel-world #pw-task-tracker>summary:hover {background:#26312b;}
+#pixel-world #pw-task-tracker>summary:focus-visible {outline:2px solid #c9a95f;outline-offset:-3px;}
+#pixel-world .pw-location .pw-place {display:flex;align-items:center;flex-wrap:wrap;gap:6px;letter-spacing:0;}
+#pixel-world #pw-title {font-size:18px;font-weight:700;line-height:1.4;color:var(--hud-text);}
+#pixel-world .pw-location #pw-safety {font-size:14px!important;line-height:1.4;color:var(--hud-muted);padding:2px 7px;border:1px solid var(--hud-edge);border-radius:2px;}
+#pixel-world #pw-safety[data-zone=safe] {color:#d5ecd5;background:#264735;border-color:#5a9270;}
+#pixel-world #pw-safety[data-zone=combat] {color:#ffd8ca;background:#5b2823;border-color:#b56c5b;}
+#pixel-world .pw-location .pw-location-toggle {font-size:20px;line-height:1;color:var(--hud-muted);letter-spacing:0;align-self:center;}
+#pixel-world #pw-task-tracker[open] .pw-location-toggle {transform:rotate(180deg);}
+#pixel-world .pw-location-body {position:absolute;top:100%;left:-3px;right:-3px;z-index:3;padding:6px 12px;max-height:min(220px,32dvh);overflow:auto;overscroll-behavior:contain;background:var(--hud-bg);border:2px solid var(--xy-gold);box-shadow:0 5px 12px #0006;}
+#pixel-world .pw-location-body #pw-kind {display:block;font-size:14px;line-height:1.6;color:var(--hud-muted);letter-spacing:0;padding:4px 0;}
+#pixel-world .pw-location-body :is(#pw-story,#pw-tutorial,#pw-sidequest) {display:block;width:100%;max-width:none;min-height:44px;margin:0;padding:8px 0!important;border:0;border-top:1px solid #3b4a41;border-radius:0;box-shadow:none;background:transparent;color:var(--hud-text);font-size:14px!important;line-height:1.6;text-align:left;white-space:normal;overflow-wrap:anywhere;}
+#pixel-world .pw-location-body :is(#pw-story,#pw-tutorial,#pw-sidequest):hover {background:var(--hud-panel);}
+#pixel-world .pw-location-body [hidden] {display:none!important;}
+#pixel-world .pw-traveller {grid-column:1;grid-row:2;display:flex;align-items:stretch;width:100%;min-width:0;margin:0;padding:0;gap:10px;background:none;border:0;box-shadow:none;}
+#pixel-world #pw-status {background:none;}
+#pixel-world .pw-portrait-frame {flex:0 0 72px;min-height:110px;background:var(--hud-panel);border:1px solid var(--hud-edge);box-shadow:inset 0 0 0 3px #0e1311;}
+#pixel-world .pw-portrait-frame img {padding:4px;object-fit:contain;image-rendering:auto;}
+#pixel-world .pw-traveller-label {display:block;font-size:13px;letter-spacing:0;color:var(--hud-muted);margin-bottom:2px;}
+#pixel-world #pw-player-name {font-size:18px;line-height:1.5;color:var(--hud-text);margin-bottom:7px;}
+#pixel-world .pw-meter {grid-template-columns:30px minmax(0,1fr);gap:6px;margin-top:7px;}
+#pixel-world .pw-meter>span {font-size:14px;line-height:1.4;color:var(--hud-muted);}
+#pixel-world .pw-meter>b {right:5px;top:50%;transform:translateY(-50%);font-size:14px;line-height:1.4;font-weight:700;color:#fff5e5;text-shadow:0 1px #30211c;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#pixel-world .pw-meter progress {height:21px;margin:0;background:#0e1311;border:1px solid #6a6f50;border-radius:0;}
+#pixel-world .pw-meter progress::-webkit-progress-bar {background:#0e1311;}
+#pixel-world .pw-meter progress::-webkit-progress-value {background:#ad5548;}
+#pixel-world .pw-meter-ap progress::-webkit-progress-value {background:#47758a;}
+#pixel-world .pw-meter-exp progress::-webkit-progress-value {background:#397556;}
+#pixel-world .pw-meter progress::-moz-progress-bar {background:#ad5548;}
+#pixel-world .pw-meter-ap progress::-moz-progress-bar {background:#47758a;}
+#pixel-world .pw-meter-exp progress::-moz-progress-bar {background:#397556;}
+#pixel-world .pw-header nav {position:static;grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:auto;min-width:0;gap:6px;padding-left:10px;border-left:1px solid #3b4a41;align-self:stretch;}
+#pixel-world .pw-header nav button,#pixel-world .pw-header nav #pw-settings {width:auto;min-width:0;min-height:56px;display:grid;align-content:center;justify-items:center;gap:3px;padding:5px 3px!important;font-size:14px!important;line-height:1.4;white-space:nowrap;background:var(--hud-panel);color:var(--hud-text);border:1px solid var(--hud-edge);border-radius:2px;box-shadow:inset 0 0 0 1px #211a15;}
+#pixel-world .pw-header nav button:hover {background:#26312b;}
+#pixel-world .pw-header nav :is(#pw-bag,#pw-character,#pw-menu,#pw-settings) {background:var(--hud-panel);border-color:var(--hud-edge);}
+#pixel-world .pw-header nav :is(#pw-bag,#pw-character,#pw-menu,#pw-settings):hover {background:#26312b;}
+#pixel-world .pw-header :is(button,summary):focus-visible {outline:2px solid #c9a95f;outline-offset:-3px;}
+#pixel-world .pw-header nav svg {width:22px;height:22px;fill:#d0ae7b;stroke:#f0d8b2;stroke-width:1.2;stroke-linejoin:round;}
+#pixel-world #pw-character svg {fill:#dbc6a6;stroke:none;}
+#pixel-world #pw-menu svg {fill:#dfc19a;stroke:#94724f;}
+#pixel-world .pw-settings-icon {font-size:26px;line-height:23px;color:#dbc6a6;}
+#pixel-world .pw-header nav kbd {font-size:12px;opacity:1;color:var(--hud-muted);}
+#pixel-world .pw-minimap::before {font-size:12px;letter-spacing:1px;}
+#pixel-world .pw-minimap span {font-size:12px;}
+@media(max-width:760px) {
+ #pixel-world .pw-header {inset:calc(max(10px,env(safe-area-inset-top)) + var(--pw-announcement-height,0px)) auto auto max(10px,env(safe-area-inset-left));width:calc(100vw - 20px);grid-template-columns:minmax(0,1fr);gap:8px;padding:0 8px 8px;}
+ #pixel-world .pw-header #pw-task-tracker {margin:0 -8px;}
+ #pixel-world .pw-traveller {gap:8px;}
+ #pixel-world .pw-portrait-frame {flex-basis:52px;}
+ #pixel-world #pw-player-name {font-size:16px;}
+ #pixel-world .pw-meter {grid-template-columns:30px minmax(0,1fr);gap:4px;}
+ #pixel-world .pw-header nav {grid-column:1;grid-row:3;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 0 0;gap:5px;border-left:0;border-top:1px solid #3b4a41;}
+ #pixel-world .pw-header nav button,#pixel-world .pw-header nav #pw-settings {min-height:58px;}
+ #pixel-world .pw-minimap {top:300px;}
+ #pixel-world .pw-minimap canvas {height:48px;}
+ #pixel-world .pw-controls {bottom:68px;}
+ #pixel-world #pw-message {bottom:10px;width:calc(100% - 24px);max-height:48px;overflow:auto;font-size:12px;}
+}
+@media(max-height:520px) and (orientation:landscape) {
+ #pixel-world .pw-header {inset:calc(10px + var(--pw-announcement-height,0px)) auto auto 12px;width:min(540px,calc(100vw - 132px));grid-template-columns:minmax(0,1fr) 144px;gap:8px;padding:0 8px 8px;}
+ #pixel-world .pw-header #pw-task-tracker {margin:0 -8px;}
+ #pixel-world .pw-traveller-label {display:none;}
+ #pixel-world .pw-portrait-frame {flex-basis:58px;min-height:98px;}
+ #pixel-world #pw-player-name {font-size:16px;margin-bottom:4px;}
+ #pixel-world .pw-meter {margin-top:6px;}
+ #pixel-world .pw-header nav {grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 0 8px;border-top:0;border-left:1px solid #3b4a41;}
+ #pixel-world .pw-header nav button,#pixel-world .pw-header nav #pw-settings {min-height:46px;}
+ #pixel-world .pw-minimap {top:14px;}
+ #pixel-world .pw-controls {bottom:34px;}
+}

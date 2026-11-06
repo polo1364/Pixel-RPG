@@ -1,0 +1,19 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {fresh}=require('./test-pixel-story.cjs'),{visitService,visitCurios}=require('./pixel-service-test-helpers.cjs');
+const stage=process.argv[2]||'after',out=path.resolve(__dirname,'../tmp/all-shop-art-qa',stage);fs.mkdirSync(out,{recursive:true});const report={views:[],errors:[]};
+(async()=>{const b=await chromium.launch();try{for(const[mode,width,height]of [['desktop',1440,900],['phone',390,844]]){
+ const c=await b.newContext({viewport:{width,height},isMobile:mode==='phone',hasTouch:mode==='phone'}),p=await c.newPage();p.on('pageerror',e=>report.errors.push(e.message));p.on('dialog',d=>d.accept());await fresh(p);
+ async function inspect(label,shot=false){await p.locator('#pj-panel img').evaluateAll(ns=>Promise.all(ns.map(i=>i.decode().catch(()=>{}))));const images=await p.locator('#pj-panel img').evaluateAll(ns=>ns.map(i=>({src:i.getAttribute('src'),width:i.naturalWidth,height:i.naturalHeight,sampling:getComputedStyle(i).imageRendering,fit:getComputedStyle(i).objectFit})));const fits=await p.locator('#pj-panel').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&n.scrollWidth<=n.clientWidth+1;});report.views.push({mode,label,images,fits});if(shot)await p.locator('#pj-panel').screenshot({path:path.join(out,mode+'-'+label+'.png')});}
+ await visitService(p,'shop');for(const label of ['回復','戰鬥','其他']){await p.locator('.pj-filters').getByRole('button',{name:label,exact:true}).click();await inspect('shop-'+label);}
+ await visitService(p,'shards');for(const label of ['碎片帳冊','裝備貨架','回復補給','增益靈丹','歷練書','珍品貨單','卡牌兌換','輪迴兌換']){await p.locator('.ps-tabs').getByRole('button',{name:label,exact:true}).click();await inspect('shards-'+label,['回復補給','卡牌兌換'].includes(label));}
+ for(const feature of ['alchemy','forging','techniques','workshop','sets']){await visitService(p,feature);await inspect(feature,true);}
+ await visitService(p,'elements');await p.locator('[data-element-tab=merchant]').click();for(const id of ['metal','wood','water','fire','earth']){await p.locator('[data-element="'+id+'"]').click();await inspect('elements-'+id,id==='metal');}
+ await p.evaluate(()=>{getGamblerState().lastRoll={id:'art-qa-weapon',type:'weapon',subtype:'sword',name:'青鋒短劍',baseName:'青鋒短劍',rarity:'fine',level:1,atk:12};});await visitCurios(p);await p.locator('.pcu-history summary').click();await inspect('curios',true);
+ const recovery=report.views.find(v=>v.mode===mode&&v.label==='shards-回復補給');
+ const medicines=recovery.images.filter(i=>i.src.includes('/consumables/')).map(i=>i.src.split('/').pop().split('?')[0]);
+ if(medicines.join(',')!=='hp-small.png,hp-medium.png,hp-large.png,hp-perfect.png,hp-perfect.png,ap-small.png,supply-battle.png')report.errors.push(mode+' shard medicines differ from canonical icons');
+ const elementArt=report.views.filter(v=>v.mode===mode&&v.label.startsWith('elements-')).flatMap(v=>v.images.filter(i=>i.src.startsWith('assets/equipment/')));
+ if(elementArt.length!==50||elementArt.some(i=>!i.src.endsWith('?v=item-pixel-20261006b')))report.errors.push(mode+' five-element shop has unversioned or missing equipment art');
+ await c.close();console.log(mode+' '+stage+' inspected');
+}report.bad=report.views.flatMap(v=>v.images.filter(i=>!i.width||(/assets\/(items|equipment|cultivation\/(alchemy|forging|techniques)|cards)\//.test(i.src)&&i.sampling!=='auto')).map(i=>({view:v.mode+'/'+v.label,...i})));report.status=report.errors.length||report.views.some(v=>!v.fits)||report.bad.length?'FAIL':'PASS';if(report.status!=='PASS')process.exitCode=1;console.log(report.status+' '+report.views.length+' views; '+report.bad.length+' bad image appearances');}finally{fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(report,null,2));await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

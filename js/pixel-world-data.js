@@ -494,6 +494,8 @@
         for(const [x,y,furniture,w,h]of layout.furniture){
             rect(x-Math.floor(w/2),y-h+1,w,h,'solid');props.push({x,y,furniture,w,h});
         }
+        // Courtyard features are scenery the player walks around.
+        for(const f of layout.features||[])rect(f.x,f.y,f.w,f.h,'solid');
         const stations=[{id:'room-service',...layout.station,label:V.labels[building.serviceGroup],
             service:building.service,serviceGroup:building.serviceGroup}];
         if(building.serviceGroup==='inn')for(const bed of props.filter(p=>p.furniture==='bed')){

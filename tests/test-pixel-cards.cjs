@@ -1,0 +1,81 @@
+'use strict';
+const {visitService}=require('./pixel-service-test-helpers.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const out=path.resolve(__dirname,'../tmp/cards-qa');fs.mkdirSync(out,{recursive:true});
+const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
+(async()=>{const browser=await chromium.launch();try{
+ for(const [mode,width,height]of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
+  const c=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
+  await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','卡牌驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
+  await p.clock.install();
+  const tab=name=>p.locator('.pc-tabs').getByRole('button',{name,exact:true}).click();
+  const card=id=>p.locator('.pc-album [data-card="'+id+'"]');
+  const confirm=async()=>{await p.locator('.pc-confirm').getByRole('button',{name:'確認執行',exact:true}).dblclick();};
+  const done=()=>p.locator('.pc-confirm').getByRole('button',{name:'完成',exact:true}).click();
+  const collection=()=>tab('卡牌收藏');
+  await visitService(p,'cards');
+  check(await p.locator('#pj-panel[data-screen=cards]').isVisible(),mode+' travel menu opens native card book');
+  check(await p.locator('.pc-deck [data-slot]').count()===8,mode+' eight ordered deck slots');
+  await collection();check(await p.locator('.pc-empty').isVisible(),mode+' empty collection has acquisition guidance');
+  await p.keyboard.press('Escape');await p.click('#pw-bag');await p.locator('.pj-bag-grid button').filter({hasText:'出生禮包'}).click();await p.getByRole('button',{name:'使用物品',exact:true}).click();await p.getByRole('button',{name:'整理行囊',exact:true}).click();await visitService(p,'cards');await collection();
+  check(await p.locator('.pc-card').count()>0,mode+' original starter cards appear without duplicate rewards');
+  // Fixture only in this disposable context; no actual player data is accessed.
+  await p.evaluate(()=>{
+   const templates=CultivationCardSystem.getAllCardTemplates();
+   gameState.cards.collection=templates.slice(0,10).map((t,i)=>({...CultivationCardSystem.createCardInstance(t.id,'Common'),uuid:'qa-'+i,level:i<3?10:1}));
+   gameState.cards.collection.push({...CultivationCardSystem.createCardInstance(templates[3].id,'Fine'),uuid:'duplicate',level:1});
+   gameState.cards.equipped=Array(8).fill(null);gameState.cards.slot1=null;gameState.cards.slot2=null;gameState.cards.shards={Common:20};gameState.player.gold=1000;recalculateStats();saveGame();PixelJourney.refresh();
+  });
+  await collection();await card('qa-0').click();check(await p.getByRole('button',{name:'已達 10 級',exact:true}).isDisabled(),mode+' maximum level card cannot consume upgrade fragments');
+  await tab('出戰卡組');await (await require('./pixel-pager-helpers.cjs').reveal(p,'.pc-deck [data-slot="0"]')).click();await card('qa-3').click();await p.getByRole('button',{name:'裝備到第 1 格',exact:true}).click();
+  check(await p.evaluate(()=>gameState.cards.equipped[0]==='qa-3'&&gameState.cards.slot1==='qa-3'),mode+' equip preserves original first-slot alias');
+  await tab('出戰卡組');await (await require('./pixel-pager-helpers.cjs').reveal(p,'.pc-deck [data-slot="1"]')).click();check(await card('duplicate').isDisabled(),mode+' same-name higher grade is not eligible for second slot');
+  await card('qa-4').click();await p.getByRole('button',{name:'裝備到第 2 格',exact:true}).click();await tab('出戰卡組');
+  check(await p.locator('.pc-resonances details.is-active').count()===1,mode+' two sword cards activate original resonance');
+  await p.screenshot({path:path.join(out,mode+'-deck.png')});
+  await collection();await card('qa-3').click();check(await p.getByRole('button',{name:/分解 ·/}).isDisabled(),mode+' equipped card cannot be salvaged');
+  await p.getByRole('button',{name:'卸下第 1 格',exact:true}).click();check(await p.evaluate(()=>gameState.cards.equipped[0]===null&&gameState.cards.slot1===null),mode+' unequip clears slot and alias');
+  await collection();await card('qa-5').click();const cost=await p.evaluate(()=>getUpgradeShardCost(1,'Common'));
+  await p.getByRole('button',{name:/^升級 ·/}).click();await confirm();
+  check(await p.evaluate(cost=>gameState.cards.collection.find(c=>c.uuid==='qa-5').level===2&&gameState.cards.shards.Common===20-cost,cost),mode+' upgrade double click consumes once using original cost');check(await p.locator('.pc-actions button:enabled').count()===0,mode+' receipt disables stale action buttons until acknowledged');await done();
+  await p.evaluate(()=>{gameState.cards.shards.Common=0;PixelJourney.refresh();});check(await p.getByRole('button',{name:/^升級 ·/}).isDisabled(),mode+' insufficient fragments disable upgrade');
+  await p.evaluate(()=>{gameState.cards.shards.Common=20;saveGame();PixelJourney.refresh();window.cardSaveBefore=storage.getItem('pixel_rpg_game_save');window.cardPut=storage.setItem;storage.setItem=()=>{throw Error('QA card save failure');};});
+  await p.getByRole('button',{name:/^升級 ·/}).click();await confirm();
+  check(await p.locator('.pc-confirm').innerText().then(t=>t.includes('存檔失敗')),mode+' save failure visible in card confirmation');
+  check(await p.evaluate(()=>gameState.cards.collection.find(c=>c.uuid==='qa-5').level===2&&gameState.cards.shards.Common===20&&storage.getItem('pixel_rpg_game_save')===cardSaveBefore),mode+' failed save restores card fragments and stored bytes');
+  await p.evaluate(()=>{storage.setItem=cardPut;});await p.getByRole('button',{name:'返回重試',exact:true}).click();
+  await p.getByRole('button',{name:/^升級 ·/}).click();await confirm();await done();check(await p.evaluate(()=>gameState.cards.collection.find(c=>c.uuid==='qa-5').level===3),mode+' save retry upgrades only once');
+  await collection();await card('qa-6').click();await p.getByRole('button',{name:/分解 ·/}).click();await p.locator('.pc-confirm').getByRole('button',{name:'取消',exact:true}).click();check(await p.evaluate(()=>gameState.cards.collection.some(c=>c.uuid==='qa-6')),mode+' cancel salvage retains card');
+  const shards=await p.evaluate(()=>gameState.cards.shards.Common);await p.getByRole('button',{name:/分解 ·/}).click();await confirm();
+  check(await p.evaluate(shards=>!gameState.cards.collection.some(c=>c.uuid==='qa-6')&&gameState.cards.shards.Common===shards+getShardAmount('Common'),shards),mode+' salvage double click grants fragments exactly once');await done();
+  // Inventory capacity must not block the separate card collection.
+  await p.evaluate(()=>{gameState.maxInventory=50;while(gameState.inventory.length<50)gameState.inventory.push({id:'fill-'+gameState.inventory.length,type:'consumable',name:'隔離佔位'});gameState.player.gold=0;});
+  await tab('融合爐');await p.locator('.pc-filters button').first().click();check(await p.getByRole('button',{name:'確認融合材料',exact:true}).isDisabled(),mode+' insufficient gold disables fusion');
+  await p.evaluate(()=>{gameState.player.gold=1000;gameState.cards.equipped[2]='qa-0';saveGame();PixelJourney.refresh();});
+  check(await p.locator('.pc-forge').innerText().then(t=>t.includes('出戰中，融合後卸下')),mode+' fusion preview warns equipped material will be consumed');
+  await p.locator('.pc-forge').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-fusion.png')});
+  await p.evaluate(()=>{window.fusionBefore=JSON.stringify({cards:gameState.cards,gold:gameState.player.gold,quests:gameState.dailyQuests});window.cardPut=storage.setItem;storage.setItem=()=>{throw Error('QA fusion save failure');};});
+  await p.getByRole('button',{name:'確認融合材料',exact:true}).click();await confirm();
+  check(await p.evaluate(()=>JSON.stringify({cards:gameState.cards,gold:gameState.player.gold,quests:gameState.dailyQuests})===fusionBefore),mode+' failed fusion save restores materials equipped slot gold and quest state');
+  await p.evaluate(()=>{storage.setItem=cardPut;});await p.getByRole('button',{name:'返回重試',exact:true}).click();
+  await p.getByRole('button',{name:'確認融合材料',exact:true}).click();await confirm();
+  check(await p.evaluate(()=>gameState.player.gold===1000-getFusionCost('Common')&&['qa-0','qa-1','qa-2'].every(id=>!gameState.cards.collection.some(c=>c.uuid===id))&&gameState.cards.equipped[2]===null),mode+' fusion consumes three materials and gold once, clears consumed equipped slot');
+  check(await p.evaluate(()=>gameState.cards.collection.filter(c=>c.id==='sword_cleaving_mountain'&&c.rarity===getNextRarity('Common')&&c.level===1).length===1&&gameState.inventory.length===50),mode+' fusion creates original first-material result despite full item bag');await done();
+  await tab('碎片匣');check(await p.locator('.pc-shards>div').count()===10,mode+' all ten fragment grades displayed');
+  if(mode!=='desktop')await p.locator('.pc-tabs').getByRole('button',{name:'卡牌圖錄',exact:true}).tap();else await tab('卡牌圖錄');const templates=await p.evaluate(()=>CultivationCardSystem.getAllCardTemplates().length);check(await p.locator('.pc-card').count()===templates,mode+' catalog includes every original card template');
+  const imgs=await p.locator('.pc-art').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode().catch(()=>{});}));return imgs.every(i=>i.naturalWidth>0);});check(imgs,mode+' all card artwork loads');
+  await p.locator('.pc-card').first().focus();await p.keyboard.press('ArrowRight');check(await p.locator('.pc-card').nth(1).evaluate(b=>b===document.activeElement),mode+' arrow key moves card focus');await p.keyboard.press('Enter');check(await p.locator('.pc-detail').isVisible(),mode+' Enter opens card details');
+  check(await p.locator('.pc-actions').count()===0,mode+' catalog is read-only');
+  await collection();await p.screenshot({path:path.join(out,mode+'-collection.png')});
+  check(await p.locator('#pj-panel').evaluate(d=>{const r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&d.scrollWidth<=d.clientWidth+1;}),mode+' card dialog fits viewport');
+  check(await p.locator('.pc-book').evaluate(d=>d.scrollWidth<=d.clientWidth+1),mode+' album does not overflow horizontally');
+  check(await p.evaluate(()=>!document.querySelector('#card-modal.active')&&!document.querySelector('#pl-legacy .modal')),mode+' no legacy card modal is shown or hosted');
+  const saved=await p.evaluate(()=>({cards:JSON.stringify(gameState.cards),gold:gameState.player.gold}));await p.keyboard.press('Escape');await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);
+  const loaded=await p.evaluate(()=>({cards:JSON.stringify(gameState.cards),gold:gameState.player.gold}));fs.writeFileSync(path.join(out,mode+'-reload.json'),JSON.stringify({saved,loaded},null,2));
+  check(await p.evaluate(x=>JSON.stringify(gameState.cards)===JSON.stringify(CultivationCardSystem.migrateLegacyCardState(JSON.parse(x.cards)).state)&&gameState.player.gold===x.gold,saved),mode+' reload preserves card operations without repeated charges or grants');
+  await visitService(p,'cards');check(await p.locator('#pj-panel[data-screen=cards]').isVisible(),mode+' load returns to map and native card book remains usable');
+  await c.close();console.log(mode+' card checks passed');
+ }
+ check(errors.length===0,'no browser runtime errors');fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks:results.length,results,errors},null,2));console.log('PASS cards '+results.length);
+}finally{await browser.close();}})().catch(e=>{console.error(e);fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({results,errors,error:String(e)},null,2));process.exitCode=1;});

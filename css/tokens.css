@@ -1,0 +1,70 @@
+/* 玄墨金經 — 修仙 UI Token（墨夜 + 金經 + 玉色，無藍/無淺色書院風） */
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap');
+
+:root {
+    /* 墨夜底色 */
+    --void-0: #0a0806;
+    --void-1: #100d09;
+    --void-2: #181410;
+    --void-3: #221c14;
+    --void-glass: rgba(14, 11, 8, 0.88);
+    --void-glass-light: rgba(16, 13, 10, 0.85);
+    --void-glass-header: rgba(10, 8, 6, 0.9);
+    --void-glass-btn: rgba(12, 10, 8, 0.82);
+
+    --surface-muted: rgba(12, 10, 8, 0.82);
+    --surface-inset: rgba(8, 6, 5, 0.78);
+    --on-accent: #1a140e;
+    --paper: #2c2418;
+
+    /* 修仙色譜（沿用 neon-* 變數名以相容舊 CSS） */
+    --neon-cyan: #6ecfa8;
+    --neon-cyan-dim: #4a9b7a;
+    --neon-violet: #e8c56a;
+    --neon-violet-dim: #c9a84c;
+    --neon-rose: #e86a5a;
+    --neon-jade: #7ed4a8;
+    --neon-amber: #f5d078;
+
+    /* 文字 — 暖色高對比（墨底） */
+    --text-bright: #faf0dc;
+    --text-body: #e8dcc0;
+    --text-muted: #c9b896;
+    --text-dim: #a89878;
+
+    /* 邊框 / 光暈 */
+    --border-subtle: rgba(180, 140, 80, 0.42);
+    --border-neon: rgba(201, 168, 76, 0.72);
+    --border-violet: rgba(201, 168, 76, 0.45);
+    --border-strong: rgba(212, 175, 90, 0.65);
+    --border-jade: rgba(110, 207, 168, 0.45);
+    --glow-gold: 0 0 18px rgba(201, 168, 76, 0.3), 0 0 36px rgba(201, 168, 76, 0.1);
+    --glow-jade: 0 0 14px rgba(110, 207, 168, 0.25);
+    --glow-cyan: var(--glow-jade);
+    --glow-violet: var(--glow-gold);
+    --shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(212, 175, 90, 0.08);
+    --shadow-modal: 0 12px 48px rgba(0, 0, 0, 0.65);
+
+    --clip-panel: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    --radius-xs: 3px;
+    --radius-sm: 6px;
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur: 240ms;
+
+    --font-display: "ZCOOL QingKe HuangYou", "Ma Shan Zheng", "Noto Serif TC", serif;
+    --font-body: "Noto Serif TC", "Microsoft JhengHei", serif;
+    --font-root: 18px;
+
+    --glass-blur: none;
+    --glass-saturate: saturate(1);
+    --text-shadow-ui: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 1px rgba(0, 0, 0, 0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-px-motion=full]) *, html:not([data-px-motion=full]) *::before, html:not([data-px-motion=full]) *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,106 @@
+/* Approved B preview: category rails, aligned values, complete multi-affix descriptions. */
+#pj-panel .ped-details {margin:14px 0;color:#f1e4cf;font-size:16px;line-height:1.6;min-width:0;clear:both;container-type:inline-size}
+#pj-panel .ped-section {margin:0 0 16px;padding:12px;background:#241f1c;border:1px solid #71624d;border-radius:3px;min-width:0}
+#pj-panel .ped-section h4 {margin:0 0 10px;padding:0 0 7px;color:#e8c994;font-size:16px;font-weight:700;border-bottom:1px solid #71624d}
+#pj-panel .ped-details [data-kind] {--ped-tone:#ead7b7;--ped-surface:#2e2822}
+#pj-panel .ped-details [data-kind=attack] {--ped-tone:#f0aa91;--ped-surface:#342724}
+#pj-panel .ped-details [data-kind=defense] {--ped-tone:#aed2e2;--ped-surface:#252f35}
+#pj-panel .ped-details [data-kind=recovery] {--ped-tone:#a5d7bf;--ped-surface:#26332c}
+#pj-panel .ped-details [data-kind=special] {--ped-tone:#d5bbed;--ped-surface:#302a37}
+#pj-panel .ped-stat,#pj-panel .ped-effect {margin-top:7px;padding:9px 11px;border:1px solid #645a50;border-left:4px solid var(--ped-tone);border-radius:2px;background:var(--ped-surface);min-width:0}
+#pj-panel .ped-stat {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+#pj-panel .ped-stat-label {color:#f1e4cf;overflow-wrap:anywhere}
+#pj-panel .ped-value {color:var(--ped-tone);font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0;max-width:12ch}
+#pj-panel .ped-breakdown {grid-column:1/-1;color:#c9c0b5;font-size:12px;text-align:right;overflow-wrap:anywhere}
+#pj-panel .ped-effect-head {display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
+#pj-panel .ped-position {padding:1px 6px;border:1px solid var(--ped-tone);color:var(--ped-tone);font-size:12px;white-space:nowrap}
+#pj-panel .ped-affix-name {color:var(--ped-tone);font-size:20px;font-weight:700;overflow-wrap:anywhere}
+#pj-panel .ped-details .ped-quality {color:#d4c8b8;font-size:12px}
+#pj-panel .ped-details .ped-kind {display:block;color:var(--ped-tone);font-size:12px;margin-top:3px}
+#pj-panel .ped-details .ped-description {color:#f1e4cf;font-size:16px;line-height:1.8;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+#pj-panel .ped-number {color:var(--ped-tone);font-weight:750;font-variant-numeric:tabular-nums}
+#pj-panel .ped-empty {color:#d4c8b8}
+@media(max-width:400px){
+ #pj-panel .ped-section {padding:9px}
+ #pj-panel .ped-stat,#pj-panel .ped-effect {padding:8px;column-gap:8px}
+ #pj-panel .ped-value {font-size:17px}
+}
+/* The inventory keeps its narrow inspection column while browsing other items. */
+@container(max-width:220px){
+ #pj-panel .ped-section {padding:6px}
+ #pj-panel .ped-section h4 {font-size:14px}
+ #pj-panel .ped-stat {display:block;padding:7px}
+ #pj-panel .ped-stat-label {display:block;font-size:14px}
+ #pj-panel .ped-value {display:block;margin-left:auto;max-width:100%;font-size:18px}
+ #pj-panel .ped-breakdown {display:block;font-size:12px}
+ #pj-panel .ped-effect {padding:7px}
+ #pj-panel .ped-affix-name {font-size:18px}
+ #pj-panel .ped-details .ped-description {font-size:14px}
+}
+/* The character's empty inspection column becomes a readable, sourced overview. */
+#pj-panel .ped-loadout{color:#eee7d9;min-width:0}
+#pj-panel .ped-overview-heading h3{margin:5px 0 8px;font-size:22px}
+#pj-panel .ped-overview-heading>small{font-size:11px;letter-spacing:.12em;color:#c4cab9}
+#pj-panel .ped-overview-heading p,#pj-panel .ped-overview-note{font-size:12px;line-height:1.8;color:#c4cab9}
+#pj-panel .ped-overview-tabs{display:flex;gap:5px;position:sticky;top:-18px;z-index:1;background:#272c24;padding:14px 0 10px;margin:0 0 8px;border-bottom:1px solid #555944}
+#pj-panel .ped-overview-tabs button{flex:1;min-width:0;padding:9px 4px;font-size:13px;white-space:nowrap}
+#pj-panel .ped-overview-body{min-width:0}
+#pj-panel .ped-loadout-stats{margin-top:14px;border:1px solid #555944;border-radius:5px;overflow:hidden}
+#pj-panel .ped-total{--ped-tone:#eee7d9;background:#232a20;border-bottom:1px solid #424d3b}
+#pj-panel .ped-total:last-child{border-bottom:0}
+#pj-panel .ped-total[data-kind=attack]{--ped-tone:#f0aa91}
+#pj-panel .ped-total[data-kind=defense]{--ped-tone:#aed2e2}
+#pj-panel .ped-total[data-kind=recovery]{--ped-tone:#a5d7bf}
+#pj-panel .ped-total[data-kind=special]{--ped-tone:#d5bbed}
+#pj-panel .ped-total>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;gap:10px;list-style:none;padding:10px 13px;cursor:pointer;min-height:44px;font-size:14px}
+#pj-panel .ped-total>summary::-webkit-details-marker{display:none}
+#pj-panel .ped-total>summary:after{content:'＋';font-size:12px;color:#c4cab9}
+#pj-panel .ped-total[open]>summary:after{content:'−'}
+#pj-panel .ped-total>summary:hover{background:#303b28}
+#pj-panel .ped-total .ped-value{color:var(--ped-tone);font-size:19px}
+#pj-panel .ped-source{display:flex;justify-content:space-between;gap:12px;padding:8px 13px;background:#1e251d;border-top:1px solid #424d3b;font-size:12px;color:#c4cab9;line-height:1.7}
+#pj-panel .ped-source>span{overflow-wrap:anywhere;min-width:0}.ped-source>b{white-space:nowrap}
+#pj-panel .ped-worn-effects{margin:14px 0;border:1px solid #555944;border-radius:5px;overflow:hidden}
+#pj-panel .ped-worn-effects>summary{padding:12px;cursor:pointer;background:#303b28;min-height:44px;font-size:13px;overflow-wrap:anywhere}
+#pj-panel .ped-worn-effects>summary>span{display:inline-block;color:#d9c28d;margin-right:10px}
+#pj-panel .ped-worn-effects .ped-details{padding:10px;margin:0}
+#pj-panel .ped-worn-effects .ped-section{padding:0;border:0;background:none;margin:0 0 10px}
+#pj-panel .ped-worn-effects .ped-section:last-child{margin:0}
+#pj-panel .ped-worn-effects .ped-affix-name{font-size:17px}
+#pj-panel .ped-worn-effects .ped-description{font-size:14px}
+#pj-panel .ped-sets{margin:14px 0;color:#eee7d9;min-width:0}
+#pj-panel .ped-set{margin:0 0 14px;border:1px solid #555944;border-radius:5px;overflow:hidden;background:#232a20}
+#pj-panel .ped-set-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#303b28}
+#pj-panel .ped-set-head h4{margin:0;font-size:17px;overflow-wrap:anywhere}
+#pj-panel .ped-set-count{white-space:nowrap;font-size:13px;color:#d9c28d}
+#pj-panel .ped-set-tier{--ped-tone:#d9c28d;border-top:1px solid #424d3b;padding:12px;border-left:3px solid #67705c}
+#pj-panel .ped-set-tier[data-active=true]{border-left-color:#39604d;background:#26332c}
+#pj-panel .ped-tier-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;font-size:13px;line-height:1.7}
+#pj-panel .ped-tier-state{font-size:11px;color:#c4cab9;border:1px solid #67705c;border-radius:3px;padding:1px 6px}
+#pj-panel [data-active=true] .ped-tier-state{color:#a5d7bf;border-color:#6f9a80}
+#pj-panel .ped-set-tier p{font-size:13px;line-height:1.85;margin-top:7px;color:#eee7d9;overflow-wrap:anywhere}
+#pj-panel .ped-set-tier .ped-set-special{color:#c4cab9}
+#pj-panel .ped-set-note{font-size:12px;line-height:1.8;color:#c4cab9;margin:10px 0;overflow-wrap:anywhere}
+#pj-panel .ped-set>.ped-set-note{padding:0 12px}
+#pj-panel .ped-empty{padding:12px;font-size:14px;line-height:1.85}
+#pj-panel .ped-full-stats{width:100%;margin-top:16px;font-size:13px}
+#pj-panel .ped-back-overview{margin:0 0 14px;width:100%;text-align:left;font-size:13px}
+#pj-panel .ped-sets>.ped-effect{--ped-tone:#d5bbed;--ped-surface:#302a37}
+#pj-panel .ped-loadout summary:focus-visible{outline:2px solid #f5d69b;outline-offset:-3px}
+#pj-panel :is(.ped-jump-effects,.ped-jump-slots){display:none}
+@media(max-width:700px){
+ #pj-panel.pj-preparation[data-screen=character] .pj-content{display:block;overflow:auto}
+ #pj-panel.pj-preparation[data-screen=character] .pj-workspace{display:flex;flex-direction:column;overflow:visible;margin-top:12px;gap:14px}
+ #pj-panel.pj-preparation[data-screen=character] .pj-list{display:block;overflow:visible;flex:none}
+ #pj-panel.pj-preparation[data-screen=character] .pj-detail{order:-1;height:auto;overflow:visible;flex:none}
+ #pj-panel.pj-preparation[data-screen=character] :is(.ped-jump-effects,.ped-jump-slots){display:block;width:100%;margin:0 0 12px;font-size:12px}
+ #pj-panel.pj-preparation[data-screen=character] .pj-summary{margin-bottom:10px}
+ #pj-panel .ped-overview-heading h3{font-size:18px;margin:3px 0}
+ #pj-panel .ped-overview-tabs{top:-12px;padding-top:10px}
+ #pj-panel .ped-overview-tabs button{font-size:12px}
+ #pj-panel .ped-set-head{padding:10px;gap:8px}
+ #pj-panel .ped-set-head h4{font-size:15px}
+ #pj-panel .ped-total>summary{padding:9px 10px}
+}
+/* Short landscape phones also stack list and effects, so they need the same shortcuts. */
+@media(max-height:500px){#pj-panel.pj-preparation[data-screen=character] :is(.ped-jump-effects,.ped-jump-slots){display:block;width:100%;margin:0 0 6px;font-size:12px;min-height:44px}}

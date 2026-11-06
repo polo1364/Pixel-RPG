@@ -1,0 +1,7 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),D=require('../js/pixel-longform-data');
+const units=D.campaigns.flatMap(c=>c.quests.map(q=>({id:q.id,className:c.className,volume:q.volume,volumeTitle:c.volumes[q.volume-1].title,kind:q.kind,title:q.title,status:'playable-draft',events:q.steps.length,addedInvestigationEvents:q.steps.filter(n=>n.id.startsWith(q.id+'.deep-')).length,originId:q.originId,sceneCount:q.rooms.length,playtimeVerified:false})));
+const expandedInvestigationUnits=units.filter(q=>q.addedInvestigationEvents>0).length;
+const manifest={target:{hoursPerClass:168,mainHours:120,sideHours:48,units:972},playableDraftUnits:units.length,pendingUnits:972-units.length,expandedInvestigationUnits,addedInvestigationEvents:units.reduce((n,q)=>n+q.addedInvestigationEvents,0),eventNodes:units.reduce((n,q)=>n+q.events,0),scenes:units.reduce((n,q)=>n+q.sceneCount,0),playtimeVerified:false,durationExpansionRequired:true,classes:D.campaigns.map(c=>({id:c.id,className:c.className,mainUnits:c.quests.filter(q=>q.kind==='main').length,sideUnits:c.quests.filter(q=>q.kind==='side').length,expandedInvestigationUnits:c.quests.filter(q=>q.steps.some(n=>n.id.startsWith(q.id+'.deep-'))).length,playtimeVerified:false})),units};
+fs.writeFileSync(path.resolve(__dirname,'../docs/LONGFORM_CONTENT_MANIFEST.json'),JSON.stringify(manifest,null,2)+'\n');
+console.log(`Manifest: ${units.length} playable drafts, ${expandedInvestigationUnits} expanded investigations, ${manifest.eventNodes} events, ${manifest.scenes} scenes; duration is unverified.`);

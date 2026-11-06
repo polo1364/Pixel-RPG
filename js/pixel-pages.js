@@ -7,14 +7,35 @@
     const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     const visible=n=>!!n.getClientRects().length&&!n.hidden;
     const mobile=()=>root.matchMedia('(max-width:700px), (max-width:1000px) and (max-height:500px)').matches;
+    // clientWidth rounds up, and a column wider than a fractional frame spills past its edge.
+    const flowWidth=frame=>Math.min(frame.clientWidth,Math.floor(frame.getBoundingClientRect().width)||frame.clientWidth);
     function button(text,fn){const b=node('button','pvp-button',text);b.type='button';b.onclick=fn;return b;}
     function keyFor(host,suffix){const panel=host.closest('dialog');return `${panel?.id||'page'}:${panel?.dataset.screen||panel?.querySelector('h1,h2')?.textContent||''}:${suffix}`;}
     function stateFor(key){if(!positions.has(key))positions.set(key,{page:0,selected:''});return positions.get(key);}
     function pager(rec,label){
         const nav=node('nav','pvp-pager');nav.setAttribute('aria-label',label+'分頁');
-        const prev=button('← 上一頁',()=>turn(rec,-1)),count=node('span','pvp-count'),next=button('下一頁 →',()=>turn(rec,1));
-        const jump=node('select','pvp-page-jump');jump.setAttribute('aria-label',label+'頁碼');jump.onchange=()=>{rec.state.page=Number(jump.value);paint(rec);};
-        count.setAttribute('aria-live','polite');nav.append(prev,count,jump,next);rec.nav=nav;rec.prev=prev;rec.next=next;rec.count=count;rec.jump=jump;return nav;
+        const prev=button('',()=>turn(rec,-1)),count=node('span','pvp-count'),next=button('',()=>turn(rec,1));
+        prev.append('← ',node('span','pvp-pager-word','上一頁'));next.append(node('span','pvp-pager-word','下一頁'),' →');
+        const pips=node('span','pvp-pips');pips.setAttribute('role','group');pips.setAttribute('aria-label',label+'頁碼');
+        count.setAttribute('aria-live','polite');nav.append(prev,count,pips,next);rec.nav=nav;rec.prev=prev;rec.next=next;rec.count=count;rec.pips=pips;return nav;
+    }
+    // Long catalogues show the ends and the neighbours of the current page.
+    function pipList(page,pages){
+        if(pages<=7)return Array.from({length:pages},(_,i)=>i);
+        const keep=new Set([0,pages-1,page-1,page,page+1]),list=[];
+        for(let i=0;i<pages;i++)if(keep.has(i)){if(list.length&&i-list[list.length-1]>1)list.push(-1);list.push(i);}
+        return list;
+    }
+    function paintPips(rec){
+        const list=pipList(rec.state.page,rec.pages),signature=list.join()+':'+rec.state.page;
+        if(rec.pips.dataset.signature===signature)return;
+        const refocus=rec.pips.contains(document.activeElement);rec.pips.dataset.signature=signature;rec.pips.replaceChildren();
+        for(const page of list){
+            if(page<0){rec.pips.append(node('span','pvp-pip-gap','…'));continue;}
+            const pip=button(String(page+1),()=>{rec.state.page=page;paint(rec);});pip.className='pvp-pip';pip.dataset.page=String(page);pip.setAttribute('aria-label',`第 ${page+1} 頁`);
+            if(page===rec.state.page)pip.setAttribute('aria-current','page');rec.pips.append(pip);
+        }
+        if(refocus)rec.pips.querySelector('[aria-current]')?.focus({preventScroll:true});
     }
     function turn(rec,delta){rec.state.page=Math.max(0,Math.min(rec.pages-1,rec.state.page+delta));paint(rec);}
     function paint(rec){
@@ -22,8 +43,7 @@
         if(rec.kind==='grid')rec.items.forEach((n,i)=>n.classList.toggle('pvp-page-hidden',Math.floor(i/rec.size)!==rec.state.page));
         else rec.viewport.scrollLeft=rec.state.page*(rec.width+24);
         rec.count.textContent=`${rec.pages?rec.state.page+1:0} / ${rec.pages} 頁`;
-        if(rec.jump.children.length!==rec.pages){rec.jump.replaceChildren();for(let i=0;i<rec.pages;i++){const option=node('option','',`${i+1} / ${rec.pages} 頁`);option.value=String(i);rec.jump.append(option);}}
-        rec.jump.value=String(rec.state.page);
+        paintPips(rec);rec.nav.classList.toggle('pvp-one-page',rec.pages<=1);
         rec.prev.disabled=rec.state.page===0;rec.next.disabled=rec.state.page>=rec.pages-1;
         rec.host.dataset.pvpPage=String(rec.state.page+1);rec.host.dataset.pvpPages=String(rec.pages);
     }
@@ -32,17 +52,11 @@
         if(rec.source)rec.source.style.columnWidth='auto';
         for(const child of rec.original)if(rec.host.contains(child))rec.host.insertBefore(child,rec.frame);
         resize.unobserve(rec.frame);rec.frame.remove();rec.nav?.remove();rec.tools?.remove();rec.dock?.remove();
-        rec.host.classList.remove('pvp-host','pvp-grid-host','pvp-flow-host','pvp-detail-scroll');
+        rec.host.classList.remove('pvp-host','pvp-grid-host','pvp-flow-host','pvp-detail-scroll');delete rec.host.dataset.pvpPage;delete rec.host.dataset.pvpPages;
         for(const n of rec.host.querySelectorAll('.pvp-page-hidden,.pvp-linear,.pvp-open,.pvp-wrap,.pvp-compact-nav,.pvp-original-nav'))n.classList.remove('pvp-page-hidden','pvp-linear','pvp-open','pvp-wrap','pvp-compact-nav','pvp-original-nav');
     }
-    function compactNav(nav){
-        if(nav.matches('.pj-stat-tabs'))return null;
-        const choices=[...nav.children];
-        if(choices.length<4||!choices.every(n=>n.tagName==='BUTTON'))return null;
-        const select=node('select','pvp-select');select.setAttribute('aria-label',nav.getAttribute('aria-label')||'切換分類');
-        choices.forEach((b,i)=>{const option=node('option','',b.textContent.trim());option.value=String(i);option.disabled=b.disabled;const current=b.getAttribute('aria-current');option.selected=b.getAttribute('aria-pressed')==='true'||(!!current&&current!=='false')||b.classList.contains('active');select.append(option);});
-        select.onchange=()=>choices[Number(select.value)].click();nav.classList.add('pvp-original-nav');return select;
-    }
+    // Tabs stay real buttons; a bar too long for the window scrolls sideways.
+    function revealTab(nav){nav.querySelector('[aria-current]:not([aria-current=false]),[aria-pressed=true],.active')?.scrollIntoView({block:'nearest',inline:'center'});}
     function prepareFlow(source){
         // Read layout before writing classes: large catalogues must not force a
         // full reflow for every card or decorated text span.
@@ -61,7 +75,6 @@
             if(open)n.classList.add('pvp-open');if(linear)n.classList.add('pvp-linear');
             if(wrap)n.classList.add('pvp-wrap');
             if(catalog){n.classList.add('pvp-catalog');children.forEach(child=>child.classList.add('pvp-tile'));}
-            if(n.matches('nav')&&!catalog){const select=compactNav(n);if(select)n.before(select);}
         }
     }
     function flow(host,key,label='內容',options={}){
@@ -70,15 +83,15 @@
         for(const child of original){
             if(child.nodeType!==1){source.append(child);continue;}
             if(child.matches(options.pin||':scope>nav')){
-                tools.append(child);const select=compactNav(child);if(select)tools.append(select);
+                tools.append(child);
             }else if(options.dock&&child.matches(options.dock))dock.append(child);
             else source.append(child);
         }
         source.style.display='none';
         host.classList.add('pvp-host','pvp-flow-host');frame.append(source);if(tools.children.length)host.append(tools);host.append(frame,pager(rec,label));if(dock.children.length)host.append(dock);
         prepareFlow(source);
-        source.style.width=frame.clientWidth+'px';source.style.height=frame.clientHeight+'px';source.style.columnWidth=frame.clientWidth+'px';source.style.display='';
-        records.set(host,rec);resize.observe(frame);fit(rec);return rec;
+        const width=flowWidth(frame);source.style.width=width+'px';source.style.height=frame.clientHeight+'px';source.style.columnWidth=width+'px';source.style.display='';
+        records.set(host,rec);resize.observe(frame);fit(rec);tools.querySelectorAll('nav').forEach(revealTab);return rec;
     }
     function detailScroll(host,dockSelector='.pj-item-actions,button.pj-primary,.pj-confirm'){
         const original=[...host.childNodes],frame=node('div','pvp-detail-body'),tools=node('div','pvp-tools'),dock=node('div','pvp-dock');
@@ -103,9 +116,9 @@
             const all=[...rec.frame.children];all.forEach(n=>n.classList.remove('pvp-page-hidden'));
             rec.items=all.filter(n=>!n.hidden&&getComputedStyle(n).display!=='none');
             const bag=rec.host.matches('.pj-bag-grid'),roster=rec.host.id==='class-selection';
-            const rect=rec.frame.getBoundingClientRect(),bodySlots=rec.host.matches('.pj-slots')&&rect.width>=560&&rect.height>=390;
-            const columns=roster?3:bodySlots?3:rec.host.matches('.pj-slots')?Math.min(2,Math.max(1,Math.floor((rect.width+8)/128))):Math.max(1,Math.floor((rect.width+8)/(bag?96:mobile()?120:145)));
-            const height=roster?84:rec.host.matches('.pk-recipes')?130:bag?94:rec.host.matches('.pj-slots')?112:100;
+            const rect=rec.frame.getBoundingClientRect(),bodySlots=rec.host.matches('.pj-slots')&&rect.width>=520&&rect.height>=300;
+            const columns=rec.host.matches('.px-index')?(rect.width>=300&&rect.width<380?2:1):roster?3:bodySlots?3:rec.host.matches('.pj-slots')?Math.min(2,Math.max(1,Math.floor((rect.width+8)/128))):Math.max(1,Math.floor((rect.width+8)/(bag?96:mobile()?120:rec.host.matches('.pj-shop-shelves')?176:145)));
+            const height=rec.host.matches('.px-index')?50:rec.host.matches('.pj-shop-shelves')&&!mobile()?148:roster?84:rec.host.matches('.pk-recipes')?(innerHeight<=500?56:130):bag?88:rec.host.matches('.pj-slots')?112:100;
             const rows=bodySlots?5:Math.min(roster?Math.max(1,Math.ceil(rec.items.length/columns)):Infinity,Math.max(1,Math.floor((rect.height+8)/(height+8))));
             rec.frame.classList.toggle('pvp-body-slots',bodySlots);
             rec.size=bodySlots?10:columns*rows;rec.frame.style.setProperty('--pvp-cols',columns);rec.frame.style.setProperty('--pvp-rows',rows);
@@ -116,7 +129,7 @@
             if(id&&id!==rec.state.selected){rec.state.page=Math.floor(rec.items.indexOf(selected)/rec.size);rec.state.selected=id;}
         }else{
             fitContentDialog(rec);
-            rec.width=rec.frame.clientWidth;const height=rec.frame.clientHeight;
+            rec.width=flowWidth(rec.frame);const height=rec.frame.clientHeight;
             if(rec.width<=0||height<=0)return;
             rec.source.style.width=rec.width+'px';rec.source.style.height=height+'px';rec.source.style.columnWidth=rec.width+'px';
             const tall=[...rec.source.querySelectorAll('.pvp-tile')].filter(tile=>tile.checkVisibility()&&tile.offsetHeight+12>height);tall.forEach(tile=>tile.classList.add('pvp-longtile'));
@@ -149,7 +162,7 @@
         const dialog=rec.host.closest('dialog')||rec.host.closest('.modal-content');if(!dialog)return;
         rec.sizedDialog=dialog;dialog.classList.remove('pvp-fit-content');rec.nav.classList.remove('pvp-single-page');
         const limit=dialog.getBoundingClientRect().height;
-        rec.source.style.width=rec.frame.clientWidth+'px';rec.source.style.height='auto';rec.source.style.columnWidth='auto';
+        rec.source.style.width=flowWidth(rec.frame)+'px';rec.source.style.height='auto';rec.source.style.columnWidth='auto';
         const needed=Math.ceil(Math.max(rec.source.getBoundingClientRect().height,rec.source.scrollHeight))+8;
         rec.nav.classList.toggle('pvp-single-page',needed<=rec.frame.clientHeight);
         const chrome=dialog.getBoundingClientRect().height-rec.frame.clientHeight;
@@ -157,19 +170,28 @@
         dialog.classList.add('pvp-fit-content');
     }
     function activeFilter(host){return [...host.querySelectorAll('nav [aria-pressed=true],nav [aria-current]')].map(n=>n.textContent.trim()).join('|');}
-    function sections(host,items,labels,key){
+    function sections(host,items,labels,key,first=0){
         const state=stateFor(key),nav=node('nav','pvp-section-tabs');nav.setAttribute('aria-label','內容分類');
-        const select=index=>{state.section=index;items.forEach((item,i)=>item.classList.toggle('pvp-section-hidden',i!==index));[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));fitAll();};
-        labels.forEach((label,i)=>nav.append(button(label,()=>select(i))));host.prepend(nav);select(state.section||0);
+        const select=index=>{state.section=index;host.dataset.pvpSection=String(index);items.forEach((item,i)=>item.classList.toggle('pvp-section-hidden',i!==index));[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));fitAll();};
+        labels.forEach((label,i)=>nav.append(button(label,()=>select(i))));host.prepend(nav);select(state.section||first);
     }
     function info(title,fill){
         let dialog=document.getElementById('pvp-info');if(!dialog){dialog=node('dialog','pvp-dialog');dialog.id='pvp-info';const title=node('h2','','出生技能說明'),body=node('div');body.id='pvp-info-body';dialog.append(title,body,button('返回方案',()=>dialog.close()));document.body.append(dialog);}
-        dialog.querySelector('h2').textContent=title;dialog.querySelector(':scope>button').textContent='返回';
+        delete dialog.dataset.content;
+        dialog.querySelector('h2').textContent=title;dialog.querySelector('h2').id='pvp-info-title';dialog.setAttribute('aria-labelledby','pvp-info-title');dialog.querySelector(':scope>button').textContent='返回';
         const body=dialog.querySelector('#pvp-info-body');body.replaceChildren();fill(body,dialog);
         if(!dialog.open)dialog.showModal();schedule(body);
     }
     function explainSkills(option){
-        info('出生技能說明',body=>{for(const row of option.querySelectorAll('.creation-skill-row'))body.append(node('h3','',row.querySelector('b').textContent),node('p','',row.querySelector('small').textContent));});
+        info('出生技能說明',(body,dialog)=>{
+            dialog.dataset.content='birth-skills';
+            let index=0;
+            for(const row of option.querySelectorAll('.creation-skill-row')){
+                const card=node('section','pvp-birth-skill'),heading=node('div','pvp-birth-skill-heading');
+                heading.append(node('span','pvp-birth-skill-number',String(++index).padStart(2,'0')),node('h3','',row.querySelector('b').textContent));
+                card.append(heading,node('p','',row.querySelector('small').textContent));body.append(card);
+            }
+        });
     }
     function battleTools(){
         const panel=document.getElementById('pb-screen');if(!panel?.open)return;panel.classList.add('pvp-battle');
@@ -190,13 +212,11 @@
         if(!dialog.classList.contains('pvp-dialog'))dialog.classList.add('pvp-dialog');
         const screen=dialog.dataset.screen,base=keyFor(host,activeFilter(host));
         if(host.id==='how-to-play-content'){
-            const tabs=dialog.querySelector('.modal-tabs');if(!tabs.nextElementSibling?.matches('.pvp-select'))tabs.after(compactNav(tabs));
-            tabs.nextElementSibling.value=String([...tabs.children].findIndex(n=>n.classList.contains('active')));
             flow(host,base+':help:'+host.querySelector('.how-to-play-panel:not([style*="none"])')?.id,'說明');
         }else if(host.matches('.po-creation-layout')){
             const difficulty=document.getElementById('px-creation-difficulty');if(!difficulty)return;host.append(difficulty);
             const identity=host.querySelector('.po-identity'),preview=host.querySelector('.po-class-preview');
-            sections(host,[identity,preview,difficulty],['名號與職業','職業詳情','遊戲難度'],base+':creation');
+            sections(host,[identity,preview,difficulty],['名號與職業','職業詳情','遊戲難度'],base+':creation',root.matchMedia('(min-width:1001px) and (min-height:561px)').matches?1:0);
             grid(host.querySelector('#class-selection'),base+':classes','職業');flow(preview,base+':class-info','職業詳情');flow(difficulty,base+':difficulty','難度說明');
         }else if(host.matches('.creation-skill-layout')){
             // Three alternatives belong in one comparison, not a paged document.
@@ -210,11 +230,20 @@
             const list=host.querySelector('.ps-grid'),actions=host.querySelector('.ps-actions');
             const close=[...actions.children].find(n=>n.textContent==='關閉');if(close){close.classList.add('pvp-slots-close');host.append(close);}
             sections(host,[list,actions],['九職業名冊','備份與恢復'],base+':slots');grid(list,base+':roster','角色');flow(actions,base+':backups','備份操作');
+        }else if(host.id==='pw-dialog-body'&&host.querySelector('.pw-menu-sections')){
+            // The travel menu holds at most nine entries: its own list scrolls, while search and tabs stay put.
         }else if(host.id==='pw-dialog-body'&&host.querySelector('.pw-world-art,.pw-teleport-map')){
             const map=host.querySelector('.pw-world-art,.pw-teleport-map'),layout=map.closest('.pw-atlas-layout,.pw-teleport-atlas'),detail=host.querySelector('.pw-world-detail,.pw-teleport-detail');
             layout.classList.add('pvp-map-layout');const chart=layout.firstElementChild;
-            let picker=chart.querySelector('.pvp-map-picker');if(!picker){picker=node('select','pvp-map-picker');picker.setAttribute('aria-label','選擇地點');const empty=node('option','','選擇地點查看路線');empty.value='';picker.append(empty);for(const [i,pin]of [...map.querySelectorAll('button')].entries()){const o=node('option','',pin.textContent);o.value=String(i);o.disabled=pin.disabled;picker.append(o);}picker.onchange=()=>{const pin=map.querySelectorAll('button')[Number(picker.value)];if(picker.value!==''&&pin){pin.click();if(mobile()){stateFor(base+':map').section=1;schedule(host);}}};chart.prepend(picker);}
+            let picker=chart.querySelector('.pvp-map-picker');if(!picker){picker=node('select','pvp-map-picker');picker.setAttribute('aria-label','選擇地點');const empty=node('option','','選擇地點查看路線');empty.value='';picker.append(empty);for(const [i,pin]of [...map.querySelectorAll('button')].entries()){const o=node('option','',pin.textContent);o.value=String(i);o.disabled=pin.disabled;picker.append(o);}picker.onchange=()=>{const pin=map.querySelectorAll('button')[Number(picker.value)];if(picker.value!==''&&pin)pin.click();};chart.prepend(picker);}
+            if(!map.dataset.pvpPinned){map.dataset.pvpPinned='1';stateFor(base+':map').section=0;map.addEventListener('click',e=>{if(!e.target.closest('button'))return;stateFor(base+':map').section=1;schedule(host);});}
             sections(host,[chart,detail],['全圖與地點','路線與詳情'],base+':map');flow(detail,base+':map-detail','地點詳情');
+        }else if(host.matches('.pj-content')&&screen==='codex'&&host.querySelector('.px-monster-body>.px-index')){
+            // The index pages beside its entry, so choosing a monster never changes page.
+            host.classList.add('pvp-codex-split');
+            const tools=node('div','pvp-tools pvp-codex-tools'),tabs=host.querySelector(':scope>nav');if(tabs){host.prepend(tools);tools.append(tabs);revealTab(tabs);}
+            grid(host.querySelector('.px-index'),base+':monsters','妖獸');
+            flow(host.querySelector('.px-entry'),base+':monster:'+host.querySelector('.px-entry h3')?.textContent,'條目內容');
         }else if(host.matches('.pj-content')&&['alchemy','forging'].includes(screen)&&host.querySelector('.pk-layout')){
             host.classList.add('pvp-crafting');
             grid(host.querySelector('.pk-recipes'),base+':recipes','配方');
@@ -238,7 +267,7 @@
             }
             else grid(list,base+':items',screen==='shop'?'商品':'技能');
             detailScroll(detail);
-            if(mobile()&&openDetails.has(dialog)){dialog.classList.add('pj-detail-open');openDetails.delete(dialog);}
+            if(mobile()&&openDetails.has(dialog)){dialog.classList.add('pj-detail-open');openDetails.delete(dialog);if(!detail.contains(document.activeElement)){detail.tabIndex=-1;detail.focus({preventScroll:true});}}
             if(!detail.querySelector('.pvp-return')){const back=button('← 返回清單',()=>{dialog.classList.remove('pj-detail-open');fitAll();list.querySelector('[aria-pressed=true]:not(.pvp-page-hidden)')?.focus({preventScroll:true});});back.classList.add('pvp-return');(detail.querySelector('.pvp-tools')||detail).prepend(back);}
         }else if(screen==='reward'&&host.matches('.pj-content')){
             detailScroll(host,'button');
@@ -250,7 +279,7 @@
     function teardown(host){
         for(const [element,rec] of records)if(!element.isConnected){resize.unobserve(rec.frame);records.delete(element);}
         for(const [element,rec] of [...records].reverse())if(element===host||host.contains(element)){restore(rec);records.delete(element);}
-        host.classList.remove('pvp-workbench','pvp-crafting');
+        host.classList.remove('pvp-workbench','pvp-crafting','pvp-codex-split');host.querySelector(':scope>.pvp-codex-tools')?.replaceWith(...host.querySelector(':scope>.pvp-codex-tools').children);
         host.querySelectorAll('.pvp-return,.pvp-select,.pvp-section-tabs,.pvp-skill-info').forEach(n=>n.remove());
         host.querySelectorAll('.pvp-catalog,.pvp-tile,.pvp-longtile').forEach(n=>n.classList.remove('pvp-catalog','pvp-tile','pvp-longtile'));
     }
@@ -264,7 +293,7 @@
     const observer=new MutationObserver(changes=>{
         for(const change of changes){
             const target=change.target.nodeType===1?change.target:change.target.parentElement;
-            if(target?.closest('.pvp-pager,.pvp-select'))continue;
+            if(target?.closest('.pvp-pager'))continue;
             // Atlas fallbacks are hidden one image at a time as assets load.
             // Their boxes are fixed; rebuilding a 156-card list for each load
             // causes seconds of unnecessary layout and loses keyboard focus.
@@ -282,8 +311,13 @@
     function scheduleFit(){if(fitting)return;fitting=true;requestAnimationFrame(()=>{fitting=false;fitAll();});}
     const resize=new ResizeObserver(scheduleFit);
     document.addEventListener('click',event=>{
-        if(!mobile())return;const item=event.target.closest('.pj-bag-grid [data-item-id],.pj-slots [data-equipment-slot],.pj-expand-bag');
+        if(!mobile())return;
+        // The slot shortcut inside the effects sheet goes back to the worn-slot list.
+        const toSlots=event.target.closest('#pj-panel .ped-jump-slots');if(toSlots){toSlots.closest('#pj-panel').classList.remove('pj-detail-open');scheduleFit();return;}
+        const item=event.target.closest('.pj-bag-grid [data-item-id],.pj-slots [data-equipment-slot],.pj-expand-bag,.pj-skills .pj-skill-choice,.pj-list [data-shop-index],.ped-jump-effects,.ped-back-overview');
         const dialog=item?.closest('#pj-panel');if(dialog)openDetails.add(dialog);
+        // The effects shortcut re-renders nothing, so open the detail sheet directly.
+        if(dialog&&item.matches('.ped-jump-effects')){dialog.classList.add('pj-detail-open');openDetails.delete(dialog);scheduleFit();}
     },true);
     document.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.target.matches('input,select,textarea'))return;
@@ -292,7 +326,9 @@
             const current=items.findIndex(n=>n===event.target||n?.contains(event.target)),columns=Number(rec.frame.style.getPropertyValue('--pvp-cols'))||1;
             const steps=body?{ArrowLeft:current%2?-1:0,ArrowRight:current%2?0:1,ArrowUp:current>=2?-2:0,ArrowDown:current<8?2:0}:{ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
             const step={...steps,PageUp:-rec.size,PageDown:rec.size}[event.key];
-            if(current<0||step===undefined)return;const index=Math.max(0,Math.min(items.length-1,current+step)),item=items[index];
+            if(current<0||step===undefined)return;let index=Math.max(0,Math.min(items.length-1,current+step));
+            // Empty slots cannot take focus; stop on the nearest real entry instead of dropping focus.
+            const focusable=n=>n?.matches?.('button:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])');while(index!==current&&!focusable(items[index]))index+=index>current?-1:1;const item=items[index];
             event.preventDefault();event.stopImmediatePropagation();rec.state.page=Math.floor(index/rec.size);paint(rec);item.focus({preventScroll:true});return;
         }
     },true);

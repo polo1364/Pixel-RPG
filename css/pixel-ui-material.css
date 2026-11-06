@@ -1,0 +1,199 @@
+/* 墨玉鎏金 material layer: painted frames (tools/build_ink_jade_ui.py) over the layout in pixel-ui-kit.css. */
+:root{
+ --ij-btn:url(../assets/ui/ink-jade/btn.webp);--ij-btn-hover:url(../assets/ui/ink-jade/btn-hover.webp);--ij-btn-press:url(../assets/ui/ink-jade/btn-press.webp);--ij-btn-off:url(../assets/ui/ink-jade/btn-off.webp);
+ --ij-btn-on:url(../assets/ui/ink-jade/btn-on.webp);--ij-btn-on-hover:url(../assets/ui/ink-jade/btn-on-hover.webp);
+ --ij-gold:url(../assets/ui/ink-jade/btn-gold.webp);--ij-gold-hover:url(../assets/ui/ink-jade/btn-gold-hover.webp);--ij-gold-press:url(../assets/ui/ink-jade/btn-gold-press.webp);
+ --ij-tab:url(../assets/ui/ink-jade/tab.webp);--ij-tab-hover:url(../assets/ui/ink-jade/tab-hover.webp);--ij-tab-on:url(../assets/ui/ink-jade/tab-on.webp);--ij-tab-off:url(../assets/ui/ink-jade/tab-off.webp);
+ --ij-tile:url(../assets/ui/ink-jade/tile.webp);--ij-tile-hover:url(../assets/ui/ink-jade/tile-hover.webp);--ij-tile-on:url(../assets/ui/ink-jade/tile-on.webp);
+ --ij-slot:url(../assets/ui/ink-jade/slot.webp);--ij-slot-hover:url(../assets/ui/ink-jade/slot-hover.webp);--ij-slot-on:url(../assets/ui/ink-jade/slot-on.webp);
+ --ij-panel:url(../assets/ui/ink-jade/panel.webp);--ij-window:url(../assets/ui/ink-jade/window.webp);--ij-dialogue:url(../assets/ui/ink-jade/dialogue.webp);--ij-divider:url(../assets/ui/ink-jade/divider.webp);--ij-backdrop:url(../assets/ui/ink-jade/backdrop.webp);
+ --ij-text-shadow:0 1px 1px #000c;
+}
+@keyframes ij-fade{from{opacity:0}}
+
+/* ---------- Windows ---------- */
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info).pvp-dialog[open],html body #how-to-play-modal .modal-content{
+ background:#161d1a var(--ij-backdrop) center/cover no-repeat padding-box!important;border:11px solid transparent!important;border-image:var(--ij-window) 62 / 62px / 0 stretch!important;box-shadow:0 22px 70px #000d!important;animation:ij-fade .14s ease-out;
+}
+html body #pl-service.pvp-dialog[open]:has(.pl-dialogue-scene){border-image:var(--ij-dialogue) 58 / 58px / 0 stretch!important}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings)[open]::after{display:none!important}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info).pvp-dialog[open] :is(.pj-content,.pxs-content,#pl-body,#pw-dialog-body){background:transparent!important}
+html body.pixel-onboarding :is(#character-creation,#skill-selection).pvp-dialog>.po-entry-shell{background:#161d1a var(--ij-backdrop) center/cover no-repeat padding-box!important;border:11px solid transparent!important;border-image:var(--ij-window) 62 / 62px / 0 stretch!important;box-shadow:0 22px 70px #000d!important}
+
+/* Title bar: the painted divider carries the ornament. */
+html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head){background:linear-gradient(#0e1412e6,#0e141200)!important;border-bottom:0!important;padding:4px 40px 8px!important}
+html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head)::after{left:0!important;right:0!important;bottom:-16px!important;width:auto!important;height:32px!important;margin:0!important;background:var(--ij-divider) center/min(100%,560px) 32px no-repeat!important;transform:none!important;box-shadow:none!important;pointer-events:none;z-index:3}
+html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head) :is(h1,h2){font-size:24px!important;line-height:1.2!important;letter-spacing:.2em!important;color:#f3e0ab!important;text-shadow:0 1px 0 #6d5522,0 2px 3px #000,0 0 18px #c9a95f40!important}
+html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head) small{font-size:11.5px!important;line-height:1.3!important;color:#c7b27a!important;letter-spacing:.24em!important}
+
+/* ---------- Type ---------- */
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info){font-size:15px;line-height:1.6}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info) :is(h3,h4){color:#ecd9a4!important;text-shadow:var(--ij-text-shadow)}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info) small{font-size:max(12.5px,.84em)}
+/* Keywords lean on one calm gold; only gains and losses keep their own colour. */
+html body :is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-semantic.px-semantic{font-weight:inherit;color:#e9d29a}
+html body :is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-semantic.px-semantic:is(.px-gain,.px-wood){color:#a9e2cd}
+html body :is(#pj-panel,#pl-service,#pw-dialog,#ps-slots,#pb-screen) .px-semantic.px-semantic.px-semantic:is(.px-loss,.px-warning,.px-fire){color:#f0b3a4}
+
+/* ---------- Buttons ---------- */
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) button:not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag){
+ background:#222d27 padding-box!important;border:7px solid transparent!important;border-image:var(--ij-btn) 30 44 fill / 14px 20px / 0 stretch!important;border-radius:0!important;box-shadow:none!important;color:#efe8d4!important;text-shadow:var(--ij-text-shadow)!important;letter-spacing:.06em;transition:filter .12s,transform .08s;
+}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) button:not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag):hover:not(:disabled){border-image-source:var(--ij-btn-hover)!important;background:#2c3a33 padding-box!important;filter:brightness(1.06)}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) button:not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag):active:not(:disabled){border-image-source:var(--ij-btn-press)!important;transform:translateY(1px);filter:none}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) button:not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag):disabled{border-image-source:var(--ij-btn-off)!important;background:#181c1a padding-box!important;color:#a7ab9a!important;text-shadow:none!important}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) :is(button[aria-current]:not([aria-current=false]),button[aria-pressed=true],button.active):not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag){border-image-source:var(--ij-btn-on)!important;background:#2c6a59 padding-box!important;color:#fff!important}
+html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) :is(button[aria-current]:not([aria-current=false]),button[aria-pressed=true],button.active):not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag):hover:not(:disabled){border-image-source:var(--ij-btn-on-hover)!important;background:#2c6a59 padding-box!important}
+/* Primary: lacquered gold, the one bright thing on screen. */
+html body :is(#pj-panel,#pl-service,#pw-dialog,#pb-screen,#character-creation,#skill-selection) button:is(.pj-primary,.pj-confirm,.pk-start,.pk-confirm,.pr-advance,.menu-btn-primary):not(:disabled){border-image-source:var(--ij-gold)!important;background:#c8a860 padding-box!important;color:#2a1d07!important;text-shadow:0 1px 0 #f7e6b555!important;font-weight:700!important}
+html body :is(#pj-panel,#pl-service,#pw-dialog,#pb-screen,#character-creation,#skill-selection) button:is(.pj-primary,.pj-confirm,.pk-start,.pk-confirm,.pr-advance,.menu-btn-primary):hover:not(:disabled){border-image-source:var(--ij-gold-hover)!important;background:#d5b774 padding-box!important}
+html body :is(#pj-panel,#pl-service,#pw-dialog,#pb-screen,#character-creation,#skill-selection) button:is(.pj-primary,.pj-confirm,.pk-start,.pk-confirm,.pr-advance,.menu-btn-primary):active:not(:disabled){border-image-source:var(--ij-gold-press)!important;background:#b8974f padding-box!important}
+
+/* ---------- Tabs ---------- */
+html body :is(#pj-panel,#px-settings,#pw-dialog,#character-creation,#how-to-play-modal) :is(.pvp-tools nav,.pvp-section-tabs,#how-to-play-modal .how-to-play-tabs) button{border-image-source:var(--ij-tab)!important;border-image-slice:26 40 fill!important;border-image-width:14px 22px!important;font-size:15px!important;min-height:42px}
+html body :is(#pj-panel,#px-settings,#pw-dialog,#character-creation,#how-to-play-modal) :is(.pvp-tools nav,.pvp-section-tabs,.how-to-play-tabs) button:hover:not(:disabled){border-image-source:var(--ij-tab-hover)!important}
+html body :is(#pj-panel,#px-settings,#pw-dialog,#character-creation,#how-to-play-modal) :is(.pvp-tools nav,.pvp-section-tabs,.how-to-play-tabs) :is(button[aria-current]:not([aria-current=false]),button[aria-pressed=true],button.active){border-image-source:var(--ij-tab-on)!important;background:#2c6a59 padding-box!important;color:#fff!important}
+html body :is(#pj-panel,#px-settings,#pw-dialog,#character-creation,#how-to-play-modal) :is(.pvp-tools,.pvp-section-tabs){border-bottom:0!important;background:none!important}
+
+/* ---------- Tiles and item slots ---------- */
+html body :is(#pj-panel,#ps-slots,#character-creation) .pvp-grid>button,html body #pj-panel :is(.px-index-row,.pj-slot,.pc-slot>button){border:6px solid transparent!important;border-image:var(--ij-tile) 24 fill / 13px / 0 stretch!important;background:#222d27 padding-box!important}
+html body :is(#pj-panel,#ps-slots,#character-creation) .pvp-grid>button:hover:not(:disabled),html body #pj-panel :is(.px-index-row,.pj-slot):hover:not(:disabled){border-image-source:var(--ij-tile-hover)!important;background:#2c3a33 padding-box!important;filter:brightness(1.05);transform:translateY(-1px)}
+html body :is(#pj-panel,#ps-slots,#character-creation) .pvp-grid>:is(button[aria-pressed=true],button[aria-current]:not([aria-current=false]),button.active,button.selected),html body #pj-panel .px-index-row[aria-current]:not([aria-current=false]){border-image-source:var(--ij-tile-on)!important;background:#2c6a59 padding-box!important;color:#fff!important;filter:drop-shadow(0 0 7px #66d6b64d)}
+html body #pj-panel .pj-bag-grid .pvp-grid>*{border:6px solid transparent!important;border-image:var(--ij-slot) 24 fill / 13px / 0 stretch!important;background:#101613 padding-box!important}
+html body #pj-panel .pj-bag-grid .pvp-grid>:hover{border-image-source:var(--ij-slot-hover)!important}
+html body #pj-panel .pj-bag-grid .pvp-grid>:is([aria-pressed=true],[aria-current]:not([aria-current=false])){border-image-source:var(--ij-slot-on)!important;background:#1d4a3f padding-box!important}
+/* Item art sits on a soft glow instead of in a small black box. */
+html body #pj-panel .pvp-grid .pj-art{background:radial-gradient(circle,#7fc4ab2e,#0000 68%)!important;border:0!important;box-shadow:none!important}
+html body #pj-panel .pvp-grid .pj-art img{filter:drop-shadow(0 2px 3px #000b)}
+@media(min-width:701px) and (min-height:561px){
+ html body #pj-panel .pj-shop-shelves .pvp-grid .pj-art{width:64px!important;height:64px!important;flex-basis:64px!important}
+ html body #pj-panel .pj-shop-shelves .pvp-grid strong{font-size:15px!important}
+ html body .pvp-crafting .pvp-grid .pj-art{width:48px!important;height:48px!important;flex-basis:48px!important}
+ html body .pvp-crafting .pvp-grid button strong{font-size:14px!important}
+}
+
+/* ---------- Content panels ---------- */
+html body #pj-panel :is(.pj-detail,.pk-bench,.px-entry,.pj-identity,.pq-notice,.pmount-card,.ph-achievement,.pq-ledger,.px-progress){border:6px solid transparent!important;border-image:var(--ij-panel) 44 fill / 18px / 0 stretch!important;background:#182019 padding-box!important;border-radius:0!important;box-shadow:none!important}
+html body #pj-panel :is(.pj-core-stats>div,.pj-stat-row){border-radius:0!important}
+html body #pj-panel .pj-core-stats>div{background:linear-gradient(#26332c,#1a2420)!important;border:1px solid #6d6240!important;border-top:2px solid #c9a95f!important;box-shadow:inset 0 1px 0 #ffffff12}
+html body #pj-panel .pj-core-stats dd{font-family:var(--xy-serif);font-size:24px!important;color:#f3e0ab!important;text-shadow:0 1px 2px #000}
+html body #pj-panel .pj-core-stats :is(dt,dt *){color:#c9ccb9!important}
+html body #pj-panel .pj-stat-row dt,html body #pj-panel .pj-stat-row dt *{color:#d8dac8!important}
+html body #pj-panel .pj-stat-row strong{color:#f3e0ab!important}
+
+html body #pj-panel .ps-resource button{white-space:nowrap;padding-inline:8px!important;min-width:62px;min-height:40px!important;writing-mode:horizontal-tb}
+
+/* The selected tab already names the stat group, and the overview must share a page with it. */
+@media(min-width:1001px) and (min-height:561px){
+ html body #pj-panel[data-screen=stats] .pj-attribute-group{margin:0!important;padding:4px 10px 0!important}
+ html body #pj-panel[data-screen=stats] .pj-attribute-group>h4{display:none!important}
+ html body #pj-panel[data-screen=stats] .pj-core-stats>div{padding-block:4px!important}
+ html body #pj-panel[data-screen=stats] .pj-core-stats dd{font-size:21px!important;line-height:1.15!important}
+ html body #pj-panel[data-screen=stats] .pj-stat-tabs{margin-block:2px!important;padding-block:2px!important}
+ html body #pj-panel[data-screen=stats] .pj-stat-row dd{display:flex!important;flex-direction:row-reverse;align-items:baseline;gap:8px}
+}
+
+/* ---------- Bars ---------- */
+html body :is(#pj-panel,#pb-screen,#pl-service) progress{appearance:none;-webkit-appearance:none;height:10px!important;border:1px solid #6d6240!important;border-radius:0!important;background:#0a0f0d!important;box-shadow:inset 0 1px 3px #000}
+html body :is(#pj-panel,#pb-screen,#pl-service) progress::-webkit-progress-bar{background:#0a0f0d}
+html body :is(#pj-panel,#pb-screen,#pl-service) progress::-webkit-progress-value{background:linear-gradient(#f0d694,#b58f45 55%,#8f6f30)}
+
+/* ---------- Pager: numbered seals ---------- */
+html body :is(#pj-panel,#ps-slots,#character-creation,#skill-selection,#pl-service,#pw-dialog,#px-settings,#how-to-play-modal) .pvp-pips button.pvp-pip{background:#222d27 padding-box!important;border:5px solid transparent!important;border-image:var(--ij-tile) 24 fill / 12px / 0 stretch!important;color:#efe8d4!important;box-shadow:none!important;font-family:var(--xy-serif)}
+html body :is(#pj-panel,#ps-slots,#character-creation,#skill-selection,#pl-service,#pw-dialog,#px-settings,#how-to-play-modal) .pvp-pips button.pvp-pip:hover{border-image-source:var(--ij-tile-hover)!important}
+html body :is(#pj-panel,#ps-slots,#character-creation,#skill-selection,#pl-service,#pw-dialog,#px-settings,#how-to-play-modal) .pvp-pips button.pvp-pip[aria-current]{border-image-source:var(--ij-tile-on)!important;background:#2c6a59 padding-box!important;color:#fff!important}
+html body .pvp-dialog .pvp-pager{border-top:0!important}
+
+/* ---------- Fields ---------- */
+html body :is(#pj-panel,#px-settings,#pw-dialog,#pl-service,#character-creation,#pb-screen) :is(select,input[type=search],input[type=text],input:not([type])){background-color:#0d1311!important;border:1px solid #7d6f49!important;border-radius:0!important;box-shadow:inset 0 2px 5px #000b!important}
+
+/* ---------- Vitals ---------- */
+html body #pj-panel .pj-identity-vitals>:nth-child(1) progress::-webkit-progress-value{background:linear-gradient(#e5806c,#b23f33 55%,#7f2a22)}
+html body #pj-panel .pj-identity-vitals>:nth-child(2) progress::-webkit-progress-value{background:linear-gradient(#7dbfdc,#3a7fa3 55%,#27597a)}
+
+/* ---------- Daily: the window title already names the board ---------- */
+@media(min-width:701px) and (min-height:521px){
+ html body #pj-panel .pq-heading{border:0!important;padding:0!important;margin:0 0 2px!important;justify-content:flex-end!important}
+ html body #pj-panel .pq-heading>:not(p){display:none!important}
+ html body #pj-panel .pq-heading p{margin:0!important;white-space:normal;font-size:13px;color:#c9ccb9}
+ html body #pj-panel .pq-notice{padding:2px 8px!important}
+}
+
+/* ---------- Conversation ---------- */
+html body #pl-service .pl-portrait,html body #pj-panel :is(.pst-page,.plf-page) .pl-portrait{background:radial-gradient(circle at 50% 35%,#2f4a3f,#10171400 72%),#121a16!important;border:6px solid transparent!important;border-image:var(--ij-tile) 24 / 13px / 0 stretch!important;box-shadow:0 4px 14px #0009!important;padding:2px!important}
+html body #pl-service .pl-dialogue{background:#0e1412c9!important;border:1px solid #7d6f49!important;box-shadow:inset 0 0 18px #0008!important;font-size:17px;line-height:1.85}
+html body #pl-service .px-speaker{background:linear-gradient(90deg,#2c6a59,#2c6a5900)!important;border:0!important;color:#fff!important;padding:3px 26px 3px 10px!important}
+html body #pl-service :is(button):focus-visible{filter:brightness(1.16) drop-shadow(0 0 6px #e8cf8f80)}
+
+/* ---------- Map HUD ---------- */
+#pixel-world .pw-header{background:#131a17ee padding-box!important;border:9px solid transparent!important;border-image:var(--ij-window) 62 / 40px / 0 stretch!important;box-shadow:0 8px 22px #0009!important;border-radius:0!important}
+#pixel-world .pw-header #pw-task-tracker{background:linear-gradient(90deg,#26332c,#1a2420)!important;border-bottom:1px solid #6d6240!important}
+#pixel-world #pw-title{color:#f3e0ab!important;letter-spacing:.08em;text-shadow:0 1px 2px #000}
+#pixel-world #pw-player-name{color:#f3e0ab!important}
+#pixel-world .pw-portrait-frame{border:6px solid transparent!important;border-image:var(--ij-tile) 24 / 12px / 0 stretch!important;background:radial-gradient(circle at 50% 35%,#2f4a3f,#121a16)!important;box-shadow:none!important;border-radius:0!important}
+#pixel-world .pw-meter :is(progress,meter){border:1px solid #6d6240!important;border-radius:0!important;box-shadow:inset 0 1px 3px #000!important}
+#pixel-world #pw-hp-bar::-webkit-progress-value{background:linear-gradient(#e5806c,#b23f33 55%,#7f2a22)!important}
+#pixel-world #pw-ap-bar::-webkit-progress-value{background:linear-gradient(#7dbfdc,#3a7fa3 55%,#27597a)!important}
+#pixel-world #pw-exp-bar::-webkit-progress-value{background:linear-gradient(#f0d694,#b58f45 55%,#8f6f30)!important}
+#pixel-world .pw-header button:not(#pw-task-tracker *),#pixel-world .pw-dpad button{background:#222d27 padding-box!important;border:6px solid transparent!important;border-image:var(--ij-tile) 24 fill / 12px / 0 stretch!important;border-radius:0!important;box-shadow:0 2px 6px #0007!important;color:#efe8d4!important;text-shadow:var(--ij-text-shadow)}
+#pixel-world .pw-header button:not(#pw-task-tracker *):hover:not(:disabled),#pixel-world .pw-dpad button:hover{border-image-source:var(--ij-tile-hover)!important}
+#pixel-world .pw-dpad button.pressed,#pixel-world .pw-header button:not(#pw-task-tracker *):active{border-image-source:var(--ij-tile-on)!important;background:#2c6a59 padding-box!important}
+#pixel-world .pw-minimap{background:#131a17ee padding-box!important;border:8px solid transparent!important;border-image:var(--ij-panel) 44 / 22px / 0 stretch!important;box-shadow:0 6px 16px #0009!important;border-radius:0!important}
+#pixel-world #pw-message{background:#101613f2 padding-box!important;border:7px solid transparent!important;border-image:var(--ij-btn) 30 44 fill / 14px 20px / 0 stretch!important;color:#efe8d4!important;border-radius:0!important}
+#pw-curios-announcement{background:linear-gradient(90deg,#0e1412,#1c2a24 50%,#0e1412)!important;border-bottom:1px solid #8d7a4b!important;color:#e9d29a!important}
+
+/* ---------- Title, creation ---------- */
+html body.pixel-onboarding #start-screen .menu-panel{background:#121a16e6 var(--ij-backdrop) center/cover no-repeat padding-box!important;border:11px solid transparent!important;border-image:var(--ij-window) 62 / 62px / 0 stretch!important;box-shadow:0 22px 70px #000c!important;padding:20px 26px!important}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn{background:#222d27 padding-box!important;border:7px solid transparent!important;border-image:var(--ij-btn) 30 44 fill / 14px 20px / 0 stretch!important;border-radius:0!important;box-shadow:none!important;color:#efe8d4!important;text-shadow:var(--ij-text-shadow)!important}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn:hover:not(:disabled){border-image-source:var(--ij-btn-hover)!important;background:#2c3a33 padding-box!important;filter:brightness(1.06)}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn:disabled{border-image-source:var(--ij-btn-off)!important;background:#181c1a padding-box!important;color:#a7ab9a!important}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn-primary:not(:disabled){border-image-source:var(--ij-gold)!important;background:#c8a860 padding-box!important;color:#2a1d07!important;text-shadow:0 1px 0 #f7e6b555!important;font-weight:700!important}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn-primary:hover:not(:disabled){border-image-source:var(--ij-gold-hover)!important;background:#d5b774 padding-box!important}
+html body.pixel-onboarding #character-creation #class-selection .pvp-grid>*{background:#222d27 padding-box!important;border:6px solid transparent!important;border-image:var(--ij-tile) 24 fill / 13px / 0 stretch!important;border-radius:0!important;box-shadow:none!important}
+html body.pixel-onboarding #character-creation #class-selection .pvp-grid>:hover{border-image-source:var(--ij-tile-hover)!important}
+html body.pixel-onboarding #character-creation #class-selection .pvp-grid>:is(.selected,.active,[aria-pressed=true]){border-image-source:var(--ij-tile-on)!important;background:#2c6a59 padding-box!important;filter:drop-shadow(0 0 7px #66d6b64d)}
+html body.pixel-onboarding #skill-selection .creation-skill-option{background:#1c2622 padding-box!important;border:9px solid transparent!important;border-image:var(--ij-panel) 44 fill / 22px / 0 stretch!important;border-radius:0!important;box-shadow:none!important}
+html body.pixel-onboarding #skill-selection .creation-skill-option:is(.selected,.active,[aria-pressed=true],:has(input:checked)){border-image:var(--ij-tile-on) 24 fill / 13px / 0 stretch!important;background:#2c6a59 padding-box!important}
+
+html body.pixel-onboarding #start-screen button.menu-btn-primary:not(:disabled) *{color:#2a1d07!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn:focus-visible{outline:0!important;filter:brightness(1.12) drop-shadow(0 0 7px #e8cf8f99)}
+html body.pixel-onboarding #character-creation.pvp-dialog :is(#back-to-menu-btn,.menu-btn-ghost),html body.pixel-onboarding #skill-selection.pvp-dialog .menu-btn-ghost{background:#222d27 padding-box!important;border:7px solid transparent!important;border-image:var(--ij-btn) 30 44 fill / 14px 20px / 0 stretch!important;border-radius:0!important;color:#efe8d4!important}
+
+/* ---------- Battle ---------- */
+html body #pb-screen :is(.pb-player-card,.pb-enemy-card,.pb-actor-card,.pb-card){background:#101613e8 padding-box!important;border:8px solid transparent!important;border-image:var(--ij-panel) 44 fill / 20px / 0 stretch!important;border-radius:0!important;box-shadow:0 4px 14px #0009!important}
+html body #pb-screen .pb-outcome{border:11px solid transparent!important;border-image:var(--ij-dialogue) 58 / 58px / 0 stretch!important;background:#121a16 var(--ij-backdrop) center/cover no-repeat padding-box!important}
+html body #pb-screen :is(.pb-header,.pb-footer){background:linear-gradient(#1b2520,#0f1512)!important;border-color:#8d7a4b!important}
+
+/* ---------- Phones, either way up: the screen edge is the frame ---------- */
+@media(max-width:700px),(max-height:520px){
+ html body :is(#pj-panel,#pl-service,#ps-slots,#pw-dialog,#px-settings,#pvp-info,#pb-screen,#character-creation,#skill-selection,#how-to-play-modal) button:not(.pw-world-pin,.pvp-pip,.pb-target,.pb-affix-tag),html body.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) button.menu-btn{border-width:5px!important;border-image-width:12px 16px!important}
+ html body :is(#pj-panel,#ps-slots,#character-creation) .pvp-grid>button,html body #pj-panel :is(.px-index-row,.pj-slot,.pc-slot>button),html body #pj-panel .pj-bag-grid .pvp-grid>*{border-width:4px!important;border-image-width:10px!important}
+ html body #pj-panel :is(.pj-detail,.pk-bench,.px-entry,.pj-identity,.pq-notice,.pmount-card,.ph-achievement,.pq-ledger,.px-progress){border-width:4px!important;border-image-width:14px!important}
+ html body :is(#pj-panel,#px-settings,#ps-slots).pvp-dialog[open]{border:0!important;border-image:none!important}
+ html body #pl-service.pvp-dialog[open]:not(:has(.pl-dialogue-scene)){border:0!important;border-image:none!important}
+ html body #pl-service.pvp-dialog[open]:has(.pl-dialogue-scene){border:8px solid transparent!important;border-image:var(--ij-dialogue) 58 / 38px / 0 stretch!important}
+ html body.pixel-onboarding :is(#character-creation,#skill-selection).pvp-dialog>.po-entry-shell{border:0!important;border-image:none!important}
+ html body.pixel-onboarding #start-screen .menu-panel{border:0!important;border-image:none!important;padding:8px 14px!important}
+}
+@media(max-height:520px){
+ html body.pixel-onboarding #skill-selection.pvp-dialog{padding:0!important}
+ html body.pixel-onboarding #skill-selection.pvp-dialog>.po-entry-shell{margin:0!important;height:100dvh!important;max-height:100dvh!important;top:0!important}
+ html body #pj-panel .pj-detail .pvp-dock button,html body #pj-panel .pj-detail .pvp-tools button{min-height:36px!important;padding-block:0!important;white-space:nowrap}
+ html body.pixel-onboarding #start-screen .menu-panel button.menu-btn{min-height:44px!important;height:44px!important;padding-block:0!important;margin-block:0!important}
+ html body.pixel-onboarding #start-screen .menu-panel{gap:6px!important;overflow-y:auto}
+}
+@media(max-width:700px),(max-height:520px){
+ html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head){padding:6px 14px 10px!important}
+ html body :is(.pj-header,.pxs-header,.pl-header,.pw-dialog-head) :is(h1,h2){font-size:21px!important}
+}
+/* Short phones: controls give way so the bag still shows two rows, and long gear names keep their slot. */
+@media(max-width:700px) and (max-height:640px){
+ html body #pj-panel .pj-inventory-tools .pj-filters button{min-height:38px!important;height:38px!important;padding-block:0!important}
+ html body #pj-panel .pj-inventory-tools .pj-bag-search :is(input,select){min-height:38px!important;height:38px!important}
+ html body #pj-panel .pj-inventory-tools .pj-bag-search{min-height:0!important}
+ html body #pj-panel .pj-inventory-tools :is(.pj-expand-bag,.pvp-equipment-link){min-height:34px!important;height:34px!important;padding-block:0!important;font-size:13px!important}
+ html body #pj-panel .pj-slots .pj-slot{padding-block:1px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-px-motion=full]) body *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

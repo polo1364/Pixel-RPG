@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),N=require('../js/pixel-npc-data.js'),V=require('../js/pixel-village-designs.js');
+const file='art-source/npc-overhaul/people.json',roster=JSON.parse(fs.readFileSync(file,'utf8'));
+const tools={inn:'folded guest towel',forge:'small lowered iron hammer and work gloves',herbs:'leafy medicinal herb bundle and herb pouch',cultivation:'bamboo teaching slip',commissions:'writing brush and folded ledger',collection:'small closed artifact case',sanctuary:'animal grooming brush, no animal figure',archive:'rolled library scroll',travel:'folded route map and short walking staff'};
+const groups=Object.keys(tools),positions=['TOP LEFT','TOP CENTER','TOP RIGHT','MIDDLE LEFT','MIDDLE CENTER','MIDDLE RIGHT','BOTTOM LEFT','BOTTOM CENTER','BOTTOM RIGHT'];
+const themes={village:'jade/moss/rust/indigo',town:'cream/slate/plum/copper',ore_stream:'sandstone/iron/ochre/moss',red_maple:'maple rust/sage/cream/umber',lantern_ferry:'muted teal/ink/violet/ochre',listening_cloud:'cloud cream/sage/tea brown/blue',star_ford:'night indigo/ash/silver/muted coral',returning_tide:'sea teal/sand/ink/muted terracotta'};
+const providers=N.serviceProviders();
+for(const s of V.settlements){
+ const people=groups.map(group=>{const b=V.buildingFor(s.mapId,group),n=providers.find(n=>n.mapId===b.roomId&&n.serviceGroup===group),p=roster.people.find(p=>p.aliases.includes(n.id));
+  if(p.gender==='unspecified'){const gender=['溫夜','寧岸','程舟'].includes(p.name)?'male':['inn','herbs','commissions','sanctuary'].includes(group)?'female':'male';p.presentation={...p.presentation,gender,age:p.age,visual:p.visualDescription,source:'explicit new service character art presentation; gender was unspecified in narrative'};p.gender=gender;p.voiceGender=gender;p.genderSource=p.presentation.source;p.voiceIdentity={...p.voiceIdentity,gender};}
+  return p;
+ });
+ const prompt='Use case: stylized-concept. Create ONE production NPC sprite ATLAS: exactly 3 columns by 3 rows, NINE DISTINCT full-body front-facing Chinese fantasy pixel RPG humans. Genuine transparent RGBA background. No scene, shadows, ground, text, names, grids, frames, extras or animals. SOUTH-facing both eyes visible slightly overhead game camera. Crisp 16-bit pixel art, compact chibi 2.5-head anatomy; readable at 48px tall. Wide transparent gutters, each whole figure centered fully within equal rectangular cell, feet matching row baseline. Distinct faces, hairstyles, body silhouettes, robe cuts, occupational tools and stances. Never copy/recolor the same body. Palette '+themes[s.key]+'. EXACT row-major character identity and appearance (Traditional Chinese visual briefs are binding): '+people.map((p,i)=>positions[i]+' '+p.name+' '+p.gender.toUpperCase()+' '+p.age+' '+p.class+': '+p.visualDescription+' Holds '+tools[groups[i]]+'.').join(' ')+' Exactly nine people, no crop, no back views, no modern objects. Maintain each stated sex and age.';
+ fs.writeFileSync(`art-source/npc-overhaul/${s.key}-services.json`,JSON.stringify({version:1,settlement:s.key,atlas:`assets/pixel-npcs/individual/${s.key}-services.png`,grid:{columns:3,rows:3},people},null,2)+'\n');
+ fs.writeFileSync(`art-source/npc-overhaul/${s.key}-sprite-prompt.txt`,prompt+'\n');
+}
+fs.writeFileSync(file,JSON.stringify(roster,null,2)+'\n');console.log('Eight exact nine-person briefs written; explicit art presentation stored for unspecified original service actors.');

@@ -1,0 +1,247 @@
+#region-modal .modal-content {
+    width: min(1120px, calc(100vw - 28px));
+    max-width: 1120px;
+    max-height: calc(100vh - 28px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#region-list.region-world-grid {
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 2px 4px 8px;
+}
+
+#region-modal.unified-modal-challenge #region-list.region-world-grid {
+    display: block !important;
+    gap: 0 !important;
+    padding: 2px 4px 8px !important;
+}
+
+.region-world-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.region-world-tab {
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid rgba(226, 190, 102, .3);
+    border-radius: 6px;
+    color: #c9b98f;
+    background: rgba(28, 18, 8, .9);
+}
+
+.region-world-tab.is-current {
+    color: #9ae6b4;
+    border-color: rgba(92, 210, 139, .72);
+}
+
+.region-world-tab.is-selected {
+    color: #ffe69a;
+    border-color: #e4bb50;
+    box-shadow: inset 0 -3px #e4bb50;
+}
+
+.region-world-tab.is-locked {
+    filter: saturate(.35);
+    opacity: .7;
+}
+
+.region-world-preview {
+    overflow: hidden;
+    border: 1px solid rgba(226, 190, 102, .36);
+    border-radius: 10px;
+    background: #17100b;
+}
+
+.region-world-preview__image {
+    position: relative;
+    min-height: 280px;
+    background-color: #100b07;
+    background-position: center;
+    background-size: cover;
+}
+
+.region-world-preview__details {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+}
+
+.region-world-preview__art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.region-world-preview__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(8, 5, 3, .92), rgba(8, 5, 3, .12));
+}
+
+.region-world-preview__fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    color: #b9a16a;
+    font-size: 1.2rem;
+}
+
+.region-world-preview__image.has-image-error .region-world-preview__fallback {
+    display: grid;
+}
+
+.region-world-preview__heading {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    left: 18px;
+    color: #f6dda0;
+}
+
+.region-world-preview__lock {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #ffe5a0;
+    background: rgba(5, 4, 3, .48);
+    font-weight: 700;
+}
+
+.region-world-card__status,
+.region-world-card__meta,
+.region-world-card__boss {
+    color: #e5d9bd;
+    font-size: 0.84rem;
+}
+
+.region-world-card__boss.is-complete {
+    color: #8ee5aa;
+}
+
+.region-world-card__boss.is-pending {
+    color: #ffd17d;
+}
+
+.region-world-select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid rgba(255, 221, 137, 0.45);
+    border-radius: 6px;
+    color: #fff5d7;
+    background: rgba(70, 40, 12, 0.82);
+    font-weight: 700;
+}
+
+.region-world-select:disabled {
+    cursor: not-allowed;
+}
+
+.region-realm-selector {
+    border-top: 1px solid rgba(255, 234, 177, 0.18);
+    background: rgba(9, 7, 5, 0.72);
+}
+
+.region-realm-selector__title {
+    margin: 0;
+    padding: 10px 14px 0;
+    color: #f7d98e;
+    font-size: 0.88rem;
+}
+
+.region-realm-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 14px 14px;
+}
+
+.region-realm-option {
+    min-width: 0;
+    padding: 7px 6px;
+    border: 1px solid rgba(229, 202, 139, 0.28);
+    border-radius: 5px;
+    color: #ede0bf;
+    background: rgba(47, 30, 15, 0.8);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.region-realm-option span {
+    display: block;
+}
+
+.region-realm-option__name {
+    overflow: hidden;
+    color: #fff1c3;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.region-realm-option__details {
+    color: #cfc0a1;
+    font-size: 0.68rem;
+}
+
+.region-realm-option.is-selected {
+    border-color: #f3c85d;
+    background: rgba(123, 78, 22, 0.88);
+    box-shadow: inset 0 0 0 1px rgba(255, 226, 144, 0.26);
+}
+
+.region-realm-option.is-locked,
+.region-realm-option:disabled {
+    color: #96886f;
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+@media (max-width: 767px) {
+    #region-modal .modal-content {
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+        padding: 12px;
+    }
+
+    .region-world-tabs {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(126px, 42vw);
+        grid-template-columns: none;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: inline mandatory;
+        padding-bottom: 6px;
+    }
+
+    .region-world-tab {
+        scroll-snap-align: start;
+    }
+
+    .region-world-preview__image {
+        min-height: 210px;
+    }
+
+    .region-world-preview__details {
+        padding: 12px;
+    }
+
+    .region-realm-list {
+        grid-template-columns: 1fr;
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 12px 12px;
+    }
+}

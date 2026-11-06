@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'..');let checks=0;function check(value,label){assert.ok(value,label);checks++;}
+const npcs=[{id:'inn',x:10,y:10,serviceGroup:'inn',services:[['character','角色'],['bag','行囊'],['stats','屬性'],['offline','收益']]},{id:'forge',x:20,y:10,serviceGroup:'forge',services:[['autoGear','整備'],['workshop','工坊']]}];
+let snapshot={active:true,mapId:'interior/village/inn',position:{x:336,y:352}},slot='guardian';
+const c={console,document:{getElementById:()=>null},PixelWorld:{getSnapshot:()=>snapshot,message(){}},PixelLife:{npcs:()=>npcs,curiosVisit:()=>({name:'青禾村'})},PixelWorldBridge:{state:()=>({player:{class:'護法真君',name:'fixture'}})},PixelSlotsUI:{slots:()=>({activeId:slot})},PixelTreasure:{interacting:false}};c.window=c;
+vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(root,'js/pixel-service-access.js'),'utf8'),c);
+const a=c.PixelServiceAccess;
+check(a.can('bag')&&a.can('character')&&a.can('stats'),'personal inventory equipment and status available remotely');check(a.can('supplies')&&a.can('autoGearSettings'),'automatic settings remote');
+check(a.begin(npcs[0]),'near live provider starts session');check(a.can('bag')&&a.can('stats')&&a.can('offline'),'same inn provider subpages allowed');check(!a.can('workshop')&&!a.can('skills'),'different provider pages denied');
+snapshot.position.x=500;check(!a.can('offline')&&a.can('bag'),'distance invalidates service but preserves personal access');snapshot.position.x=336;check(!a.can('offline'),'invalidated grant cannot revive by walking back');
+a.begin(npcs[0]);snapshot.mapId='village';check(!a.can('offline')&&a.can('stats'),'map change invalidates provider but preserves stats');snapshot.mapId='interior/village/inn';
+a.begin(npcs[0]);slot='sword';check(!a.can('offline')&&a.can('character'),'slot identity invalidates provider but preserves equipment');slot='guardian';
+a.begin(npcs[0]);a.clear();check(!a.can('offline'),'close clears offline access');
+a.withContinuation('tower',()=>check(a.can('tower'),'trusted challenge continuation granted'));check(a.can('bag')&&!a.can('dungeons'),'continuation preserves personal access but grants no other service');a.clear();
+c.PixelTreasure.interacting=true;check(a.can('treasure'),'actual chest can open its receipt');check(a.can('bag')&&!a.hasService('treasure'),'chest preserves personal access without archive service');c.PixelTreasure.interacting=false;
+snapshot.active=false;check(!a.begin(npcs[0])&&!a.can('supplies')&&!a.can('bag'),'inactive map cannot start session or personal screen');snapshot.active=true;
+const denied={console,isBattleInProgress:false,PixelJourney:{open:()=>false}};denied.window=denied;vm.createContext(denied);
+for(const [file,key]of [['pixel-dungeons','PixelDungeons'],['pixel-time-dungeons','PixelTimeDungeons'],['pixel-elements','PixelElements'],['pixel-tower','PixelTower']]){vm.runInContext(fs.readFileSync(path.join(root,'js/'+file+'.js'),'utf8'),denied);check(denied[key].open()===false,file+' denied before uninitialized host access');}
+const gameSource=fs.readFileSync(path.join(root,'js/game.js'),'utf8');
+const startup=gameSource.slice(gameSource.indexOf('        function checkOfflineRewards(){'),gameSource.indexOf('        const ENHANCE_SUCCESS_RATE'));
+const apply=gameSource.slice(gameSource.indexOf('        function applyOfflineRewards('),gameSource.indexOf('        function closeOfflineRewardsModal()'));
+let allow=false,saveOk=true,saved=0,sounds=0;
+const reward={goldReward:123,expReward:0,offlineTime:3600000,itemDrops:[{id:'offline-1',type:'weapon',name:'fixture',rarity:'common'}],consumableDrops:[],cardDrops:[],shardDrops:{},shardReward:0};
+const d={console,gameState:{player:{gold:10,exp:0,expToNext:100,hp:5,maxHp:10},inventory:[],maxInventory:2,stats:{items:0},offline:{pendingRewards:reward,rewardsClaimed:false,totalOfflineTime:0}},pendingOfflineRewards:reward,PixelServiceAccess:{require:()=>allow,can:()=>allow},PixelAudio:{capture:f=>({value:f(),sounds:[]}),release:()=>sounds++,discard(){}},saveGame(){},persistGameSnapshot:()=>{saved++;return saveOk;},getOfflineRewardSlotRequirement:r=>r.itemDrops.length,addToInventory(item){d.gameState.inventory.push(item);return true;},updateQuestProgress(){},isEquipmentRarityAtLeast:()=>false,recalculateStats(){},updateUI(){},addLog(){},playSound(){},closeOfflineRewardsModal(){}};d.window=d;vm.createContext(d);vm.runInContext(apply,d);
+d.showOfflineRewardsListModal=()=>{};d.recordOfflineTime=()=>{};vm.runInContext(startup,d);d.checkOfflineRewards();check(d.gameState.player.gold===10&&d.gameState.offline.pendingRewards,'startup retains pending receipt without automatic claiming');
+check(!d.claimOfflineRewards()&&d.gameState.player.gold===10,'offline claim denied without inn');
+allow=true;d.gameState.inventory=[{id:'a'},{id:'b'}];check(!d.claimOfflineRewards()&&d.gameState.player.gold===10&&d.gameState.offline.pendingRewards,'full bag leaves entire award pending');
+d.gameState.inventory=[];const addBefore=d.addToInventory;d.addToInventory=()=>false;check(!d.claimOfflineRewards()&&d.gameState.player.gold===10&&d.gameState.offline.pendingRewards,'unexpected item rejection rolls back money and keeps entire receipt');d.addToInventory=addBefore;
+d.gameState.inventory=[];saveOk=false;check(!d.claimOfflineRewards(),'failed save rejects offline transaction');check(d.gameState.player.gold===10&&d.gameState.inventory.length===0&&d.gameState.offline.pendingRewards&&d.gameState.offline.rewardsClaimed===false&&sounds===0,'failed save rolls back awards and retains pristine pending ledger');
+saveOk=true;check(d.claimOfflineRewards(),'offline save retry succeeds');check(d.gameState.player.gold===133&&d.gameState.inventory.length===1&&d.gameState.offline.rewardsClaimed&&sounds===1,'retry awards once after durable commit');check(!d.claimOfflineRewards()&&d.gameState.player.gold===133&&sounds===1,'duplicate claim denied after committed receipt');
+console.log(`PASS service access core ${checks} checks; ${saved} save attempts`);

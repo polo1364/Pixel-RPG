@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const {field}=require('./pixel-encounter-helpers.cjs'),out=path.resolve(__dirname,'../tmp/skill-vfx-integration-qa');fs.mkdirSync(out,{recursive:true});
+const checks=[],errors=[],bad=[];function check(v,name){assert.ok(v,name);checks.push(name);}
+async function setup(p){
+ await p.goto('http://127.0.0.1:8322');await p.click('#po-film-skip');await p.click('#new-game-btn');await p.fill('#character-name','特效接入驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.evaluate(()=>PixelBattleVfx.ready);
+ await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+60000));await field(p);await p.evaluate(()=>{gameState.player.maxHp=gameState.player.hp=1000000;gameState.player.ap=50;PixelBattle.encounter();});await p.clock.runFor(50);await p.waitForFunction(()=>PixelBattleVfx.active&&document.querySelector('.pb-vfx-canvas')?.width>0);
+}
+(async()=>{const browser=await chromium.launch();try{
+ for(const [mode,width,height] of [['desktop',1440,900],['mobile',390,844],['landscape',844,390]]){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:mode!=='desktop',isMobile:mode!=='desktop'}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)bad.push(r.url());});
+  await setup(p);await p.clock.runFor(50);
+  check(await p.locator('#pb-screen').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1;}),mode+' panel fits');
+  check(await p.locator('.pb-footer button').evaluate(n=>n.getBoundingClientRect().height>=44),mode+' touch target');
+  const boxes=await p.evaluate(()=>{const a=document.querySelector('.pb-arena').getBoundingClientRect(),e=document.querySelector('.pb-figure').getBoundingClientRect();return {w:a.width,h:a.height,x:e.left-a.left,y:e.top-a.top,ew:e.width,eh:e.height};});check(boxes.x>boxes.w*.5&&boxes.y+boxes.eh<boxes.h*.7,mode+' monster upper right');
+  await p.evaluate(()=>emitPremiumCombatActiveVfx('sharedActive','jing-lei-jue'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/jing-lei-jue/guardian');await p.clock.runFor(620);
+  check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='enemy'),mode+' active hits enemy');await p.screenshot({path:path.join(out,mode+'-combat.png')});
+  await p.evaluate(()=>emitPremiumCombatActiveVfx('sharedActive','hui-chun-shu'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/hui-chun-shu/guardian');check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='player'),mode+' heal on player');
+  if(mode==='desktop'){
+   const names=await p.evaluate(()=>Object.keys(ClassUltimateSystem.catalog));
+   for(const name of names){
+    await p.evaluate(name=>{gameState.player.class=name;emitPremiumCombatNormalVfx(false);},name);await p.waitForFunction(key=>PixelBattleVfx.lastEffect?.key===key,await p.evaluate(name=>PixelBattleVfx.resolve({kind:'normal',className:name}).key,name));check(await p.evaluate(name=>PixelBattleVfx.resolve({kind:'normal',className:name}).owner===name,name),name+' normal variant');
+    await p.evaluate(name=>emitPremiumCombatActiveVfx('classUltimate',ClassUltimateSystem.catalog[name].ultimate.id),name);await p.waitForFunction(id=>PixelBattleVfx.lastEffect?.key===id,await p.evaluate(name=>PixelBattleVfx.resolve({kind:'class',className:name,skillId:ClassUltimateSystem.catalog[name].ultimate.id}).key,name));checks.push(name+' ultimate event');
+   }
+   await p.evaluate(()=>{gameState.player.class='護法真君';window.playMonsterCombatVfx({monsterId:'qa-unknown',skillId:PixelBattleVfx.resolve({kind:'monster',ownerId:'qa-unknown',skillId:'normal'})?.id||'invalid'});});
+   const monster=await p.evaluate(()=>fetch('assets/battles/skill-preview/catalog.json').then(r=>r.json()).then(c=>c.effects.find(e=>e.category==='monster'&&e.target==='player')));
+   await p.evaluate(e=>playMonsterCombatVfx({monsterId:e.ownerId,skillId:e.id}),monster);await p.waitForFunction(key=>PixelBattleVfx.lastEffect?.key===key,monster.key);check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='player'),'monster damage on player');
+   const legacy=await p.evaluate(()=>{const d=MonsterSkillSystem.catalogs.dungeon.find(d=>!d.regionId);MonsterBattleSkillBridge.performEnemyAction({name:d.name,catalogMonsterName:d.name},{normalAttack:()=>({completed:true})});return d.monsterId;});await p.waitForFunction(id=>PixelBattleVfx.lastEffect?.key==='normal/monster/'+id,legacy);checks.push('legacy dungeon normal route works without old region VFX metadata');
+   await p.evaluate(()=>PixelBattleVfx.emit({kind:'pet',ownerId:'baby_dragon',skillIndex:0}));
+   const pet=await p.evaluate(()=>fetch('assets/battles/skill-preview/catalog.json').then(r=>r.json()).then(c=>c.effects.find(e=>e.category==='pet')));await p.evaluate(e=>PixelBattleVfx.emit({kind:'pet',ownerId:e.ownerId,skillIndex:Number(e.key.split('/').at(-1))}),pet);await p.waitForFunction(key=>PixelBattleVfx.lastEffect?.key===key,pet.key);checks.push('pet skill event');
+   const companion=await p.evaluate(()=>fetch('assets/battles/skill-preview/catalog.json').then(r=>r.json()).then(c=>c.effects.find(e=>e.category==='companion')));await p.evaluate(e=>PixelBattleVfx.emit({kind:'companion',ownerId:e.ownerId,skillIndex:Number(e.key.split('/').at(-1))}),companion);await p.waitForFunction(key=>PixelBattleVfx.lastEffect?.key===key,companion.key);checks.push('companion skill event');
+   check(await p.evaluate(()=>PixelBattleVfx.snapshot.cache<=8&&PixelBattleVfx.snapshot.playing<=6),'bounded cache and overlapping animations');
+   await p.evaluate(()=>emitPremiumCombatActiveVfx('classUltimate','sage_revelation',{class:'靈智真君'},'hit'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='class/spirit/sage_revelation'&&PixelBattleVfx.lastEffect.target==='enemy');checks.push('sage damage branch targets enemy');
+   await p.evaluate(()=>{window.vfxObserved=[];const emit=PixelBattleVfx.emit;PixelBattleVfx.emit=e=>{window.vfxObserved.push(e);return emit(e);};gameState.player.sharedActiveCombat=SharedSkillSystem.createActiveCombatState([]);});
+   await p.clock.runFor(4500);check(await p.evaluate(()=>vfxObserved.some(e=>e.kind==='normal')),'real ATB action emits normal effect');
+   const failureEffect=await p.evaluate(()=>PixelBattleVfx.resolve({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.route('**/'+failureEffect.atlas,r=>r.abort());
+   await p.evaluate(()=>PixelBattleVfx.emit({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.waitForFunction(()=>PixelBattleVfx.snapshot.failures>0);check(await p.evaluate(()=>PixelBattle.phase==='combat'),'failed asset leaves combat running');
+   await p.evaluate(()=>{const source=RegionMonsterCatalog.monsters.find(m=>m.image);window.qaFoes=Object.freeze([Object.freeze({...source}),Object.freeze({...source}),Object.freeze({...source})]);PixelBattleVfx.start(document.querySelector('.pb-arena'),gameState.player,qaFoes,[]);PixelBattleVfx.emit({kind:'shared',skillId:'po-jun-jian-jue',targetIndex:2});});await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.targetIndex===2);check(await p.evaluate(()=>PixelBattleVfx.snapshot.enemyCount===3&&qaFoes.every(foe=>!('loaded' in foe))),'three enemy layout targets third without mutating inputs');
+   await p.clock.runFor(100);await p.screenshot({path:path.join(out,'desktop-three-position-fixture.png')});
+  }
+  await p.getByRole('button',{name:'認輸回村',exact:true}).click();await p.getByRole('button',{name:'確認認輸',exact:true}).click();await p.waitForFunction(()=>PixelBattle.phase==='result');check(await p.evaluate(()=>!PixelBattleVfx.active&&document.querySelectorAll('.pb-vfx-canvas').length===0),mode+' settlement clears stage');
+  await context.close();
+ }
+ check(errors.length===0,'no runtime errors');check(bad.length===0,'no asset HTTP failures');fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify({checks:checks.length,results:checks,errors,bad},null,2));console.log('PASS battle VFX browser '+checks.length);
+}finally{await browser.close();}})().catch(e=>{fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({checks,errors,bad,error:String(e)},null,2));console.error(e);process.exitCode=1;});

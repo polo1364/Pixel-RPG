@@ -1,0 +1,104 @@
+/* Dialogue surfaces share semantic colors across NPC, main, side and mount stories. */
+:is(#pl-service,#pj-panel) {
+    --talk-ink:#34313c; --talk-accent:#385e70; --talk-soft:#e5eff2;
+    --talk-border:#9eafb5; --talk-paper:#faf7f0;
+}
+#pl-service[data-service-group=cultivation],#pl-service[data-service-group=collection] {--talk-accent:#644779;--talk-soft:#eee6f3;--talk-border:#b5a0bf}
+#pl-service[data-service-group=herbs],#pl-service[data-service-group=sanctuary] {--talk-accent:#345e49;--talk-soft:#e6efe6;--talk-border:#9faf9b}
+#pl-service[data-service-group=forge],#pl-service[data-service-group=inn] {--talk-accent:#873e2e;--talk-soft:#f5e8dd;--talk-border:#c3a08f}
+#pl-service.pl-conversation {
+    width:min(900px,calc(100vw - 28px));max-height:80dvh;padding:0;
+    border:2px solid #514853;border-radius:8px;background:#342b1c;
+    box-shadow:0 4px 0 #29262e,0 16px 48px #211e244d;
+    scrollbar-gutter:stable;overflow-x:hidden;
+}
+#pl-service.pl-conversation .pl-header {
+    padding:10px 16px;gap:12px;background:#393342;border:0;border-bottom:3px solid var(--talk-accent);
+}
+#pl-service.pl-conversation .pl-header h2 {color:#faf7f0;font-size:18px;font-weight:700;letter-spacing:.03em;overflow-wrap:anywhere}
+#pl-service.pl-conversation .pl-header>button {
+    color:#faf7f0;background:#514658;border:1px solid #514455;box-shadow:none;min-height:44px;
+}
+#pl-service.pl-conversation #pl-body {padding:14px 16px}
+#pl-service.pl-conversation .pl-dialogue-scene {grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start;gap:8px 14px;margin:0}
+#pl-service.pl-conversation .pl-dialogue-copy {display:contents}
+#pl-service.pl-conversation .pl-portrait {grid-column:1;grid-row:1 / span 3;margin:0;align-self:start;align-items:center;padding:6px}
+#pl-service.pl-conversation .pl-portrait-crop {--pl-portrait-height:180px}
+:is(#pl-service.pl-conversation,#pj-panel .pst-page,#pj-panel .plf-page) .pl-portrait {
+    background:var(--talk-soft);border:1px solid var(--talk-border);border-bottom:4px solid var(--talk-accent);
+    border-radius:4px;box-shadow:inset 0 0 0 5px var(--talk-paper);padding:12px;
+}
+#pl-service.pl-conversation .px-speaker {grid-column:2;margin:0;align-self:start;justify-self:start}
+#pl-service.pl-conversation .pl-dialogue {grid-column:2;margin:0;min-height:0;line-height:1.8}
+:is(#pl-service,#pj-panel) :is(.pl-dialogue,.px-prose)[data-kind] {
+    padding:10px 12px;color:var(--talk-ink);background:var(--talk-paper);
+    border:1px solid var(--talk-border);border-left:4px solid var(--talk-accent);border-radius:0 5px 5px 0;
+    font-size:17px;line-height:1.95;overflow-wrap:anywhere;
+}
+:is(#pl-service,#pj-panel) .px-speaker {
+    display:table;width:auto;padding:4px 8px;font-size:13px;font-weight:700;letter-spacing:.02em;
+    color:var(--talk-accent);background:var(--talk-soft);border:1px solid var(--talk-border);border-left:4px solid var(--talk-accent);border-radius:3px;
+}
+:is(#pl-service,#pj-panel) :is(.px-copy,.px-speaker)[data-kind=evidence] {--talk-accent:#315c72;--talk-soft:#e3edf4;--talk-border:#9baeba}
+:is(#pl-service,#pj-panel) :is(.px-copy,.px-speaker)[data-kind=decision] {--talk-accent:#8b3f2f;--talk-soft:#f7e8dd;--talk-border:#c5a28d}
+:is(#pl-service,#pj-panel) :is(.px-copy,.px-speaker)[data-kind=receipt] {--talk-accent:#315c45;--talk-soft:#e6efe4;--talk-border:#9aaa95}
+:is(#pl-service,#pj-panel) :is(.px-copy,.px-speaker)[data-kind=narrative] {--talk-accent:#66506e;--talk-soft:#eee7ef;--talk-border:#b4a4b8}
+:is(#pl-service,#pj-panel) :is(.pl-dialogue,.px-prose) .px-key {color:#eac2b8;background:#32281a;padding:1px 3px;border-bottom:1px solid #b18464}
+#pl-service.pl-conversation .ps-actions {grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:0;padding-top:4px;border:0}
+:is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button {
+    min-height:44px;padding:9px 12px;white-space:normal;overflow-wrap:anywhere;line-height:1.5;text-align:left;
+    background:var(--talk-soft);color:var(--talk-accent);border:1px solid var(--talk-border);
+    border-radius:4px;box-shadow:none;font-weight:600;transition:border-color .14s;
+}
+#pl-service.pl-conversation .ps-actions button[data-service] {background:#372f1d}
+:is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button:last-child {
+    color:#d3cfd4;background:#31281f;border:1px solid #524750;font-weight:400;
+}
+#pj-panel :is(.pst-dialogue-actions,.plf-actions) button.pj-primary {background:#385e70;color:#fffaf3;border-color:#385e70}
+:is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button:hover:not(:disabled),
+#pl-service.pl-conversation .pl-header>button:hover {color:#fffaf3;background:var(--talk-accent);border-color:var(--talk-accent)}
+:is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button:focus,
+#pl-service.pl-conversation .pl-header>button:focus-visible {outline:3px solid #a54530;outline-offset:3px}
+#pl-service.pl-conversation .ps-actions button:focus:not(:hover) {background:var(--talk-soft);color:var(--talk-accent)}
+#pl-service.pl-conversation .ps-actions button[data-service]:hover:not(:disabled) {background:var(--talk-accent);color:#fffaf3}
+:is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button:disabled {opacity:1;color:#d3cfd3;background:#2a242a;border-color:#504752;box-shadow:none;cursor:not-allowed}
+#pl-service.pl-conversation #pl-feedback:not(:empty) {margin:0 16px 12px;padding:10px 12px;color:#d6cbd4;background:#321e25;border-left:4px solid #876078;font-size:14px;line-height:1.7}
+#pj-panel :is(.pst-page,.plf-page) {background:#362c1c;border-color:#524356;border-top:4px solid #66506e}
+#pj-panel :is(.pst-eyebrow,.plf-context) {color:#d4cad8;font-weight:600}
+#pj-panel .pst-reward {background:#25321e;border-color:#4b5742;border-left:4px solid #426550}
+#pj-panel .pst-dialogue-actions {gap:10px}
+#pj-panel .pst-prose {min-height:0}
+#pj-panel:is([data-screen=story],[data-screen=longform]) button {min-height:44px}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) {padding:16px}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) .pst-heading {padding-bottom:8px}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) .pst-heading h3 {font-size:22px!important;margin:6px 0!important}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) .pst-heading p {margin:6px 0}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) .pst-chapters {margin:10px 0}
+#pj-panel .pst-journal:has(.pst-dialogue-actions) .pst-spread {margin-top:12px;gap:16px}
+#pj-panel .pst-page:has(.pst-dialogue-actions) {padding:12px}
+#pj-panel .pst-page:has(.pst-dialogue-actions) .pl-portrait {--pl-portrait-height:104px;width:78px;margin:0 0 8px 12px;padding:5px}
+#pj-panel .pst-page:has(.pst-dialogue-actions) h4 {font-size:18px!important;margin:8px 0!important}
+@media(max-width:620px){
+    #pl-service.pl-conversation {width:calc(100vw - 16px);inset:auto 8px max(8px,env(safe-area-inset-bottom));max-height:84dvh}
+    #pl-service.pl-conversation .pl-header {padding:8px 12px;gap:10px}
+    #pl-service.pl-conversation .pl-header h2 {font-size:17px;letter-spacing:0}
+    #pl-service.pl-conversation #pl-body {padding:12px}
+    #pl-service.pl-conversation .pl-dialogue-scene {grid-template-columns:64px minmax(0,1fr);gap:8px 10px}
+    #pl-service.pl-conversation .pl-portrait {grid-row:1 / span 2;padding:4px;align-self:start}
+    #pl-service.pl-conversation .pl-portrait-crop {--pl-portrait-height:112px}
+    #pl-service.pl-conversation .ps-actions {grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:2px}
+    :is(#pl-service,#pj-panel) :is(.pl-dialogue,.px-prose)[data-kind] {padding:10px;font-size:16px;line-height:1.8}
+    :is(#pl-service,#pj-panel) .px-speaker {font-size:12px;padding:5px 8px}
+    #pl-service.pl-conversation #pl-feedback:not(:empty) {margin:0 12px 14px}
+}
+@media(max-height:500px){
+    #pl-service.pl-conversation {max-height:90dvh;bottom:8px}
+    #pl-service.pl-conversation .pl-header {padding:10px 16px}
+    #pl-service.pl-conversation #pl-body {padding:12px 16px}
+    #pl-service.pl-conversation .pl-dialogue-scene {grid-template-columns:76px minmax(0,1fr);gap:12px}
+    #pl-service.pl-conversation .pl-portrait-crop {--pl-portrait-height:118px}
+}
+@media(forced-colors:active){
+    :is(#pl-service,#pj-panel) :is(.px-copy,.px-speaker,.pl-portrait) {border-color:CanvasText}
+    :is(#pl-service,#pj-panel) :is(.ps-actions,.pst-dialogue-actions,.plf-actions) button:focus {outline-color:Highlight}
+}

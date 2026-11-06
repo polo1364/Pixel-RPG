@@ -1,0 +1,113 @@
+/* Native combat staging; all coordinates share the arena's current dimensions. */
+#pb-screen[data-phase=combat] .pb-arena { overflow:hidden; padding:0; isolation:isolate; background-color:#526b56; background-size:cover; background-position:center; background-repeat:no-repeat; background-blend-mode:normal; }
+.pb-vfx-canvas { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+#pb-screen[data-phase=combat] .pb-enemy-card { position:absolute; left:4%; top:4%; width:43%; max-width:360px; text-align:left; z-index:3; padding:8px 12px; border:1px solid var(--px-muted); background:color-mix(in srgb,var(--px-night) 86%,transparent); }
+#pb-screen[data-phase=combat] .pb-enemy-card h2 { font-size:clamp(15px,2vw,21px); }
+#pb-screen[data-phase=combat] .pb-arena .pb-figure { position:absolute; left:64%; top:13%; width:24%; height:40%; min-height:0; max-height:none; aspect-ratio:auto; align-self:auto; flex:none; border:0; margin:0; z-index:1; }
+#pb-screen[data-phase=combat] .pb-figure:not(.pb-dungeon-art):not(.pb-time-art):not(.pb-element-art) > img { width:100%; height:100%; max-height:none; max-width:100%; object-fit:contain; padding:0; border:0; background:transparent; box-shadow:none; }
+#pb-screen .pb-damage { z-index:4; font-size:clamp(18px,3vw,30px); }
+@media(min-width:701px) { #pb-screen .pb-player { order:2; } #pb-screen .pb-journal { order:1; border-left:0; border-right:1px solid var(--pb-line); } }
+@media(max-width:700px) { #pb-screen[data-phase=combat] .pb-enemy-card { padding:6px 8px; width:54%; } #pb-screen[data-phase=combat] .pb-enemy-card small { font-size:10px; } #pb-screen[data-phase=combat] .pb-enemy-card .pb-hp-text { font-size:11px; } }
+@media(max-height:520px) and (min-width:701px) { #pb-screen[data-phase=combat] .pb-enemy-card { padding:4px 8px; top:3%; } #pb-screen[data-phase=combat] .pb-enemy-card > small { display:none; } #pb-screen[data-phase=combat] .pb-enemy-card h2 { font-size:13px; line-height:1.3; } #pb-screen[data-phase=combat] .pb-enemy-card .pb-hp-text { font-size:10px; line-height:1.3; } }
+
+/* D: floating names and vitals; values still follow the original combat events. */
+#pb-screen[data-phase=combat] .pb-arena::before { display:none; }
+#pb-screen[data-phase=combat] .pb-header { background:#fcfaee; color:#345539; border-color:#b6c79f; }
+#pb-screen[data-phase=combat] .pb-header h1 { color:#345539; }
+#pb-screen[data-phase=combat] .pb-header small,#pb-screen[data-phase=combat] .pb-status { color:#647858; }
+#pb-screen[data-phase=combat] .pb-status { background:#edf2e5; border-color:#a6b79c; }
+#pb-screen[data-phase=combat] .pb-bottom,#pb-screen[data-phase=combat] .pb-footer { background:#fbfaef; border-color:#b7c89e; }
+#pb-screen[data-phase=combat] .pb-journal { background:#fbfaef; }
+#pb-screen[data-phase=combat] .pb-footer p { color:#647858; }
+#pb-screen[data-phase=combat] button { background:#fcfaee; color:#345539; border-color:#a6b79c; border-radius:5px; }
+#pb-screen[data-phase=combat] button:hover { background:#e8efdf; }
+#pb-screen .pb-player-card,#pb-screen .pb-player-class,#pb-screen .pb-log-toggle { display:none; }
+#pb-screen[data-phase=combat] .pb-floating-card { display:block; position:absolute; z-index:3; width:190px; max-width:none; padding:8px 11px; border:1px solid #c1d2a3; border-radius:6px; background:#143326ed; color:#f6f3d8; text-align:left; box-shadow:0 3px 0 #1c372544; pointer-events:none; }
+#pb-screen[data-phase=combat] .pb-player-card { width:240px; }
+#pb-screen .pb-identity { display:flex; align-items:baseline; gap:8px; }
+#pb-screen[data-phase=combat] .pb-floating-card h2 { min-width:0; flex:1; font-size:16px; line-height:1.4; overflow-wrap:anywhere; text-align:left; }
+#pb-screen .pb-level { flex:none; font-size:14px; font-weight:700; white-space:nowrap; color:#d1dfac; }
+#pb-screen[data-phase=combat] .pb-floating-card > small { display:block; font-size:9px; color:#c0d6b0; letter-spacing:.4px; }
+#pb-screen[data-phase=combat] .pb-floating-card .pb-hp-text { margin:5px 0 4px; font-size:11px; color:#f6f3d8; line-height:1.5; overflow-wrap:anywhere; }
+#pb-screen[data-phase=combat] .pb-floating-card progress { height:6px; border:0; border-radius:0; box-shadow:none; background:#0b271a; }
+#pb-screen[data-phase=combat] .pb-floating-card progress::-webkit-progress-bar { background:#0b271a; }
+#pb-screen[data-phase=combat] .pb-floating-card .pb-player-hp::-webkit-progress-value { background:#a7cb83; }
+#pb-screen[data-phase=combat] .pb-floating-card .pb-enemy-hp::-webkit-progress-value { background:#ddaa6b; }
+#pb-screen[data-phase=combat] .pb-floating-card .pb-atb { height:2px; margin-top:4px; }
+#pb-screen[data-phase=combat] .pb-floating-card .pb-atb::-webkit-progress-value { background:#b0ccb0; }
+#pb-screen[data-phase=combat] .pb-floating-card[data-danger=true] { border-color:#f7b58d; }
+#pb-screen[data-phase=combat] .pb-floating-card[data-danger=true] .pb-hp-text { color:#ffc9a8; }
+#pb-screen[data-phase=combat] .pb-floating-card[data-danger=true] :is(.pb-player-hp,.pb-enemy-hp)::-webkit-progress-value { background:#ed8e6e; }
+#pb-screen[data-phase=combat] .pb-player { padding:10px 20px; }
+#pb-screen[data-phase=combat] .pb-player > img,#pb-screen[data-phase=combat] .pb-player-info > :is(h2,span,progress) { display:none; }
+#pb-screen[data-phase=combat] .pb-player-info .pb-player-class { display:block; font-size:12px; color:var(--px-ink); }
+#pb-screen[data-phase=combat] .pb-charge { margin:3px 0; font-size:11px; }
+#pb-screen[data-phase=combat] .pb-journal { padding:8px 16px; }
+#pb-screen[data-phase=combat] .pb-journal h3 { display:none; }
+#pb-screen[data-phase=combat] .pb-log-toggle { display:block; min-height:44px; padding:7px 12px; font-size:12px; }
+#pb-screen[data-phase=combat] .pb-journal ol { display:none; height:64px; }
+#pb-screen[data-phase=combat][data-journal=open] .pb-journal ol { display:block; }
+#pb-screen .pb-enemy-details { display:none; }
+#pb-screen[data-phase=combat][data-journal=open] .pb-enemy-details:not(:empty) { display:block; margin:8px 0; font-size:11px; color:#345539; overflow-wrap:anywhere; }
+#pb-screen[data-phase=combat] .pb-arena:not([data-foes="1"]) { min-height:640px; flex-shrink:0; }
+#pb-screen[data-phase=combat] { overflow-y:auto; }
+#pb-screen[data-phase=combat] .pb-header,#pb-screen[data-phase=combat] .pb-footer { flex-shrink:0; }
+@media(max-width:700px) {
+ #pb-screen[data-phase=combat] .pb-bottom { grid-template-columns:1fr auto; }
+ #pb-screen[data-phase=combat] .pb-player { padding:8px 12px; }
+ #pb-screen[data-phase=combat] .pb-journal { padding:8px; border-top:0; }
+ #pb-screen[data-phase=combat][data-journal=open] .pb-bottom { grid-template-columns:1fr; }
+ #pb-screen[data-phase=combat] .pb-floating-card { width:130px; padding:7px 8px; }
+ #pb-screen[data-phase=combat] .pb-player-card { width:155px; }
+ #pb-screen[data-phase=combat] .pb-floating-card h2 { font-size:12px; }
+ #pb-screen[data-phase=combat] .pb-floating-card .pb-level { font-size:12px; }
+ #pb-screen[data-phase=combat] .pb-floating-card .pb-hp-text { font-size:10px; }
+ #pb-screen[data-phase=combat] .pb-arena:not([data-foes="1"]) { min-height:720px; }
+ #pb-screen[data-phase=combat] .pb-arena:not([data-foes="1"]) .pb-floating-card { width:105px; }
+ #pb-screen[data-phase=combat] .pb-arena:not([data-foes="1"]) .pb-player-card { width:110px; }
+}
+@media(max-height:520px) and (min-width:701px) {
+ #pb-screen[data-phase=combat] .pb-player { padding:6px 12px; }
+ #pb-screen[data-phase=combat] .pb-journal { padding:3px 12px; }
+ #pb-screen[data-phase=combat] .pb-floating-card { width:175px; padding:6px 9px; }
+ #pb-screen[data-phase=combat] .pb-player-card { width:190px; }
+ #pb-screen[data-phase=combat] .pb-floating-card > small { display:none; }
+ #pb-screen[data-phase=combat] .pb-floating-card h2 { font-size:13px; }
+}
+
+/* Affix colors describe effects; icons and text retain meaning without color. */
+#pb-screen .pb-affixes:empty { display:none; }
+#pb-screen .pb-affixes { display:flex; flex-wrap:wrap; gap:4px; margin:5px 0; }
+#pb-screen .pb-affix-tag,#pb-affix-info li { --affix-color:#edceff; --affix-border:#c294db; --affix-bg:#503659; }
+#pb-screen [data-kind=attack] { --affix-color:#ffc0ac; --affix-border:#ec9d86; --affix-bg:#61362f; }
+#pb-screen [data-kind=defense] { --affix-color:#c3e6ff; --affix-border:#85b6d8; --affix-bg:#274660; }
+#pb-screen [data-kind=recovery] { --affix-color:#d5f0bc; --affix-border:#98c887; --affix-bg:#315039; }
+#pb-screen [data-kind=special] { --affix-color:#edceff; --affix-border:#c294db; --affix-bg:#503659; }
+#pb-screen[data-phase=combat] button.pb-affix-tag { pointer-events:auto; min-height:28px; max-width:100%; padding:3px 5px; border:1px solid var(--affix-border); border-radius:4px; background:var(--affix-bg); color:var(--affix-color); font-family:inherit; font-size:11px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; box-shadow:none; }
+#pb-screen[data-phase=combat] button.pb-affix-tag:hover { filter:brightness(1.2); }
+#pb-screen[data-phase=combat] .pb-affix-tag:focus-visible { outline:3px solid #fff3c5; outline-offset:2px; }
+#pb-screen .pb-affix-summary { display:none; }
+#pb-screen .pb-arena:not([data-foes="1"]) .pb-affix-tag { display:none; }
+#pb-screen .pb-arena:not([data-foes="1"]) .pb-affix-summary { display:block; }
+#pb-screen[data-phase=combat] .pb-arena[data-affixes=true]:not([data-foes="1"]) { min-height:740px; }
+#pb-screen #pb-affix-info { width:min(440px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px); margin:auto; padding:20px; border:1px solid #c1d2a3; border-radius:8px; background:#143326; color:#f6f3d8; overflow:auto; box-shadow:0 16px 60px #0008; }
+#pb-affix-info::backdrop { background:#09251b99; }
+#pb-screen #pb-affix-info h2 { color:#f6f3d8; font-size:20px; }
+#pb-screen #pb-affix-info .pb-affix-legend { margin:10px 0; font-size:11px; color:#c0d6b0; }
+#pb-affix-info ul { margin:14px 0; padding:0; list-style:none; }
+#pb-affix-info li { margin:8px 0; padding:10px 12px; border-left:3px solid var(--affix-border); background:var(--affix-bg); overflow-wrap:anywhere; }
+#pb-affix-info li strong { color:var(--affix-color); font-size:14px; }
+#pb-affix-info li small { margin-left:10px; color:var(--affix-color); font-size:11px; }
+#pb-screen #pb-affix-info li p { margin-top:6px; color:#fff6e4; font-size:13px; }
+#pb-screen #pb-affix-info > button { min-height:44px; width:100%; }
+@media(max-width:700px) {
+ #pb-screen[data-phase=combat] button.pb-affix-tag { min-height:44px; padding:4px; font-size:10px; }
+ #pb-screen[data-phase=combat] .pb-arena[data-affixes=true]:not([data-foes="1"]) { min-height:960px; }
+}
+
+@media(pointer:coarse) {
+ #pb-screen[data-phase=combat] button.pb-affix-tag { min-height:44px; }
+}
+@media(pointer:coarse) and (max-height:520px) {
+ #pb-screen[data-phase=combat] .pb-arena[data-affixes=true][data-foes="1"] { min-height:260px; flex-shrink:0; }
+}

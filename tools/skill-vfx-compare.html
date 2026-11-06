@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><title>同類術式並排 · 技能特效</title><link rel="stylesheet" href="css/skill-vfx-compare.css"></head>
+<body><header><p>仙途行旅 / 原創特效工坊</p><h1>同類術式並排</h1><p>同時看主體、出招與收尾；去色後也能比較造型差異。</p><a href="tools/skill-vfx-preview.html">返回逐招預覽</a></header>
+<main><div class="controls"><label>比較組合<select id="preset"><option value="metal">同為金石近戰</option><option value="fire">同為火焰技能</option><option value="classes">烈焰劍氣 · 四職業</option><option value="monsters">火焰怪物技能</option><option value="passives">共用被動技能</option><option value="pets">靈獸技能</option></select></label><button id="play" type="button">暫停</button><button id="restart" type="button">重新播放</button><label>速度<select id="speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></label><label class="checkbox"><input type="checkbox" id="monochrome">去色輪廓</label><label>畫格<input id="frame" type="range" min="0" max="15" value="0"><output id="frame-value">1 / 16</output></label></div>
+<div id="comparisons" class="comparisons" aria-label="四招特效並排"></div><p id="status" role="status">載入技能清單…</p></main>
+<script src="js/skill-vfx-compare.js"></script></body></html>

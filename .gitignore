@@ -1,0 +1,11 @@
+.project/backups/
+.project/verification.json
+.godot/
+godot-vfx/.godot/
+__pycache__/
+*.pyc
+*.bak*
+*.log
+node_modules/
+tmp/
+dist/

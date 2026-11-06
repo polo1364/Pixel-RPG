@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <base href="/">
+    <title>術式光譜 · 技能特效預覽</title>
+    <link rel="stylesheet" href="css/skill-vfx-preview.css">
+</head>
+<body>
+    <header class="page-head"><div><p class="eyebrow">仙途行旅 / 原創特效工坊</p><h1>術式光譜</h1><p>逐招查看，確認你想要的光與動作。</p></div><div id="totals" class="totals">載入技能清單…</div></header>
+    <main>
+        <section class="preview-panel" aria-label="特效播放區">
+            <div class="selection-head"><div><p id="effect-owner" class="eyebrow"></p><h2 id="effect-name">載入中</h2></div><span id="effect-family" class="tag"></span></div>
+            <div class="stage" id="stage"><canvas id="stage-canvas" width="960" height="480" aria-label="玩家左下、怪物右上的技能演示"></canvas><div class="enemy-hud"><span id="enemy-name">靈草山兔</span><small>演示站位</small><div class="hp-bar"></div></div><div class="player-hud"><span id="player-name">護法真君</span><small>演示站位</small><div class="hp-bar"></div></div><span id="stage-label" class="stage-label">獨立預覽 · 不讀取遊戲存檔</span></div>
+            <div class="playback-controls"><button id="play" type="button">暫停</button><button id="restart" type="button">重新播放</button><label>速度<select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label><label>畫格<input id="frame" type="range" min="0" max="15" value="0"><output id="frame-number">1 / 16</output></label></div>
+            <div class="scene-controls"><label>底色<select id="background"><option value="battle">戰場</option><option value="dark">深色</option><option value="light">淺色</option><option value="checker">透明棋盤</option></select></label><label>怪物數<select id="enemy-count"><option value="1">1 隻</option><option value="2">2 隻</option><option value="3">3 隻</option></select></label><label>受術怪物<select id="target-index"><option value="0">第 1 隻</option></select></label><label>對戰角色<select id="actor-class"></select></label><label class="checkbox"><input id="show-actors" type="checkbox" checked>顯示角色</label></div>
+            <p id="effect-description" class="description"></p><p id="effect-note" class="note"></p>
+            <div id="filmstrip" class="filmstrip" aria-label="蓄勢、成形、爆發、消散四格"></div>
+            <p id="status" role="status" class="status"></p>
+        </section>
+        <section class="catalog-panel" aria-label="全部技能清單">
+            <div class="catalog-head"><h2>全部術式</h2><a href="tools/skill-vfx-compare.html" target="_blank" rel="noopener">同類並排 ↗</a><a href="docs/SKILL_VFX_INVENTORY.md" target="_blank" rel="noopener">清單 ↗</a></div>
+            <label class="search">搜尋技能或角色<input id="search" type="search" placeholder="例如：烈焰、朱雀、劍仙"></label>
+            <div class="filters"><label>分類<select id="category"><option value="">全部分類</option><option value="ultimate">職業絕招</option><option value="mechanic">職業機制</option><option value="active">共用主動</option><option value="passive">共用被動</option><option value="monster">怪物技能</option><option value="companion">旅伴能力</option><option value="pet">靈獸技能</option><option value="normal">普通攻擊</option></select></label><label>角色／區域<select id="owner-filter"><option value="">全部</option></select></label><label>元素<select id="family-filter"><option value="">全部元素</option></select></label></div>
+            <p id="result-count" class="note"></p><div id="effect-list" class="effect-list"></div><div class="pagination"><button id="previous" type="button">上一頁</button><span id="page-number"></span><button id="next" type="button">下一頁</button></div>
+        </section>
+    </main>
+    <footer>原創生成素材 × 逐招動畫編排。這裡的畫面只供特效驗看，尚未接入正式戰鬥。</footer>
+    <script src="js/pixel-character-art.js"></script>
+    <script src="js/skill-vfx-distinct-renderer.js"></script>
+    <script src="js/skill-vfx-renderer.js"></script>
+    <script src="js/skill-vfx-preview.js"></script>
+</body>
+</html>

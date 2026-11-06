@@ -1,0 +1,243 @@
+/* ==========================================================================
+   legacy-bridge.css — 玄墨金經 Modal / 元件
+   ========================================================================== */
+
+body h1 { font-family: var(--font-display); color: var(--neon-amber); text-align: center; }
+body h2 { color: var(--neon-amber); font-family: var(--font-display); letter-spacing: 0.06em; line-height: 1.4; }
+body h3 { color: var(--text-bright); font-weight: 600; }
+.subtitle { color: var(--text-muted); text-align: center; }
+
+body button {
+    background: var(--void-glass-btn);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-bright);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-body);
+    font-weight: 600;
+}
+body button:hover:not(:disabled) {
+    border-color: var(--neon-amber);
+    background: rgba(201, 168, 76, 0.1);
+}
+
+body input[type="text"], body input[type="number"], body select, body textarea {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-bright);
+}
+body input:focus, body select:focus {
+    border-color: var(--neon-amber);
+    box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.15);
+}
+
+#start-screen .panel, #character-creation .panel, #skill-selection .panel {
+    padding: 0; border: none; background: transparent;
+}
+#start-screen .panel::before, #character-creation .panel::before, #skill-selection .panel::before { display: none; }
+
+.tab-content { display: none; animation: fadeSlideIn 0.3s var(--ease-out); }
+.tab-content.active { display: block; }
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 4, 0.85);
+    z-index: 5000;
+    padding: 16px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+/* .active 與 game.js 舊寫法 display:block 皆置中 */
+.modal.active,
+.modal[style*="display: block"],
+.modal[style*="display:block"],
+.modal[style*="display: flex"],
+.modal[style*="display:flex"] {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 關閉時 inline display:none 必須優先於 .active，否則遮罩關不掉（整頁像卡住） */
+.modal[style*="display: none"],
+.modal[style*="display:none"] {
+    display: none !important;
+}
+
+.modal-content {
+    background: var(--void-glass) !important;
+    border: 1px solid var(--border-neon) !important;
+    box-shadow: var(--shadow-modal), var(--glow-gold) !important;
+    padding: 20px;
+    max-width: 640px;
+    width: min(100%, 96vw);
+    max-height: min(88vh, calc(100vh - 32px));
+    overflow-y: auto;
+    margin: auto;
+    position: relative;
+    flex-shrink: 0;
+    align-self: center;
+    pointer-events: auto;
+}
+
+.modal-header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+}
+
+.modal-header h2 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    color: var(--neon-amber);
+    letter-spacing: 0.04em;
+    line-height: 1.55;
+    text-shadow: 0 0 16px rgba(201, 168, 76, 0.35);
+    text-align: center;
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+}
+
+.modal-header p {
+    color: var(--text-body);
+    text-align: center;
+    margin: 0;
+    line-height: 1.55;
+}
+
+.modal-header::after {
+    content: '';
+    display: block;
+    width: 60%;
+    max-width: 200px;
+    height: 1px;
+    margin: 0.75rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--neon-amber), transparent);
+}
+
+.close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 3;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+}
+.close:hover { color: var(--neon-amber); }
+
+.modal-close-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 12px 16px;
+    text-align: center;
+    border: 1px solid var(--neon-amber) !important;
+    color: var(--neon-amber) !important;
+    font-family: var(--font-body);
+    letter-spacing: normal;
+    line-height: 1.5;
+}
+.modal-close-btn:hover { background: rgba(201, 168, 76, 0.1) !important; box-shadow: var(--glow-gold); }
+
+.empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-muted);
+}
+.empty-state-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.empty-state-text { line-height: 1.6; }
+
+.modal-tabs {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+}
+.modal-tab { color: var(--text-muted); font-weight: 600; font-family: var(--font-body); letter-spacing: normal; line-height: 1.4; }
+.modal-tab:hover { color: var(--text-bright); background: rgba(201, 168, 76, 0.05); }
+.modal-tab.active {
+    background: rgba(201, 168, 76, 0.12);
+    border-color: var(--neon-amber);
+    color: var(--neon-amber);
+}
+
+.modal-section {
+    background: rgba(16, 12, 8, 0.6);
+    border: 1px solid var(--border-subtle);
+}
+.modal-section-header h3 { color: var(--neon-cyan); font-family: var(--font-display); }
+
+.item-card {
+    background: rgba(16, 12, 8, 0.7);
+    border: 1px solid var(--border-subtle);
+}
+.item-card:hover { border-color: var(--neon-amber); background: rgba(201, 168, 76, 0.06); }
+.item-card.rarity-common { border-left: 4px solid #b8b8b8; box-shadow: inset 0 0 0 1px rgba(184, 184, 184, 0.08); }
+.item-card.rarity-uncommon { border-left: 4px solid #53d86a; box-shadow: inset 0 0 0 1px rgba(83, 216, 106, 0.12); }
+.item-card.rarity-fine { border-left: 4px solid #27d7ff; box-shadow: inset 0 0 0 1px rgba(39, 215, 255, 0.14); }
+.item-card.rarity-rare { border-left: 4px solid #3f8cff; box-shadow: inset 0 0 0 1px rgba(63, 140, 255, 0.16); }
+.item-card.rarity-epic { border-left: 4px solid #b04cff; box-shadow: inset 0 0 0 1px rgba(176, 76, 255, 0.16); }
+.item-card.rarity-legendary { border-left: 4px solid #ffb72e; box-shadow: inset 0 0 0 1px rgba(255, 183, 46, 0.18), 0 0 18px rgba(255, 183, 46, 0.08); }
+.item-card.rarity-mythic { border-left: 4px solid #ff3f4f; box-shadow: inset 0 0 0 1px rgba(255, 63, 79, 0.2), 0 0 20px rgba(255, 63, 79, 0.1); }
+.item-card.rarity-eternal { border-left: 4px solid #ff4df0; box-shadow: inset 0 0 0 1px rgba(255, 77, 240, 0.22), 0 0 22px rgba(255, 77, 240, 0.12); }
+.item-card.rarity-set { border-left: 4px solid #00f0c8; box-shadow: inset 0 0 0 1px rgba(0, 240, 200, 0.18), 0 0 18px rgba(0, 240, 200, 0.1); }
+
+.log-entry.log-type-戰鬥 .log-text { color: #ffd0c8; }
+.log-entry.log-type-技能 .log-text { color: #a8f0e8; }
+.log-entry.log-type-掉落 .log-text { color: #e8c0f0; }
+.log-entry.log-type-升級 .log-text { color: #ffd878; }
+.log-entry.log-type-系統 .log-text { color: var(--text-muted); }
+.log-entry.highlight .log-text { color: var(--neon-amber); }
+
+.log-time { color: var(--text-dim); font-family: ui-monospace, "Cascadia Mono", monospace; }
+
+.hp-bar { background: var(--surface-inset); border: 1px solid var(--border-subtle); }
+.hp-fill { background: linear-gradient(90deg, #8b2020, var(--neon-rose)); }
+
+.quest-card {
+    background: rgba(16, 12, 8, 0.7);
+    border-left: 3px solid var(--neon-amber);
+}
+.quest-name { color: var(--neon-amber); font-family: var(--font-body); font-weight: 700; }
+.quest-progress-bar { background: var(--surface-inset); }
+.quest-progress-fill {
+    background: linear-gradient(90deg, var(--neon-cyan-dim), var(--neon-cyan));
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.badge { background: rgba(16, 12, 8, 0.8); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+.badge-gold { border-color: var(--neon-amber); color: var(--neon-amber); }
+.badge-blue { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+.entity-card {
+    background: rgba(16, 12, 8, 0.7);
+    border: 1px solid var(--border-subtle);
+    position: relative;
+}
+.entity-card:hover { border-color: var(--neon-amber); }
+.entity-card-name { color: var(--text-bright); font-family: var(--font-body); font-weight: 700; }
+
+.equipped-section {
+    background: rgba(74, 155, 122, 0.08);
+    border: 1px solid var(--border-jade);
+}
+
+.talent-tab.active, .title-category-tab.active {
+    background: rgba(201, 168, 76, 0.12);
+    border-color: var(--neon-amber);
+    color: var(--neon-amber);
+}
+
+:focus-visible { outline: 2px solid var(--neon-amber); outline-offset: 2px; }

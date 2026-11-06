@@ -1,0 +1,11 @@
+#pb-screen[data-phase=combat] .pb-figure.pb-pixel-monster { overflow:hidden; }
+#pb-screen[data-phase=combat] .pb-figure.pb-pixel-monster > img,
+.px-monster-icon .px-monster-crop > img {
+    position:absolute; width:var(--monster-width)!important; height:var(--monster-height)!important;
+    left:var(--monster-left)!important; top:var(--monster-top)!important;
+    max-width:none!important; max-height:none!important; object-fit:fill;
+    padding:0; border:0; background:transparent; box-shadow:none; filter:none; transform:none;
+    image-rendering:pixelated;
+}
+.px-monster-icon { position:relative; display:block; aspect-ratio:1; overflow:hidden; background:transparent; }
+.px-monster-icon .px-monster-crop { position:absolute; display:block; overflow:hidden; left:50%; top:50%; transform:translate(-50%,-50%); }

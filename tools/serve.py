@@ -49,6 +49,8 @@ def existing_project_server(port):
 class ProjectServer(ThreadingHTTPServer):
     # Windows otherwise permits two HTTPServer instances to bind this port.
     allow_reuse_address = False
+    # The page requests ~200 scripts and images at once; the default backlog of 5 refuses some.
+    request_queue_size = 256
 
 
 def main():

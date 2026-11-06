@@ -19,7 +19,7 @@
     const basinFrame = {x:224,y:258,width:1282,height:464};
     const npcImages = new Map();
     const buildingAtlases = new Map();
-    let sceneryAtlas = atlas, roomScenery = interiorProps;
+    let sceneryAtlas = atlas, roomScenery = interiorProps, sceneryVariants = null;
     let lifeScenery = lifeProps;
     let basinScenery = basin;
     const groundResolution = 2;
@@ -79,15 +79,19 @@
         return canvas;
     }
 
-    function prepareScenery(image) {
+    function prepareScenery(image, filter = 'saturate(0.96) contrast(1.04)') {
         const canvas = document.createElement('canvas');
         canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
         const ctx = canvas.getContext('2d');
-        ctx.filter = 'saturate(0.68) sepia(0.08)';
+        ctx.filter = filter;
         ctx.drawImage(image, 0, 0);
         return canvas;
     }
-    atlas.addEventListener('load', () => { sceneryAtlas = prepareScenery(atlas); });
+    atlas.addEventListener('load', () => {
+        sceneryAtlas = prepareScenery(atlas);
+        // Sun-warmed and shaded takes of the same plants, so a forest is not one tree repeated.
+        sceneryVariants = [sceneryAtlas, prepareScenery(atlas, 'saturate(0.94) sepia(0.2) hue-rotate(-10deg)'), prepareScenery(atlas, 'saturate(0.88) hue-rotate(12deg) brightness(0.86)')];
+    });
     interiorProps.addEventListener('load', () => { roomScenery = prepareScenery(interiorProps); });
     lifeProps.addEventListener('load', () => { lifeScenery = prepareScenery(lifeProps); });
     basin.addEventListener('load', () => { basinScenery = prepareScenery(basin); });
@@ -100,9 +104,10 @@
         const ctx = canvas.getContext('2d');
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.filter = 'saturate(0.68) sepia(0.08)';
+        ctx.filter = 'saturate(0.94) contrast(1.03)';
         ctx.drawImage(source, 0, 0);
         ctx.restore();
+        source.width = source.height = 0; // full-map scratch copy: release now rather than at GC
         return canvas;
     }
 
@@ -150,7 +155,18 @@
         ctx.fillStyle = '#10282240';
         ctx.beginPath(); ctx.ellipse(x, y - 3, Math.max(5,Math.min(18,width*.35)), 4, 0, 0, Math.PI * 2); ctx.fill();
         // Use the opaque body only to measure its 48px scale; draw all source edges and translucent details.
-        const ratio=height/npcBounds.height;
+        const ratio=height/npcBounds.height,inner=(height-2)/npcBounds.height,style=root.PixelActorStyle;
+        // Whole pixels of padding around the body, so its edges land on the grid and it fills exactly the shared height.
+        const padX=Math.floor((npcBounds.x-source.x)*inner),padY=Math.floor((npcBounds.y-source.y)*inner);
+        const sx=npcBounds.x-padX/inner,sy=npcBounds.y-padY/inner;
+        // Rounded down so an atlas cell never samples its neighbour; the body itself always fits inside.
+        const cols=Math.floor((source.x+source.width-sx)*inner+1e-6),rows=Math.floor((source.y+source.height-sy)*inner+1e-6);
+        const styled=style?.render(npcFront,sx,sy,cols/inner,rows/inner,inner);
+        if(styled){
+            ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(styled,Math.round(x-npcBounds.width/2*inner)-padX-style.MARGIN,y-height+1-padY-style.MARGIN);
+            return true;
+        }
         ctx.drawImage(npcFront,source.x,source.y,source.width,source.height,
             x-Math.round(width/2)-(npcBounds.x-source.x)*ratio,y-height-(npcBounds.y-source.y)*ratio,
             source.width*ratio,source.height*ratio);
@@ -161,91 +177,9 @@
         if(map.entry.kind==='interior')return createInteriorGround(map);
         const canvas = groundCanvas(map);
         const ctx = canvas.getContext('2d');
-        const [grass, light, path, rock, water, foam] = map.palette;
-        const rand = D.random(map.seed);
-        const themes = {jade: 0, stone: 5, autumn: 4, nether: 6, cloud: 7, ruin: 10, star: 6, court: 7, gold: 11, chaos: 6,
-            fire: 10, water: 13, wood: 12, earth: 14, metal: 15};
-        function texture(index, x, y) {
-            if (!terrain.complete || !terrain.naturalWidth) return;
-            const cell = terrain.naturalWidth / 4, sample = cell / 4;
-            ctx.drawImage(terrain, index % 4 * cell + x % 4 * sample, Math.floor(index / 4) * cell + y % 4 * sample,
-                sample, sample, x * T, y * T, T, T);
-        }
-        for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
-            const tile = map.tiles[y][x], px = x * T, py = y * T;
-            ctx.fillStyle = tile === 'water' || tile === 'bridge' ? water : tile === 'wall' ? rock : tile === 'path' ? path : tile === 'stone' ? '#8c9583' : grass;
-            ctx.fillRect(px, py, T, T);
-            const waterTexture = ['star', 'chaos', 'nether'].includes(map.entry.theme) ? 9 : ['cloud', 'court', 'gold'].includes(map.entry.theme) ? 13 : 8;
-            texture(tile === 'water' || tile === 'bridge' ? waterTexture : tile === 'wall' ? 3 : tile === 'path' ? 1 : tile === 'stone' ? 2 : themes[map.entry.theme] ?? 0, x, y);
-            if (tile !== 'path' && tile !== 'stone' && tile !== 'bridge') {ctx.fillStyle = map.palette[0] + '35'; ctx.fillRect(px, py, T, T);}
-            for (let i = 0; i < 12; i++) {
-                const xx = px + Math.floor(rand() * 16) * 2, yy = py + Math.floor(rand() * 16) * 2;
-                ctx.fillStyle = i % 3 === 0 ? '#00000013' : '#ffffff0c';
-                ctx.fillRect(xx, yy, 1 + Math.floor(rand() * 2), 1);
-            }
-            if (tile === 'grass' || tile === 'solid') {
-                ctx.fillStyle = light;
-                for (let i = 0; i < 5; i++) {
-                    const xx = px + Math.floor(rand() * 14) * 2, yy = py + Math.floor(rand() * 14) * 2;
-                    ctx.fillRect(xx, yy, 2, 4); ctx.fillRect(xx + 2, yy + 2, 2, 2);
-                }
-                if (rand() < 0.045) { ctx.fillStyle = map.palette[6]; ctx.fillRect(px + 14, py + 12, 4, 4); }
-            } else if (tile === 'water') {
-                ctx.fillStyle = foam + '65';
-                ctx.fillRect(px + Math.floor(rand() * 9) * 2, py + 8, 10, 2);
-                if (map.tiles[y]?.[x - 1] !== 'water' && map.tiles[y]?.[x - 1] !== 'bridge') {
-                    ctx.fillStyle = foam; ctx.fillRect(px, py, 3, T);
-                }
-            } else if (tile === 'wall') {
-                ctx.fillStyle = '#00000025'; ctx.fillRect(px, py + 5, 3, 27); ctx.fillRect(px + 19, py + 12, 4, 20);
-                ctx.fillStyle = '#ffffff22'; ctx.fillRect(px, py, T, 3);
-                if (map.tiles[y + 1]?.[x] !== 'wall') {
-                    ctx.fillStyle = '#18232abb'; ctx.fillRect(px, py + 20, T, 12);
-                    ctx.fillStyle = light; ctx.fillRect(px, py, T, 5);
-                }
-            } else if (tile === 'path') {
-                // Soft irregular pixel shoulders keep paths distinct without a checkerboard.
-                for (const [nx, ny, edge] of [[x - 1, y, 0], [x + 1, y, 1], [x, y - 1, 2], [x, y + 1, 3]]) {
-                    if (['grass', 'solid'].includes(map.tiles[ny]?.[nx])) {
-                        ctx.fillStyle = grass;
-                        for (let i = 0; i < 8; i++) {
-                            const size = 2 + Math.floor(rand() * 3) * 2;
-                            if (edge === 0) ctx.fillRect(px, py + i * 4, size, 4);
-                            if (edge === 1) ctx.fillRect(px + T - size, py + i * 4, size, 4);
-                            if (edge === 2) ctx.fillRect(px + i * 4, py, 4, size);
-                            if (edge === 3) ctx.fillRect(px + i * 4, py + T - size, 4, size);
-                        }
-                    }
-                }
-            } else if (tile === 'stone') {
-                ctx.strokeStyle = '#515f5555'; ctx.lineWidth = 1;
-                ctx.strokeRect(px + 1, py + 1, T - 2, T - 2);
-            }
-            if (tile === 'bridge' && !map.bridges) {
-                ctx.fillStyle = '#584738'; ctx.fillRect(px, py, T, T);
-                for (let i = 0; i < 4; i++) {
-                    ctx.fillStyle = i % 2 ? '#a58c60' : '#b39a6b'; ctx.fillRect(px + i * 8 + 1, py + 1, 6, T - 2);
-                    ctx.fillStyle = '#d3b982'; ctx.fillRect(px + i * 8 + 1, py + 2, 2, T - 4);
-                }
-            }
-        }
-        for(const bridge of map.bridges || [])drawBridge(ctx,bridge);
-        return softenScenery(canvas);
-    }
-
-    function drawBridge(ctx,b) {
-        const x=b.left*T,y=b.top*T,w=(b.right-b.left+1)*T,h=(b.bottom-b.top+1)*T;
-        ctx.fillStyle='#574438';ctx.fillRect(x,y,w,h);
-        const length=b.horizontal?w:h;
-        for(let i=0;i<length;i+=8){
-            ctx.fillStyle=i%16?'#a48d68':'#b49d78';
-            if(b.horizontal)ctx.fillRect(x+i+1,y+2,6,h-4);else ctx.fillRect(x+2,y+i+1,w-4,6);
-            ctx.fillStyle='#d3bd8e66';
-            if(b.horizontal)ctx.fillRect(x+i+2,y+4,1,h-8);else ctx.fillRect(x+4,y+i+2,w-8,1);
-        }
-        ctx.fillStyle='#70553d';
-        if(b.horizontal){ctx.fillRect(x,y,w,3);ctx.fillRect(x,y+h-3,w,3);}
-        else{ctx.fillRect(x,y,3,h);ctx.fillRect(x+w-3,y,3,h);}
+        if (!terrain.complete || !terrain.naturalWidth) {ctx.fillStyle = map.palette[0]; ctx.fillRect(0, 0, map.width * T, map.height * T); return canvas;}
+        root.PixelWorldArt.paintOutdoor(ctx, map, terrain);
+        return canvas;
     }
 
     // Interior assets share the outdoor atlas camera, pixel texture and palette.
@@ -261,13 +195,13 @@
     function createInteriorGround(map) {
         const canvas=groundCanvas(map);
         const ctx=canvas.getContext('2d');
-        ctx.fillStyle='#14231e';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#0e0b09';ctx.fillRect(0,0,canvas.width,canvas.height);
         const ready=interiorTiles.complete && interiorTiles.naturalWidth;
         const cw=interiorTiles.naturalWidth/2,ch=interiorTiles.naturalHeight/2;
         for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++){
             const tile=map.tiles[y][x],px=x*T,py=y*T;if(tile==='void')continue;
             const design=map.interiorDesign,wall=tile==='wall';
-            const index=wall?(y<5?1:3):tile==='rug'&&!design?2:map.entry.roomType==='forge'||design?.floorMaterial==='stone'?3:0;
+            const onRug=root.PixelWorldArt.rugAt(map,x,y),index=wall?(y<5?1:3):onRug&&!design?2:map.entry.roomType==='forge'||design?.floorMaterial==='stone'?3:0;
             ctx.fillStyle=wall?'#4b5147':'#816b4c';ctx.fillRect(px,py,T,T);
             if(ready){
                 const sy=wall&&y<5?(y-3)*ch/2:y%4*ch/4,sh=wall&&y<5?ch/2:ch/4;
@@ -275,27 +209,28 @@
             }
             if(wall){ctx.fillStyle='#13251e45';ctx.fillRect(px,py,T,T);}
             if(design&&!wall){ctx.fillStyle=design.floorAccent+'24';ctx.fillRect(px,py,T,T);}
-            if(tile==='rug'){
+            if(onRug){
                 if(design){
                     const colors={inn:'#92554e',herbs:'#a79865',cultivation:'#626587',collection:'#94755b',archive:'#72676b',travel:'#7d8167'};
                     ctx.fillStyle=colors[design.rugStyle]||map.palette[6];ctx.fillRect(px,py,T,T);
                     ctx.fillStyle='#ffffff10';for(let i=2;i<T;i+=6)ctx.fillRect(px+i,py,1,T);
                 }
                 ctx.fillStyle=map.palette[6];
-                if(map.tiles[y]?.[x-1]!=='rug')ctx.fillRect(px,py,3,T);
-                if(map.tiles[y]?.[x+1]!=='rug')ctx.fillRect(px+29,py,3,T);
-                if(map.tiles[y-1]?.[x]!=='rug')ctx.fillRect(px,py,T,3);
-                if(map.tiles[y+1]?.[x]!=='rug')ctx.fillRect(px,py+29,T,3);
+                if(!root.PixelWorldArt.rugAt(map,x-1,y))ctx.fillRect(px,py,3,T);
+                if(!root.PixelWorldArt.rugAt(map,x+1,y))ctx.fillRect(px+29,py,3,T);
+                if(!root.PixelWorldArt.rugAt(map,x,y-1))ctx.fillRect(px,py,T,3);
+                if(!root.PixelWorldArt.rugAt(map,x,y+1))ctx.fillRect(px,py+29,T,3);
             }
         }
+        root.PixelWorldArt.finishInterior(ctx,map,terrain);
         // Windows and door are decorative; the collision grid owns the walkable threshold.
         if(map.interiorDesign){
-            const [x,y,w]=map.interiorDesign.floors[0];
-            for(const wx of [x+2,x+w-4])interiorProp(ctx,10,wx*T,(y-1)*T,2*T,2*T);
+            for(const [wx,wy] of root.PixelWorldArt.roomWindows(map))interiorProp(ctx,10,wx*T,wy*T,2*T,2*T);
         }else{
             for(const x of [8,23])interiorProp(ctx,10,x*T,3*T,2*T,2*T);
         }
-        const frame=propFrames.interior.frames[15],scale=2*T/frame.originalCell;
+        // A doorway the 48px actor can plausibly walk through.
+        const frame=propFrames.interior.frames[15],scale=2.9*T/frame.originalCell;
         if(interiorProps.complete&&interiorProps.naturalWidth)for(const portal of map.portals){
             const box=entranceRect(frame,indoorEntrance,portal,frame.width*scale,frame.height*scale);
             ctx.drawImage(roomScenery,frame.x,frame.y,frame.width,frame.height,box.x,box.y,box.width,box.height);
@@ -304,42 +239,74 @@
     }
     const furnitureTypes={bed:0,cabinet:1,books:2,herbs:3,weapons:4,forge:5,anvil:6,counter:7,desk:8,table:9};
     const lifeFurniture={bench:4,hay:7,crates:2,drying:6,packs:0};
+    // Drawn widths in world pixels, judged against the 48px actor. A wide footprint gets a row of units
+    // (a long counter, a wall of shelves) rather than one enlarged piece; single pieces stay within a range.
+    const furnitureSizes={books:{unit:66},cabinet:{unit:68},herbs:{unit:62},weapons:{unit:62},counter:{unit:88},stall:{unit:88},display:{unit:56},
+        bench:{unit:56},crates:{unit:50},hay:{unit:52},drying:{unit:66},packs:{unit:50},
+        bed:{min:56,max:72},forge:{min:80,max:104},anvil:{min:34,max:44},table:{min:48,max:76},desk:{min:64,max:92},mapTable:{min:72,max:116},alchemy:{min:52,max:72}};
+    function furnitureSlots(type,footprint){
+        const size=furnitureSizes[type];
+        if(!size)return [{center:footprint/2,width:footprint}];
+        if(!size.unit)return [{center:footprint/2,width:Math.max(size.min,Math.min(size.max,footprint*.72))}];
+        const count=Math.max(1,Math.round(footprint/size.unit)),step=footprint/count;
+        return Array.from({length:count},(_,i)=>({center:step*(i+.5),width:Math.min(size.unit,step)}));
+    }
+    function roomProp(ctx,index,center,bottom,width){
+        if(!interiorProps.complete||!interiorProps.naturalWidth)return;
+        const frame=propFrames.interior.frames[index];
+        if(!frame)return;
+        const ratio=width/frame.bodyWidth;
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
+        ctx.drawImage(roomScenery,frame.x,frame.y,frame.width,frame.height,Math.round(center-frame.pivotX*ratio),Math.round(bottom-frame.pivotY*ratio),frame.width*ratio,frame.height*ratio);
+    }
     function furniture(ctx,item,offset){
-        const w=item.w*T,h=w,x=item.x-offset.x-w/2-(item.w%2===0?T/2:0),y=item.y-offset.y-h;
-        if(lifeFurniture[item.furniture]!==undefined){sprite(ctx,{...item,decoration:lifeFurniture[item.furniture],size:item.w},offset);return;}
+        const w=item.w*T,h=w,x=item.x-offset.x-w/2-(item.w%2===0?T/2:0),y=item.y-offset.y-h,bottom=item.y-offset.y;
+        if(lifeFurniture[item.furniture]!==undefined){
+            for(const slot of furnitureSlots(item.furniture,w))sprite(ctx,{...item,x:x+slot.center+offset.x,decoration:lifeFurniture[item.furniture],size:slot.width/T},offset);
+            return;
+        }
         if(item.furniture==='basin'){
             if(!basin.complete||!basin.naturalWidth)return;
-            const scale=Math.min(w/basinFrame.width,item.h*T*.8/basinFrame.height);
+            const scale=Math.min(Math.min(w,104)/basinFrame.width,item.h*T*.8/basinFrame.height);
             const width=basinFrame.width*scale,height=basinFrame.height*scale;
             ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
             ctx.drawImage(basinScenery,basinFrame.x,basinFrame.y,basinFrame.width,basinFrame.height,
                 Math.round(item.x-offset.x-width/2),Math.round(item.y-offset.y+7-height),width,height);
             return;
         }
-        if(item.furniture==='stall'){
-            const left=item.x-offset.x-w/2,top=item.y-offset.y-item.h*T*.65,height=item.h*T*.65;
-            ctx.fillStyle='#392d2d99';ctx.fillRect(left+4,top+height-4,w-8,10);
-            ctx.fillStyle='#817452';ctx.fillRect(left+5,top+8,w-10,height-12);
-            ctx.fillStyle='#514035';ctx.fillRect(left,top,w,7);ctx.fillRect(left,top+height,w,7);
-            ctx.fillStyle='#ac9070';
-            for(const px of [left,left+w-7]){ctx.fillRect(px,top,7,height+7);ctx.fillRect(px+1,top-4,5,5);}
-            sprite(ctx,{...item,x:item.x,y:item.y-12,decoration:7,size:Math.max(1.5,item.w*.6)},offset);
-            ctx.fillStyle='#ac9070';ctx.fillRect(left,top+height*.72,w,5);
-            return;
-        }
         // The scroll desk is complete artwork; a flat route overlay obscured the tea set.
-        const base=item.furniture==='mapTable'?8:item.furniture==='alchemy'||item.furniture==='display'?9:furnitureTypes[item.furniture];
-        interiorProp(ctx,base,x,y,w,h);
-        if(item.furniture==='alchemy')interiorProp(ctx,3,x+w*.12,y+h*.08,w*.7,h*.7);
-        if(item.furniture==='display')interiorProp(ctx,4,x+w*.22,y+h*.1,w*.55,h*.65);
+        const base=item.furniture==='stall'?7:item.furniture==='mapTable'?8:item.furniture==='alchemy'||item.furniture==='display'?9:furnitureTypes[item.furniture];
+        for(const slot of furnitureSlots(item.furniture,w)){
+            const center=x+slot.center;
+            roomProp(ctx,base,center,bottom,slot.width);
+            if(item.furniture==='alchemy')roomProp(ctx,3,center,bottom-slot.width*.22,slot.width*.62);
+            if(item.furniture==='display')roomProp(ctx,4,center,bottom-slot.width*.26,slot.width*.72);
+        }
+    }
+    // Everything on the map faces the camera square-on. Life-atlas pieces painted at an angle are shown as upright equivalents.
+    const uprightBaskets=new Set([0,2,8]),uprightSwap={11:9};
+    function straightBench(ctx,x,y,width){
+        const w=Math.round(width),left=Math.round(x-w/2),u=Math.max(1,Math.round(w/28));
+        ctx.fillStyle='#3a2616';for(const lx of [left+3*u,left+w-6*u])ctx.fillRect(lx,y-8*u,3*u,8*u);
+        ctx.fillStyle='#4a3120';ctx.fillRect(left+2*u,y-11*u,w-4*u,3*u);
+        ctx.fillStyle='#7a5430';ctx.fillRect(left,y-16*u,w,5*u);
+        ctx.fillStyle='#9a7040';ctx.fillRect(left,y-16*u,w,2*u);
+        ctx.fillStyle='#4a312088';for(let px=left+7*u;px<left+w-2*u;px+=7*u)ctx.fillRect(px,y-16*u,1,5*u);
     }
     function sprite(ctx, item, offset, character = false) {
         const size = item.size * T;
         const x = Math.round(item.x - offset.x), y = Math.round(item.y - offset.y);
         ctx.fillStyle = '#10282240';
         ctx.beginPath(); ctx.ellipse(x, y - 3, size * 0.25, size * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+        if(item.decoration===4){straightBench(ctx,x,y,size*.92);return;}
+        if(uprightBaskets.has(item.decoration)){roomProp(ctx,13,x,y,size*.78);return;}
+        if(uprightSwap[item.decoration]!==undefined)item={...item,decoration:uprightSwap[item.decoration]};
         const image=item.decoration===undefined?atlas:lifeProps;
-        const picture=item.decoration===undefined?sceneryAtlas:lifeScenery;
+        const natural=item.decoration===undefined&&item.sprite<=5&&!item.entrance&&!character;
+        // Plants vary per spot; the choice comes from position so it never flickers between frames.
+        const spot=Math.abs(Math.round(item.x*3)+Math.round(item.y*7));
+        const variant=item.variant??(natural?spot%3:0),flip=item.flip??(natural&&spot%2===1);
+        const picture=item.decoration===undefined?(sceneryVariants?.[variant]||sceneryAtlas):lifeScenery;
         const index=item.decoration===undefined?item.sprite:item.decoration;
         if (image.complete && image.naturalWidth) {
             ctx.imageSmoothingEnabled = true;
@@ -350,8 +317,10 @@
                 const box=item.entrance&&outdoorEntrances[index]?
                     entranceRect(frame,outdoorEntrances[index],item.entrance,frame.width*ratio,frame.height*ratio,offset):
                     {x:Math.round(x-frame.pivotX*ratio),y:Math.round(y-pivotY*ratio),width:frame.width*ratio,height:frame.height*ratio};
+                if(flip){ctx.save();ctx.translate(box.x*2+box.width,0);ctx.scale(-1,1);}
                 ctx.drawImage(picture,frame.x,frame.y,frame.width,frame.height,
                     box.x,box.y,box.width,box.height);
+                if(flip)ctx.restore();
             }else{
                 const cellW = image.naturalWidth / 4, cellH = image.naturalHeight / 4;
                 ctx.drawImage(picture,index%4*cellW,Math.floor(index/4)*cellH,cellW,cellH,
@@ -399,7 +368,8 @@
         ctx.imageSmoothingQuality = 'low';
         ctx.fillStyle = '#29262e'; ctx.fillRect(0, 0, view.width, view.height);
         ctx.drawImage(ground, -Math.round(offset.x), -Math.round(offset.y), map.width * T, map.height * T);
-        const items = map.props.map(p => ({...p, x: (p.x + 0.5) * T, y: (p.y + 0.85) * T}));
+        const scenery = map.entry?.kind==='interior' ? map.props : [...map.props.map(p=>root.PixelWorldArt.dressed(map,p)), ...root.PixelWorldArt.decor(map)];
+        const items = scenery.map(p => ({...p, x: (p.x + 0.5) * T, y: (p.y + 0.85) * T}));
         for (const npc of options.npcs || []) items.push({x:(npc.x+.5)*T,y:(npc.y+.5)*T,sprite:14,size:1.8,npc});
         for (const box of options.treasures || []) items.push({x:(box.x+.5)*T,y:(box.y+.5)*T,treasure:box});
         items.push({x: position.x, y: position.y, sprite: 14, size: 2.2, character: true});
@@ -411,6 +381,7 @@
             if (item.x < offset.x - reach || item.y < offset.y - reach || item.x > offset.x + view.width + reach || item.y > offset.y + view.height + reach) continue;
             if (item.character) {
                 ctx.save();
+                if(!options.mountId){ctx.fillStyle='#10282240';ctx.beginPath();ctx.ellipse(Math.round(item.x-offset.x),Math.round(item.y-offset.y)-3,13,4,0,0,Math.PI*2);ctx.fill();}
                 const mounted = options.mountId && root.PixelMountArt?.draw(ctx, options.mountId, options.className,
                     item.x - offset.x, item.y - offset.y, options.facing, options.walkTime, options.moving);
                 const drawn = mounted || root.PixelCharacterArt?.draw(ctx, options.className, item.x - offset.x,
@@ -427,6 +398,8 @@
             }
             if(item.npc&&nearby(item.npc))label(labelCtx,item.npc.name,item.x-offset.x,item.y-offset.y-(item.npc.figureHeight||48)-(options.questMarkers?.[item.npc.id]?.length?38:10),options.nearNpc?.id===item.npc.id?'#edb399':'#f7f3ec');
         }
+        const settings=root.PixelSettings?.getSnapshot?.();
+        root.PixelWorldArt.atmosphere(ctx,map,view,offset,performance.now(),{eco:settings?.quality==='eco',reduced:settings?.motion==='reduce'||(settings?.motion!=='full'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)});
         // Draw markers on the crisp label layer after actors; other sprites cannot cover them.
         for(const npc of options.npcs||[]){const markers=options.questMarkers?.[npc.id];if(!markers?.length)continue;const x=(npc.x+.5)*T-offset.x,y=(npc.y+.5)*T-offset.y-(npc.figureHeight||48)-15;if(x>=-10&&x<=view.width+10&&y>=-10&&y<=view.height+10){const point=markerPosition(x,y,markers.length,view,options.markerObstacles);questMarker(labelCtx,markers,point.x,point.y);}}
         const markerX = position.x - offset.x, markerY = position.y - offset.y;
@@ -463,8 +436,11 @@
             }else if(portal.guardId){
                 ctx.strokeStyle=options.openedGates?.[portal.guardId]===true?'#edb399':'#a5becd';
                 ctx.beginPath();ctx.moveTo(x,y-14);ctx.lineTo(x+21,y);ctx.lineTo(x,y+14);ctx.lineTo(x-21,y);ctx.closePath();ctx.stroke();ctx.strokeRect(x-11,y-7,22,14);
-            }else ctx.strokeRect(x - 13, y - 9, 26, 18);
-            if(nearby(portal))label(labelCtx, portal.label+(portal.group==='travel'?(options.travelUnlocked?' · 已開通':' · 未開通'):portal.guardId?(options.openedGates?.[portal.guardId]===true?' · 已啟用':' · 未啟用'):''), x, y - (portal.group==='travel'?43:map.entry.kind==='interior'?30:78), options.near?.id === portal.id ? '#edb399' : '#f7f3ec');
+            }else if(options.near?.id===portal.id){
+                // Doors stay clean until approached; the threshold then glows as the call to enter.
+                ctx.strokeStyle='#ffdf9e';ctx.globalAlpha=.55+.35*Math.sin(performance.now()/260);ctx.strokeRect(x-13,y-9,26,18);ctx.globalAlpha=1;
+            }
+            if(nearby(portal))label(labelCtx, portal.label+(portal.group==='travel'?(options.travelUnlocked?' · 已開通':' · 未開通'):portal.guardId?(options.openedGates?.[portal.guardId]===true?' · 已啟用':' · 未啟用'):''), x, y - (portal.group==='travel'?43:map.entry?.kind==='interior'?30:78), options.near?.id === portal.id ? '#edb399' : '#f7f3ec');
         }
         for(const station of map.stations || [])if(nearby(station))label(labelCtx,station.label,(station.x+.5)*T-offset.x,(station.y+.5)*T-offset.y-32,'#edb399');
         if (options.showLandmarks) for (const mark of map.landmarks) {

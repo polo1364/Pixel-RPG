@@ -1,0 +1,94 @@
+/* The journey begins in the same palette as the playable world. Legacy HUD stays scoped out. */
+body.pixel-entry-settlement { min-width:0!important; width:100%!important; overflow:hidden!important; background:var(--px-night) url('../assets/pixel-world/world-overview.png') center / cover no-repeat; }
+.pixel-entry-settlement #game-main { visibility:hidden; }
+.pixel-entry-settlement #offline-rewards-modal { inset:0; width:100%; height:100dvh; padding:12px; }
+.pixel-entry-settlement #offline-rewards-modal .modal-content { box-sizing:border-box; width:min(620px,calc(100vw - 24px)); max-height:calc(100dvh - 24px)!important; }
+.pixel-entry-settlement #offline-rewards-content { max-height:calc(100dvh - 28px); }
+body.pixel-onboarding {
+    margin:0!important; padding:0!important; width:100%!important; height:100dvh!important;
+    min-width:0!important; overflow:hidden!important; color:var(--xy-text);
+    background:var(--px-night) url('../assets/pixel-world/world-overview.png') center / cover no-repeat;
+    font-family:"Microsoft JhengHei",sans-serif;
+}
+body.pixel-onboarding::before { background:linear-gradient(90deg,color-mix(in srgb,var(--px-night) 90.98%,transparent),color-mix(in srgb,var(--px-night) 65.88%,transparent) 60%,color-mix(in srgb,var(--px-night) 73.33%,transparent)); }
+.pixel-onboarding #app-root { width:100%!important; max-width:none!important; height:100%!important; min-width:0!important; }
+.pixel-onboarding .screen-overlay {
+    position:absolute; inset:0; width:100%; height:100dvh; padding:24px;
+    overflow:auto; align-items:flex-start; justify-content:center; background:none;
+}
+.pixel-onboarding .screen-overlay * { box-sizing:border-box; }
+.pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) .menu-panel {
+    width:min(1080px,100%); max-width:1080px; max-height:none; min-height:0; margin:0 auto;
+    flex-shrink:0; padding:28px 32px!important; gap:18px; overflow:visible; outline:none;
+    background:color-mix(in srgb,var(--px-night) 96.08%,transparent)!important; backdrop-filter:none; border:2px solid var(--px-line-strong)!important;
+    border-image:none!important; border-radius:0!important;
+    box-shadow:0 0 0 4px var(--px-night),0 0 0 5px color-mix(in srgb,var(--px-line-strong) 33.33%,transparent),12px 12px 0 color-mix(in srgb,var(--px-shadow) 40.00%,transparent)!important;
+}
+.pixel-onboarding .menu-panel::before,.pixel-onboarding .menu-panel::after,.pixel-onboarding .menu-title::after { display:none; }
+.pixel-onboarding .menu-title { text-align:left; padding:0; margin:0; background:none!important; }
+.pixel-onboarding .po-eyebrow { color:var(--xy-text); font-size:11px; letter-spacing:3px; }
+.pixel-onboarding .menu-title h1 { margin:8px 0; font:600 30px/1.4 "Microsoft JhengHei",sans-serif; color:var(--xy-text); text-shadow:none; text-align:left; letter-spacing:3px; }
+.pixel-onboarding .menu-title p { color:var(--xy-text); font-size:13px; line-height:1.8; margin:0; }
+.pixel-onboarding .po-steps { list-style:none; display:flex; flex-wrap:wrap; gap:16px; padding:12px 0 0; margin:12px 0 0; border-top:1px solid var(--px-ink); color:var(--xy-text); font-size:11px; letter-spacing:1px; }
+.pixel-onboarding .po-steps [aria-current] { color:var(--xy-text); }
+.pixel-onboarding .form-section { margin:0; }
+.pixel-onboarding .form-section h2 { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:0 0 8px; font:600 14px/1.6 "Microsoft JhengHei",sans-serif; color:var(--xy-text); }
+.pixel-onboarding h2 small { color:var(--xy-text); font-size:11px; font-weight:400; }
+.pixel-onboarding #character-name { width:100%; min-height:46px; padding:10px 14px; border:1px solid var(--px-muted)!important; border-radius:0; background:var(--px-shadow)!important; font:16px "Microsoft JhengHei",sans-serif; color:var(--xy-text); box-shadow:none; }
+.pixel-onboarding #character-name::placeholder { color:var(--xy-text); }
+.pixel-onboarding button.menu-btn { min-height:46px; padding:12px 18px; font:600 14px/1.5 "Microsoft JhengHei",sans-serif; letter-spacing:1px; border:1px solid var(--px-line-strong)!important; border-image:none!important; border-radius:0!important; background:var(--xy-raised)!important; color:var(--xy-text)!important; box-shadow:3px 3px 0 var(--px-shadow)!important; text-shadow:none; transform:none; }
+.pixel-onboarding button.menu-btn-primary { background:var(--px-line)!important; color:var(--xy-text)!important; border-color:var(--px-stone)!important; }
+.pixel-onboarding button.menu-btn-ghost { background:transparent!important; border-color:var(--px-ink)!important; box-shadow:none!important; color:var(--xy-text)!important; }
+.pixel-onboarding button:hover:not(:disabled) { filter:brightness(1.12); }
+.pixel-onboarding button:disabled { opacity:.45; cursor:not-allowed; }
+.pixel-onboarding :is(button,input,[role=button]):focus-visible { outline:2px solid var(--px-stone); outline-offset:3px; }
+.pixel-onboarding #class-selection { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:10px!important; }
+.pixel-onboarding #class-selection .class-choice-card { display:grid; grid-template-columns:96px minmax(0,1fr); align-content:start; gap:8px; padding:13px!important; border:1px solid var(--px-muted)!important; border-radius:0!important; background:var(--xy-raised)!important; box-shadow:3px 3px 0 var(--px-shadow)!important; text-align:left; transition:none; }
+.pixel-onboarding #class-selection .class-choice-card.is-selected { border-color:var(--px-stone)!important; background:var(--px-raised)!important; box-shadow:inset 0 0 0 1px var(--px-stone),3px 3px 0 var(--px-shadow)!important; }
+.pixel-onboarding .class-choice-art { height:144px; width:96px; border:1px solid var(--px-muted); background:radial-gradient(ellipse at bottom,var(--px-ink),var(--px-night)); display:grid; place-items:center; overflow:hidden; }
+.pixel-onboarding .class-choice-art img { display:block; width:100%; height:100%; object-fit:contain; filter:none; transform:none!important; image-rendering:auto; }
+.pixel-onboarding .class-choice-art::after { display:none; }
+.pixel-onboarding .po-walk-preview { display:none; grid-column:1/-1; justify-content:center; background:var(--px-night); border-top:1px solid var(--px-muted); }
+.pixel-onboarding .is-selected .po-walk-preview { display:flex; }
+.pixel-onboarding .po-walk-direction { display:block; width:64px; height:64px; flex-shrink:0; image-rendering:auto; }
+.pixel-onboarding .class-choice-info { padding:0; min-width:0; }
+.pixel-onboarding #class-selection h3 { color:var(--xy-text)!important; font:600 15px/1.5 "Microsoft JhengHei",sans-serif; margin:0 0 3px!important; text-shadow:none!important; text-align:left; }
+.pixel-onboarding #class-selection .class-choice-info > p { color:var(--xy-text)!important; font-size:11px!important; margin:0; }
+.pixel-onboarding .class-choice-stats { gap:5px; margin-top:9px; font-size:10px; color:var(--xy-text); }
+.pixel-onboarding .class-choice-stats > div { padding:3px 0; border:0; background:none; }
+.pixel-onboarding .class-choice-combat-summary { display:none; grid-template-columns:1fr; margin-top:10px; }
+.pixel-onboarding .is-selected .class-choice-combat-summary { display:grid; }
+.pixel-onboarding :is(.class-choice-mechanic,.class-choice-ultimate) { background:var(--px-night); border:0; border-left:2px solid var(--px-line); border-radius:0; padding:6px 8px; }
+.pixel-onboarding :is(.class-choice-mechanic,.class-choice-ultimate) span { color:var(--xy-text); font-size:10px; }
+.pixel-onboarding :is(.class-choice-mechanic,.class-choice-ultimate) strong { color:var(--xy-text); font-size:12px; }
+.pixel-onboarding :is(.class-choice-mechanic,.class-choice-ultimate) p { color:var(--xy-text); font-size:11px; line-height:1.5; }
+.pixel-onboarding .creation-skill-toolbar { flex-wrap:wrap; }
+.pixel-onboarding #creation-skill-count { color:var(--xy-text); font-size:13px; }
+.pixel-onboarding #creation-skill-slots-title { color:var(--xy-text); font-size:14px; }
+.pixel-onboarding :is(.creation-skill-option,.creation-skill-option-placeholder) { border:1px solid var(--px-muted); border-radius:0; background:var(--xy-raised); color:var(--xy-text); padding:18px; min-height:260px; box-shadow:3px 3px 0 var(--px-shadow); }
+.pixel-onboarding .creation-skill-option.is-selected { border-color:var(--px-stone); background:var(--px-raised); box-shadow:inset 0 0 0 1px var(--px-stone); }
+.pixel-onboarding .creation-skill-option > strong { color:var(--xy-text); font-size:15px; padding-bottom:10px; border-bottom:1px solid var(--px-ink); }
+.pixel-onboarding .creation-skill-option small { color:var(--xy-text); line-height:1.7; font-size:12px; }
+.pixel-onboarding .creation-skill-option em { color:var(--xy-text); }
+.pixel-onboarding .creation-skill-option-placeholder { flex-direction:column; gap:10px; border-style:dashed; color:var(--xy-text); }
+.pixel-onboarding #start-screen { padding:8vh 7vw; }
+.pixel-onboarding #start-screen .menu-panel { width:min(480px,100%); margin:0; padding:40px!important; }
+.pixel-onboarding #start-screen h1 { font-size:44px; letter-spacing:8px; margin:18px 0; }
+.pixel-onboarding #start-screen .menu-actions { display:grid; gap:14px; margin-top:24px; }
+@media(max-width:700px) {
+    .pixel-onboarding .screen-overlay { padding:12px; }
+    .pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) .menu-panel { padding:20px 16px!important; gap:16px; }
+    .pixel-onboarding .menu-title h1 { font-size:23px; letter-spacing:1px; }
+    .pixel-onboarding .po-steps { gap:9px; font-size:10px; letter-spacing:0; }
+    .pixel-onboarding #class-selection { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+    .pixel-onboarding #class-selection .class-choice-card { grid-template-columns:1fr; gap:9px; padding:11px!important; }
+    .pixel-onboarding .class-choice-art { height:144px; width:100%; }
+    .pixel-onboarding .po-walk-preview { flex-wrap:wrap; }
+    .pixel-onboarding #class-selection h3 { font-size:14px; }
+    .pixel-onboarding .class-choice-stats { grid-template-columns:1fr; gap:0; }
+    .pixel-onboarding .class-choice-stats > div { padding:1px 0; }
+    .pixel-onboarding .creation-skill-options { grid-template-columns:1fr; }
+    .pixel-onboarding :is(.creation-skill-option,.creation-skill-option-placeholder) { min-height:90px; }
+    .pixel-onboarding #start-screen { padding:32px 16px; }
+    .pixel-onboarding #start-screen .menu-panel { padding:30px 24px!important; }
+}

@@ -1,0 +1,415 @@
+/* ==========================================================================
+   contrast-fix.css — 修仙主題：inline 舊色映射 + 對比度
+   ========================================================================== */
+
+body { font-size: var(--font-base, 1rem); line-height: 1.55; }
+
+/* 灰字 → 暖色正文（僅遊戲主畫面，不含 modal 以免開窗卡死） */
+#game-main [style*="color:#c0c0c0"],
+#start-screen [style*="color:#c0c0c0"],
+#character-creation [style*="color:#c0c0c0"],
+#skill-selection [style*="color:#c0c0c0"],
+#game-main [style*="color:#cccccc"],
+#start-screen [style*="color:#cccccc"],
+#character-creation [style*="color:#cccccc"],
+#skill-selection [style*="color:#cccccc"],
+#game-main [style*="color:#ccc"],
+#start-screen [style*="color:#ccc"],
+#character-creation [style*="color:#ccc"],
+#skill-selection [style*="color:#ccc"],
+#game-main [style*="color:#888"],
+#start-screen [style*="color:#888"],
+#character-creation [style*="color:#888"],
+#skill-selection [style*="color:#888"],
+#game-main [style*="color:#aaa"],
+#start-screen [style*="color:#aaa"],
+#character-creation [style*="color:#aaa"],
+#skill-selection [style*="color:#aaa"],
+#game-main [style*="color:#b0b0b0"],
+#start-screen [style*="color:#b0b0b0"],
+#character-creation [style*="color:#b0b0b0"],
+#skill-selection [style*="color:#b0b0b0"],
+#game-main [style*="color:#9e9e9e"],
+#start-screen [style*="color:#9e9e9e"],
+#character-creation [style*="color:#9e9e9e"],
+#skill-selection [style*="color:#9e9e9e"] {
+    color: var(--text-body) !important;
+}
+
+/* 亮金 → 修仙琥珀金 */
+#game-main [style*="color:#ffd700"],
+#start-screen [style*="color:#ffd700"],
+#character-creation [style*="color:#ffd700"],
+#skill-selection [style*="color:#ffd700"],
+#game-main [style*="color:#FFD700"],
+#start-screen [style*="color:#FFD700"],
+#character-creation [style*="color:#FFD700"],
+#skill-selection [style*="color:#FFD700"],
+#game-main [style*="color:#ffd43b"],
+#start-screen [style*="color:#ffd43b"],
+#character-creation [style*="color:#ffd43b"],
+#skill-selection [style*="color:#ffd43b"] {
+    color: var(--neon-amber) !important;
+    text-shadow: none !important;
+}
+
+/* 淡紫粉 → 玉色/金色 */
+#game-main [style*="color:#ce93d8"],
+#game-main [style*="color:#9d7fce"],
+#game-main [style*="color:#d4a5ff"],
+#game-main [style*="color:#87ceeb"] {
+    color: var(--neon-cyan) !important;
+}
+
+/* 藍色系 → 玉色 */
+#game-main [style*="color:#4EA5FF"],
+#game-main [style*="color:#4dabf7"],
+#game-main [style*="color:#2196f3"],
+#game-main [style*="color:#5a9fb8"] {
+    color: var(--neon-cyan) !important;
+}
+
+#game-main [style*="color:#9C27B0"],
+#game-main [style*="color:#9c27b0"] {
+    color: var(--neon-amber) !important;
+}
+
+#game-main [style*="color:#FF9800"],
+#game-main [style*="color:#ff9800"] {
+    color: var(--neon-amber) !important;
+    font-weight: 600;
+}
+
+#game-main [style*="color:#00ff88"],
+#game-main [style*="color:#4caf50"],
+#game-main [style*="color:#4CAF50"] {
+    color: var(--neon-jade) !important;
+}
+
+#game-main [style*="color:#ff6b6b"],
+#game-main [style*="color:#ff8787"],
+#game-main [style*="color:#f44336"] {
+    color: var(--neon-rose) !important;
+}
+
+/* 白字在深色區塊保留；在 log/modal 淺色段改暖白 */
+.log-entry span[style*="color:#fff"],
+.log-entry span[style*="color:#ffffff"],
+.modal-content span[style*="color:#fff"],
+.modal-content span[style*="color:#ffffff"] {
+    color: var(--text-bright) !important;
+    font-weight: 700;
+}
+
+/* --- 左欄 --- */
+#player-class {
+    color: var(--text-body) !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+}
+#class-bonus-display > div:first-child,
+#skill-effect-display > div:first-child {
+    font-size: 0.85rem !important;
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
+}
+#class-bonus-text {
+    font-size: 0.95rem !important;
+    color: var(--text-bright) !important;
+}
+#skill-effect-text {
+    font-size: 1rem !important;
+    color: var(--neon-cyan) !important;
+    font-weight: 700 !important;
+}
+
+#original-left-panel [style*="background:rgba(0,0,0"] {
+    background: var(--surface-inset) !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.4) !important;
+}
+
+#original-left-panel .resource {
+    background: rgba(16, 12, 8, 0.7) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+#original-left-panel .resource > div:first-child {
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
+    font-size: 0.8rem !important;
+}
+#original-left-panel .resource > div:last-child {
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+}
+
+#original-left-panel h2[style*="-webkit-background-clip"] {
+    background: none !important;
+    -webkit-text-fill-color: var(--neon-amber) !important;
+    color: var(--neon-amber) !important;
+}
+
+#original-left-panel .stat-label {
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+}
+#original-left-panel .stat-value {
+    font-size: 1.1rem !important;
+}
+
+#auto-potion-threshold {
+    color: var(--neon-amber) !important;
+    background: var(--surface-inset) !important;
+    border-color: var(--border-neon) !important;
+    font-size: 0.88rem !important;
+}
+
+/* HP/AP/EXP 標籤字級 */
+#original-left-panel span[style*="font-size:0.85rem"] {
+    font-size: 0.92rem !important;
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+}
+#player-hp, #player-ap, #player-exp {
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+}
+
+/* --- 主選單 / 按鈕：正文用宋體，避免標題字擠字 --- */
+.menu-btn,
+.menu-btn-primary,
+.menu-btn-secondary,
+.menu-btn-ghost,
+body button.menu-btn {
+    font-family: var(--font-body) !important;
+    letter-spacing: normal !important;
+    font-weight: 600 !important;
+    line-height: 1.55 !important;
+    white-space: normal !important;
+    word-break: keep-all;
+}
+
+#tab-content-panel .quick-btn,
+.submenu-btn {
+    font-family: var(--font-body) !important;
+    letter-spacing: normal !important;
+}
+
+#class-selection h3[style*="color:#ffd700"] {
+    color: var(--neon-amber) !important;
+    text-shadow: 0 0 12px rgba(201, 168, 76, 0.3) !important;
+}
+
+.arena-meta { color: var(--text-body) !important; font-size: 0.9rem !important; }
+.arena-meta > span { color: var(--text-muted) !important; }
+
+/* --- 進入遊戲後：全用宋體，略加字距與行高，避免字擠在一起 --- */
+#game-main {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    line-height: 1.65;
+}
+
+#game-main button,
+#game-main .btn,
+#game-main .quick-btn,
+#game-main .submenu-btn,
+#game-main .log-filter-btn,
+#game-main .nav-tab,
+#game-main label,
+#game-main .stat-label,
+#game-main .stat-value,
+#game-main .arena-meta,
+#game-main #original-left-panel,
+#game-main #original-left-panel span,
+#game-main #original-left-panel div,
+#game-main #original-left-panel li,
+#game-main #battle-log,
+#game-main #battle-log div,
+#game-main .passive-skill-item,
+#game-main .skill-item,
+#game-main .panel-header,
+#game-main .panel-header *,
+#game-main h2,
+#game-main h3,
+#game-main #player-name,
+#game-main .log-title,
+#game-main .mob-name,
+#game-main .time-cycle-name,
+#game-main .info-card-label,
+#game-main .class-bonus-text,
+#game-main .skill-effect-text {
+    font-family: var(--font-body) !important;
+    letter-spacing: 0.03em !important;
+    line-height: 1.65 !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+#game-main .stat-value {
+    font-weight: 800 !important;
+}
+
+#game-main #player-name {
+    font-size: 1.5rem !important;
+    letter-spacing: 0.04em !important;
+}
+
+#original-left-panel [style*="font-size:0.7rem"] {
+    font-size: 0.86rem !important;
+    line-height: 1.6 !important;
+}
+#original-left-panel [style*="font-size:0.75rem"] {
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+}
+
+#game-main [style*="letter-spacing:1px"],
+#game-main [style*="letter-spacing: 1px"],
+#game-main [style*="letter-spacing:2px"],
+#game-main [style*="letter-spacing: 2px"],
+#game-main [style*="letter-spacing:3px"],
+#game-main [style*="letter-spacing: 3px"] {
+    letter-spacing: 0.03em !important;
+}
+
+.modal-content,
+.modal-content * {
+    font-family: var(--font-body) !important;
+    letter-spacing: 0.03em !important;
+    line-height: 1.65 !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+.modal .modal-header h2 {
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+}
+
+.modal [style*="letter-spacing:1px"],
+.modal [style*="letter-spacing: 1px"],
+.modal [style*="letter-spacing:2px"],
+.modal [style*="letter-spacing: 2px"] {
+    letter-spacing: 0.03em !important;
+}
+
+/* --- 毛玻璃背景上的對比度強化（首頁 + 遊戲頁） --- */
+.panel,
+.menu-panel,
+#game-main .panel {
+    color: var(--text-bright);
+}
+
+.panel-header,
+.panel-header span,
+.menu-title h1,
+.menu-title p,
+#game-main .log-title,
+#game-main .stat-label,
+#game-main .stat-value,
+#game-main #player-name,
+#game-main #player-class,
+#game-main .info-sub-label,
+#game-main .class-bonus-text,
+#game-main .skill-effect-text,
+#game-main .time-cycle-bonus,
+#game-main .arena-meta,
+#game-main .quick-btn,
+#game-main .submenu-btn,
+#game-main .log-filter-btn,
+#game-main #original-left-panel span {
+    text-shadow: var(--text-shadow-ui) !important;
+}
+
+#game-main .stat-value,
+#player-hp, #player-ap, #player-exp,
+#player-gold, #player-shards {
+    color: var(--text-bright) !important;
+    font-weight: 800 !important;
+}
+
+#game-main .stat-label,
+#original-left-panel span[style*="font-size:0.85rem"],
+.info-sub-label {
+    color: var(--text-bright) !important;
+    font-weight: 700 !important;
+}
+
+#class-bonus-text,
+#skill-effect-text {
+    color: var(--text-bright) !important;
+}
+
+#skill-effect-text {
+    color: #a8f0d0 !important;
+}
+
+.stat-item {
+    background: var(--void-glass-btn) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle) !important;
+}
+
+/* --- 戰鬥日誌：保留語意色（不受全域灰字映射） --- */
+#battle-log .log-type-badge {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#battle-log .log-text[style*="color:#ffffff"],
+#battle-log .log-text[style*="color:#fff"] { color: #fff8ec !important; font-weight: 600; }
+#battle-log .log-text[style*="color:#ff6666"] { color: #ff9a8a !important; font-weight: 700; }
+#battle-log .log-text[style*="color:#ff88cc"] { color: #f0a8cc !important; }
+#battle-log .log-text[style*="color:#ffee44"] { color: var(--neon-amber) !important; font-weight: 600; }
+#battle-log .log-text[style*="color:#00eeff"] { color: #88e8dc !important; }
+#battle-log .log-text[style*="color:#44ffaa"] { color: var(--neon-jade) !important; }
+#battle-log .log-text[style*="color:#ff66ff"] { color: #e8a8e8 !important; }
+#battle-log .log-text[style*="color:#ffbb44"] { color: #ffd060 !important; font-weight: 700; }
+#battle-log .log-text[style*="color:#cccccc"],
+#battle-log .log-text[style*="color:#ccc"] { color: var(--text-muted) !important; }
+#battle-log .log-text[style*="color:#66bbff"] { color: var(--neon-cyan) !important; }
+#battle-log .log-text[style*="color:#a0b5e0"] { color: var(--text-body) !important; }
+#battle-log .log-text[style*="color:#ffd700"],
+#battle-log .log-text[style*="color:#FFD700"] { color: var(--neon-amber) !important; font-weight: 600; }
+#battle-log .log-text[style*="color:#bbbbbb"] { color: var(--text-dim) !important; }
+#battle-log .log-text[style*="color:#9c27b0"],
+#battle-log .log-text[style*="color:#9C27B0"] { color: #d8b0e8 !important; }
+#battle-log .log-text[style*="color:#ff6b6b"] { color: var(--neon-rose) !important; }
+#battle-log .log-text[style*="color:#ff9800"],
+#battle-log .log-text[style*="color:#FF9800"] { color: #ffb868 !important; }
+#battle-log .log-text[style*="color:#2196F3"],
+#battle-log .log-text[style*="color:#2196f3"] { color: #98d0f0 !important; }
+#battle-log .log-text[style*="color:#4CAF50"],
+#battle-log .log-text[style*="color:#4caf50"] { color: var(--neon-jade) !important; }
+
+#battle-log .log-type-badge[style*="color"] {
+    background: none !important;
+    border: none !important;
+}
+
+#battle-log .log-text,
+#battle-log .log-type-badge {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* --- 效能：關閉全站 backdrop-filter（改用較不透明底色） --- */
+.panel,
+.panel-header,
+.btn,
+.modal,
+.modal-content,
+.menu-panel,
+#game-main .panel,
+#original-left-panel .player-identity-card,
+.time-cycle-card,
+.quick-action-btn,
+.log-filter-btn,
+[class*="glass"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}

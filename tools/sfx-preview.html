@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../">
+    <title>聽見仙途 · 音效試聽</title>
+    <style>
+        :root{color-scheme:light;--paper:#f4f0e5;--card:#fffdf7;--ink:#263d37;--soft:#627168;--jade:#315d4d;--line:#d4d8c8;--muted:#edefe3;--gold:#947348}
+        *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 "Microsoft JhengHei",sans-serif}button,input{font:inherit}button,a{touch-action:manipulation}button{min-height:44px;border:1px solid var(--jade);border-radius:8px;padding:10px 18px;color:var(--paper);background:var(--jade);cursor:pointer}button:hover:not(:disabled){background:#244d3e}button:disabled{cursor:not-allowed;border-color:var(--line);background:var(--muted);color:var(--soft)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}a{color:var(--jade);text-underline-offset:3px}h1,h2,h3,p{margin:0}main{width:min(1120px,calc(100% - 40px));margin:auto;padding:50px 0 40px}.eyebrow{font-size:12px;letter-spacing:3px;font-weight:700;color:var(--jade)}header{border-bottom:1px solid var(--line);padding-bottom:30px}.title-line{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin:12px 0 16px}h1{font-family:"Noto Serif TC","PMingLiU",serif;font-size:clamp(36px,6vw,60px);font-weight:600;line-height:1.25;letter-spacing:5px}.subtitle{max-width:650px;color:var(--soft);font-size:15px}.count{text-align:right;flex-shrink:0}.count strong{font-size:32px;line-height:1.2;font-weight:500}.count span{display:block;color:var(--soft);font-size:12px}.toolbar{margin:24px 0 30px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:24px;align-items:center}.volume{min-width:0}.volume label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}.volume output{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}.volume input{display:block;width:100%;min-width:0;height:44px;margin:0;accent-color:var(--jade);cursor:pointer}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.secondary{background:transparent;color:var(--jade)}.secondary:hover:not(:disabled){color:var(--paper)}#page-status{min-height:1.65em;padding-top:10px;font-size:13px;color:var(--soft)}.group{margin-top:28px}.group-title{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px}h2{font-size:20px;letter-spacing:2px}.group-title span{color:var(--soft);font-size:12px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sound{display:flex;flex-direction:column;min-width:0;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:10px}.sound-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.sound h3{font-size:19px;letter-spacing:1px}.number{font:12px/1 monospace;color:var(--gold)}.description{font-size:13px;color:var(--soft);margin:8px 0 18px;min-height:2em}.sound-status{font-size:12px;color:var(--soft);margin-top:auto;margin-bottom:10px}.sound[data-state=ready] .sound-status{color:var(--jade)}.sound[data-state=failed] .sound-status{color:#984c3a}.sound button{width:100%}.downloads{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px;min-width:0}.downloads a{font-size:12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}.downloads:empty{display:none}audio{display:block;width:100%;min-width:0;margin-top:12px}footer{border-top:1px solid var(--line);margin-top:38px;padding-top:22px;color:var(--soft);font-size:12px}footer a{display:inline-flex;align-items:center;min-height:44px}footer p{max-width:750px}.no-js{padding:20px;color:#984c3a}
+        @media(max-width:780px){main{width:calc(100% - 32px);padding-top:30px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1fr 1fr;gap:8px 20px}.actions{grid-column:1/-1}.toolbar{padding:16px}.title-line{align-items:flex-start}.count strong{font-size:26px}}
+        @media(max-width:480px){main{width:calc(100% - 24px);padding-top:24px}.title-line{gap:10px}h1{font-size:36px;letter-spacing:2px}.count strong{font-size:22px}.count span{font-size:11px}.subtitle{font-size:14px}.cards{grid-template-columns:1fr}.controls{grid-template-columns:1fr;gap:6px}.actions{gap:8px}.actions button{flex:1;padding:10px}.sound{padding:18px}.description{min-height:0}h2{font-size:18px}.group-title span{font-size:11px}.eyebrow{letter-spacing:2px;font-size:11px}}
+        @media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <p class="eyebrow">仙途行旅 · SOUND COLLECTION</p>
+        <div class="title-line"><h1>聽見仙途</h1><div class="count"><strong id="ready-count">0 / 24</strong><span>款音效可試聽</span></div></div>
+        <p class="subtitle">開一只寶箱，揮出一劍，聽見修行路上的每次回應。這裡收錄寶箱、戰鬥、成長與操作的 24 種短音效。</p>
+    </header>
+    <section class="toolbar" aria-label="試聽控制">
+        <div class="controls">
+            <div class="volume"><label for="master-volume">總音量 <output id="master-value" for="master-volume">100%</output></label><input id="master-volume" type="range" min="0" max="100" value="100" aria-valuetext="100%"></div>
+            <div class="volume"><label for="sfx-volume">音效音量 <output id="sfx-value" for="sfx-volume">72%</output></label><input id="sfx-volume" type="range" min="0" max="100" value="72" aria-valuetext="72%"></div>
+            <div class="actions"><button id="load-sounds" type="button">載入全部音效</button><button id="stop-sounds" type="button" class="secondary" hidden>停止播放</button></div>
+        </div>
+        <p id="page-status" role="status" aria-live="polite">正在確認音效素材。</p>
+    </section>
+    <div id="collection"></div>
+    <noscript><p class="no-js">請開啟 JavaScript 後重新整理此頁，以查看及試聽音效。</p></noscript>
+    <footer><p>音量只套用於本試聽頁，不會變更遊戲設定或角色進度。遊戲版為 MP3；WAV 由保留的原始素材轉出，保留完整長度與音量供後製。未完成的素材會標示「素材準備中」。</p><a href="tools/npc-voice-preview.html">人物與生靈問候試聽 →</a>　<a href="index.html">返回仙途行旅 →</a></footer>
+</main>
+<script src="js/pixel-audio-manifest.js?v=npc-gender-20261005b"></script>
+<script src="js/pixel-npc-greetings.js?v=npc-gender-20261005b"></script>
+<script src="js/audio-enhance.js?v=npc-gender-20261005b"></script>
+<script>
+(function(){
+    'use strict';
+    const groups=[
+        ['寶箱與獎勵',[
+            ['chest_open','開箱','木匣開啟，靈光乍現。'],['reward','寶物獲得','寶物入手的清亮回音。']]],
+        ['戰鬥',[
+            ['attack','普攻','短促俐落的一次出手。'],['hit','受擊','命中時清楚而輕巧的回饋。'],['crit','暴擊','凌厲一擊，收尾乾淨。'],['skill','技能','靈力凝聚後向前釋放。'],['guard','格擋','金屬相接，穩穩擋下攻勢。'],['dodge','閃避','擦身而過的一陣輕風。'],['heal','治療','柔和玉響，氣息漸穩。'],['encounter','遇敵','行旅途中，戰意初起。'],['boss','首領登場','低沉警示，強敵現身。'],['victory','勝利','一場交鋒落定的明亮音色。'],['defeat','戰敗','短暫低迴，留待下次再戰。']]],
+        ['成長與物品',[
+            ['levelup','升級','修為精進的上揚音色。'],['breakthrough','突破','氣息匯聚，跨越一重境界。'],['quest_complete','任務完成','一段旅程完成的溫和肯定。'],['equip','裝備','整理行裝，準備再出發。'],['item','使用物品','物品生效的短促提示。'],['craft_success','製作成功','鍛造落定，器物成形。'],['craft_fail','製作失敗','短聲提醒，便於繼續操作。']]],
+        ['介面與對話',[
+            ['ui_confirm','確認','輕點玉石般的操作回應。'],['ui_cancel','返回','柔和收尾，回到上一層。'],['ui_error','操作受阻','清楚提醒，不打斷思緒。'],['npc_open','NPC 對話開場','輕柔招呼，開啟一段交談。']]]
+    ];
+    const audio=window.PixelAudio,manifest=window.PixelAudioManifest,collection=document.getElementById('collection');
+    const pageStatus=document.getElementById('page-status'),loadButton=document.getElementById('load-sounds'),stopButton=document.getElementById('stop-sounds');
+    const rows=[],nativePlayers=[];let loading=false;
+    function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+    function localSource(source){
+        if(typeof source!=='string'||!source)return null;
+        try{const url=new URL(source,document.baseURI);return url.origin===location.origin&&/^https?:$/.test(url.protocol)?url.href:null;}catch(_){return null;}
+    }
+    function preferences(){return {masterVolume:Number(document.getElementById('master-volume').value)/100,sfxVolume:Number(document.getElementById('sfx-volume').value)/100};}
+    function applyVolumes(){
+        const values=preferences();audio?.setVolumes(values);
+        for(const[key,label] of [['master-volume','master-value'],['sfx-volume','sfx-value']]){
+            const slider=document.getElementById(key),text=slider.value==='0'?'靜音':slider.value+'%';document.getElementById(label).textContent=text;slider.setAttribute('aria-valuetext',text);
+        }
+        nativePlayers.forEach(player=>{player.volume=values.masterVolume*values.sfxVolume;});
+    }
+    function refresh(){
+        const snapshot=audio?.getSnapshot(),loaded=new Set(snapshot?.loaded||[]),failed=new Set(snapshot?.failed||[]),pending=new Set(snapshot?.pending||[]);
+        let ready=0,waiting=0,broken=0;
+        for(const row of rows){
+            const complete=row.sources.length>0&&row.sources.every(source=>loaded.has(source));
+            row.button.disabled=!complete;
+            if(!row.sources.length){row.node.dataset.state='waiting';row.status.textContent='素材準備中';waiting++;}
+            else if(row.sources.some(source=>failed.has(source))){row.node.dataset.state='failed';row.status.textContent='載入失敗 · 請重新整理後再試';row.button.disabled=true;broken++;}
+            else if(complete){row.node.dataset.state='ready';row.status.textContent='可試聽'+(row.sources.length>1?' · '+row.sources.length+' 個變化版':'');ready++;}
+            else{row.node.dataset.state='pending';row.status.textContent=row.sources.some(source=>pending.has(source))?'正在載入…':'點「載入全部音效」開始';}
+        }
+        document.getElementById('ready-count').textContent=ready+' / 24';
+        if(!audio)pageStatus.textContent='播放器無法載入，請重新整理此頁。';
+        else if(loading)pageStatus.textContent='正在載入音效，完成後即可點選試聽。';
+        else pageStatus.textContent=ready+' 款可試聽'+(waiting?' · '+waiting+' 款素材準備中':'')+(broken?' · '+broken+' 款載入失敗':'')+(ready===0&&waiting<24&&!broken?' · 點「載入全部音效」開始':'');
+        loadButton.disabled=!audio||loading||rows.every(row=>!row.sources.length);
+    }
+    async function load(){
+        if(!audio||loading)return;
+        loading=true;refresh();
+        try{await audio.preload();}catch(_){pageStatus.textContent='音效載入未完成，請重新整理後再試。';}
+        finally{loading=false;refresh();}
+    }
+    let index=0;
+    for(const[title,sounds] of groups){
+        const section=make('section','group'),heading=make('div','group-title'),cards=make('div','cards');heading.append(make('h2','',title),make('span','',sounds.length+' 種音效'));section.append(heading,cards);
+        for(const[type,label,description] of sounds){
+            const entry=manifest?.sounds?.[type],sources=Array.isArray(entry?.sources)?entry.sources.filter(source=>localSource(source)):[];
+            const node=make('article','sound'),top=make('div','sound-top'),status=make('p','sound-status'),button=make('button','',sources.length>1?'試聽音效 · 輪替變化版':'試聽音效');button.type='button';button.disabled=true;button.setAttribute('aria-label','試聽'+label);node.dataset.sound=type;
+            top.append(make('h3','',label),make('span','number',String(++index).padStart(2,'0')));node.append(top,make('p','description',description),status,button);
+            const row={type,node,status,button,sources};rows.push(row);
+            button.addEventListener('click',async()=>{
+                await load();if(button.disabled)return;
+                nativePlayers.forEach(player=>{player.pause();player.currentTime=0;});
+                audio.stop?.();
+                if(preferences().masterVolume*preferences().sfxVolume===0){pageStatus.textContent='目前已靜音，請調高總音量與音效音量。';return;}
+                pageStatus.textContent=audio.play(type)?'正在試聽：'+label:'尚未播放，請稍後再點一次。';
+            });
+            const downloads=make('div','downloads');
+            sources.forEach((source,i)=>{const link=make('a','','音效檔'+(sources.length>1?' '+(i+1):''));link.href=localSource(source);link.download='';downloads.append(link);});
+            if(Array.isArray(entry?.masters))entry.masters.forEach((source,i)=>{const href=localSource(source);if(!href)return;const link=make('a','','WAV 母檔'+(entry.masters.length>1?' '+(i+1):''));link.href=href;link.download='';downloads.append(link);});
+            node.append(downloads);
+            if(audio&&!audio.stop)sources.forEach(source=>{const player=make('audio');player.controls=true;player.preload='none';player.src=localSource(source);player.setAttribute('aria-label',label+'播放控制');nativePlayers.push(player);node.append(player);});
+            cards.append(node);
+        }
+        collection.append(section);
+    }
+    if(audio?.stop){stopButton.hidden=false;stopButton.addEventListener('click',()=>{audio.stop();nativePlayers.forEach(player=>player.pause());pageStatus.textContent='已停止播放。';});}
+    for(const id of ['master-volume','sfx-volume'])document.getElementById(id).addEventListener('input',applyVolumes);
+    loadButton.addEventListener('click',load);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)nativePlayers.forEach(player=>player.pause());});
+    applyVolumes();refresh();
+})();
+</script>
+</body>
+</html>

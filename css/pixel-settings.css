@@ -1,0 +1,119 @@
+/* Settings share the native paper/ink palette; dimensions never scale the actors. */
+body.pixel-world-active>#px-settings[open],#px-settings[open] { display:flex!important; }
+#px-settings:not([open]),#px-settings [hidden] { display:none!important; }
+#px-settings {
+    position:fixed; inset:0; margin:auto; width:min(1080px,calc(100vw - 24px));
+    height:min(760px,calc(100dvh - 24px)); max-width:none; max-height:none; padding:0;
+    flex-direction:column; overflow:hidden; box-sizing:border-box;
+    border:1px solid var(--px-line-strong); border-radius:4px; background:var(--px-paper); color:var(--px-panel);
+    box-shadow:0 20px 80px #211e2470; font:calc(15px * var(--px-reading-scale,1))/1.6 "Microsoft JhengHei",sans-serif;
+}
+#px-settings::backdrop { background:#211e2480; backdrop-filter:blur(3px); }
+#px-settings * { box-sizing:border-box; }
+#px-settings :is(h1,h2,h3,p) { background:none; margin:0; font-family:inherit; color:inherit; text-shadow:none; letter-spacing:normal; -webkit-text-fill-color:currentColor; }
+#px-settings button {
+    min-height:44px; min-width:0; padding:10px 16px; cursor:pointer; touch-action:manipulation;
+    border:1px solid var(--px-line-strong); border-radius:3px; background:var(--px-chalk); color:var(--px-panel);
+    font:calc(14px * var(--px-reading-scale,1))/1.5 "Microsoft JhengHei",sans-serif;
+    box-shadow:none; text-shadow:none; transition:background .15s;
+}
+#px-settings button:hover:not(:disabled) { background:var(--px-inset); }
+#px-settings button:disabled { opacity:.5; cursor:not-allowed; }
+#px-settings :is(button,input):focus-visible { outline:2px solid var(--px-blue); outline-offset:3px; }
+#px-settings .pxs-header { display:flex; align-items:center; gap:20px; flex-shrink:0; padding:16px 22px; background:var(--xy-raised); color:var(--xy-text); }
+#px-settings .pxs-header small { color:var(--xy-text); letter-spacing:2px; font-size:12px; }
+#px-settings .pxs-header h1 { flex:1; font-size:26px; text-align:center; letter-spacing:4px; }
+#px-settings .pxs-header button { border-color:transparent; color:var(--xy-text); background:transparent; }
+#px-settings .pxs-header button:hover { background:var(--px-raised); }
+#px-settings .pxs-layout { display:grid; grid-template-columns:190px minmax(0,1fr); flex:1; min-height:0; }
+#px-settings .pxs-tabs { background:var(--px-inset); border-right:1px solid var(--px-stone); padding:18px 12px; display:grid; gap:8px; align-content:start; }
+#px-settings .pxs-tabs button { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:16px; text-align:left; border-color:transparent; background:transparent; font-weight:600; }
+#px-settings .pxs-tabs button[aria-pressed=true],#px-settings .pxs-choices button[aria-pressed=true] { background:var(--px-blue); color:var(--xy-text); border-color:var(--px-blue); }
+#px-settings .pxs-tabs small { font-size:11px; padding:2px 6px; background:var(--px-stone); color:var(--px-ink); border-radius:3px; white-space:nowrap; }
+#px-settings .pxs-content { overflow:auto; overscroll-behavior:contain; padding:26px; min-height:0; scrollbar-gutter:stable; }
+#px-settings .pxs-content>h2 { font-size:26px; font-weight:700; }
+#px-settings .pxs-intro { font-size:calc(13px * var(--px-reading-scale,1)); color:var(--px-ink); margin:4px 0 20px; }
+#px-settings .pxs-row { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr); align-items:center; gap:16px; padding:18px; margin-top:10px; background:var(--px-chalk); border:1px solid var(--px-stone); border-radius:3px; }
+#px-settings .pxs-row h3 { font-size:calc(17px * var(--px-reading-scale,1)); font-weight:700; }
+#px-settings .pxs-row p { font-size:calc(12px * var(--px-reading-scale,1)); line-height:1.7; color:var(--px-ink); }
+#px-settings .pxs-choices { display:flex; width:100%; }
+#px-settings .pxs-choices button { flex:1; padding:10px 6px; border-radius:0; }
+#px-settings .pxs-choices button+button { border-left-width:0; }
+#px-settings .pxs-choices button:first-child { border-radius:3px 0 0 3px; }
+#px-settings .pxs-choices button:last-child { border-radius:0 3px 3px 0; }
+#px-settings .pxs-text-controls { min-width:0; }
+#px-settings .pxs-preview { margin-top:10px; padding:10px 12px; border:1px solid var(--px-stone); border-radius:3px; background:var(--px-paper); font-size:calc(16px * var(--px-reading-scale,1))!important; }
+#px-settings .pxs-switch { width:110px; justify-self:start; text-align:right; position:relative; padding-left:48px; }
+#px-settings .pxs-switch::before { content:""; position:absolute; width:28px; height:16px; border-radius:10px; top:calc(50% - 8px); left:10px; background:var(--px-line-strong); }
+#px-settings .pxs-switch[aria-checked=true]::before { background:var(--px-blue); }
+#px-settings .pxs-switch::after { content:""; position:absolute; width:12px; height:12px; border-radius:50%; background:var(--px-chalk); top:calc(50% - 6px); left:12px; }
+#px-settings .pxs-switch[aria-checked=true]::after { left:24px; }
+#px-settings .pxs-sound-controls { display:grid; grid-template-columns:minmax(0,1fr) 3.5em auto; gap:10px; align-items:center; min-width:0; }
+#px-settings .pxs-sound-controls input { min-width:0; width:100%; min-height:44px; margin:0; accent-color:var(--px-blue); cursor:pointer; }
+#px-settings .pxs-sound-controls output { text-align:right; font-size:14px; font-variant-numeric:tabular-nums; }
+#px-settings .pxs-confirm { border:1px solid var(--px-clay); border-radius:3px; margin-top:20px; padding:18px; background:#34261b; }
+#px-settings .pxs-confirm h3 { color:var(--px-clay); font-size:20px; }
+#px-settings .pxs-confirm p { margin:8px 0 14px; }
+#px-settings .pxs-confirm>div { display:flex; gap:12px; }
+#px-settings .pxs-confirm button { flex:1; }
+#px-settings .pxs-danger { background:var(--px-clay); color:var(--xy-text); border-color:var(--px-clay); }
+#px-settings .pxs-danger:hover:not(:disabled) { background:var(--px-clay-hover); }
+#px-settings .pxs-footer { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-shrink:0; padding:14px 22px; border-top:1px solid var(--px-stone); background:var(--px-chalk); }
+#px-settings .pxs-footer p { font-size:calc(12px * var(--px-reading-scale,1)); color:var(--px-ink); }
+#px-settings #pxs-resume { background:var(--xy-raised); color:var(--xy-text); border-color:var(--px-panel); min-width:160px; }
+#px-settings #pxs-resume:hover { background:var(--px-raised); }
+#pixel-world .pw-header nav #pw-settings { min-width:44px; width:44px; padding:10px!important; font-size:22px!important; align-content:center; }
+.pixel-onboarding #start-screen #home-settings-btn { order:4; grid-column:1/-1; border-color:transparent!important; color:#c6d2d0!important; min-height:44px; padding:8px; font-size:13px; }
+/* Reading-only sizes: preserve the standard appearance and all artwork dimensions. */
+html:not([data-px-text=standard]) #pw-dialog .pw-menu-actions strong { font-size:calc(15px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) #pw-dialog .pw-menu-actions small { font-size:calc(12px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) #pw-dialog :is(.pw-dialog-note,.pw-menu-categories button) { font-size:calc(14px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) :is(#pj-panel,#pl-service,#ps-slots) :is(.px-copy,.px-stats,button) { font-size:calc(15px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) :is(#pj-panel,#pl-service) :is(.px-prose,.pl-dialogue) { font-size:calc(17px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) :is(#pj-panel,#pl-service) .px-speaker { font-size:calc(13px * var(--px-reading-scale,1)); }
+html:not([data-px-text=standard]) #pb-screen .pb-journal li { font-size:calc(13px * var(--px-reading-scale,1)); }
+html[data-px-motion=reduce] :is(#pixel-world,#pb-screen,#pj-panel,#pl-service,#ps-slots,#px-settings,#start-screen,#character-creation,#skill-selection) :is(button,progress) { transition:none!important; }
+html[data-px-motion=reduce] #pj-panel .pcu-result { animation:none; }
+html[data-px-motion=full] #pj-panel .pcu-result { animation:pcu-reveal .18s ease-out; }
+@media(max-width:700px) {
+    #px-settings .pxs-header { padding:12px; gap:8px; }
+    #px-settings .pxs-header small { display:none; }
+    #px-settings .pxs-header h1 { text-align:left; font-size:22px; letter-spacing:2px; }
+    #px-settings .pxs-layout { display:flex; flex-direction:column; }
+    #px-settings .pxs-tabs { display:flex; padding:8px; gap:4px; border:0; border-bottom:1px solid var(--px-stone); flex-shrink:0; }
+    #px-settings .pxs-tabs button { flex:1; padding:10px 6px; justify-content:center; gap:4px; }
+    #px-settings .pxs-tabs small { font-size:10px; padding:1px 3px; }
+    #px-settings .pxs-content { flex:1; padding:16px 12px; }
+    #px-settings .pxs-content>h2 { font-size:22px; }
+    #px-settings .pxs-row { grid-template-columns:1fr; padding:14px 12px; gap:12px; }
+    #px-settings .pxs-footer { padding:10px 12px; gap:10px; }
+    #px-settings #pxs-resume { min-width:104px; padding:10px 12px; }
+    #px-settings .pxs-confirm { padding:14px 12px; }
+    #px-settings .pxs-confirm button { padding:10px 8px; }
+}
+@media(max-width:400px) {
+    #px-settings .pxs-tabs small { display:none; }
+}
+@media(max-width:760px) {
+    #pixel-world #pw-message { bottom:80px; width:calc(100% - 24px); }
+}
+@media(max-height:500px) and (min-width:701px) {
+    #px-settings .pxs-header { padding:8px 16px; }
+    #px-settings .pxs-header h1 { font-size:22px; }
+    #px-settings .pxs-layout { grid-template-columns:140px minmax(0,1fr); }
+    #px-settings .pxs-tabs { padding:8px; }
+    #px-settings .pxs-content { padding:14px; }
+    #px-settings .pxs-footer { padding:8px 14px; }
+}
+/* 說明頁：按鍵與系統摘要，窄螢幕改為上下排列 */
+#px-settings .pxs-help { padding:16px 18px; margin-top:10px; background:var(--px-chalk); border:1px solid var(--px-stone); border-radius:3px; }
+#px-settings .pxs-help h3 { font-size:calc(17px * var(--px-reading-scale,1)); font-weight:700; margin-bottom:8px; }
+#px-settings .pxs-help .pxs-help-row { display:grid; grid-template-columns:minmax(96px,max-content) minmax(0,1fr); gap:16px; margin:0; padding:6px 0; border-top:1px solid var(--px-stone); font-size:calc(13px * var(--px-reading-scale,1)); line-height:1.7; }
+#px-settings .pxs-help .pxs-help-row b { white-space:nowrap; }
+#px-settings .pxs-help .pxs-help-row span { color:var(--px-ink); overflow-wrap:anywhere; }
+@media (max-width:620px){ #px-settings .pxs-help .pxs-help-row { grid-template-columns:minmax(0,1fr); gap:0; } }
+/* Short landscape: four tabs (畫面／聲音／系統／說明) must fit above the footer. */
+@media(max-height:500px) and (min-width:701px) {
+    html body #px-settings .pxs-tabs { gap:6px; padding:8px; }
+    html body #px-settings .pxs-tabs button { min-height:0 !important; height:auto !important; padding:8px 12px !important; }
+}

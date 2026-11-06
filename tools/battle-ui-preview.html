@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <base href="/">
+    <title>戰鬥介面提案 · 仙途行旅</title>
+    <link rel="stylesheet" href="css/battle-ui-preview.css">
+</head>
+<body>
+    <header class="workshop-head"><div><p class="eyebrow">仙途行旅 / 戰鬥介面提案</p><h1>讓每一場交鋒，一眼讀懂。</h1><p>同一座戰場，四種資訊佈局。切換看看名字、等級與血條的差別。</p></div><span class="preview-tag">介面預覽</span></header>
+    <main>
+        <nav id="variants" class="variants" aria-label="選擇介面方案"></nav>
+        <section class="preview-section" aria-labelledby="variant-title">
+            <div class="direction-head"><div><p id="variant-axis" class="eyebrow"></p><h2 id="variant-title"></h2><p id="variant-description"></p></div><button id="choose" class="choose" type="button">選擇這個方案</button></div>
+            <div class="scene-controls">
+                <label>怪物數量<select id="foe-count"><option value="1">單隻怪物</option><option value="2">兩隻怪物</option><option value="3">三隻怪物</option></select></label>
+                <label>戰場<select id="region"><option value="azure_foothills">青雲山麓</option><option value="blackstone_cavern">玄石洞窟</option><option value="nether_abyss">幽冥深淵</option></select></label>
+                <label>角色<select id="player-class"></select></label>
+                <label class="long-name-control"><input id="long-names" type="checkbox">測試長名稱</label>
+                <button id="danger" type="button">低血量情境</button>
+                <button id="reset" type="button">恢復血量</button>
+            </div>
+            <div id="battle" class="battle" data-variant="classic">
+                <header class="battle-head"><div><span class="location" id="location">青雲山麓</span><span class="encounter">山野交鋒</span></div><span class="battle-mode"><i></i>自動戰鬥</span></header>
+                <div id="arena" class="arena" aria-label="玩家左下、怪物右上的戰鬥預覽">
+                    <canvas id="actors" aria-label="斜向角色與怪物站位"></canvas>
+                    <span class="field-note">第一場 · 山路遭遇</span>
+                    <div id="foe-huds" class="foe-huds"></div>
+                    <section id="player-hud" class="vital-card player-card" aria-label="角色狀態"></section>
+                    <div id="damage" class="damage" aria-hidden="true"></div>
+                </div>
+                <footer class="battle-foot"><div class="turn-status"><span class="turn-icon">◇</span><div><strong id="turn-title">護法真君 · 靈力凝聚中</strong><span id="battle-message" role="status">雙方準備交鋒</span></div></div><div class="demo-actions"><button id="attack" class="attack-button" type="button">演示攻擊</button><button id="heal" type="button">演示治療</button><button id="log-toggle" aria-expanded="false" type="button">戰鬥紀錄</button></div></footer>
+                <ol id="battle-log" class="battle-log" hidden></ol>
+            </div>
+            <div class="preview-footer"><p id="selection-status" role="status">可以切換方案，並試看受傷、治療與多隻怪物。</p><span>演示數值 · 不影響遊戲進度</span></div>
+        </section>
+        <section class="compare-notes" aria-label="方案差異"><h2>四種方向，怎麼選？</h2><div id="direction-notes"></div></section>
+    </main>
+    <footer class="page-foot">選好後，回覆 A、B、C 或 D；也可以指定混搭喜歡的部分。</footer>
+    <script src="js/pixel-character-art.js"></script>
+    <script src="js/pixel-battle-character-art.js"></script>
+    <script src="js/pixel-monster-art-data.js"></script>
+    <script src="js/battle-ui-preview.js"></script>
+</body>
+</html>

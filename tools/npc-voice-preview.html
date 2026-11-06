@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../">
+<title>仙途行旅 · 人物與生靈問候</title>
+<style>
+:root{color-scheme:light;--paper:#f4f0e5;--card:#fffdf7;--ink:#263d37;--soft:#627168;--jade:#315d4d;--line:#d4d8c8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Microsoft JhengHei",sans-serif}main{width:min(1120px,calc(100% - 32px));margin:auto;padding:32px 0}h1{font-family:"PMingLiU",serif;font-size:clamp(28px,5vw,46px);letter-spacing:3px}h2{font-size:23px;margin-top:32px}h3{font-size:19px;margin:0 0 12px}p{color:var(--soft)}a{color:var(--jade);min-height:44px;display:inline-flex;align-items:center}button,input{font:inherit}button{min-height:44px;padding:8px 16px;background:var(--jade);color:var(--paper);border:0;border-radius:8px;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #947348;outline-offset:3px}.toolbar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}.toolbar label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toolbar input{height:44px;accent-color:var(--jade);max-width:100%}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.profile{min-width:0;background:var(--card);padding:18px;border:1px solid var(--line);border-radius:10px}.phrase{display:block;border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.phrase span{display:block;margin-bottom:6px}audio{width:100%;min-width:0}#status{min-height:1.65em}footer{border-top:1px solid var(--line);padding-top:16px;margin-top:32px}
+[hidden]{display:none!important}#search{display:block;width:min(100%,520px);min-height:44px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px}.profile p{overflow-wrap:anywhere}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.cards{grid-template-columns:1fr}main{width:calc(100% - 24px)}.toolbar{gap:8px}}
+</style>
+</head>
+<body><main>
+<h1>人物與生靈問候</h1>
+<p>此頁直接載入目前遊戲已接入的人物問候，每人三句。不同錄音仍可能使用相同基礎聲線；各卡片會列出實際聲線與共用人數。動物與靈獸各有兩種短叫聲。</p>
+<section class="toolbar" aria-label="試聽控制"><label for="volume">試聽音量 <input id="volume" type="range" min="0" max="100" value="72"><output id="volume-value">72%</output></label><button id="stop" type="button">停止播放</button></section>
+<p id="summary"></p><p id="status" role="status" aria-live="polite">請點選音檔或人物的隨機問候開始試聽。</p>
+<label for="search">尋找人物或聲線 <input id="search" type="search" placeholder="輸入人物或聲線名稱"></label><p id="search-result" role="status" aria-live="polite"></p>
+<h2>人物 · 三句問候</h2><section id="people" class="cards" aria-label="人物問候"></section>
+<h2>奇物商人 · 既有專屬問候</h2><section id="special" class="cards" aria-label="奇物商人問候"></section>
+<h2>動物與靈獸 · 兩種叫聲</h2><section id="animals" class="cards" aria-label="生靈問候"></section>
+<footer><p>本頁音量不會變更遊戲設定或角色進度。請以實際試聽確認口音、語氣及叫聲是否合適。</p><a href="tools/sfx-preview.html">音效試聽 →</a>　<a href="index.html">返回仙途行旅 →</a></footer>
+</main>
+<script src="js/pixel-npc-roster.js?v=20261011-voice-final-check"></script>
+<script src="js/pixel-npc-identities.js"></script>
+<script src="js/pixel-npc-greetings.js?v=npc-gender-20261005b"></script>
+<script>
+(function(){
+    'use strict';
+    const players=[],status=document.getElementById('status'),volume=document.getElementById('volume');
+    function stop(){for(const player of players){player.pause();player.currentTime=0;}}
+    const people=PixelNPCIdentities.people,ready=people.filter(p=>p.voiceStatus==='ready'),voiceCounts=new Map();
+    for(const person of ready){const voice=person.voiceIdentity?.providerVoice||'未記錄';voiceCounts.set(voice,(voiceCounts.get(voice)||0)+1);}
+    document.getElementById('summary').textContent=`已接入 ${ready.length} 位人物、${ready.length*3} 段問候，使用 ${voiceCounts.size} 種基礎聲線；另有 ${(people.length-ready.length).toLocaleString('en-US')} 位人物待製作。另保留奇物商人與生靈聲音。`;
+    for(const[id,profile]of Object.entries(PixelNPCGreetings.profiles)){
+        if(profile.characterId?profile.mediaStatus!=='ready':profile.gender&&id!=='curios-merchant')continue;
+        const card=document.createElement('article');card.className='profile';card.dataset.profile=id;
+        const heading=document.createElement('h3');heading.textContent=profile.label;
+        const random=document.createElement('button');random.type='button';random.textContent='隨機問候';
+        random.setAttribute('aria-label',profile.label+'隨機問候');card.append(heading,random);
+        if(profile.characterId){
+            const voice=PixelNPCIdentities.byId.get(id).voiceIdentity?.providerVoice||'未記錄';
+            const meta=document.createElement('p');meta.textContent=`目前聲線：${voice}（${voiceCounts.get(voice)} 位人物使用）`;card.append(meta);
+        }
+        const group=[];let previous=-1;
+        profile.sources.forEach((source,i)=>{
+            const row=document.createElement('label');row.className='phrase';
+            const phrase=document.createElement('span');phrase.textContent=profile.phrases[i];
+            const player=document.createElement('audio');player.controls=true;player.preload='none';player.src=source;
+            player.volume=Number(volume.value)/100;player.setAttribute('aria-label',profile.label+'：'+profile.phrases[i]);
+            player.addEventListener('play',()=>{for(const other of players)if(other!==player)other.pause();previous=i;status.textContent='正在試聽：'+profile.label+' · '+profile.phrases[i];});
+            player.addEventListener('error',()=>{status.textContent='這句未能載入，請重新整理後再試。';});
+            row.append(phrase,player);card.append(row);players.push(player);group.push(player);
+        });
+        random.addEventListener('click',()=>{
+            if(!Number(volume.value)){status.textContent='目前已靜音，請調高試聽音量。';return;}
+            stop();const choices=group.map((_,i)=>i).filter(i=>i!==previous),i=choices[Math.floor(Math.random()*choices.length)];
+            group[i].play().catch(()=>{status.textContent='尚未播放，請再點一次。';});
+        });
+        document.getElementById(profile.characterId?'people':id==='curios-merchant'?'special':'animals').append(card);
+    }
+    const search=document.getElementById('search'),cards=[...document.querySelectorAll('#people .profile')];
+    function filter(){stop();const term=search.value.trim().toLocaleLowerCase();let count=0;for(const card of cards){card.hidden=!card.textContent.toLocaleLowerCase().includes(term);if(!card.hidden)count++;}document.getElementById('search-result').textContent=`顯示 ${count} / ${cards.length} 位人物`;}
+    search.addEventListener('input',filter);filter();
+    volume.addEventListener('input',()=>{const value=Number(volume.value)/100;for(const player of players)player.volume=value;if(!value)stop();document.getElementById('volume-value').textContent=volume.value+'%';});
+    document.getElementById('stop').addEventListener('click',()=>{stop();status.textContent='已停止播放。';});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+    window.addEventListener('pagehide',stop);
+})();
+</script></body></html>

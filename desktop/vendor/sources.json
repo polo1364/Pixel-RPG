@@ -1,0 +1,47 @@
+[
+  {
+    "filename": "tailwind.js",
+    "url": "https://cdn.tailwindcss.com/3.4.17",
+    "sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15"
+  },
+  {
+    "filename": "gsap.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js",
+    "sha256": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+  },
+  {
+    "filename": "fonts.css",
+    "url": "https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap",
+    "sha256": "5153b0d87e39a18af35edfb5c24785c0eb28ac00ec1a28cf7799e121b7310107"
+  },
+  {
+    "filename": "font-1.ttf",
+    "url": "https://fonts.gstatic.com/s/mashanzheng/v18/NaPecZTRCLxvwo41b4gvzkXaRMQ.ttf",
+    "sha256": "7aeadc89ef360fd53085a83a08c0062b08dae43d0b70c367c4170bf1f1f53696"
+  },
+  {
+    "filename": "font-2.ttf",
+    "url": "https://fonts.gstatic.com/s/zcoolqingkehuangyou/v16/2Eb5L_R5IXJEWhD3AOhSvFC554MOOahI4mRIiw.ttf",
+    "sha256": "61f2f52909b2f03fe9c69581ff8f21d56974b24e1d258fda182b6b09128bc03a"
+  },
+  {
+    "filename": "TAILWIND-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/v3.4.17/LICENSE",
+    "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+  },
+  {
+    "filename": "GSAP-README.txt",
+    "url": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/README.md",
+    "sha256": "7675b3310fbe9bbed4d904d9f9afc617ae923f0463b30e4a47ae37c6bf9abb93"
+  },
+  {
+    "filename": "MA-SHAN-ZHENG-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/OFL.txt",
+    "sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
+  },
+  {
+    "filename": "ZCOOL-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolqingkehuangyou/OFL.txt",
+    "sha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d"
+  }
+]
