@@ -5,6 +5,7 @@
     let soundEnabled=false, awaitingSound=true;
     const reduced=root.matchMedia('(prefers-reduced-motion: reduce)');
     const viewport=()=>document.querySelector('meta[name="viewport"]');
+    const stamp=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`,total=()=>stamp(data?.duration??84);
     function el(tag,id,text){const n=document.createElement(tag);if(id)n.id=id;if(text!==undefined)n.textContent=text;return n;}
     function button(id,text,action){const n=el('button',id,text);n.type='button';n.addEventListener('click',action);return n;}
     function setVolumes(settings=root.PixelSettings?.getSnapshot()){
@@ -21,7 +22,7 @@
         speaker.textContent=line?.speaker||'';
         caption.textContent=shot?.id==='title'?'':line?.text||'';
         title.textContent=shot?.id==='title'?line?.text||'':'';
-        clock.textContent=`${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} / 2:00`;
+        clock.textContent=`${stamp(time)} / ${total()}`;
     }
     function updateButtons(){
         pauseButton.textContent=paused?'繼續播放':'暫停';pauseButton.setAttribute('aria-pressed',String(paused));
@@ -61,12 +62,13 @@
         viewportContent=viewport()?.getAttribute('content')??null;
         viewport()?.setAttribute('content','width=device-width, initial-scale=1.0');
         document.body.classList.add('pixel-opening-active');
-        video.muted=true;setVolumes();caption.textContent='';speaker.textContent='';title.textContent='';clock.textContent='0:00 / 2:00';
+        video.muted=true;setVolumes();caption.textContent='';speaker.textContent='';title.textContent='';clock.textContent=`0:00 / ${total()}`;
         status.textContent='正在載入開場影片…';updateButtons();dialog.showModal();
         document.getElementById('po-film-skip').focus({preventScroll:true});
         try{
-            if(!data){const response=await fetch('assets/opening/timeline.json?v=wan-story-v4');if(!response.ok)throw Error('timeline');data=await response.json();}
+            if(!data){const response=await fetch('assets/opening/timeline.json?v=story-v5');if(!response.ok)throw Error('timeline');data=await response.json();}
             if(!active||request!==token)return;
+            clock.textContent=`0:00 / ${total()}`;
             video.src=(root.PixelSettings?.reducedMotion() ?? reduced.matches)?data.reducedSrc:data.src;video.load();playback();
         }catch(_){if(active&&request===token)status.textContent='影片無法載入，請跳過開場進入遊戲。';}
     }
