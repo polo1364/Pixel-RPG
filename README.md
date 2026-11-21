@@ -299,9 +299,9 @@ node tmp/test-combat-turn-runtime.js
 
 階段 1 瀏覽器驗收：`node tests/test-pixel-phase1.cjs`；輸出 `tmp/phase1-qa/`，僅使用隔離角色。
 
-階段 2：`node tests/test-pixel-save-slots.cjs`（資料層）、`node tests/test-pixel-phase2.cjs`（九角色與生活流程）、`node tests/test-pixel-phase2-layout.cjs`（NPC 路徑與桌機／手機操作）、`node tests/test-pixel-phase2-recovery.cjs`（存檔失敗／恢復）。瀏覽器證據在 `tmp/phase2-qa/`。
+階段 2：`node tests/test-pixel-save-slots.cjs`（資料層）、`node tests/test-pixel-phase2-layout.cjs`（NPC 路徑與桌機／手機操作）、`node tests/test-pixel-phase2-recovery.cjs`（存檔失敗／恢復）。瀏覽器證據在 `tmp/phase2-qa/`。
 
-原生行旅介面：`node tests/test-pixel-journey.cjs`、`node tests/test-pixel-journey-safety.cjs`；讀檔與文字清晰度：`node tests/test-pixel-text-entry.cjs`。本批更新了 `test-pixel-phase2-layout.cjs` 的新控制項；`test-pixel-phase2.cjs` 仍包含舊生活視窗選擇器，不作本批 UI 通過證據。
+原生行旅介面：`node tests/test-pixel-journey.cjs`、`node tests/test-pixel-journey-safety.cjs`；讀檔與文字清晰度：`node tests/test-pixel-text-entry.cjs`。本批更新了 `test-pixel-phase2-layout.cjs` 的新控制項；使用舊生活視窗選擇器的 `test-pixel-phase2.cjs` 已退役，生活流程改由上述行旅介面測試涵蓋。
 
 ## 心境臺（修行成長第六批）
 

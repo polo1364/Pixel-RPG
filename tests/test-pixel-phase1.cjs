@@ -18,7 +18,7 @@ function check(value, label) {assert.ok(value,label);checks++;}
             const page=await context.newPage();
             page.on('pageerror',e=>errors.push(e.message));
             page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322')&&r.status()>=400)http.push(r.url());});
-            await page.goto('http://127.0.0.1:8322',{waitUntil:'load'});
+            if(!page.__openingSkip){page.__openingSkip=true;await page.addLocatorHandler(page.locator('#pixel-opening[open]'),()=>page.locator('#po-film-skip').click());}await page.goto('http://127.0.0.1:8322',{waitUntil:'load'});
             await page.click('#new-game-btn');await page.fill('#character-name',`驗收${art.name}`);
             await require('./pixel-pager-helpers.cjs').pickClass(page,art.name);
             check(await page.locator('#po-walk-preview .po-walk-direction').count()===4,`${art.name}: four direction previews`);
@@ -92,7 +92,7 @@ function check(value, label) {assert.ok(value,label);checks++;}
         const phoneContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
         const phone=await phoneContext.newPage();
         phone.on('pageerror',e=>errors.push(e.message));
-        await phone.goto('http://127.0.0.1:8322',{waitUntil:'load'});
+        if(!phone.__openingSkip){phone.__openingSkip=true;await phone.addLocatorHandler(phone.locator('#pixel-opening[open]'),()=>phone.locator('#po-film-skip').click());}await phone.goto('http://127.0.0.1:8322',{waitUntil:'load'});
         await phone.tap('#new-game-btn');await phone.fill('#character-name','手機驗收');
         await phone.getByRole('button',{name:'劍仙真君',exact:true}).tap();
         await phone.locator('#character-creation').evaluate(el=>el.scrollTop=0);

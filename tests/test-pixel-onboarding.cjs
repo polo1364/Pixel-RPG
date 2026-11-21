@@ -23,7 +23,7 @@ async function fits(page, selector, width) {
             page.on('pageerror', e => errors.push(e.message));
             page.on('response', r => {if(r.url().startsWith('http://127.0.0.1:8322/') && r.status() >= 400) failures.push(r.url());});
             page.on('dialog', d => d.dismiss());
-            await page.goto('http://127.0.0.1:8322', {waitUntil:'load'});
+            if(!page.__openingSkip){page.__openingSkip=true;await page.addLocatorHandler(page.locator('#pixel-opening[open]'),()=>page.locator('#po-film-skip').click());}await page.goto('http://127.0.0.1:8322', {waitUntil:'load'});
             await page.waitForFunction(() => document.body.classList.contains('pixel-onboarding'));
             check((await page.locator('meta[name=viewport]').getAttribute('content')).includes('device-width'), 'onboarding native viewport');
             await page.screenshot({path:path.join(output, `onboarding-menu-${mobile?'mobile':'desktop'}.png`)});

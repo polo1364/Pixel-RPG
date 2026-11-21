@@ -10,7 +10,7 @@ async function fits(p,label){check(await p.locator('#pj-panel').evaluate(n=>{con
 (async()=>{const b=await chromium.launch();try{
  for(const[mode,width,height]of[['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
   const c=await b.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
-  await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','青禾行者');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
+  if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','青禾行者');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
   await loaded(p,'#pw-portrait');await shot(p,mode+'-map');
   check(await p.evaluate(()=>{const a=document.querySelector('.pw-traveller').getBoundingClientRect(),b=document.querySelector('.pw-minimap').getBoundingClientRect();return a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;}),mode+' HUD and minimap do not overlap');
   check(await p.locator('#pw-ap-bar').evaluate(n=>n.value===100),mode+' new HUD AP meter reflects player');

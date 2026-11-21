@@ -76,7 +76,7 @@ async function shot(page, name) {
             page.on('response',r => {
                 if (r.url().startsWith('http://127.0.0.1:8322/') && r.status() >= 400) http.push(r.url());
             });
-            await page.goto('http://127.0.0.1:8322');
+            if(!page.__openingSkip){page.__openingSkip=true;await page.addLocatorHandler(page.locator('#pixel-opening[open]'),()=>page.locator('#po-film-skip').click());}await page.goto('http://127.0.0.1:8322');
             check(await page.evaluate(() => getComputedStyle(document.documentElement)
                 .getPropertyValue('--px-clay').trim() === '#a54530'),mode+' clay palette loaded');
             await contrast(page,mode+' title'); await shot(page,mode+'-title');

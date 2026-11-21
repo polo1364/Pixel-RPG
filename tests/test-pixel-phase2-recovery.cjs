@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const out=path.resolve(__dirname,'../tmp/phase2-qa');let checks=0;const results=[];function check(v,m){assert.ok(v,m);checks++;results.push(m);}
 (async()=>{const b=await chromium.launch();const errors=[];try{
     const p=await b.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-    await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','重試角色');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');
+    if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','重試角色');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');
     await p.evaluate(()=>confirmCharacter());check(await p.evaluate(()=>gameState.inventory.filter(i=>i.subtype==='starter_pack').length===1),'repeated creation confirmation cannot duplicate pack');
     await p.getByText('方案一',{exact:true}).click();await p.evaluate(()=>{window.restoreSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='pixel_rpg_game_save')throw Error('test quota');return restoreSet.call(this,k,v);};});
     await p.click('#confirm-skill-btn');check(await p.evaluate(()=>PixelSlotsUI.creating&&!PixelWorld.active&&gameState.player.skills.length===0&&!localStorage.getItem('pixel_rpg_game_save')),'failed initial save keeps editable creation draft');

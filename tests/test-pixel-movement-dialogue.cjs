@@ -7,7 +7,7 @@ const results = [], errors = [];
 function check(value, message) {assert.ok(value, message); results.push(message);}
 async function state(p) {return p.evaluate(() => PixelWorld.getSnapshot());}
 async function setup(p) {
-    await p.goto('http://127.0.0.1:8322');
+    if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');
     await p.click('#new-game-btn'); await p.fill('#character-name', '移動對話隔離');
     await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');
     await p.click('#confirm-character-btn'); await p.getByText('方案一', {exact:true}).click();

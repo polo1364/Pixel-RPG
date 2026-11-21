@@ -8,9 +8,10 @@ const allowed = new Set(['.js', '.css', '.json', '.png', '.webp', '.jpg', '.mp3'
 // Release slimming: source art, previews and superseded opening renders are never loaded at runtime.
 // Verified by searching js/css/html/json for each path (2026-11-06); keep this list in sync if loaders change.
 const excludedDirs = ['assets/monsters/generated-v2', 'assets/pixel-characters/source', 'assets/ui-previews', 'assets/ui-icons/raw-black-bg'];
-const openingKeep = ['assets/opening/timeline.json', 'assets/opening/wan-story/v4/cinematic.mp4', 'assets/opening/wan-story/v4/stills/', 'assets/opening/pixel-v3-hd/reduced.mp4'];
-// The opening master is 13 Mbps 720p; ship a CRF 20 re-encode (SSIM 0.985 vs master, ~half size). Masters stay untouched.
-const releaseMedia = { 'assets/opening/wan-story/v4/cinematic.mp4': 'tmp/release-media/cinematic.mp4' };
+const openingKeep = ['assets/opening/timeline.json', 'assets/opening/story-v5/cinematic.mp4', 'assets/opening/story-v5/stills/', 'assets/opening/story-v5/reduced.mp4'];
+// Optional smaller re-encodes of shipped media ({ 'assets/...': 'tmp/release-media/...' }). The v5 opening
+// (8 Mbps 1080p) ships as rendered: no re-encode has been quality-checked against it yet.
+const releaseMedia = {};
 async function releaseCopy(rel, from) {
   const cached = releaseMedia[rel] && path.join(root, releaseMedia[rel]);
   if (!cached) return from;

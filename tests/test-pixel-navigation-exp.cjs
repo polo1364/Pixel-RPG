@@ -15,7 +15,7 @@ async function nav(p,expected,label){
 (async()=>{const b=await chromium.launch();try{
  for(const[mode,width,height]of[['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
   const c=await b.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
-  await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','整備驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();
+  if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','整備驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();
   await p.evaluate(()=>{gameState.player.exp=45;gameState.player.expToNext=100;updateUI();});await p.clock.runFor(100);
   check(await p.locator('#pw-exp-bar').evaluate(n=>n.value===45&&n.max===100),mode+' map experience uses original player values');
   check(await p.locator('#pw-exp').innerText()==='45 / 100',mode+' map experience numbers visible');await fits(p,'.pw-traveller',mode+' HUD');

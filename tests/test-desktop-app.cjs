@@ -33,7 +33,7 @@ async function main() {
       const video = document.getElementById('po-film-video');
       return video && video.readyState >= 2 && video.videoWidth > 0;
     }, null, { timeout: 30000 });
-    check(await page.evaluate(() => document.getElementById('po-film-video').videoWidth) === 1280, 'offline opening video decodes at 1280px');
+    check(await page.evaluate(() => document.getElementById('po-film-video').videoWidth) === 1920, 'offline opening video decodes at 1920px');
     await page.screenshot({ path: path.join(out, 'opening.png') });
     await page.click('#new-game-btn');
     check(await page.locator('#class-selection .class-choice-card:visible').count() === 9, 'packaged creation shows all nine classes');

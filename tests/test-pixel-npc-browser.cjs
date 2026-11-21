@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 async function createCharacter(p){
-    await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','NPC全圖驗收');
+    if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','NPC全圖驗收');
     await require('./pixel-pager-helpers.cjs').pickClass(p,'劍仙真君');await p.click('#confirm-character-btn');
     await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
 }

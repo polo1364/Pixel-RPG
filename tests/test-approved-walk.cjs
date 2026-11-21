@@ -13,7 +13,7 @@ let checks=0;function check(value,message){assert.ok(value,message);checks++;}
    const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile});const page=await context.newPage();
    page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322')&&r.status()>=400)http.push({url:r.url(),status:r.status()});});
    // Install before navigation: all game animation callbacks use one clock.
-   await page.clock.install();await page.goto('http://127.0.0.1:8322',{waitUntil:'load'});
+   await page.clock.install();if(!page.__openingSkip){page.__openingSkip=true;await page.addLocatorHandler(page.locator('#pixel-opening[open]'),()=>page.locator('#po-film-skip').click());}await page.goto('http://127.0.0.1:8322',{waitUntil:'load'});
    await page.click('#new-game-btn');await page.fill('#character-name','步態隔離驗收');await page.clock.runFor(200);await require('./pixel-pager-helpers.cjs').pickClass(page,character.name);
    await page.click('#confirm-character-btn');await page.getByText('方案一',{exact:true}).click();await page.click('#confirm-skill-btn');await page.waitForFunction(()=>window.PixelWorld?.active);await page.evaluate(name=>PixelCharacterArt.sprite(name).decode(),character.name);
    const pixelCheck=await page.evaluate(async({character,entry})=>{

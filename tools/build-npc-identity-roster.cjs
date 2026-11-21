@@ -52,6 +52,9 @@ for(const c of L.campaigns)for(const q of c.quests){
     for(const p of q.people)add({id:`${q.id}:${p.id}`,name:p.name,role:'續作事件當事人',art:'assets/pixel-npcs/guide.png'},'quest:'+q.id);
     for(let room=0;room<q.rooms.length;room++){const e=catalog.get(`longform/${q.id}/${room}`),map=D.makeMap(e,catalog);for(const n of G.guards(map))add(n,'map:'+e.id);}
 }
+// Entrances merged after their keepers were approved (see PixelGatekeepers merged keys) keep the registered
+// identity: dropping one also shifts every index-derived visual description away from the art already made.
+for(const p of old.people)if(!records.has(p.characterId))records.set(p.characterId,{...p});
 const roles={inn:['先進屋歇歇腳。','行囊可以在這裡慢慢整理。','出發前，記得保存行旅進度。'],forge:['爐火正好，先看看器物。','材料與風險都要先核對。','舊裝備也有值得留下的地方。'],herbs:['藥櫃備好了，請慢慢看。','煉丹以前，先把材料核清。','旅途用藥，記得看清效果。'],cultivation:['修行不急，先看清所需。','功法與自己的境界，要一同核對。','今日的功課，可以在這裡整理。'],commissions:['行旅記事都在案上。','先看清委託，再決定下一步。','有新的見聞，便記下來吧。'],collection:['收藏冊已經攤好了。','每一件舊物，都請仔細核對。','兌換以前，先看清所需碎片。'],sanctuary:['同行的夥伴也要歇歇。','靈獸的名冊在這裡。','先整理好旅伴，再繼續上路。'],archive:['書卷在此，請慢慢翻閱。','見聞與典籍，還要親自核對。','想查什麼，先看案上的名錄。'],travel:['前路與回程，都先看清。','出發以前，核對挑戰條件。','道路就在圖上，請量力而行。']};
 const faces=['圓臉','長臉','方臉','窄下頜','寬額','高顴骨','短下頜','橢圓臉','厚眉','細眉','平眉','弧眉'];
 const hair=['偏側髮髻','低束長髮','半束短髮','頭巾包髮','高束髮辮','雙束髮辮','短髮翹梢','低盤髮髻','額前碎髮','直髮束帶','鬆束髮結','後梳髮冠'];
