@@ -1,0 +1,205 @@
+{
+  "duration": 84,
+  "src": "assets/opening/story-v5/cinematic.mp4?v=story-v5",
+  "reducedSrc": "assets/opening/story-v5/reduced.mp4?v=story-v5",
+  "shots": [
+    {
+      "id": "glow",
+      "start": 0,
+      "duration": 9,
+      "act": "起",
+      "image": "assets/opening/story-v5/stills/glow.png",
+      "captions": [
+        {
+          "start": 0.4,
+          "end": 4.6,
+          "speaker": "",
+          "text": "三百年前，天裂過一次。自那以後，青禾村的鎮界古樹夜夜有光。"
+        },
+        {
+          "start": 4.8,
+          "end": 8.75,
+          "speaker": "阿榆",
+          "text": "站在這裡，閉上眼也能看見一點綠光。"
+        }
+      ]
+    },
+    {
+      "id": "dimming",
+      "start": 9,
+      "duration": 10,
+      "act": "承",
+      "image": "assets/opening/story-v5/stills/dimming.png",
+      "captions": [
+        {
+          "start": 9.4,
+          "end": 13.4,
+          "speaker": "阿榆",
+          "text": "那晚樹根像鼓一樣震了三下，卻沒有風。"
+        },
+        {
+          "start": 13.6,
+          "end": 18.75,
+          "speaker": "沈長青",
+          "text": "沒有暴雨，也沒有人動祭臺；是樹自己一點一點暗下來。"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "start": 19,
+      "duration": 10,
+      "act": "承",
+      "image": "assets/opening/story-v5/stills/bridge.png",
+      "captions": [
+        {
+          "start": 19.4,
+          "end": 23.6,
+          "speaker": "",
+          "text": "村口的護符，只護住了有村籍的人。"
+        },
+        {
+          "start": 23.8,
+          "end": 28.75,
+          "speaker": "孩子",
+          "text": "沒有名字的人，也有人守嗎？"
+        }
+      ]
+    },
+    {
+      "id": "alive",
+      "start": 29,
+      "duration": 10,
+      "act": "轉",
+      "image": "assets/opening/story-v5/stills/alive.png",
+      "captions": [
+        {
+          "start": 29.4,
+          "end": 34,
+          "speaker": "蘇青蘅",
+          "text": "葉脈有水，枝皮柔韌。失去靈光和枯死不是同一回事。"
+        },
+        {
+          "start": 34.2,
+          "end": 38.75,
+          "speaker": "阿榆",
+          "text": "如果經書寫的都是真的，樹就不該暗。"
+        }
+      ]
+    },
+    {
+      "id": "relics",
+      "start": 39,
+      "duration": 18,
+      "act": "轉",
+      "image": "assets/opening/story-v5/stills/relics.png",
+      "captions": [
+        {
+          "start": 39.1,
+          "end": 40.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "誓箋"
+        },
+        {
+          "start": 41.1,
+          "end": 42.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "血印"
+        },
+        {
+          "start": 43.1,
+          "end": 44.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "追令"
+        },
+        {
+          "start": 45.1,
+          "end": 46.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "經頁"
+        },
+        {
+          "start": 47.1,
+          "end": 48.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "警鐘"
+        },
+        {
+          "start": 49.1,
+          "end": 50.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "斷劍"
+        },
+        {
+          "start": 51.1,
+          "end": 52.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "鎖環"
+        },
+        {
+          "start": 53.1,
+          "end": 54.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "星盤"
+        },
+        {
+          "start": 55.1,
+          "end": 56.95,
+          "speaker": "同一夜，九個素不相識的行旅者，各被一件舊物驚動。",
+          "text": "雲羽"
+        }
+      ]
+    },
+    {
+      "id": "depart",
+      "start": 57,
+      "duration": 10,
+      "act": "合",
+      "image": "assets/opening/story-v5/stills/depart.png",
+      "captions": [
+        {
+          "start": 57.4,
+          "end": 61.4,
+          "speaker": "沈長青",
+          "text": "先去青雲山麓，走通一段路。"
+        },
+        {
+          "start": 61.6,
+          "end": 66.75,
+          "speaker": "蘇青蘅",
+          "text": "帶回觀察，不必帶回一個預先決定的答案。"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "start": 67,
+      "duration": 10,
+      "act": "合",
+      "image": "assets/opening/story-v5/stills/road.png",
+      "captions": [
+        {
+          "start": 67.4,
+          "end": 76.75,
+          "speaker": "阿榆",
+          "text": "我會繼續守著它。你若往山裡去，也請平安回來。"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "start": 77,
+      "duration": 7,
+      "act": "合",
+      "image": "assets/opening/story-v5/stills/title.png",
+      "captions": [
+        {
+          "start": 77.4,
+          "end": 83.75,
+          "speaker": "",
+          "text": "仙途行旅"
+        }
+      ]
+    }
+  ]
+}
