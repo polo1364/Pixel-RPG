@@ -1,0 +1,132 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.12.2",
+ "margin": 0,
+ "spacing": 0,
+ "name": "景物",
+ "columns": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tilecount": 16,
+ "tilewidth": 379,
+ "tileheight": 345,
+ "tiles": [
+  {
+   "id": 0,
+   "type": "樹",
+   "image": "props/00.png",
+   "imagewidth": 325,
+   "imageheight": 302
+  },
+  {
+   "id": 1,
+   "type": "竹叢",
+   "image": "props/01.png",
+   "imagewidth": 302,
+   "imageheight": 334
+  },
+  {
+   "id": 2,
+   "type": "楓樹",
+   "image": "props/02.png",
+   "imagewidth": 323,
+   "imageheight": 327
+  },
+  {
+   "id": 3,
+   "type": "紫藤",
+   "image": "props/03.png",
+   "imagewidth": 314,
+   "imageheight": 324
+  },
+  {
+   "id": 4,
+   "type": "岩石",
+   "image": "props/04.png",
+   "imagewidth": 326,
+   "imageheight": 278
+  },
+  {
+   "id": 5,
+   "type": "靈晶",
+   "image": "props/05.png",
+   "imagewidth": 308,
+   "imageheight": 280
+  },
+  {
+   "id": 6,
+   "type": "石龕燈",
+   "image": "props/06.png",
+   "imagewidth": 294,
+   "imageheight": 295
+  },
+  {
+   "id": 7,
+   "type": "洞口",
+   "image": "props/07.png",
+   "imagewidth": 327,
+   "imageheight": 313
+  },
+  {
+   "id": 8,
+   "type": "涼亭",
+   "image": "props/08.png",
+   "imagewidth": 254,
+   "imageheight": 303
+  },
+  {
+   "id": 9,
+   "type": "屋舍",
+   "image": "props/09.png",
+   "imagewidth": 327,
+   "imageheight": 322
+  },
+  {
+   "id": 10,
+   "type": "牌樓",
+   "image": "props/10.png",
+   "imagewidth": 327,
+   "imageheight": 345
+  },
+  {
+   "id": 11,
+   "type": "殘拱",
+   "image": "props/11.png",
+   "imagewidth": 303,
+   "imageheight": 296
+  },
+  {
+   "id": 12,
+   "type": "寶塔",
+   "image": "props/12.png",
+   "imagewidth": 297,
+   "imageheight": 342
+  },
+  {
+   "id": 13,
+   "type": "法陣",
+   "image": "props/13.png",
+   "imagewidth": 379,
+   "imageheight": 308
+  },
+  {
+   "id": 14,
+   "type": "人物",
+   "image": "props/14.png",
+   "imagewidth": 228,
+   "imageheight": 246
+  },
+  {
+   "id": 15,
+   "type": "龍像",
+   "image": "props/15.png",
+   "imagewidth": 314,
+   "imageheight": 313
+  }
+ ]
+}

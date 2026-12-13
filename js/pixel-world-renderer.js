@@ -111,7 +111,43 @@
         return canvas;
     }
 
+    // Residents redrawn as four-direction sheets: one row per person, a standing and a stepping pose per facing.
+    const sheetImages=new Map(),sheetBounds=new WeakMap();
+    function drawSheetNpc(ctx,x,y,npc,entry){
+        const sheets=root.PixelNpcSheets,size=sheets.frameSize;
+        if(!sheetImages.has(entry.sheet)){const image=new Image();image.src=entry.sheet;sheetImages.set(entry.sheet,image);}
+        const image=sheetImages.get(entry.sheet);
+        if(!image.complete||!image.naturalWidth)return false;
+        const pose=root.PixelNpcPatrol?.pose(npc),facing=Math.max(0,['down','left','right','up'].indexOf(pose?.facing||'down'));
+        const column=facing*2+(pose?.moving&&Math.floor(pose.time*4)%2===0?1:0),key=entry.row*8+column;
+        let all=sheetBounds.get(image);
+        if(!all){all=new Map();sheetBounds.set(image,all);}
+        let box=all.get(key);
+        if(box===undefined){
+            const sample=document.createElement('canvas');sample.width=size;sample.height=size;
+            const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(image,column*size,entry.row*size,size,size,0,0,size,size);
+            const data=sc.getImageData(0,0,size,size).data;let left=size,top=size,right=-1,bottom=-1;
+            for(let py=0;py<size;py++)for(let px=0;px<size;px++)if(data[(py*size+px)*4+3]){left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}
+            box=right<left?null:{x:left,y:top,width:right-left+1,height:bottom-top+1};all.set(key,box);
+        }
+        if(!box)return false;
+        // Same treatment as the player: one shared visible height, feet on the anchor, shared outline.
+        // Children and other short residents keep the height their data gives them.
+        // Animals keep one scale for all facings (entry.unit = their front pose): a side view is longer, not larger.
+        const height=npc.figureHeight||root.PixelCharacterArt.figureHeight,inner=(height-2)/(entry.unit||box.height),style=root.PixelActorStyle;
+        x=Math.round(x);y=Math.round(y);
+        ctx.fillStyle='#10282240';ctx.beginPath();ctx.ellipse(x,y-3,Math.round(13*height/48),4,0,0,Math.PI*2);ctx.fill();
+        const styled=style?.render(image,column*size+box.x,entry.row*size+box.y,box.width,box.height,inner);
+        if(!styled)return false;
+        ctx.imageSmoothingEnabled=false;
+        // Feet stay on the anchor whatever the pose's own height.
+        ctx.drawImage(styled,Math.round(x-(sheets.footX-box.x)*inner)-style.MARGIN,y-1-Math.ceil(box.height*inner-1e-6)-style.MARGIN);
+        return true;
+    }
     function drawNpc(ctx, x, y, npc) {
+        // People are keyed by their atlas cell, animals (one picture each) by that picture.
+        const sheetEntry=root.PixelNpcSheets?.people[npc.spriteFrame?`${npc.art}#${npc.spriteFrame.row},${npc.spriteFrame.column}`:npc.art];
+        if(sheetEntry&&drawSheetNpc(ctx,x,y,npc,sheetEntry))return true;
         if(!npcImages.has(npc.art)){
             const image=new Image();image.src=npc.art;
             npcImages.set(npc.art,{image,bounds:null});
@@ -164,7 +200,11 @@
         const styled=style?.render(npcFront,sx,sy,cols/inner,rows/inner,inner);
         if(styled){
             ctx.imageSmoothingEnabled=false;
-            ctx.drawImage(styled,Math.round(x-npcBounds.width/2*inner)-padX-style.MARGIN,y-height+1-padY-style.MARGIN);
+            // Residents have one front-facing picture: a stroll is shown as a small step-hop, mirrored when heading left.
+            const pose=root.PixelNpcPatrol?.pose(npc),hop=pose?.moving?Math.round(Math.abs(Math.sin(pose.time*9))*2):0;
+            const left=Math.round(x-npcBounds.width/2*inner)-padX-style.MARGIN,top=y-height+1-padY-style.MARGIN-hop;
+            if(pose?.moving&&pose.facing==='left'){ctx.save();ctx.translate(x*2,0);ctx.scale(-1,1);ctx.drawImage(styled,left,top);ctx.restore();}
+            else ctx.drawImage(styled,left,top);
             return true;
         }
         ctx.drawImage(npcFront,source.x,source.y,source.width,source.height,
@@ -402,9 +442,6 @@
         root.PixelWorldArt.atmosphere(ctx,map,view,offset,performance.now(),{eco:settings?.quality==='eco',reduced:settings?.motion==='reduce'||(settings?.motion!=='full'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)});
         // Draw markers on the crisp label layer after actors; other sprites cannot cover them.
         for(const npc of options.npcs||[]){const markers=options.questMarkers?.[npc.id];if(!markers?.length)continue;const x=(npc.x+.5)*T-offset.x,y=(npc.y+.5)*T-offset.y-(npc.figureHeight||48)-15;if(x>=-10&&x<=view.width+10&&y>=-10&&y<=view.height+10){const point=markerPosition(x,y,markers.length,view,options.markerObstacles);questMarker(labelCtx,markers,point.x,point.y);}}
-        const markerX = position.x - offset.x, markerY = position.y - offset.y;
-        ctx.fillStyle = '#edb399';
-        ctx.fillRect(Math.round(markerX - 2), Math.round(markerY - 40), 4, 3);
         for (const portal of map.portals) {
             const x = (portal.x + 0.5) * T - offset.x, y = (portal.y + 0.5) * T - offset.y;
             if (x < -130 || x > view.width + 130 || y < -30 || y > view.height + (portal.landmark ? 210 : 80)) continue;

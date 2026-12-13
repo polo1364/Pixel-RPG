@@ -37,6 +37,25 @@
         {id:'town',name:'青雲城',region:'azure_foothills',array:[28,13],keeper:['陣南','trainer'],keeperAt:[32,13]},
         ...villages.map(v=>({id:`village/${v.id}`,name:v.name,region:v.region,array:[24,18],keeper:v.keeper,keeperAt:[28,18]})),
     ];
+    // 普通道路的出口方位依世界地圖上兩地的相對位置：[甲地, 甲地出口邊, 甲地位置, 乙地, 乙地位置]，乙地用相反的邊。
+    const ROAD_LINKS = [
+        ['village', 'up', 40, 'azure_foothills', 12], ['town', 'up', 28, 'azure_foothills', 24],
+        ['azure_foothills', 'up', 19, 'blackstone_cavern', 34], ['blackstone_cavern', 'right', 7, 'scarlet_forest', 27],
+        ['scarlet_forest', 'left', 9, 'nether_abyss', 7], ['nether_abyss', 'up', 19, 'celestial_expanse', 12],
+        ['celestial_expanse', 'right', 12, 'tribulation_ruins', 25], ['tribulation_ruins', 'right', 10, 'stellar_road', 26],
+        ['stellar_road', 'right', 9, 'grand_void_court', 25], ['grand_void_court', 'right', 11, 'nine_heavens_domain', 26],
+        ['nine_heavens_domain', 'right', 9, 'chaos_sea', 26],
+        ['village/ore_stream', 'up', 29, 'blackstone_cavern', 12], ['village/red_maple', 'up', 32, 'scarlet_forest', 36],
+        ['village/lantern_ferry', 'left', 30, 'nether_abyss', 27], ['village/listening_cloud', 'up', 33, 'celestial_expanse', 36],
+        ['village/star_ford', 'up', 32, 'stellar_road', 12], ['village/returning_tide', 'up', 35, 'chaos_sea', 12],
+    ];
+    const OPPOSITE_EDGE = {up: 'down', down: 'up', left: 'right', right: 'left'};
+    function roadExit(from, to) {
+        const link = ROAD_LINKS.find(l => l[0] === from && l[3] === to || l[3] === from && l[0] === to);
+        return link[0] === from ? {edge: link[1], at: link[2]} : {edge: OPPOSITE_EDGE[link[1]], at: link[4]};
+    }
+    const SIDE = {up:'北',down:'南',left:'西',right:'東'};
+    const roadSide = (from, to) => SIDE[roadExit(from, to).edge];
     const guardId = id => `array-keeper:${id}`;
     function village(id) { return villages.find(v=>`village/${v.id}`===id) || null; }
     function node(id) { return nodes.find(n=>n.id===id) || null; }
@@ -86,12 +105,12 @@
         const list = nodes.map(n=>({id:guardId(n.id),name:n.keeper[0],role:`${n.name}引路人`,mapId:n.id,
             x:n.keeperAt[0],y:n.keeperAt[1],art:`assets/pixel-npcs/${n.keeper[1]}.png`,
             lines:[`這裡是${n.name}。沿著鋪好的道路走到盡頭，就能前往相鄰地區。`,
-                n.id==='town'?'城北道路通往青雲山麓；各處試煉入口仍在城內。':'村東道路通往'+(n.id==='village'?'青雲山麓':'村外所屬區域')+'，沿原路也能回村。',
+                n.id==='town'?'城北道路通往青雲山麓；各處試煉入口仍在城內。':'村'+roadSide(n.id,n.region)+'道路通往'+(n.id==='village'?'青雲山麓':'村外所屬區域')+'，沿原路也能回村。',
                 '普通道路不用啟用，也不收通行費。野外仍會遇敵，出發前記得準備補給。']}));
         for (const v of villages) {
             const mapId=`village/${v.id}`, art=id=>`assets/pixel-npcs/${id}.png`;
             list.push({id:`resident:${v.id}:local`,name:v.local[0],role:v.local[1],mapId,x:16,y:12,
-                art:art(v.local[2]),lines:v.lore,topics:[['問附近道路',`${v.name}東側村口連著${v.region==='blackstone_cavern'?'玄石洞窟':v.region==='scarlet_forest'?'赤霞古林':v.region==='nether_abyss'?'幽冥深淵':v.region==='celestial_expanse'?'蒼穹天域':v.region==='stellar_road'?'星河古道':'混沌界海'}的西側支路。村外仍會遇敵，離開前先整理補給。`]]});
+                art:art(v.local[2]),lines:v.lore,topics:[['問附近道路',`${v.name}${roadSide(mapId,v.region)}側村口連著${v.region==='blackstone_cavern'?'玄石洞窟':v.region==='scarlet_forest'?'赤霞古林':v.region==='nether_abyss'?'幽冥深淵':v.region==='celestial_expanse'?'蒼穹天域':v.region==='stellar_road'?'星河古道':'混沌界海'}的${roadSide(v.region,mapId)}側支路。村外仍會遇敵，離開前先整理補給。`]]});
             list.push({id:`resident:${v.id}:specialist`,name:v.specialist[0],role:v.specialist[1],mapId:`interior/${mapId}/shop`,
                 x:20,y:10,art:art(v.specialist[2]),service:v.specialist[3],lines:v.trade});
             list.push({id:`resident:${v.id}:inn`,name:v.inn[0],role:`${v.name}客舍主人`,mapId:`interior/${mapId}/inn`,
@@ -100,7 +119,7 @@
         }
         return list;
     }
-    const api = {villages,nodes,village,node,guardId,residents,serviceFamilies,serviceHome,serviceProviders};
+    const api = {roadExit, roadSide, villages,nodes,village,node,guardId,residents,serviceFamilies,serviceHome,serviceProviders};
     if (typeof module==='object' && module.exports) module.exports=api;
     root.PixelSettlements=api;
 })(typeof window!=='undefined'?window:globalThis);

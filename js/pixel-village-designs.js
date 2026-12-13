@@ -243,6 +243,15 @@
         ...S.villages.map(v=>({key:v.id,mapId:`village/${v.id}`,name:v.name,theme:v.theme,old:v.buildings,
             material:({stone:'灰石與銅頂',autumn:'楓木與赤瓦',nether:'暗木與渡燈',cloud:'淺石與竹瓦',star:'玄石與銀檐',chaos:'岸石與漂木'})[v.theme]})),
     ];
+    // Each travel village has its own town plan (door column, footprint bottom row); terrain is authored in maps/tiled.
+    const sitePlans={
+        ore_stream:{inn:[12,14],herbs:[24,14],forge:[42,14],cultivation:[50,14],commissions:[57,14],sanctuary:[10,30],archive:[18,30],travel:[38,30],collection:[46,30]},
+        red_maple:{herbs:[22,12],cultivation:[53,41],commissions:[42,12],forge:[54,12],inn:[13,27],collection:[51,27],sanctuary:[20,40],archive:[32,42],travel:[44,40]},
+        lantern_ferry:{inn:[20,15],herbs:[14,28],forge:[17,37],sanctuary:[10,44],cultivation:[45,15],commissions:[55,15],collection:[45,29],travel:[55,29],archive:[48,43]},
+        listening_cloud:{cultivation:[25,8],archive:[41,8],collection:[52,8],inn:[13,25],herbs:[37,25],commissions:[51,25],forge:[12,42],sanctuary:[29,42],travel:[46,42]},
+        star_ford:{inn:[11,11],herbs:[42,8],cultivation:[55,11],forge:[12,29],commissions:[53,29],sanctuary:[14,43],archive:[26,41],travel:[38,41],collection:[50,43]},
+        returning_tide:{herbs:[18,10],archive:[29,10],cultivation:[41,10],commissions:[53,10],inn:[12,27],sanctuary:[20,27],collection:[44,27],travel:[55,27],forge:[31,33]},
+    };
     const usedPlans=new Set();
     const settlements = definitions.map((d,settlementIndex)=>{
         const forgeShop=['ore_stream','star_ford'].includes(d.key);
@@ -257,7 +266,7 @@
         if(d.key==='town')Object.assign(coordinates,{cultivation:[44,26],commissions:[60,18],collection:[44,17],
             sanctuary:[60,34],archive:[22,17],travel:[28,46]});
         const buildings=groups.map((serviceGroup,index)=>{
-            const key=keys[serviceGroup],old=d.old.find(b=>b[0]===key),[x,y]=old?old.slice(1,3):coordinates[serviceGroup];
+            const key=keys[serviceGroup],old=d.old.find(b=>b[0]===key),[x,y]=sitePlans[d.key]?.[serviceGroup]||(old?old.slice(1,3):coordinates[serviceGroup]);
             const layout=planRoom(rooms[d.key][serviceGroup],serviceGroup,settlementIndex,index,usedPlans),roomId=`interior/${d.mapId}/${key}`;
             layout.rugStyle=serviceGroup;
             layout.floorMaterial=serviceGroup==='forge'||['stone','nether','star','chaos'].includes(d.theme)?'stone':'wood';

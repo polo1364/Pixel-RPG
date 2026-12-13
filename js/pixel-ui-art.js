@@ -42,6 +42,15 @@
     function portrait(npc){
         const frame=document.createElement('figure');frame.className='pl-portrait';
         const path=safe(npc.art),key=path.split('/').pop()?.replace('.png',''),bounds=npcBounds[key];
+        // Redrawn residents show the large front pose that matches their new map sprite.
+        const redrawn=safe(root.PixelNpcSheets?.portraits?.[npc.spriteFrame?`${npc.art}#${npc.spriteFrame.row},${npc.spriteFrame.column}`:npc.art]||'');
+        if(redrawn){
+            const crop=document.createElement('span');crop.className='pl-portrait-crop';
+            const img=document.createElement('img');img.alt=npc.name;img.decoding='async';
+            img.style.cssText='width:100%;height:100%;left:0;top:0;image-rendering:pixelated';
+            img.onload=()=>{const ratio=img.naturalWidth/img.naturalHeight;crop.style.aspectRatio=String(ratio);crop.style.width=`min(100%, calc(var(--pl-portrait-height, 230px) * ${ratio}))`;};
+            img.onerror=()=>{frame.hidden=true;};img.src=redrawn;crop.append(img);frame.append(crop);return frame;
+        }
         if(path&&npc.spriteFrame){
             const crop=document.createElement('span');crop.className='pl-portrait-crop';
             const img=document.createElement('img');img.alt=npc.name;img.decoding='async';

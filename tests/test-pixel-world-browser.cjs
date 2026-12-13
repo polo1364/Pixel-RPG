@@ -94,6 +94,8 @@ async function main() {
         page.on('response', r => {if (r.url().startsWith('http://127.0.0.1:8322/') && r.status() >= 400) responses.push(`${r.status()} ${r.url()}`);});
         page.on('dialog', d => d.dismiss());
         await createCharacter(page);
+        // The scripted keyboard routes below are planned around residents at their posts.
+        await page.evaluate(() => PixelNpcPatrol.setEnabled(false));
         console.log('Desktop: character created in isolated browser context');
         check((await snapshot(page)).active, 'character creation opens map automatically');
         await backToTown(page);

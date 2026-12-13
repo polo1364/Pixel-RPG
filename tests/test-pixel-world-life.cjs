@@ -24,7 +24,8 @@ for(const entry of catalog.entries){
 }
 check(species.size===16,'all sixteen new species actually used');
 check(actors>=300&&decorations>=300,'world-wide population and dressing present');
-const village=D.makeMap(catalog.get('village'),catalog);
+// Deck alignment is the generator's behaviour; a hand-edited village (Tiled) may move its crossings.
+const village=D.makeMap(catalog.get('village'),catalog,{generated:true});
 check(village.bridges.length===4,'two original crossings plus north and south service-district crossings, no duplicate sliver decks');
 check(village.bridges.some(b=>b.left===31&&b.right===34&&b.top===17&&b.bottom===19),'original central river bend crossing remains a single aligned deck');
 check(village.bridges.some(b=>b.left===31&&b.right===33&&b.top<=29&&b.bottom===31),'original southern crossing cells preserved in the extended deck');

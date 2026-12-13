@@ -2,7 +2,7 @@
 body.pixel-world-active { margin:0!important; padding:0!important; overflow:hidden!important; }
 body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 #pixel-world[hidden] { display:none!important; }
-#pixel-world { --pw-gold:var(--px-line); --pw-ink:var(--px-shadow); position:fixed; inset:0; z-index:100000; height:100dvh; background:var(--px-night); color:var(--px-inset); font-family:"Microsoft JhengHei",sans-serif; display:flex; flex-direction:column; isolation:isolate; }
+#pixel-world { --pw-gold:var(--px-line); --pw-ink:var(--px-shadow); position:fixed; inset:0; z-index:100000; height:100dvh; background:var(--px-night); color:var(--px-inset); font-family:"Microsoft JhengHei",sans-serif; display:flex; flex-direction:column; isolation:isolate; cursor:url("../assets/pixel-ui/cursor-pointer.png") 2 2,auto; }
 #pixel-world * { box-sizing:border-box; }
 #pixel-world button { cursor:pointer; font:inherit; color:var(--px-inset); background:color-mix(in srgb,var(--px-night) 93.33%,transparent); border:1px solid color-mix(in srgb,var(--px-line-strong) 40.00%,transparent); border-radius:5px; padding:10px 15px; transition:background .12s,border-color .12s; }
 #pixel-world button:hover { background:var(--px-raised); border-color:var(--px-line); }
@@ -20,6 +20,9 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 @media(max-width:700px){#pw-curios-announcement{padding:5px 10px;font-size:12px;}}
 .pw-stage { position:relative; flex:1; min-height:0; overflow:hidden; }
 #pw-canvas { width:100%; height:100%; display:block; image-rendering:auto; outline:none; touch-action:none; }
+/* Hovering something inspectable: a speech bubble for people, a glint for facilities, chests and entrances. */
+#pw-canvas[data-hover="npc"] { cursor:url("../assets/pixel-ui/cursor-talk.png") 2 2,help; }
+#pw-canvas:is([data-hover="station"],[data-hover="treasure"],[data-hover="portal"]) { cursor:url("../assets/pixel-ui/cursor-inspect.png") 2 2,help; }
 #pw-labels { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; image-rendering:auto; }
 #pixel-world :is(h1,h2,h3) { font-family:"Microsoft JhengHei",sans-serif; text-shadow:none; }
 .pw-location { position:absolute; left:20px; top:16px; display:grid; gap:5px; padding:10px 15px; border-left:2px solid var(--px-line); background:color-mix(in srgb,var(--px-night) 85.10%,transparent); pointer-events:none; }

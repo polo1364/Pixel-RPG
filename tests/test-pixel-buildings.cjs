@@ -51,8 +51,8 @@ async function shot(p,name){await p.evaluate(async()=>{await Promise.all([PixelW
    await p.clock.runFor(1000);check((await snapshot(p)).mapId===room.parentId,mode+' exterior landing stays outside');
    check(await p.evaluate(b=>gameState.player.ap===b.ap&&gameState.player.gold===b.gold&&JSON.stringify(gameState.inventory)===b.inventory,before),mode+' enter/exit has no cost or rewards');
   }
-  await approach(p,'village','gate');await move(p,'right',900,mode!=='desktop');check((await snapshot(p)).mapId==='azure_foothills',mode+' field gate automatically changes map');
-  await approach(p,'azure_foothills','village');await move(p,'left',900,mode!=='desktop');check((await snapshot(p)).mapId==='village',mode+' return gate automatically changes map');
+  await approach(p,'village','gate');await move(p,'up',900,mode!=='desktop');check((await snapshot(p)).mapId==='azure_foothills',mode+' field gate automatically changes map');
+  await approach(p,'azure_foothills','village');await move(p,'down',900,mode!=='desktop');check((await snapshot(p)).mapId==='village',mode+' return gate automatically changes map');
   if(mode==='desktop'){
    await approach(p,'village','door:inn',0);await move(p,'right',80);check((await snapshot(p)).mapId==='village','loading on a threshold does not trigger immediately');
    await move(p,'right',400);await move(p,'left',650);check((await snapshot(p)).mapId==='interior/village/inn','door re-arms after stepping away');

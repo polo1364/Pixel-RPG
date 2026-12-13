@@ -167,7 +167,18 @@
         return yes;
     }
 
-    function makeMap(entry, catalog) {
+    // Hand-edited outdoor maps (Tiled → tools/tiled-import.cjs). Only terrain and loose scenery are replaced;
+    // portals, buildings, landmarks and their safety passes below stay owned by this generator.
+    const AUTHORED_TILES = {g:'grass', p:'path', s:'stone', w:'water', b:'bridge', W:'wall', x:'solid'};
+    if (!root.PixelWorldAuthored && typeof require === 'function') { try { require('./pixel-world-authored.js'); } catch (error) { /* optional */ } }
+    function authoredFor(entry, width, height) {
+        const a = root.PixelWorldAuthored?.maps?.[entry.id];
+        return a && a.rows?.length === height && a.rows.every(r => r.length === width) ? a : null;
+    }
+    function isScenery(p) { return !p.entrance && !p.buildingArt; }
+
+    const roadExit = S.roadExit;
+    function makeMap(entry, catalog, options) {
         if (entry.kind === 'interior') {
             const room=makeInterior(entry);
             return entry.chronicle?(root.PixelLongformScenes || require('./pixel-longform-scenes.js')).decorate(room):entry.villageDesign?room:W.decorate(room);
@@ -244,6 +255,10 @@
             }
             portals.push({id, label, x: end[0], y: end[1], target, road: true, edge});
         }
+        function linked(id, label, target) {
+            const {edge, at} = roadExit(entry.id, target), horizontal = edge === 'left' || edge === 'right';
+            road(id, label, horizontal ? (edge === 'left' ? 5 : width - 6) : at, horizontal ? at : (edge === 'up' ? 5 : height - 6), target, edge);
+        }
         rect(0, 0, width, 2, 'wall'); rect(0, height - 2, width, 2, 'wall');
         rect(0, 0, 2, height, 'wall'); rect(width - 2, 0, 2, height, 'wall');
 
@@ -265,8 +280,7 @@
                 landmarks.push({x,y:y+3,name});
             }
             const region=catalog.get(settlement.region);
-            path([[43,21],[43,18]],1);
-            road('gate',`前往${region.name}`,43,18,region.id,'right');
+            linked('gate',`前往${region.name}`,region.id);
             landmarks.push({x:16,y:12,name:settlement.local[1]+'的歇腳處'});
         } else if (entry.kind === 'village') {
             // A quiet hamlet: guesthouse in the west, ancient tree in the north,
@@ -289,7 +303,7 @@
             prop(20, 7, 0, 6, true);
             landmarks.push({x: 20, y: 10, name: '鎮界古樹 · 靈光沉寂'});
             [[8, 29], [15, 29]].forEach(([x, y]) => prop(x, y, 8, 1.5, true));
-            road('gate', '前往青雲山麓', 43, 18, catalog.sources.regions[0].id, 'right');
+            linked('gate', '前往青雲山麓', catalog.sources.regions[0].id);
             landmarks.push({x: 40, y: 18, name: '青禾村口'});
         } else if (entry.kind === 'town') {
             rect(6, 5, width - 12, height - 10, 'stone');
@@ -360,15 +374,12 @@
             routes[layout].forEach(route => path(route, 1));
             if (entry.kind === 'region') {
                 const previous = entry.index ? catalog.sources.regions[entry.index - 1] : {id: 'town', name: '青雲城'};
-                road('previous', `返回 ${previous.name}`, mid, height - 4, previous.id, 'down');
-                if (entry.index === 0) road('village', '返回青禾村', 5, 24, 'village', 'left');
-                for(const v of S.villages.filter(v=>v.region===entry.id)){
-                    path([[6,22],[6,18]],1);
-                    road('settlement',`前往${v.name}`,6,18,`village/${v.id}`,'left');
-                }
+                linked('previous', `返回 ${previous.name}`, previous.id);
+                if (entry.index === 0) linked('village', '返回青禾村', 'village');
+                for(const v of S.villages.filter(v=>v.region===entry.id))linked('settlement',`前往${v.name}`,`village/${v.id}`);
                 if (entry.index < catalog.sources.regions.length - 1) {
                     const next = catalog.sources.regions[entry.index + 1];
-                    road('next', `前往 ${next.name}`, north[0], north[1], next.id, 'up');
+                    linked('next', `前往 ${next.name}`, next.id);
                 } else {
                     landmarks.push({x: north[0], y: north[1], name: '界海盡頭'});
                     prop(north[0], north[1] - 1, 15, 4, false);
@@ -422,7 +433,7 @@
         if(node)connectPoint(...node.keeperAt);
         for (const point of landmarks) connectPoint(point.x, point.y);
         const themeProps = {autumn: 2, stone: 4, nether: 3, chaos: 3, star: 5, ruin: 11, court: 6, gold: 15, metal: 4, fire: 4, earth: 4};
-        const bridges = W.alignBridges({width,height,tiles});
+        let bridges = W.alignBridges({width,height,tiles});
         // Entrance artwork is fixed to its portal, never relocated as ambient scenery.
         W.alignScenery(props.filter(p=>!p.buildingArt&&!p.entrance),bridges,width,height);
         const ambientActors = W.ambient({id:entry.id,entry,spawn});
@@ -435,6 +446,18 @@
                 if(W.clearOfBridges({x,y,size},bridges)&&W.clearOfActors({x,y,size},ambientActors))prop(x, y, sprite, size);
             }
         }
+        const authored = options?.generated ? null : authoredFor(entry, width, height);
+        if (authored) {
+            authored.rows.forEach((row, y) => { for (let x = 0; x < width; x++) tiles[y][x] = AUTHORED_TILES[row[x]] || 'grass'; });
+            const fixed = props.filter(p => !isScenery(p));
+            props.length = 0; props.push(...fixed);
+            for (const [x, y, sprite, size, solid] of authored.scenery || []) {
+                props.push({x, y, sprite, size, solid: !!solid});
+                // A blocker owns its grass cell; one standing on a road or court keeps that surface.
+                if (solid && tiles[y]?.[x] === 'grass') put(x, y, 'solid');
+            }
+            bridges = W.alignBridges({width,height,tiles});
+        }
         // Reserve spawn, portal approaches and landmarks even when decorative props are nearby.
         for (const point of [spawn, ...portals, ...landmarks]) {
             if (!['path', 'bridge', 'stone'].includes(tiles[point.y][point.x])) put(point.x, point.y, 'path');
@@ -444,8 +467,11 @@
         if(villageDesign)for(const building of villageDesign.buildings){
             const f=building.footprint;rect(f.x,f.y,f.width,f.height,'solid');
         }
-        return W.decorate(G.attach({id: entry.id, entry, width, height, seed, tiles, props, portals, landmarks, stations, spawn,bridges,
-            palette: PALETTES[entry.theme] || PALETTES.jade}));
+        const map = {id: entry.id, entry, width, height, seed, tiles, props, portals, landmarks, stations, spawn,bridges,
+            palette: PALETTES[entry.theme] || PALETTES.jade};
+        // The map editor round-trips the layout before gatekeepers and ambient dressing are attached.
+        if (options?.undecorated) return map;
+        return W.decorate(G.attach(map));
     }
 
     function makeInterior(entry) {
@@ -587,6 +613,80 @@
         }
         return {x, y};
     }
+    // Walking route for mouse travel: corner points of an axis-aligned path from `from` towards `to`.
+    // The lattice is anchored on the walker, so the first leg starts exactly where they stand. An
+    // unreachable goal yields the route to the closest reachable spot; `blocked(x,y)` adds live obstacles.
+    function route(map, from, to, blocked = null, limit = 12000) {
+        const STEP = 8, HALF = STEP / 2, cache = new Map();
+        // Indices are in half steps so the midpoint of every leg is checked as well as its end.
+        const free = (hi, hj) => {
+            const key = (hi + 8192) * 16384 + hj + 8192;
+            let value = cache.get(key);
+            if (value === undefined) {
+                const x = from.x + hi * HALF, y = from.y + hj * HALF;
+                value = canStand(map, x, y) && !(blocked && blocked(x, y));
+                cache.set(key, value);
+            }
+            return value;
+        };
+        const gi = Math.round((to.x - from.x) / STEP), gj = Math.round((to.y - from.y) / STEP);
+        if (!gi && !gj) return [];
+        const vectors = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const remaining = (i, j) => Math.abs(i - gi) + Math.abs(j - gj);
+        const heap = [];
+        const push = node => {
+            let at = heap.push(node) - 1;
+            while (at > 0) {
+                const parent = (at - 1) >> 1;
+                if (heap[parent].f <= node.f) break;
+                heap[at] = heap[parent]; at = parent;
+            }
+            heap[at] = node;
+        };
+        const pop = () => {
+            const top = heap[0], last = heap.pop();
+            if (heap.length) {
+                let at = 0;
+                for (;;) {
+                    let child = at * 2 + 1;
+                    if (child >= heap.length) break;
+                    if (child + 1 < heap.length && heap[child + 1].f < heap[child].f) child++;
+                    if (heap[child].f >= last.f) break;
+                    heap[at] = heap[child]; at = child;
+                }
+                heap[at] = last;
+            }
+            return top;
+        };
+        const start = {i: 0, j: 0, d: 4, g: 0, f: remaining(0, 0), parent: null};
+        const costs = new Map(), closed = new Set();
+        const stateKey = n => ((n.i + 4096) * 8192 + n.j + 4096) * 5 + n.d;
+        let best = start, bestLeft = remaining(0, 0), goal = null;
+        push(start);
+        for (let count = 0; heap.length && count < limit; count++) {
+            const node = pop(), key = stateKey(node);
+            if (closed.has(key)) continue;
+            closed.add(key);
+            const left = remaining(node.i, node.j);
+            if (left < bestLeft) {best = node; bestLeft = left;}
+            if (!left) {goal = node; break;}
+            for (let d = 0; d < 4; d++) {
+                const [dx, dy] = vectors[d], i = node.i + dx, j = node.j + dy;
+                if (!free(node.i * 2 + dx, node.j * 2 + dy) || !free(i * 2, j * 2)) continue;
+                // Turning costs extra, so routes prefer long straight legs over staircases.
+                const g = node.g + 1 + (node.d !== 4 && node.d !== d ? 1.5 : 0);
+                const next = {i, j, d, g, f: g + remaining(i, j), parent: node};
+                const nextKey = stateKey(next);
+                if (closed.has(nextKey) || costs.get(nextKey) <= g) continue;
+                costs.set(nextKey, g); push(next);
+            }
+        }
+        const corners = [];
+        for (let node = goal || best; node && node.parent; node = node.parent) {
+            if (!corners.length || corners[0].d !== node.d) corners.unshift({x: from.x + node.i * STEP, y: from.y + node.j * STEP, d: node.d});
+        }
+        return corners.map(({x, y}) => ({x, y}));
+    }
     function camera(map, position, viewWidth, viewHeight, insetTop = 0, avoid = []) {
         // insetTop: rows hidden behind an overlaid HUD; frame the player in the visible part below it.
         const visible = viewHeight - insetTop;
@@ -629,7 +729,7 @@
         const lane=Math.max(-TILE,Math.min(TILE,horizontal?position.y-(portal.y+.5)*TILE:position.x-(portal.x+.5)*TILE));
         return {x:(reciprocal.x+.5)*TILE-dx*2*TILE+(horizontal?0:lane),y:(reciprocal.y+.5)*TILE-dy*2*TILE+(horizontal?lane:0)};
     }
-    const api = {TILE, PALETTES, createCatalog, checkAccess, makeMap, canStand, safeLanding, move, camera, portalAt, portalCrossing, roadLanding, hash, random};
+    const api = {TILE, PALETTES, createCatalog, checkAccess, roadExit, makeMap, canStand, safeLanding, move, route, camera, portalAt, portalCrossing, roadLanding, hash, random};
     if (typeof module === 'object' && module.exports) module.exports = api;
     root.PixelWorldData = api;
 })(typeof window !== 'undefined' ? window : globalThis);

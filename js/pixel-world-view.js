@@ -11,6 +11,7 @@
         let lastFrame = 0, frame = 0, previousFocus = null, previousViewport = null, returnAnchor = null;
         let showLandmarks = root.PixelSettings?.getSnapshot().landmarks || false, modalFocus = null, entryTimer = null, settlementViewport = null;
         let facing = 'down', walkTime = 0, moving = false;
+        let walkTarget = null, walkPath = null, heldPointer = null, walkPlan = {target: null, time: 0}, walkStuck = 0;
         let markerHUD = null;
         let encounterRemaining = 0, portalLatch = null, nearStation = null, nearTreasure = null;
         const inputs = new Map();
@@ -25,7 +26,7 @@
             </header>
             <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
             <div class="pw-stage">
-                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
+                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
                 <div class="pw-minimap"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
@@ -104,6 +105,70 @@
             inspection.clear();
             moving = false; walkTime = 0;
             inputs.clear(); panel.querySelectorAll('.pw-dpad button').forEach(button => button.classList.remove('pressed'));
+            walkTarget = null; walkPath = null; heldPointer = null;
+        }
+        // Mouse walking: a click sets a destination, holding keeps following the cursor. Movement stays
+        // four-directional through D.move, so collisions, portals and encounters behave as with the keys.
+        function worldPoint(clientX, clientY) {
+            const box = canvas.getBoundingClientRect(), off = D.camera(map, position, viewWidth, viewHeight, viewInsetTop, viewAvoid);
+            return {x: (clientX - box.left) * viewWidth / box.width + off.x, y: (clientY - box.top) * viewHeight / box.height + off.y};
+        }
+        function blockingNpcs() {
+            const npcs = root.PixelLife?.npcs(map.id) || [];
+            return root.PixelNpcPatrol ? root.PixelNpcPatrol.blocking(npcs) : npcs;
+        }
+        function planWalk() {
+            const npcs = blockingNpcs(), T = D.TILE;
+            const chests = (root.PixelTreasure?.boxes(map) || []).map(box => ({left:(box.x+.5)*T-18, right:(box.x+.5)*T+18, top:(box.y+.5)*T-12, bottom:(box.y+.5)*T+8}));
+            const goal = walkTarget.portal;
+            // Same contact rules as D.move, plus: never cut through another entrance on the way.
+            const blocked = (x, y) => chests.some(b => x+7>b.left && x-7<b.right && y+7>b.top && y-7<b.bottom)
+                || npcs.some(npc => Math.hypot(x-(npc.x+.5)*T, y-(npc.y+.5)*T) < 19)
+                || map.portals.some(p => p !== goal && p.id !== portalLatch && D.portalAt({portals:[p]}, {x, y}, 20));
+            walkPath = D.route(map, position, walkTarget, blocked);
+            if (goal?.road) {
+                // Road exits only trigger when walked into along their edge; finish with a push that way.
+                const [dx, dy] = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]}[goal.edge], last = walkPath.at(-1) || position;
+                walkPath.push({x: last.x + dx * 24, y: last.y + dy * 24});
+            }
+            walkPlan = {target: walkTarget, time: performance.now()};
+        }
+        function walkStep(step) {
+            if (heldPointer?.drag || heldPointer && performance.now() - heldPointer.since > 300) {
+                heldPointer.drag = true;
+                const point = worldPoint(heldPointer.x, heldPointer.y);
+                if (walkTarget.portal || Math.hypot(point.x - walkTarget.x, point.y - walkTarget.y) > 8) walkTarget = point;
+            }
+            // Following the cursor re-plans a few times a second rather than every frame.
+            if (!walkPath || walkPlan.target !== walkTarget && performance.now() - walkPlan.time > 160) planWalk();
+            while (walkPath.length) {
+                const point = walkPath[0], dx = point.x - position.x, dy = point.y - position.y;
+                if (Math.abs(dx) < .5 && Math.abs(dy) < .5) {
+                    // Settle exactly on the corner so the next leg stays on the checked line.
+                    if (D.canStand(map, point.x, point.y)) position = {x: point.x, y: point.y};
+                    walkPath.shift(); continue;
+                }
+                const axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y', gap = axis === 'x' ? dx : dy;
+                const direction = axis === 'x' ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+                const result = step(direction);
+                if (result.landing.x === position.x && result.landing.y === position.y && Math.abs(gap) <= 3) {
+                    // A corner hugging a wall: the mover's next sub-step would pass it, so close the last gap directly.
+                    const corner = {...position, [axis]: point[axis]};
+                    if (D.canStand(map, corner.x, corner.y)) {walkStuck = 0; return {direction, landing: corner};}
+                }
+                if (result.landing.x === position.x && result.landing.y === position.y) {
+                    // Something moved into the way: look for another route a few times, then give up.
+                    if (++walkStuck > 3) {walkStuck = 0; walkPath = []; if (!heldPointer) walkTarget = null;}
+                    else walkPath = null;
+                    return null;
+                }
+                // Never overshoot a corner; the skipped stretch was already collision-checked.
+                if (!result.crossing && (point[axis] - result.landing[axis]) * gap < 0) result.landing[axis] = point[axis];
+                walkStuck = 0;
+                return {direction, landing: result.landing};
+            }
+            if (!heldPointer) walkTarget = null;
+            return null;
         }
         function message(text) { el('pw-message').textContent = text; }
         let announcedCuriosDay=null;
@@ -653,7 +718,7 @@
             pin('青雲城', 50, 76, [catalog.get('town')], '城北道路通往青雲山麓；城內特殊入口通往副本與秘境。');
             const villagePins={red_maple:[43,49],returning_tide:[88,26],listening_cloud:[17,23],lantern_ferry:[19,37]};
             for(const v of root.PixelSettlements.villages)pin(v.name,...(villagePins[v.id]||v.pin),[catalog.get(`village/${v.id}`)],
-                `${catalog.get(v.region).name}西側支路 ↔ ${v.name}東側村口。村內有客舍、專職商鋪與居民房屋。`);
+                `${catalog.get(v.region).name}${root.PixelSettlements.roadSide(v.region,`village/${v.id}`)}側支路 ↔ ${v.name}${root.PixelSettlements.roadSide(`village/${v.id}`,v.region)}側村口。村內有客舍、專職商鋪與居民房屋。`);
             catalog.sources.regions.forEach((region, i) => pin(region.name, ...REGION_PINS[i], [catalog.get(region.id)],
                 `${i ? catalog.sources.regions[i - 1].name : '青雲城'} → ${region.name}${i < 9 ? ` → ${catalog.sources.regions[i + 1].name}` : ' · 世界盡頭'}`));
             const dungeonPins = [['exp', 30, 71], ['gold', 9, 56], ['equipment', 54, 49], ['material', 63, 87], ['boss', 5.5, 43]];
@@ -693,25 +758,35 @@
             let travelled = 0;
             updateMountButton();
             if (!modalOpen() && !root.PixelTreasure?.pending && !document.hidden && document.hasFocus()) {
-                const direction = Array.from(inputs.values()).at(-1);
-                if (direction) {
-                    facing = direction;
-                    const next = D.move(map, position, direction, delta, root.PixelLife?.npcs(map.id) || [], root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
+                const step = direction => {
+                    const next = D.move(map, position, direction, delta, blockingNpcs(), root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
                     const crossing = D.portalCrossing(map, position, next, portalLatch, direction);
-                    const landing = crossing ? crossing.position : next;
+                    return {crossing: !!crossing, landing: crossing ? crossing.position : next};
+                };
+                const pressed = Array.from(inputs.values()).at(-1);
+                // Keys and the on-screen pad always win over a mouse destination.
+                if (pressed) {walkTarget = null; walkPath = null;}
+                const walk = pressed ? {direction: pressed, landing: step(pressed).landing} : walkTarget ? walkStep(step) : null;
+                if (walk) {
+                    facing = walk.direction;
+                    const landing = walk.landing;
                     travelled = Math.hypot(landing.x - position.x, landing.y - position.y);
                     moving = landing.x !== position.x || landing.y !== position.y;
                     position = landing;
                 }
-            }
+            } else {walkTarget = null; walkPath = null;}
             // Advance the gait only by the distance actually walked, including partial wall contact.
             walkTime = moving ? walkTime + travelled / 125 : 0;
+            const motion = root.PixelSettings?.getSnapshot?.().motion;
+            root.PixelNpcPatrol?.update(D, map, root.PixelLife?.npcs(map.id) || [], position, delta,
+                modalOpen() || !!root.PixelTreasure?.pending || document.hidden
+                || motion === 'reduce' || motion !== 'full' && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
             updateNearby();
             // A contact fires once. Loading on a door or closing a chooser requires stepping off first.
             if(portalLatch&&D.portalAt(map,position,28)?.id!==portalLatch)portalLatch=null;
             const contact=D.portalAt(map,position);
             const entered=travelled>0&&!modalOpen()&&contact&&contact.id!==portalLatch&&(!contact.road||facing===contact.edge);
-            if(entered){portalLatch=contact.id;usePortal(contact);}
+            if(entered){portalLatch=contact.id;walkTarget=null;walkPath=null;usePortal(contact);}
             if (!entered && travelled > 0 && map.entry.kind === 'region' && !near && !nearNpc
                 && bridge.state().player.ap >= 1 && bridge.state().player.hp > 0) {
                 encounterRemaining -= travelled;
@@ -788,6 +863,25 @@
             ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
             button.addEventListener('contextmenu', event => event.preventDefault());
         });
+        canvas.addEventListener('pointerdown', event => {
+            if (!active || !map || modalOpen() || root.PixelTreasure?.pending || event.button !== 0 || event.pointerType === 'touch') return;
+            // People, facilities and chests keep their click-to-inspect card; a door or road is walked to.
+            const target = inspection.targetAt({x: event.clientX, y: event.clientY});
+            if (target && target.kind !== 'portal') return;
+            walkTarget = target ? {x: (target.item.x + .5) * D.TILE, y: (target.item.y + .5) * D.TILE, portal: target.item} : worldPoint(event.clientX, event.clientY);
+            walkStuck = 0;
+            walkPath = null;
+            heldPointer = {id: event.pointerId, x: event.clientX, y: event.clientY, since: performance.now(), drag: false};
+            canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener('pointermove', event => {
+            if (heldPointer?.id !== event.pointerId) return;
+            if (Math.hypot(event.clientX - heldPointer.x, event.clientY - heldPointer.y) > 6) heldPointer.drag = true;
+            if (heldPointer.drag) {heldPointer.x = event.clientX; heldPointer.y = event.clientY;}
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => canvas.addEventListener(type, event => {
+            if (heldPointer?.id === event.pointerId) heldPointer = null;
+        }));
         el('pw-inspect').onclick=inspection.nearby;
         for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定（Esc）','pw-inspect':'查看附近人物、設施或入口資訊（F）','pw-interact':'靠近人物或設施後互動（E）'}))if(el(id))el(id).title=text;
         for(const[id,key]of Object.entries({'pw-mount':'R','pw-inspect':'F','pw-interact':'E'}))el(id).setAttribute('aria-keyshortcuts',key);

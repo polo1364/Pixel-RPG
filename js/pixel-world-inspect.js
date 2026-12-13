@@ -9,7 +9,7 @@
         use.type=close.type='button';close.textContent='關閉';close.setAttribute('aria-label','關閉物件資訊');
         actions.append(use,close);card.append(heading,detail,hint,actions);panel.append(card);
         let selected=null,pointer=null,pinned=false,mapId=null,lastText='';
-        function clear(){const focused=card.contains(document.activeElement);selected=null;pointer=null;pinned=false;card.hidden=true;canvas.style.cursor='';if(focused)canvas.focus({preventScroll:true});}
+        function clear(){const focused=card.contains(document.activeElement);selected=null;pointer=null;pinned=false;card.hidden=true;canvas.dataset.hover='';if(focused)canvas.focus({preventScroll:true});}
         close.onclick=clear;
         use.onclick=()=>{if(!selected)return;const s=getState();if(!s||s.blocked)return;activate(selected.kind,selected.item.id);clear();};
         function targets(s){return [
@@ -52,7 +52,7 @@
                 card.style.top=Math.max(8,Math.min(pointer.y-bounds.top+16,bounds.height-card.offsetHeight-8))+'px';
             }else{card.style.removeProperty('left');card.style.removeProperty('top');}
         }
-        canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||pinned)return;const s=getState();if(!s||s.blocked)return;pointer={x:e.clientX,y:e.clientY};selected=hit(s,pointer);if(selected)show(s);else card.hidden=true;canvas.style.cursor=selected?'help':'';});
+        canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||pinned)return;const s=getState();if(!s||s.blocked)return;pointer={x:e.clientX,y:e.clientY};selected=hit(s,pointer);if(selected)show(s);else card.hidden=true;canvas.dataset.hover=selected?selected.kind:'';});
         canvas.addEventListener('pointerleave',()=>{if(!pinned)clear();});
         canvas.addEventListener('click',e=>{const s=getState();if(!s||s.blocked)return;const t=hit(s,{x:e.clientX,y:e.clientY});if(!t){clear();return;}selected=t;pinned=true;pointer=null;show(s);(use.disabled?close:use).focus({preventScroll:true});});
         window.addEventListener('blur',clear);
@@ -64,10 +64,9 @@
             if(selected.kind==='treasure'){const current=targets(s).find(t=>t.kind==='treasure'&&t.item.id===selected.item.id);if(!current){clear();return;}selected=current;}
             if(pointer){selected=hit(s,pointer);if(!selected){clear();return;}}
             show(s);
-            const c=root.PixelWorldData.camera(s.map,s.position,s.view.width,s.view.height,s.view.insetTop,s.view.avoid),n=selected.item;
-            ctx.save();ctx.strokeStyle='#ffe4a4';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse((n.x+.5)*32-c.x,(n.y+.5)*32-c.y-2,20,9,0,0,Math.PI*2);ctx.stroke();ctx.restore();
         }
-        return {update,clear,nearby,get active(){return !card.hidden;}};
+        function targetAt(p){const s=getState();return s&&!s.blocked?hit(s,p):null;}
+        return {update,clear,nearby,targetAt,get active(){return !card.hidden;}};
     }
     root.PixelWorldInspect={create};
 })(window);

@@ -1,0 +1,94 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.12.2",
+ "margin": 0,
+ "spacing": 0,
+ "name": "地形",
+ "image": "terrain.png",
+ "imagewidth": 224,
+ "imageheight": 32,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "tilecount": 7,
+ "columns": 7,
+ "tiles": [
+  {
+   "id": 0,
+   "type": "grass",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "草地"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "path",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "道路"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "stone",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "石板廣場"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "water",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "水（不可走）"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "bridge",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "橋（須接在水上）"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "山壁／邊界（不可走）"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "solid",
+   "properties": [
+    {
+     "name": "說明",
+     "type": "string",
+     "value": "隱形阻擋（不可走）"
+    }
+   ]
+  }
+ ]
+}

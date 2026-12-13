@@ -45,9 +45,11 @@ async function setup(p) {
                     const scratch=document.createElement('canvas').getContext('2d');R.draw(scratch,map,document.createElement('canvas'),position,{width:600,height:500},{npcs:[n],className:'護法真君',facing:'down'});
                     for(let i=0;i<50;i++){const img=[...document.images].find(im=>im.src.includes(n.art));await new Promise(r=>setTimeout(r,40));if(i>3&&(!img||img.complete))break;}R.draw(scratch,map,document.createElement('canvas'),position,{width:600,height:500},{npcs:[n],className:'護法真君',facing:'down'});
                     const offset=R.draw(ctx,map,document.createElement('canvas'),position,{width:600,height:500},{npcs:[n],className:'護法真君',facing:'down'});
-                    return {calls:captured.filter(c=>c.image.src?.split('?')[0].endsWith('/'+n.art.split('?')[0])).map(c=>({bounds:c.bounds,footRow:c.footRow})),foot:Math.round(position.y-offset.y)};
+                    // Redrawn residents come from their four-direction sheet; anyone not redrawn still uses their own art.
+                    const redrawn=n.spriteFrame&&PixelNpcSheets.people[`${n.art}#${n.spriteFrame.row},${n.spriteFrame.column}`],source=(redrawn?redrawn.sheet:n.art).split('?')[0];
+                    return {calls:captured.filter(c=>c.image.src?.split('?')[0].endsWith('/'+source)).map(c=>({bounds:c.bounds,footRow:c.footRow})),foot:Math.round(position.y-offset.y)};
                 });
-                check(npc.calls.length===1, 'NPC draws from its own front-facing source');
+                check(npc.calls.length===1, 'NPC draws once from its own source (redrawn sheet or original art)');
                 const rect=npc.calls[0];
                 check(rect.bounds.height===48 && rect.footRow===npc.foot-1, 'NPC visible height is 48px with feet on world anchor');
                 check(rect.bounds.width>=20 && rect.bounds.width<=32, 'NPC preserves body proportions');
