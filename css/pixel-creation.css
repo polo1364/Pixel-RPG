@@ -373,3 +373,10 @@ html[data-px-motion=reduce] .pixel-onboarding :is(#character-creation,#skill-sel
     .pixel-onboarding #skill-selection .creation-skill-option small { grid-column:2 / -1; }
     .pixel-onboarding #skill-selection .po-skill-footer { grid-template-columns:minmax(0,1fr); }
 }
+/* 名號列：輸入框＋隨機類型＋隨機取名 */
+.pixel-onboarding #character-creation .po-name-row { display:flex; gap:8px; align-items:stretch; }
+.pixel-onboarding #character-creation .po-name-row #character-name { flex:1 1 auto; min-width:0; width:auto!important; }
+.pixel-onboarding #character-creation .po-name-row select, .pixel-onboarding #character-creation .po-name-row button { flex:0 0 auto; min-height:44px; padding:0 12px; border:1px solid var(--pc-line); border-radius:4px; background:#3c331a; color:var(--pc-ink); font:inherit; font-size:14px; cursor:pointer; }
+.pixel-onboarding #character-creation .po-name-row button { border-color:var(--pc-sage); white-space:nowrap; }
+.pixel-onboarding #character-creation .po-name-row button:hover, .pixel-onboarding #character-creation .po-name-row button:focus-visible, .pixel-onboarding #character-creation .po-name-row select:focus-visible { background:#4a4022; outline:2px solid var(--pc-sage); outline-offset:1px; }
+@media (max-width:520px) { .pixel-onboarding #character-creation .po-name-row { flex-wrap:wrap; } .pixel-onboarding #character-creation .po-name-row #character-name { flex-basis:100%; } .pixel-onboarding #character-creation .po-name-row select, .pixel-onboarding #character-creation .po-name-row button { flex:1 1 0; } }

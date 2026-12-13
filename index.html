@@ -245,7 +245,9 @@
                     <section class="po-identity">
                         <div class="form-section po-name-field">
                             <h2><label for="character-name">你的名號</label><small>最多 12 字</small></h2>
-                            <input type="text" id="character-name" placeholder="輸入道號" autocomplete="off" maxlength="12">
+                            <div class="po-name-row"><input type="text" id="character-name" placeholder="自己取名，或按隨機取名" autocomplete="off" maxlength="12">
+                                <select id="character-name-style" aria-label="隨機名稱類型"><option value="any">不限</option><option value="male">男名</option><option value="female">女名</option><option value="title">道號</option></select>
+                                <button type="button" id="character-name-random">隨機取名</button></div>
                         </div>
                         <div class="form-section po-class-list">
                             <h2>九種修行之道<small>點選查看職業詳情</small></h2>
@@ -3076,6 +3078,7 @@
     <script src="js/pixel-world-view.js?v=release-20261106a"></script>
     <script src="js/pixel-onboarding.js?v=release-20261106a"></script>
     <script src="js/pixel-difficulty-ui.js?v=release-20261106a"></script>
+    <script src="js/pixel-names.js?v=release-20261106a"></script>
     <script src="js/pixel-slots-ui.js?v=release-20261106a"></script>
     <script src="js/pixel-npc-data.js?v=release-20261106a"></script>
     <script src="js/pixel-ui-art.js?v=release-20261106a"></script>
