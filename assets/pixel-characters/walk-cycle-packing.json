@@ -1,0 +1,191 @@
+[
+  {
+    "id": "guardian",
+    "source": {
+      "approvedAtlas": "guardian-approved.png",
+      "idle": "idle/guardian.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "berserker",
+    "source": {
+      "approvedAtlas": "berserker-reviewed.png",
+      "idle": "idle/berserker.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "shadow",
+    "source": {
+      "approvedAtlas": "shadow-reviewed.png",
+      "idle": "idle/shadow.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "dao",
+    "source": {
+      "approvedAtlas": "dao-reviewed.png",
+      "idle": "idle/dao.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "iron",
+    "source": {
+      "approvedAtlas": "iron-reviewed.png",
+      "idle": "idle/iron.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "sword",
+    "source": {
+      "approvedAtlas": "sword-reviewed.png",
+      "idle": "idle/sword.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "chain",
+    "source": {
+      "approvedAtlas": "chain-reviewed.png",
+      "idle": "idle/chain.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "spirit",
+    "source": {
+      "approvedAtlas": "spirit-reviewed.png",
+      "idle": "idle/spirit.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  },
+  {
+    "id": "cloud",
+    "source": {
+      "approvedAtlas": "cloud-reviewed.png",
+      "idle": "idle/cloud.png"
+    },
+    "frameSize": 64,
+    "columns": 5,
+    "rows": 4,
+    "foot": [
+      32,
+      56
+    ],
+    "walkCycle": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "records": []
+  }
+]

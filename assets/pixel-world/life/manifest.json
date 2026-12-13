@@ -1,0 +1,758 @@
+{
+  "tool": "image_gen built-in",
+  "normalization": "Complete alpha silhouettes, transparent padding, uniform aspect ratio; no painting or image synthesis.",
+  "assets": [
+    {
+      "id": "boy",
+      "family": "actors",
+      "name": "小禾",
+      "sourceBounds": {
+        "left": 36,
+        "right": 262,
+        "top": 27,
+        "bottom": 369,
+        "area": 41900,
+        "x": 34,
+        "y": 25,
+        "width": 231,
+        "height": 347
+      },
+      "size": [
+        130,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 34
+    },
+    {
+      "id": "girl",
+      "family": "actors",
+      "name": "阿桃",
+      "sourceBounds": {
+        "left": 364,
+        "right": 568,
+        "top": 27,
+        "bottom": 368,
+        "area": 43740,
+        "x": 362,
+        "y": 25,
+        "width": 209,
+        "height": 346
+      },
+      "size": [
+        119,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 33
+    },
+    {
+      "id": "little-child",
+      "family": "actors",
+      "name": "小糰",
+      "sourceBounds": {
+        "left": 689,
+        "right": 841,
+        "top": 107,
+        "bottom": 364,
+        "area": 24314,
+        "x": 687,
+        "y": 105,
+        "width": 157,
+        "height": 262
+      },
+      "size": [
+        118,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 27
+    },
+    {
+      "id": "young-herbalist",
+      "family": "actors",
+      "name": "青芽",
+      "sourceBounds": {
+        "left": 978,
+        "right": 1209,
+        "top": 41,
+        "bottom": 371,
+        "area": 49084,
+        "x": 976,
+        "y": 39,
+        "width": 236,
+        "height": 335
+      },
+      "size": [
+        138,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 35
+    },
+    {
+      "id": "cat",
+      "family": "actors",
+      "name": "橘團",
+      "sourceBounds": {
+        "left": 63,
+        "right": 249,
+        "top": 429,
+        "bottom": 641,
+        "area": 27612,
+        "x": 61,
+        "y": 427,
+        "width": 191,
+        "height": 217
+      },
+      "size": [
+        170,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 22
+    },
+    {
+      "id": "dog",
+      "family": "actors",
+      "name": "阿黃",
+      "sourceBounds": {
+        "left": 397,
+        "right": 575,
+        "top": 398,
+        "bottom": 652,
+        "area": 31127,
+        "x": 395,
+        "y": 396,
+        "width": 183,
+        "height": 259
+      },
+      "size": [
+        138,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 29
+    },
+    {
+      "id": "hen",
+      "family": "actors",
+      "name": "花尾",
+      "sourceBounds": {
+        "left": 687,
+        "right": 848,
+        "top": 433,
+        "bottom": 640,
+        "area": 20988,
+        "x": 685,
+        "y": 431,
+        "width": 166,
+        "height": 212
+      },
+      "size": [
+        152,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 20
+    },
+    {
+      "id": "rabbit",
+      "family": "actors",
+      "name": "雪團",
+      "sourceBounds": {
+        "left": 1009,
+        "right": 1136,
+        "top": 440,
+        "bottom": 639,
+        "area": 18020,
+        "x": 1007,
+        "y": 438,
+        "width": 132,
+        "height": 204
+      },
+      "size": [
+        127,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 21
+    },
+    {
+      "id": "deer",
+      "family": "actors",
+      "name": "斑角",
+      "sourceBounds": {
+        "left": 83,
+        "right": 247,
+        "top": 649,
+        "bottom": 937,
+        "area": 27530,
+        "x": 81,
+        "y": 647,
+        "width": 169,
+        "height": 293
+      },
+      "size": [
+        114,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 39
+    },
+    {
+      "id": "goat",
+      "family": "actors",
+      "name": "豆角",
+      "sourceBounds": {
+        "left": 395,
+        "right": 563,
+        "top": 698,
+        "bottom": 933,
+        "area": 23528,
+        "x": 393,
+        "y": 696,
+        "width": 173,
+        "height": 240
+      },
+      "size": [
+        141,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 30
+    },
+    {
+      "id": "crane",
+      "family": "actors",
+      "name": "白翎",
+      "sourceBounds": {
+        "left": 675,
+        "right": 836,
+        "top": 661,
+        "bottom": 937,
+        "area": 23737,
+        "x": 673,
+        "y": 659,
+        "width": 166,
+        "height": 281
+      },
+      "size": [
+        117,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 40
+    },
+    {
+      "id": "fox",
+      "family": "actors",
+      "name": "赤耳",
+      "sourceBounds": {
+        "left": 999,
+        "right": 1203,
+        "top": 697,
+        "bottom": 935,
+        "area": 29735,
+        "x": 997,
+        "y": 695,
+        "width": 209,
+        "height": 243
+      },
+      "size": [
+        166,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 28
+    },
+    {
+      "id": "stone-beast",
+      "family": "actors",
+      "name": "苔甲",
+      "sourceBounds": {
+        "left": 58,
+        "right": 287,
+        "top": 957,
+        "bottom": 1228,
+        "area": 43437,
+        "x": 56,
+        "y": 955,
+        "width": 234,
+        "height": 276
+      },
+      "size": [
+        164,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 44
+    },
+    {
+      "id": "wood-spirit",
+      "family": "actors",
+      "name": "芽靈",
+      "sourceBounds": {
+        "left": 405,
+        "right": 534,
+        "top": 983,
+        "bottom": 1212,
+        "area": 18936,
+        "x": 403,
+        "y": 981,
+        "width": 134,
+        "height": 234
+      },
+      "size": [
+        113,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 29
+    },
+    {
+      "id": "qilin",
+      "family": "actors",
+      "name": "青麟",
+      "sourceBounds": {
+        "left": 661,
+        "right": 876,
+        "top": 936,
+        "bottom": 1230,
+        "area": 39652,
+        "x": 659,
+        "y": 934,
+        "width": 220,
+        "height": 299
+      },
+      "size": [
+        143,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 43
+    },
+    {
+      "id": "spirit-fox",
+      "family": "actors",
+      "name": "霜尾",
+      "sourceBounds": {
+        "left": 970,
+        "right": 1193,
+        "top": 953,
+        "bottom": 1223,
+        "area": 36358,
+        "x": 968,
+        "y": 951,
+        "width": 228,
+        "height": 275
+      },
+      "size": [
+        161,
+        192
+      ],
+      "source": "art-source/world-life/actors-source.png",
+      "figureHeight": 34
+    },
+    {
+      "id": "prop-0",
+      "family": "props",
+      "name": "貨物手車",
+      "sourceBounds": {
+        "left": 31,
+        "right": 295,
+        "top": 114,
+        "bottom": 304,
+        "area": 28800,
+        "x": 29,
+        "y": 112,
+        "width": 269,
+        "height": 195
+      },
+      "size": [
+        192,
+        141
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-1",
+      "family": "props",
+      "name": "市集攤棚",
+      "sourceBounds": {
+        "left": 330,
+        "right": 620,
+        "top": 34,
+        "bottom": 314,
+        "area": 60609,
+        "x": 328,
+        "y": 32,
+        "width": 295,
+        "height": 285
+      },
+      "size": [
+        192,
+        186
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-2",
+      "family": "props",
+      "name": "木箱與陶罐",
+      "sourceBounds": {
+        "left": 660,
+        "right": 919,
+        "top": 113,
+        "bottom": 316,
+        "area": 40324,
+        "x": 658,
+        "y": 111,
+        "width": 264,
+        "height": 208
+      },
+      "size": [
+        192,
+        153
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-3",
+      "family": "props",
+      "name": "石井",
+      "sourceBounds": {
+        "left": 970,
+        "right": 1217,
+        "top": 42,
+        "bottom": 320,
+        "area": 48043,
+        "x": 968,
+        "y": 40,
+        "width": 252,
+        "height": 283
+      },
+      "size": [
+        172,
+        192
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-4",
+      "family": "props",
+      "name": "庭院長凳",
+      "sourceBounds": {
+        "left": 32,
+        "right": 290,
+        "top": 452,
+        "bottom": 592,
+        "area": 19499,
+        "x": 30,
+        "y": 450,
+        "width": 263,
+        "height": 145
+      },
+      "size": [
+        192,
+        109
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-5",
+      "family": "props",
+      "name": "盆栽花叢",
+      "sourceBounds": {
+        "left": 344,
+        "right": 602,
+        "top": 357,
+        "bottom": 616,
+        "area": 46237,
+        "x": 342,
+        "y": 355,
+        "width": 263,
+        "height": 264
+      },
+      "size": [
+        191,
+        192
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-6",
+      "family": "props",
+      "name": "晾曬竹架",
+      "sourceBounds": {
+        "left": 645,
+        "right": 926,
+        "top": 359,
+        "bottom": 616,
+        "area": 44971,
+        "x": 643,
+        "y": 357,
+        "width": 286,
+        "height": 262
+      },
+      "size": [
+        192,
+        177
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-7",
+      "family": "props",
+      "name": "草料堆",
+      "sourceBounds": {
+        "left": 966,
+        "right": 1231,
+        "top": 403,
+        "bottom": 615,
+        "area": 40287,
+        "x": 964,
+        "y": 401,
+        "width": 270,
+        "height": 217
+      },
+      "size": [
+        192,
+        156
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-8",
+      "family": "props",
+      "name": "礦石貨箱",
+      "sourceBounds": {
+        "left": 39,
+        "right": 296,
+        "top": 711,
+        "bottom": 916,
+        "area": 37511,
+        "x": 37,
+        "y": 709,
+        "width": 262,
+        "height": 210
+      },
+      "size": [
+        192,
+        155
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-9",
+      "family": "props",
+      "name": "石燈",
+      "sourceBounds": {
+        "left": 381,
+        "right": 545,
+        "top": 644,
+        "bottom": 929,
+        "area": 29057,
+        "x": 379,
+        "y": 642,
+        "width": 169,
+        "height": 290
+      },
+      "size": [
+        115,
+        192
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-10",
+      "family": "props",
+      "name": "漁網竹架",
+      "sourceBounds": {
+        "left": 642,
+        "right": 924,
+        "top": 662,
+        "bottom": 920,
+        "area": 53674,
+        "x": 640,
+        "y": 660,
+        "width": 287,
+        "height": 263
+      },
+      "size": [
+        192,
+        177
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-11",
+      "family": "props",
+      "name": "舊石碑",
+      "sourceBounds": {
+        "left": 964,
+        "right": 1225,
+        "top": 669,
+        "bottom": 927,
+        "area": 43225,
+        "x": 962,
+        "y": 667,
+        "width": 266,
+        "height": 263
+      },
+      "size": [
+        192,
+        190
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-12",
+      "family": "props",
+      "name": "靈光菌叢",
+      "sourceBounds": {
+        "left": 43,
+        "right": 272,
+        "top": 980,
+        "bottom": 1217,
+        "area": 36738,
+        "x": 41,
+        "y": 978,
+        "width": 234,
+        "height": 242
+      },
+      "size": [
+        186,
+        192
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-13",
+      "family": "props",
+      "name": "水岸蘆花",
+      "sourceBounds": {
+        "left": 342,
+        "right": 617,
+        "top": 952,
+        "bottom": 1224,
+        "area": 49238,
+        "x": 340,
+        "y": 950,
+        "width": 280,
+        "height": 277
+      },
+      "size": [
+        192,
+        190
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-14",
+      "family": "props",
+      "name": "香爐",
+      "sourceBounds": {
+        "left": 691,
+        "right": 866,
+        "top": 944,
+        "bottom": 1217,
+        "area": 24439,
+        "x": 689,
+        "y": 942,
+        "width": 180,
+        "height": 278
+      },
+      "size": [
+        127,
+        192
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    },
+    {
+      "id": "prop-15",
+      "family": "props",
+      "name": "書茶案",
+      "sourceBounds": {
+        "left": 950,
+        "right": 1227,
+        "top": 1001,
+        "bottom": 1191,
+        "area": 31201,
+        "x": 948,
+        "y": 999,
+        "width": 282,
+        "height": 195
+      },
+      "size": [
+        192,
+        135
+      ],
+      "source": "art-source/world-life/props-source.png",
+      "figureHeight": null
+    }
+  ],
+  "actors": {
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "rowBands": [
+      [
+        25,
+        374
+      ],
+      [
+        396,
+        655
+      ],
+      [
+        647,
+        940
+      ],
+      [
+        934,
+        1233
+      ]
+    ]
+  },
+  "props": {
+    "sourceSize": [
+      1254,
+      1254
+    ],
+    "rowBands": [
+      [
+        32,
+        323
+      ],
+      [
+        355,
+        619
+      ],
+      [
+        642,
+        932
+      ],
+      [
+        942,
+        1227
+      ]
+    ]
+  }
+}

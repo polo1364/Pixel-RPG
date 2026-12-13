@@ -1,0 +1,6 @@
+{
+  "prompt": "Edit this single chibi sprite to be MORE COMPACT, matching image 2 body proportions. Image1 is the target; its near leg trailing down-left and far leg forward down-right must stay exactly in that pose. ENLARGE THE HEAD AND THICK RED HAIR by about 25 percent relative to torso; SHORTEN BOTH LEGS by about 20 percent, keeping the same knee bends, feet positions relative to each other and rear/front depth. Make the ponytail thick and hanging close behind like image2, not flying almost horizontally. Match image2 dark black armor with thin muted bronze bands rather than bright gold greaves. Same closed gauntlets and lowered swords as image2. Keep strict right profile, one visible eye. Redraw the complete connected character coherently. Transparent background, whole body, no other sprites.",
+  "file": "berserker-fix-right2compact.png",
+  "used": true,
+  "reason": "Match compact proportions while preserving near leg trailing and far leg leading."
+}

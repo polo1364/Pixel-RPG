@@ -1,0 +1,38 @@
+{
+  "guardian": {
+    "approvedAtlas": "guardian-approved.png",
+    "idle": "idle/guardian.png"
+  },
+  "berserker": {
+    "approvedAtlas": "berserker-reviewed.png",
+    "idle": "idle/berserker.png"
+  },
+  "shadow": {
+    "approvedAtlas": "shadow-reviewed.png",
+    "idle": "idle/shadow.png"
+  },
+  "dao": {
+    "approvedAtlas": "dao-reviewed.png",
+    "idle": "idle/dao.png"
+  },
+  "iron": {
+    "approvedAtlas": "iron-reviewed.png",
+    "idle": "idle/iron.png"
+  },
+  "sword": {
+    "approvedAtlas": "sword-reviewed.png",
+    "idle": "idle/sword.png"
+  },
+  "chain": {
+    "approvedAtlas": "chain-reviewed.png",
+    "idle": "idle/chain.png"
+  },
+  "spirit": {
+    "approvedAtlas": "spirit-reviewed.png",
+    "idle": "idle/spirit.png"
+  },
+  "cloud": {
+    "approvedAtlas": "cloud-reviewed.png",
+    "idle": "idle/cloud.png"
+  }
+}

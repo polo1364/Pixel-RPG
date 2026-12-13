@@ -1,0 +1,6 @@
+{
+  "prompt": "Edit target image 1 to match the camera and hair silhouette in image 2. Keep image 1 EXACT leg pose and depth: the near leg trails diagonally down-left, far leg reaches down-right. Change head to STRICT RIGHT PROFILE (one visible eye, nose pointing right) as image2, with thicker wider red ponytail flowing left and compact large-head proportions. Match black gauntlets, twin curved swords lowered at sides, and bronze trim style from image2. Do not copy image2 leg pose; its foreground-leg-forward pose is wrong for this frame. Preserve target crossing legs and short chibi proportions. Transparent, single whole-body pixel sprite.",
+  "file": "berserker-fix-right2final.png",
+  "replaces": "berserker-fix-right2.png",
+  "reason": "Use verified rear near-leg contact anatomy with profile camera."
+}

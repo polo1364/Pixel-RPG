@@ -1,0 +1,306 @@
+[
+  {
+    "row": 0,
+    "col": 0,
+    "file": "berserker-cell-down-0.png",
+    "bounds": [
+      47,
+      26,
+      235,
+      269
+    ],
+    "scale": 0.19330855018587362,
+    "anchor": 159.64411027568923,
+    "target": [
+      10,
+      4,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 0,
+    "col": 1,
+    "file": "berserker-fix-down1.png",
+    "bounds": [
+      170,
+      93,
+      937,
+      1054
+    ],
+    "scale": 0.04933586337760911,
+    "anchor": 630.4119467728739,
+    "target": [
+      73,
+      4,
+      46,
+      52
+    ]
+  },
+  {
+    "row": 0,
+    "col": 2,
+    "file": "berserker-cell-down-2.png",
+    "bounds": [
+      46,
+      27,
+      245,
+      268
+    ],
+    "scale": 0.19402985074626866,
+    "anchor": 166.7968864023352,
+    "target": [
+      137,
+      4,
+      48,
+      52
+    ]
+  },
+  {
+    "row": 0,
+    "col": 3,
+    "file": "berserker-cell-down-3.png",
+    "bounds": [
+      49,
+      27,
+      240,
+      268
+    ],
+    "scale": 0.19402985074626866,
+    "anchor": 165.36154225178615,
+    "target": [
+      201,
+      4,
+      47,
+      52
+    ]
+  },
+  {
+    "row": 1,
+    "col": 0,
+    "file": "berserker-cell-left-0.png",
+    "bounds": [
+      42,
+      21,
+      248,
+      260
+    ],
+    "scale": 0.2,
+    "anchor": 152.09730826746423,
+    "target": [
+      10,
+      68,
+      50,
+      52
+    ]
+  },
+  {
+    "row": 1,
+    "col": 1,
+    "file": "berserker-cell-left-1.png",
+    "bounds": [
+      52,
+      21,
+      251,
+      263
+    ],
+    "scale": 0.18295495701568784,
+    "anchor": 149.95686601375286,
+    "target": [
+      78,
+      72,
+      46,
+      48
+    ]
+  },
+  {
+    "row": 1,
+    "col": 2,
+    "file": "berserker-fix-left2final.png",
+    "bounds": [
+      184,
+      113,
+      1021,
+      1049
+    ],
+    "scale": 0.04957102001906578,
+    "anchor": 651.1046439169139,
+    "target": [
+      137,
+      68,
+      51,
+      52
+    ]
+  },
+  {
+    "row": 1,
+    "col": 3,
+    "file": "berserker-fix-left3.png",
+    "bounds": [
+      215,
+      89,
+      947,
+      1037
+    ],
+    "scale": 0.05014464802314368,
+    "anchor": 614.7208191907764,
+    "target": [
+      204,
+      68,
+      47,
+      52
+    ]
+  },
+  {
+    "row": 2,
+    "col": 0,
+    "file": "berserker-cell-right-0.png",
+    "bounds": [
+      31,
+      17,
+      233,
+      267
+    ],
+    "scale": 0.1947565543071161,
+    "anchor": 161.55054850505485,
+    "target": [
+      7,
+      132,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 2,
+    "col": 1,
+    "file": "berserker-cell-right-1.png",
+    "bounds": [
+      32,
+      17,
+      233,
+      268
+    ],
+    "scale": 0.19402985074626866,
+    "anchor": 163.17142857142858,
+    "target": [
+      71,
+      132,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 2,
+    "col": 2,
+    "file": "berserker-fix-right2compact.png",
+    "bounds": [
+      229,
+      141,
+      916,
+      1007
+    ],
+    "scale": 0.05163853028798411,
+    "anchor": 644.5531315201874,
+    "target": [
+      139,
+      132,
+      47,
+      52
+    ]
+  },
+  {
+    "row": 2,
+    "col": 3,
+    "file": "berserker-cell-right-3.png",
+    "bounds": [
+      26,
+      16,
+      236,
+      269
+    ],
+    "scale": 0.19330855018587362,
+    "anchor": 162.43211937806532,
+    "target": [
+      198,
+      132,
+      46,
+      52
+    ]
+  },
+  {
+    "row": 3,
+    "col": 0,
+    "file": "berserker-cell-up-0.png",
+    "bounds": [
+      44,
+      11,
+      225,
+      260
+    ],
+    "scale": 0.2,
+    "anchor": 148.9464491916859,
+    "target": [
+      11,
+      196,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 3,
+    "col": 1,
+    "file": "berserker-cell-up-3.png",
+    "bounds": [
+      46,
+      11,
+      225,
+      260
+    ],
+    "scale": 0.2,
+    "anchor": 151.88787964802725,
+    "target": [
+      75,
+      196,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 3,
+    "col": 2,
+    "file": "berserker-fix-up2.png",
+    "bounds": [
+      173,
+      40,
+      892,
+      1040
+    ],
+    "scale": 0.05,
+    "anchor": 590.5598502406846,
+    "target": [
+      139,
+      196,
+      45,
+      52
+    ]
+  },
+  {
+    "row": 3,
+    "col": 3,
+    "file": "berserker-cell-up-1.png",
+    "bounds": [
+      44,
+      11,
+      223,
+      260
+    ],
+    "scale": 0.2,
+    "anchor": 148.722731176639,
+    "target": [
+      203,
+      196,
+      45,
+      52
+    ]
+  }
+]

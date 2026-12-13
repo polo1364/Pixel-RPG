@@ -1,0 +1,128 @@
+[
+  {
+    "id": "guardian",
+    "source": "assets/pixel-characters/source/guardian.png",
+    "file": "assets/pixel-characters/guardian-creation.png",
+    "crop": [
+      335,
+      15,
+      363,
+      549
+    ],
+    "padding": 4,
+    "width": 371,
+    "height": 557
+  },
+  {
+    "id": "berserker",
+    "source": "assets/pixel-characters/source/berserker.png",
+    "file": "assets/pixel-characters/berserker-creation.png",
+    "crop": [
+      183,
+      4,
+      657,
+      593
+    ],
+    "padding": 4,
+    "width": 665,
+    "height": 601
+  },
+  {
+    "id": "shadow",
+    "source": "assets/pixel-characters/source/shadow.png",
+    "file": "assets/pixel-characters/shadow-creation.png",
+    "crop": [
+      304,
+      9,
+      419,
+      568
+    ],
+    "padding": 4,
+    "width": 427,
+    "height": 576
+  },
+  {
+    "id": "dao",
+    "source": "assets/pixel-characters/source/dao.png",
+    "file": "assets/pixel-characters/dao-creation.png",
+    "crop": [
+      332,
+      11,
+      350,
+      527
+    ],
+    "padding": 4,
+    "width": 358,
+    "height": 535
+  },
+  {
+    "id": "iron",
+    "source": "assets/pixel-characters/source/iron.png",
+    "file": "assets/pixel-characters/iron-creation.png",
+    "crop": [
+      268,
+      33,
+      487,
+      494
+    ],
+    "padding": 4,
+    "width": 495,
+    "height": 502
+  },
+  {
+    "id": "sword",
+    "source": "assets/pixel-characters/source/sword.png",
+    "file": "assets/pixel-characters/sword-creation.png",
+    "crop": [
+      220,
+      11,
+      595,
+      613
+    ],
+    "padding": 4,
+    "width": 603,
+    "height": 621
+  },
+  {
+    "id": "chain",
+    "source": "assets/pixel-characters/source/chain.png",
+    "file": "assets/pixel-characters/chain-creation.png",
+    "crop": [
+      330,
+      14,
+      353,
+      540
+    ],
+    "padding": 4,
+    "width": 361,
+    "height": 548
+  },
+  {
+    "id": "spirit",
+    "source": "assets/pixel-characters/source/spirit.png",
+    "file": "assets/pixel-characters/spirit-creation.png",
+    "crop": [
+      279,
+      10,
+      469,
+      540
+    ],
+    "padding": 4,
+    "width": 477,
+    "height": 548
+  },
+  {
+    "id": "cloud",
+    "source": "assets/pixel-characters/source/cloud-v2.png",
+    "file": "assets/pixel-characters/cloud-creation.png",
+    "crop": [
+      278,
+      35,
+      467,
+      449
+    ],
+    "padding": 4,
+    "width": 475,
+    "height": 457
+  }
+]

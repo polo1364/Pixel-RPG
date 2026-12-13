@@ -1,0 +1,101 @@
+[
+  {
+    "id": "guardian",
+    "source": "guardian.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "berserker",
+    "source": "berserker.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "shadow",
+    "source": "shadow.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "dao",
+    "source": "dao.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "iron",
+    "source": "iron.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "sword",
+    "source": "sword.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "chain",
+    "source": "chain.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "spirit",
+    "source": "spirit.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  },
+  {
+    "id": "cloud",
+    "source": "cloud-v2.png",
+    "walkPacking": "walk-cycle-packing.json",
+    "columns": 5,
+    "frameSize": 64,
+    "foot": [
+      32,
+      56
+    ]
+  }
+]

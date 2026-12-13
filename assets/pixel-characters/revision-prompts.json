@@ -1,0 +1,9 @@
+[
+  {
+    "id": "cloud-v2",
+    "source": "source/cloud.png",
+    "tool": "image_gen.imagegen",
+    "transparent_background": true,
+    "prompt": "Edit this character asset sheet ONLY to fix layout spacing. Preserve the exact female silver-haired cloud guardian identity, pixel style, all 16 sprite poses and four rows. Make the single large portrait at the top smaller so ALL of its body, hair, weapon and feet fit above y=500 in the 1024x1536 canvas. Leave a completely transparent horizontal strip y=505..550. Keep four rows of four gameplay sprites below y=560. No parts of the portrait may touch any sprite. Preserve true transparent alpha; no text or grid. Maintain front / left / right / back row directions."
+  }
+]

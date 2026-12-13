@@ -1,0 +1,55 @@
+{
+  "berserker": {
+    "reviewedAtlas": "berserker-reviewed.png",
+    "idlePreserved": true,
+    "wholeBodyOnly": true,
+    "passingOrderBack": [
+      0,
+      3,
+      2,
+      1
+    ],
+    "correctionPrompts": {
+      "left2final": {
+        "prompt": "Image 1 is the edit target. KEEP ITS LEG POSE EXACTLY: the near thigh crosses diagonally down-right to the rear boot at screen right, and far leg reaches front-left. Do NOT reverse legs. Edit only its character proportions and costume to match image 2: larger rounded head and wide thick red ponytail, slightly shorter torso; closed full black/gold gauntlets without exposed hands; closed black thigh armor without bare skin; black boots with narrow bronze edge trim, not large bright gold greaves. Preserve image 1 exact crossing knee/boot placement and facing left. Image 2 provides HEAD/HAIR/COSTUME style only, ignore its leg pose. One complete compact chibi pixel sprite, transparent background.",
+        "used": true,
+        "output": "C:\\Users\\User\\.codex\\generated_images\\01a0e2f0-ab77-7a70-9e4a-cc7a5d3142bf\\exec-cd8cc026-19af-4ec5-93ab-f738d322d58f.png"
+      },
+      "right2pose": {
+        "prompt": "Use image 1 as exact pose and leg overlap reference; replace the guardian with the compact chibi red-haired girl in image 2. Keep image 1 right-facing body and leg pose precisely: the near leg travels from hip diagonally DOWN-LEFT to the rear boot on screen LEFT, overlapping the far thigh; far leg reaches forward DOWN-RIGHT to the front boot on screen RIGHT. Use image 2 large round head, compact body, thick flowing red ponytail (now flowing left), black-red-gold closed armor and gauntlets, two curved blades; no shield, no bare thighs, no bare hands. Single whole-body pixel sprite on transparent background. Both toes face right. Do not use the neutral pose of image 2.",
+        "used": false,
+        "output": "C:\\Users\\User\\.codex\\generated_images\\01a0e2f0-ab77-7a70-9e4a-cc7a5d3142bf\\exec-5ce12e8a-456f-41b9-8084-2ce5e024272a.png"
+      }
+    },
+    "userVisualApproval": "pending"
+  },
+  "drafts": {
+    "shadow": {
+      "prompt": "Retarget the entire walking animation in IMAGE 1 onto the character in IMAGE 2 (female black bob haircut, purple ribbon, black violet light armor, paired daggers). IMAGE 1 controls the EXACT sixteen full-body poses and foot alternation. IMAGE 2 controls only character design and compact chibi proportions. Output transparent 4 columns x 4 rows aligned equal cells, one complete figure in each. Rows front, left, right, back. Columns contact A, passing A, contact B, passing B. Preserve image1 foreground/far leg overlap, particularly side column3 has foreground thigh swept BACK across far leg; never repeat column1 there. Column4 has near knee lifted and far leg planted, opposite column2. Front and rear switch left and right support legs. Draw all16 complete bodies coherently, fixed head scale and foot baseline. Keep character image2 costume/hair/weapons and facing consistency; no text, no cell borders, no shadows. Reconstruct the opposite side/back correctly rather than flipping weapons. Compact pixel art sprite atlas.",
+      "file": "shadow-retarget-rejected.png",
+      "installed": false,
+      "reason": "Front/side contact B repeats contact A; rear passing phase unclear."
+    },
+    "iron": {
+      "prompt": "Retarget the entire walking animation in IMAGE 1 onto the character in IMAGE 2 (stocky male short black hair and beard, heavy black gold armor, mace in right hand and tall rectangular shield in left hand). IMAGE 1 controls the EXACT sixteen full-body poses and foot alternation. IMAGE 2 controls only character design and compact chibi proportions. Output transparent 4 columns x 4 rows aligned equal cells, one complete figure in each. Rows front, left, right, back. Columns contact A, passing A, contact B, passing B. Preserve image1 foreground/far leg overlap, particularly side column3 has foreground thigh swept BACK across far leg; never repeat column1 there. Column4 has near knee lifted and far leg planted, opposite column2. Front and rear switch left and right support legs. Draw all16 complete bodies coherently, fixed head scale and foot baseline. Keep character image2 costume/hair/weapons and facing consistency; no text, no cell borders, no shadows. Reconstruct the opposite side/back correctly rather than flipping weapons. Compact pixel art sprite atlas.",
+      "file": "iron-retarget-rejected.png",
+      "installed": false,
+      "reason": "Repeated side contact leg; shield flips to foreground in opposite side view."
+    },
+    "chain": {
+      "prompt": "Retarget the entire walking animation in IMAGE 1 onto the character in IMAGE 2 (male brown topknot, teal scarf, bronze chain armor, chain flail in right hand and round chain shield in left hand). IMAGE 1 controls the EXACT sixteen full-body poses and foot alternation. IMAGE 2 controls only character design and compact chibi proportions. Output transparent 4 columns x 4 rows aligned equal cells, one complete figure in each. Rows front, left, right, back. Columns contact A, passing A, contact B, passing B. Preserve image1 foreground/far leg overlap, particularly side column3 has foreground thigh swept BACK across far leg; never repeat column1 there. Column4 has near knee lifted and far leg planted, opposite column2. Front and rear switch left and right support legs. Draw all16 complete bodies coherently, fixed head scale and foot baseline. Keep character image2 costume/hair/weapons and facing consistency; no text, no cell borders, no shadows. Reconstruct the opposite side/back correctly rather than flipping weapons. Compact pixel art sprite atlas.",
+      "file": "chain-retarget-rejected.png",
+      "installed": false,
+      "reason": "Repeated contact leg; chain-flail ball missing in passing frames."
+    }
+  },
+  "remaining": [
+    "shadow",
+    "dao",
+    "iron",
+    "sword",
+    "chain",
+    "spirit",
+    "cloud"
+  ]
+}

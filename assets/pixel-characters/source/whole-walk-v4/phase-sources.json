@@ -1,0 +1,196 @@
+{
+  "shadow": {
+    "phases": [
+      "shadow-phase-0.png",
+      "shadow-phase-1.png",
+      "shadow-phase-2.png",
+      "shadow-phase-3.png"
+    ],
+    "overrides": {
+      "0-2": {
+        "file": "shadow-fix-frontB.png"
+      },
+      "2-2": {
+        "file": "shadow-fix-rightB.png"
+      },
+      "3-3": {
+        "file": "shadow-fix-rearPassB.png"
+      }
+    }
+  },
+  "dao": {
+    "phases": [
+      "dao-phase-0.png",
+      "dao-phase-1.png",
+      "dao-phase-2.png",
+      "dao-phase-3.png"
+    ],
+    "overrides": {
+      "2-2": {
+        "file": "dao_right2.png"
+      },
+      "1-2": {
+        "file": "dao_left2.png"
+      }
+    }
+  },
+  "iron": {
+    "phases": [
+      "iron-phase-0.png",
+      "iron-phase-1.png",
+      "iron-phase-2.png",
+      "iron-phase-3.png"
+    ]
+  },
+  "sword": {
+    "phases": [
+      "sword-phase-0.png",
+      "sword-phase-1.png",
+      "sword-phase-2.png",
+      "sword-phase-3.png"
+    ],
+    "overrides": {
+      "2-1": {
+        "crop": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "file": "sword_consistent.png"
+      },
+      "2-0": {
+        "crop": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "file": "sword_consistent.png"
+      },
+      "3-3": {
+        "crop": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "file": "sword_consistent.png"
+      },
+      "2-3": {
+        "crop": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "file": "sword_consistent.png"
+      }
+    }
+  },
+  "chain": {
+    "phases": [
+      "chain-phase-0.png",
+      "chain-phase-1.png",
+      "chain-phase-2.png",
+      "chain-phase-3.png"
+    ],
+    "overrides": {
+      "3-0": {
+        "crop": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "file": "chain_consistent.png"
+      },
+      "0-3": {
+        "crop": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "file": "chain_consistent.png"
+      },
+      "1-2": {
+        "crop": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "file": "chain_consistent.png"
+      },
+      "2-2": {
+        "crop": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "file": "chain_consistent.png"
+      }
+    }
+  },
+  "spirit": {
+    "phases": [
+      "spirit-phase-0.png",
+      "spirit-phase-1.png",
+      "spirit-phase-2.png",
+      "spirit-phase-3.png"
+    ],
+    "overrides": {
+      "3-3": {
+        "crop": [
+          627,
+          627,
+          627,
+          627
+        ],
+        "file": "spirit_final.png"
+      },
+      "0-3": {
+        "crop": [
+          0,
+          0,
+          627,
+          627
+        ],
+        "file": "spirit_final.png"
+      },
+      "2-3": {
+        "crop": [
+          0,
+          627,
+          627,
+          627
+        ],
+        "file": "spirit_final.png"
+      },
+      "2-1": {
+        "crop": [
+          627,
+          0,
+          627,
+          627
+        ],
+        "file": "spirit_final.png"
+      }
+    }
+  },
+  "cloud": {
+    "phases": [
+      "cloud-phase-0.png",
+      "cloud-phase-1.png",
+      "cloud-phase-2.png",
+      "cloud-phase-3.png"
+    ],
+    "overrides": {
+      "0-3": {
+        "file": "cloud_final.png"
+      }
+    }
+  }
+}
