@@ -1,0 +1,236 @@
+[
+  {
+    "id": "azure_foothills",
+    "name": "青雲山麓",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/azure_foothills.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/azure_foothills.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "blackstone_cavern",
+    "name": "玄石洞窟",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/blackstone_cavern.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/blackstone_cavern.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "scarlet_forest",
+    "name": "赤霞古林",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/scarlet_forest.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/scarlet_forest.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "nether_abyss",
+    "name": "幽冥深淵",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/nether_abyss.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/nether_abyss.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "celestial_expanse",
+    "name": "蒼穹天域",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/celestial_expanse.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/celestial_expanse.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "tribulation_ruins",
+    "name": "萬劫仙墟",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/tribulation_ruins.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/tribulation_ruins.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "stellar_road",
+    "name": "星河古道",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/stellar_road.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/stellar_road.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "grand_void_court",
+    "name": "太虛仙庭",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/grand_void_court.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/grand_void_court.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "nine_heavens_domain",
+    "name": "九霄神域",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/nine_heavens_domain.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/nine_heavens_domain.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "chaos_sea",
+    "name": "混沌界海",
+    "group": "野外區域",
+    "asset": "assets/battles/backgrounds/chaos_sea.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/chaos_sea.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "dungeon_exp",
+    "name": "修煉之地",
+    "group": "一般副本",
+    "asset": "assets/battles/backgrounds/dungeon_exp.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/dungeon_exp.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "dungeon_gold",
+    "name": "靈石洞府",
+    "group": "一般副本",
+    "asset": "assets/battles/backgrounds/dungeon_gold.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/dungeon_gold.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "dungeon_equipment",
+    "name": "古仙遺跡",
+    "group": "一般副本",
+    "asset": "assets/battles/backgrounds/dungeon_equipment.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/dungeon_equipment.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "dungeon_material",
+    "name": "靈材秘境",
+    "group": "一般副本",
+    "asset": "assets/battles/backgrounds/dungeon_material.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/dungeon_material.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "dungeon_boss",
+    "name": "魔尊仙府",
+    "group": "一般副本",
+    "asset": "assets/battles/backgrounds/dungeon_boss.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/dungeon_boss.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "time_jiazi",
+    "name": "初始秘境",
+    "group": "時辰秘境",
+    "asset": "assets/battles/backgrounds/time_jiazi.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/time_jiazi.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "time_wuchen",
+    "name": "修煉洞府",
+    "group": "時辰秘境",
+    "asset": "assets/battles/backgrounds/time_wuchen.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/time_wuchen.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "time_gengshen",
+    "name": "劍塚秘境",
+    "group": "時辰秘境",
+    "asset": "assets/battles/backgrounds/time_gengshen.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/time_gengshen.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "time_renzi",
+    "name": "靈泉秘境",
+    "group": "時辰秘境",
+    "asset": "assets/battles/backgrounds/time_renzi.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/time_renzi.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "time_bingwu",
+    "name": "火域試煉",
+    "group": "時辰秘境",
+    "asset": "assets/battles/backgrounds/time_bingwu.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/time_bingwu.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "element_wood",
+    "name": "木行秘境",
+    "group": "五行秘境",
+    "asset": "assets/battles/backgrounds/element_wood.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/element_wood.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "element_fire",
+    "name": "火行秘境",
+    "group": "五行秘境",
+    "asset": "assets/battles/backgrounds/element_fire.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/element_fire.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "element_metal",
+    "name": "金行秘境",
+    "group": "五行秘境",
+    "asset": "assets/battles/backgrounds/element_metal.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/element_metal.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "element_earth",
+    "name": "土行秘境",
+    "group": "五行秘境",
+    "asset": "assets/battles/backgrounds/element_earth.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/element_earth.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "element_water",
+    "name": "水行秘境",
+    "group": "五行秘境",
+    "asset": "assets/battles/backgrounds/element_water.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/element_water.webp",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "id": "tower",
+    "name": "無盡挑戰塔",
+    "group": "無盡塔",
+    "asset": "assets/battles/backgrounds/tower.webp",
+    "thumbnail": "assets/battles/backgrounds/thumbs/tower.webp",
+    "width": 1774,
+    "height": 887
+  }
+]

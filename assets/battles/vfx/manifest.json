@@ -1,0 +1,2774 @@
+{
+  "canvas": [
+    512,
+    512
+  ],
+  "effects": {
+    "assassin_true_lord/assassin_execution/main": {
+      "characterId": "assassin_true_lord",
+      "directional": true,
+      "duration": 0.96,
+      "frames": 48,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/assassin_true_lord/assassin_execution/main/assassin_execution_{frame}.png",
+      "phase": "main",
+      "skillId": "assassin_execution",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "assassin_true_lord/assassin_step/enter": {
+      "characterId": "assassin_true_lord",
+      "directional": true,
+      "duration": 0.42,
+      "frames": 18,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/assassin_true_lord/assassin_step/enter/assassin_step_{frame}.png",
+      "phase": "enter",
+      "skillId": "assassin_step",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "assassin_true_lord/assassin_step/exit": {
+      "characterId": "assassin_true_lord",
+      "directional": true,
+      "duration": 0.36,
+      "frames": 16,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/assassin_true_lord/assassin_step/exit/assassin_step_{frame}.png",
+      "phase": "exit",
+      "skillId": "assassin_step",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "assassin_true_lord/assassin_step/loop": {
+      "characterId": "assassin_true_lord",
+      "directional": true,
+      "duration": 0.94,
+      "frames": 28,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/assassin_true_lord/assassin_step/loop/assassin_step_{frame}.png",
+      "phase": "loop",
+      "skillId": "assassin_step",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "assassin_true_lord/shadow_blade_dash/main": {
+      "characterId": "assassin_true_lord",
+      "directional": true,
+      "duration": 0.48,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/assassin_true_lord/shadow_blade_dash/main/shadow_blade_dash_{frame}.png",
+      "phase": "main",
+      "skillId": "shadow_blade_dash",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-ancient-pine-spirit/azure-ancient-sap-renewal/main": {
+      "effectId": "azure-ancient-sap-renewal",
+      "entityKind": "monster",
+      "fallbackKind": "heal",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-ancient-pine-spirit",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-ancient-pine-spirit/azure-ancient-sap-renewal/main/azure-ancient-sap-renewal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-ancient-pine-spirit/azure-pineroot-prison/main": {
+      "effectId": "azure-pineroot-prison",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-ancient-pine-spirit",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-ancient-pine-spirit/azure-pineroot-prison/main/azure-pineroot-prison_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-ancient-pine-spirit/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-ancient-pine-spirit",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-ancient-pine-spirit/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-bandit-archer/azure-cloudpiercer-arrow/main": {
+      "effectId": "azure-cloudpiercer-arrow",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-bandit-archer",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-bandit-archer/azure-cloudpiercer-arrow/main/azure-cloudpiercer-arrow_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 4,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-bandit-archer/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-bandit-archer",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-bandit-archer/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 15,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-bandit-scout/azure-ambush-cleave/main": {
+      "effectId": "azure-ambush-cleave",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-bandit-scout",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-bandit-scout/azure-ambush-cleave/main/azure-ambush-cleave_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 5,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-bandit-scout/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-bandit-scout",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-bandit-scout/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/azure-bandit-volley/main": {
+      "effectId": "azure-bandit-volley",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/azure-bandit-volley/main/azure-bandit-volley_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 16,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/enter": {
+      "effectId": "azure-blackwind-rally",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/enter/azure-blackwind-rally_{frame}.png",
+      "phase": "enter",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/exit": {
+      "effectId": "azure-blackwind-rally",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/exit/azure-blackwind-rally_{frame}.png",
+      "phase": "exit",
+      "regionId": "azure_foothills",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/loop": {
+      "effectId": "azure-blackwind-rally",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/azure-blackwind-rally/loop/azure-blackwind-rally_{frame}.png",
+      "phase": "loop",
+      "regionId": "azure_foothills",
+      "representativeFrame": 5,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/azure-chief-blade-raid/main": {
+      "effectId": "azure-chief-blade-raid",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/azure-chief-blade-raid/main/azure-chief-blade-raid_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 25,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-chief/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-blackwind-chief",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-chief/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-swordsman/azure-blackwind-flash/main": {
+      "effectId": "azure-blackwind-flash",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-blackwind-swordsman",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-swordsman/azure-blackwind-flash/main/azure-blackwind-flash_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 9,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-swordsman/azure-gale-cleave/main": {
+      "effectId": "azure-gale-cleave",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-blackwind-swordsman",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-swordsman/azure-gale-cleave/main/azure-gale-cleave_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 23,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-blackwind-swordsman/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-blackwind-swordsman",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-blackwind-swordsman/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/enter": {
+      "effectId": "azure-cliff-bulwark",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-cliff-guard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/enter/azure-cliff-bulwark_{frame}.png",
+      "phase": "enter",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/exit": {
+      "effectId": "azure-cliff-bulwark",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-cliff-guard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/exit/azure-cliff-bulwark_{frame}.png",
+      "phase": "exit",
+      "regionId": "azure_foothills",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/loop": {
+      "effectId": "azure-cliff-bulwark",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "azure-cliff-guard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-cliff-guard/azure-cliff-bulwark/loop/azure-cliff-bulwark_{frame}.png",
+      "phase": "loop",
+      "regionId": "azure_foothills",
+      "representativeFrame": 5,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-cliff-guard/azure-clifffall-crush/main": {
+      "effectId": "azure-clifffall-crush",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "azure-cliff-guard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-cliff-guard/azure-clifffall-crush/main/azure-clifffall-crush_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 6,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-cliff-guard/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-cliff-guard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-cliff-guard/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-earthpulse-renewal/main": {
+      "effectId": "azure-earthpulse-renewal",
+      "entityKind": "monster",
+      "fallbackKind": "heal",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-earthpulse-renewal/main/azure-earthpulse-renewal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 11,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-greenhorn-charge/main": {
+      "effectId": "azure-greenhorn-charge",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-greenhorn-charge/main/azure-greenhorn-charge_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-mountain-roar/main": {
+      "effectId": "azure-mountain-roar",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-mountain-roar/main/azure-mountain-roar_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/enter": {
+      "effectId": "azure-ridge-barrier",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/enter/azure-ridge-barrier_{frame}.png",
+      "phase": "enter",
+      "regionId": "azure_foothills",
+      "representativeFrame": 10,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/exit": {
+      "effectId": "azure-ridge-barrier",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/exit/azure-ridge-barrier_{frame}.png",
+      "phase": "exit",
+      "regionId": "azure_foothills",
+      "representativeFrame": 2,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/loop": {
+      "effectId": "azure-ridge-barrier",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-ridge-barrier/loop/azure-ridge-barrier_{frame}.png",
+      "phase": "loop",
+      "regionId": "azure_foothills",
+      "representativeFrame": 5,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/azure-rockfall-barrage/main": {
+      "effectId": "azure-rockfall-barrage",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/azure-rockfall-barrage/main/azure-rockfall-barrage_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 16,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-greenhorn-king/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-greenhorn-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-greenhorn-king/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-herb-hare/azure-herb-kick/main": {
+      "effectId": "azure-herb-kick",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-herb-hare",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-herb-hare/azure-herb-kick/main/azure-herb-kick_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 6,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-herb-hare/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-herb-hare",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-herb-hare/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 15,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-iron-wolf/azure-ironmane-rend/main": {
+      "effectId": "azure-ironmane-rend",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-iron-wolf",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-iron-wolf/azure-ironmane-rend/main/azure-ironmane-rend_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 21,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-iron-wolf/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-iron-wolf",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-iron-wolf/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-moss-ape/azure-mossstone-smash/main": {
+      "effectId": "azure-mossstone-smash",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-moss-ape",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-moss-ape/azure-mossstone-smash/main/azure-mossstone-smash_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 6,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-moss-ape/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-moss-ape",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-moss-ape/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-spirit-borer/azure-vein-spit/main": {
+      "effectId": "azure-vein-spit",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-spirit-borer",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-spirit-borer/azure-vein-spit/main/azure-vein-spit_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 21,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-spirit-borer/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-spirit-borer",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-spirit-borer/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-treasure-rat/azure-shadow-pounce/main": {
+      "effectId": "azure-shadow-pounce",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-treasure-rat",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-treasure-rat/azure-shadow-pounce/main/azure-shadow-pounce_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 20,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-treasure-rat/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-treasure-rat",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-treasure-rat/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 14,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-vine-sprite/azure-vine-snare/main": {
+      "effectId": "azure-vine-snare",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "azure-vine-sprite",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-vine-sprite/azure-vine-snare/main/azure-vine-snare_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 13,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/azure_foothills/azure-vine-sprite/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "azure-vine-sprite",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/azure_foothills/azure-vine-sprite/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "azure_foothills",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "berserker_true_lord/berserker_blood_rage/enter": {
+      "characterId": "berserker_true_lord",
+      "directional": false,
+      "duration": 0.72,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/berserker_true_lord/berserker_blood_rage/enter/berserker_blood_rage_{frame}.png",
+      "phase": "enter",
+      "skillId": "berserker_blood_rage",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "berserker_true_lord/berserker_blood_rage/exit": {
+      "characterId": "berserker_true_lord",
+      "directional": false,
+      "duration": 0.66,
+      "frames": 20,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/berserker_true_lord/berserker_blood_rage/exit/berserker_blood_rage_{frame}.png",
+      "phase": "exit",
+      "skillId": "berserker_blood_rage",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "berserker_true_lord/berserker_blood_rage/loop": {
+      "characterId": "berserker_true_lord",
+      "directional": false,
+      "duration": 1.06,
+      "frames": 32,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/berserker_true_lord/berserker_blood_rage/loop/berserker_blood_rage_{frame}.png",
+      "phase": "loop",
+      "skillId": "berserker_blood_rage",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "berserker_true_lord/berserker_cleave/main": {
+      "characterId": "berserker_true_lord",
+      "directional": true,
+      "duration": 1.46,
+      "frames": 44,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/berserker_true_lord/berserker_cleave/main/berserker_cleave_{frame}.png",
+      "phase": "main",
+      "skillId": "berserker_cleave",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "berserker_true_lord/blood_cross_slash/main": {
+      "characterId": "berserker_true_lord",
+      "directional": true,
+      "duration": 0.64,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/berserker_true_lord/blood_cross_slash/main/blood_cross_slash_{frame}.png",
+      "phase": "main",
+      "skillId": "blood_cross_slash",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-cavern-warden/blackstone-rune-thunder/main": {
+      "effectId": "blackstone-rune-thunder",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-cavern-warden",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-cavern-warden/blackstone-rune-thunder/main/blackstone-rune-thunder_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 13,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-cavern-warden/blackstone-seal-prison/main": {
+      "effectId": "blackstone-seal-prison",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-cavern-warden",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-cavern-warden/blackstone-seal-prison/main/blackstone-seal-prison_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 16,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-cavern-warden/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-cavern-warden",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-cavern-warden/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-crystal-spider/blackstone-crystal-thread/main": {
+      "effectId": "blackstone-crystal-thread",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-crystal-spider",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-crystal-spider/blackstone-crystal-thread/main/blackstone-crystal-thread_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 12,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-crystal-spider/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-crystal-spider",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-crystal-spider/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 15,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-echo-bat/blackstone-resonance-shock/main": {
+      "effectId": "blackstone-resonance-shock",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-echo-bat",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-echo-bat/blackstone-resonance-shock/main/blackstone-resonance-shock_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 5,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-echo-bat/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-echo-bat",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-echo-bat/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-fault-tail/main": {
+      "effectId": "blackstone-fault-tail",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-fault-lizard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-fault-tail/main/blackstone-fault-tail_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 14,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/enter": {
+      "effectId": "blackstone-rift-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-fault-lizard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/enter/blackstone-rift-armor_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 25,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/exit": {
+      "effectId": "blackstone-rift-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-fault-lizard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/exit/blackstone-rift-armor_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/loop": {
+      "effectId": "blackstone-rift-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-fault-lizard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-fault-lizard/blackstone-rift-armor/loop/blackstone-rift-armor_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-fault-lizard/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-fault-lizard",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-fault-lizard/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/enter": {
+      "effectId": "blackstone-iron-counter",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-iron-beetle",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/enter/blackstone-iron-counter_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 14,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/exit": {
+      "effectId": "blackstone-iron-counter",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-iron-beetle",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/exit/blackstone-iron-counter_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/loop": {
+      "effectId": "blackstone-iron-counter",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-iron-beetle",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-iron-beetle/blackstone-iron-counter/loop/blackstone-iron-counter_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-iron-beetle/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-iron-beetle",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-iron-beetle/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-magnet-golem/blackstone-magnetic-crush/main": {
+      "effectId": "blackstone-magnetic-crush",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-magnet-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-magnet-golem/blackstone-magnetic-crush/main/blackstone-magnetic-crush_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 14,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-magnet-golem/blackstone-weapon-pull/main": {
+      "effectId": "blackstone-weapon-pull",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 32,
+      "loop": false,
+      "monsterId": "blackstone-magnet-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-magnet-golem/blackstone-weapon-pull/main/blackstone-weapon-pull_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 6,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-magnet-golem/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-magnet-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-magnet-golem/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-obsidian-slime/blackstone-obsidian-splash/main": {
+      "effectId": "blackstone-obsidian-splash",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-obsidian-slime",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-obsidian-slime/blackstone-obsidian-splash/main/blackstone-obsidian-splash_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 13,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-obsidian-slime/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-obsidian-slime",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-obsidian-slime/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/enter": {
+      "effectId": "blackstone-oreplate-fortification",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-ore-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/enter/blackstone-oreplate-fortification_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 6,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/exit": {
+      "effectId": "blackstone-oreplate-fortification",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-ore-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/exit/blackstone-oreplate-fortification_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/loop": {
+      "effectId": "blackstone-oreplate-fortification",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-ore-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-ore-golem/blackstone-oreplate-fortification/loop/blackstone-oreplate-fortification_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-ore-golem/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-ore-golem",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-ore-golem/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-rune-construct/blackstone-rune-bolt/main": {
+      "effectId": "blackstone-rune-bolt",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-rune-construct",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-rune-construct/blackstone-rune-bolt/main/blackstone-rune-bolt_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 11,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-rune-construct/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-rune-construct",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-rune-construct/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 15,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/enter": {
+      "effectId": "blackstone-obsidian-rebound",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/enter/blackstone-obsidian-rebound_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 28,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/exit": {
+      "effectId": "blackstone-obsidian-rebound",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/exit/blackstone-obsidian-rebound_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/loop": {
+      "effectId": "blackstone-obsidian-rebound",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-obsidian-rebound/loop/blackstone-obsidian-rebound_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-shell-ram/main": {
+      "effectId": "blackstone-shell-ram",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-shell-ram/main/blackstone-shell-ram_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 15,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/enter": {
+      "effectId": "blackstone-strata-ward",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/enter/blackstone-strata-ward_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/exit": {
+      "effectId": "blackstone-strata-ward",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/exit/blackstone-strata-ward_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/loop": {
+      "effectId": "blackstone-strata-ward",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/blackstone-strata-ward/loop/blackstone-strata-ward_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-king/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-shell-king",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-king/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-scorpion/blackstone-earthfire-sting/main": {
+      "effectId": "blackstone-earthfire-sting",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-shell-scorpion",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-scorpion/blackstone-earthfire-sting/main/blackstone-earthfire-sting_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 13,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-shell-scorpion/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-shell-scorpion",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-shell-scorpion/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-stone-wolf/blackstone-stonefang-rush/main": {
+      "effectId": "blackstone-stonefang-rush",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 28,
+      "loop": false,
+      "monsterId": "blackstone-stone-wolf",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-stone-wolf/blackstone-stonefang-rush/main/blackstone-stonefang-rush_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 11,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-stone-wolf/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-stone-wolf",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-stone-wolf/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-core-regeneration/main": {
+      "effectId": "blackstone-core-regeneration",
+      "entityKind": "monster",
+      "fallbackKind": "heal",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-core-regeneration/main/blackstone-core-regeneration_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 23,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/enter": {
+      "effectId": "blackstone-crystal-dragon-charge",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/enter/blackstone-crystal-dragon-charge_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 34,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/exit": {
+      "effectId": "blackstone-crystal-dragon-charge",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/exit/blackstone-crystal-dragon-charge_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/loop": {
+      "effectId": "blackstone-crystal-dragon-charge",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/loop/blackstone-crystal-dragon-charge_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/main": {
+      "effectId": "blackstone-crystal-dragon-charge",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-crystal-dragon-charge/main/blackstone-crystal-dragon-charge_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 34,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/enter": {
+      "effectId": "blackstone-deepvein-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/enter/blackstone-deepvein-armor_{frame}.png",
+      "phase": "enter",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 36,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/exit": {
+      "effectId": "blackstone-deepvein-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/exit/blackstone-deepvein-armor_{frame}.png",
+      "phase": "exit",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 1,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/loop": {
+      "effectId": "blackstone-deepvein-armor",
+      "entityKind": "monster",
+      "fallbackKind": "guard",
+      "fps": 30,
+      "frames": 36,
+      "loop": true,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-deepvein-armor/loop/blackstone-deepvein-armor_{frame}.png",
+      "phase": "loop",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 19,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-geomagnetic-prison/main": {
+      "effectId": "blackstone-geomagnetic-prison",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-geomagnetic-prison/main/blackstone-geomagnetic-prison_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 21,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-vein-roar/main": {
+      "effectId": "blackstone-vein-roar",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 44,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/blackstone-vein-roar/main/blackstone-vein-roar_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 8,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "monsters/blackstone_cavern/blackstone-vein-dragon/normal/main": {
+      "effectId": "normal",
+      "entityKind": "monster",
+      "fallbackKind": "hit",
+      "fps": 30,
+      "frames": 24,
+      "loop": false,
+      "monsterId": "blackstone-vein-dragon",
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/monsters/blackstone_cavern/blackstone-vein-dragon/normal/main/normal_{frame}.png",
+      "phase": "main",
+      "regionId": "blackstone_cavern",
+      "representativeFrame": 7,
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "bulwark_true_lord/bulwark_immortal/main": {
+      "characterId": "bulwark_true_lord",
+      "directional": false,
+      "duration": 1.08,
+      "frames": 50,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/bulwark_true_lord/bulwark_immortal/main/bulwark_immortal_{frame}.png",
+      "phase": "main",
+      "skillId": "bulwark_immortal",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "bulwark_true_lord/bulwark_stillness/enter": {
+      "characterId": "bulwark_true_lord",
+      "directional": false,
+      "duration": 0.66,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/bulwark_true_lord/bulwark_stillness/enter/bulwark_stillness_{frame}.png",
+      "phase": "enter",
+      "skillId": "bulwark_stillness",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "bulwark_true_lord/bulwark_stillness/exit": {
+      "characterId": "bulwark_true_lord",
+      "directional": false,
+      "duration": 0.58,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/bulwark_true_lord/bulwark_stillness/exit/bulwark_stillness_{frame}.png",
+      "phase": "exit",
+      "skillId": "bulwark_stillness",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "bulwark_true_lord/bulwark_stillness/loop": {
+      "characterId": "bulwark_true_lord",
+      "directional": false,
+      "duration": 1.2,
+      "frames": 36,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/bulwark_true_lord/bulwark_stillness/loop/bulwark_stillness_{frame}.png",
+      "phase": "loop",
+      "skillId": "bulwark_stillness",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "bulwark_true_lord/iron_rampart_crush/main": {
+      "characterId": "bulwark_true_lord",
+      "directional": true,
+      "duration": 0.54,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/bulwark_true_lord/iron_rampart_crush/main/iron_rampart_crush_{frame}.png",
+      "phase": "main",
+      "skillId": "iron_rampart_crush",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "chain_true_lord/chain_array/main": {
+      "characterId": "chain_true_lord",
+      "directional": true,
+      "duration": 1.12,
+      "frames": 52,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/chain_true_lord/chain_array/main/chain_array_{frame}.png",
+      "phase": "main",
+      "representativeFrame": 43,
+      "skillId": "chain_array",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "chain_true_lord/chain_guard/enter": {
+      "characterId": "chain_true_lord",
+      "directional": false,
+      "duration": 0.62,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/chain_true_lord/chain_guard/enter/chain_guard_{frame}.png",
+      "phase": "enter",
+      "skillId": "chain_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "chain_true_lord/chain_guard/exit": {
+      "characterId": "chain_true_lord",
+      "directional": false,
+      "duration": 0.54,
+      "frames": 20,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/chain_true_lord/chain_guard/exit/chain_guard_{frame}.png",
+      "phase": "exit",
+      "skillId": "chain_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "chain_true_lord/chain_guard/loop": {
+      "characterId": "chain_true_lord",
+      "directional": false,
+      "duration": 1.24,
+      "frames": 38,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/chain_true_lord/chain_guard/loop/chain_guard_{frame}.png",
+      "phase": "loop",
+      "skillId": "chain_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "chain_true_lord/chain_hook_reversal/main": {
+      "characterId": "chain_true_lord",
+      "directional": true,
+      "duration": 0.58,
+      "frames": 26,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/chain_true_lord/chain_hook_reversal/main/chain_hook_reversal_{frame}.png",
+      "phase": "main",
+      "skillId": "chain_hook_reversal",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "cloud_true_lord/cloud_aegis/enter": {
+      "characterId": "cloud_true_lord",
+      "directional": false,
+      "duration": 0.68,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/cloud_true_lord/cloud_aegis/enter/cloud_aegis_{frame}.png",
+      "phase": "enter",
+      "skillId": "cloud_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "cloud_true_lord/cloud_aegis/exit": {
+      "characterId": "cloud_true_lord",
+      "directional": false,
+      "duration": 0.6,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/cloud_true_lord/cloud_aegis/exit/cloud_aegis_{frame}.png",
+      "phase": "exit",
+      "skillId": "cloud_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "cloud_true_lord/cloud_aegis/loop": {
+      "characterId": "cloud_true_lord",
+      "directional": false,
+      "duration": 1.3,
+      "frames": 40,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/cloud_true_lord/cloud_aegis/loop/cloud_aegis_{frame}.png",
+      "phase": "loop",
+      "skillId": "cloud_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "cloud_true_lord/cloud_canopy/main": {
+      "characterId": "cloud_true_lord",
+      "directional": true,
+      "duration": 1.16,
+      "frames": 54,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/cloud_true_lord/cloud_canopy/main/cloud_canopy_{frame}.png",
+      "phase": "main",
+      "skillId": "cloud_canopy",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "cloud_true_lord/cloud_edge_descent/main": {
+      "characterId": "cloud_true_lord",
+      "directional": true,
+      "duration": 0.58,
+      "frames": 26,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/cloud_true_lord/cloud_edge_descent/main/cloud_edge_descent_{frame}.png",
+      "phase": "main",
+      "skillId": "cloud_edge_descent",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "crit": {
+      "directional": true,
+      "duration": 0.58,
+      "frames": 18,
+      "path": "assets/battles/vfx/common/crit/crit_{frame}.png"
+    },
+    "dodge": {
+      "directional": true,
+      "duration": 0.48,
+      "frames": 14,
+      "path": "assets/battles/vfx/common/dodge/dodge_{frame}.png"
+    },
+    "guard": {
+      "directional": false,
+      "duration": 0.54,
+      "frames": 14,
+      "path": "assets/battles/vfx/common/guard/guard_{frame}.png"
+    },
+    "guardian_true_lord/black_tortoise_bash/main": {
+      "characterId": "guardian_true_lord",
+      "directional": true,
+      "duration": 0.78,
+      "frames": 26,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/guardian_true_lord/black_tortoise_bash/main/black_tortoise_bash_{frame}.png",
+      "phase": "main",
+      "skillId": "black_tortoise_bash",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "guardian_true_lord/guardian_aegis/enter": {
+      "characterId": "guardian_true_lord",
+      "directional": false,
+      "duration": 0.86,
+      "frames": 26,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/guardian_true_lord/guardian_aegis/enter/guardian_aegis_{frame}.png",
+      "phase": "enter",
+      "skillId": "guardian_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "guardian_true_lord/guardian_aegis/exit": {
+      "characterId": "guardian_true_lord",
+      "directional": false,
+      "duration": 0.72,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/guardian_true_lord/guardian_aegis/exit/guardian_aegis_{frame}.png",
+      "phase": "exit",
+      "skillId": "guardian_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "guardian_true_lord/guardian_aegis/loop": {
+      "characterId": "guardian_true_lord",
+      "directional": false,
+      "duration": 1.32,
+      "frames": 40,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/guardian_true_lord/guardian_aegis/loop/guardian_aegis_{frame}.png",
+      "phase": "loop",
+      "skillId": "guardian_aegis",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "guardian_true_lord/guardian_domain/main": {
+      "characterId": "guardian_true_lord",
+      "directional": false,
+      "duration": 1.6,
+      "frames": 48,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/guardian_true_lord/guardian_domain/main/guardian_domain_{frame}.png",
+      "phase": "main",
+      "skillId": "guardian_domain",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "heal": {
+      "directional": false,
+      "duration": 0.72,
+      "frames": 16,
+      "path": "assets/battles/vfx/common/heal/heal_{frame}.png"
+    },
+    "hit": {
+      "directional": true,
+      "duration": 0.46,
+      "frames": 14,
+      "path": "assets/battles/vfx/common/hit/hit_{frame}.png"
+    },
+    "lifesteal": {
+      "directional": true,
+      "duration": 0.76,
+      "frames": 18,
+      "path": "assets/battles/vfx/common/lifesteal/lifesteal_{frame}.png"
+    },
+    "sage_true_lord/sage_deduction/enter": {
+      "characterId": "sage_true_lord",
+      "directional": false,
+      "duration": 0.56,
+      "frames": 20,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sage_true_lord/sage_deduction/enter/sage_deduction_{frame}.png",
+      "phase": "enter",
+      "skillId": "sage_deduction",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sage_true_lord/sage_deduction/exit": {
+      "characterId": "sage_true_lord",
+      "directional": false,
+      "duration": 0.54,
+      "frames": 20,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sage_true_lord/sage_deduction/exit/sage_deduction_{frame}.png",
+      "phase": "exit",
+      "skillId": "sage_deduction",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sage_true_lord/sage_deduction/loop": {
+      "characterId": "sage_true_lord",
+      "directional": false,
+      "duration": 1.18,
+      "frames": 36,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sage_true_lord/sage_deduction/loop/sage_deduction_{frame}.png",
+      "phase": "loop",
+      "skillId": "sage_deduction",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sage_true_lord/sage_revelation/main": {
+      "characterId": "sage_true_lord",
+      "directional": true,
+      "duration": 1.08,
+      "frames": 50,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sage_true_lord/sage_revelation/main/sage_revelation_{frame}.png",
+      "phase": "main",
+      "skillId": "sage_revelation",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sage_true_lord/sage_star_calculation/main": {
+      "characterId": "sage_true_lord",
+      "directional": true,
+      "duration": 0.56,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sage_true_lord/sage_star_calculation/main/sage_star_calculation_{frame}.png",
+      "phase": "main",
+      "representativeFrame": 19,
+      "skillId": "sage_star_calculation",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "shield": {
+      "directional": false,
+      "duration": 0.74,
+      "frames": 18,
+      "path": "assets/battles/vfx/common/shield/shield_{frame}.png"
+    },
+    "sword_immortal/mystic_jade_guard/enter": {
+      "characterId": "sword_immortal",
+      "directional": false,
+      "duration": 0.8,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sword_immortal/mystic_jade_guard/enter/mystic_jade_guard_{frame}.png",
+      "phase": "enter",
+      "skillId": "mystic_jade_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sword_immortal/mystic_jade_guard/exit": {
+      "characterId": "sword_immortal",
+      "directional": false,
+      "duration": 0.66,
+      "frames": 20,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sword_immortal/mystic_jade_guard/exit/mystic_jade_guard_{frame}.png",
+      "phase": "exit",
+      "skillId": "mystic_jade_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sword_immortal/mystic_jade_guard/loop": {
+      "characterId": "sword_immortal",
+      "directional": false,
+      "duration": 1.2,
+      "frames": 36,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sword_immortal/mystic_jade_guard/loop/mystic_jade_guard_{frame}.png",
+      "phase": "loop",
+      "skillId": "mystic_jade_guard",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sword_immortal/nine_heavens_tribulation/main": {
+      "characterId": "sword_immortal",
+      "directional": false,
+      "duration": 1.4,
+      "frames": 42,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sword_immortal/nine_heavens_tribulation/main/nine_heavens_tribulation_{frame}.png",
+      "phase": "main",
+      "skillId": "nine_heavens_tribulation",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "sword_immortal/qingfeng_sweep/main": {
+      "characterId": "sword_immortal",
+      "directional": true,
+      "duration": 0.72,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/sword_immortal/qingfeng_sweep/main/qingfeng_sweep_{frame}.png",
+      "phase": "main",
+      "skillId": "qingfeng_sweep",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "tao_true_lord/tao_balance/enter": {
+      "characterId": "tao_true_lord",
+      "directional": false,
+      "duration": 0.76,
+      "frames": 24,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/tao_true_lord/tao_balance/enter/tao_balance_{frame}.png",
+      "phase": "enter",
+      "skillId": "tao_balance",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "tao_true_lord/tao_balance/exit": {
+      "characterId": "tao_true_lord",
+      "directional": false,
+      "duration": 0.68,
+      "frames": 22,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/tao_true_lord/tao_balance/exit/tao_balance_{frame}.png",
+      "phase": "exit",
+      "skillId": "tao_balance",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "tao_true_lord/tao_balance/loop": {
+      "characterId": "tao_true_lord",
+      "directional": false,
+      "duration": 1.28,
+      "frames": 40,
+      "loop": true,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/tao_true_lord/tao_balance/loop/tao_balance_{frame}.png",
+      "phase": "loop",
+      "skillId": "tao_balance",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "tao_true_lord/tao_duality_seal/main": {
+      "characterId": "tao_true_lord",
+      "directional": true,
+      "duration": 0.58,
+      "frames": 26,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/tao_true_lord/tao_duality_seal/main/tao_duality_seal_{frame}.png",
+      "phase": "main",
+      "skillId": "tao_duality_seal",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    },
+    "tao_true_lord/tao_unity/main": {
+      "characterId": "tao_true_lord",
+      "directional": false,
+      "duration": 1.1,
+      "frames": 52,
+      "loop": false,
+      "outputSize": [
+        512,
+        512
+      ],
+      "path": "assets/battles/vfx/characters/tao_true_lord/tao_unity/main/tao_unity_{frame}.png",
+      "phase": "main",
+      "skillId": "tao_unity",
+      "workingSize": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "version": 1
+}
