@@ -1,0 +1,13 @@
+/* 手機直向提示：蓋住整個畫面，轉為橫向後自動消失。 */
+#pixel-rotate-prompt { position:fixed; inset:0; z-index:2147483647; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:32px 28px; background:#14241f; color:#f1ead6; text-align:center; font-family:inherit; }
+#pixel-rotate-prompt[hidden] { display:none; }
+#pixel-rotate-prompt h2 { margin:0; font-size:24px; line-height:1.3; color:#e8cf8a; letter-spacing:.04em; }
+#pixel-rotate-prompt p { margin:0; max-width:22em; font-size:16px; line-height:1.7; color:#d9d3c2; }
+#pixel-rotate-prompt .prp-phone { width:64px; height:108px; border:4px solid #e8cf8a; border-radius:12px; position:relative; animation:prp-turn 2.4s ease-in-out infinite; }
+#pixel-rotate-prompt .prp-phone::after { content:''; position:absolute; left:50%; bottom:6px; width:18px; height:4px; margin-left:-9px; border-radius:2px; background:#e8cf8a; }
+@keyframes prp-turn { 0%, 20% { transform:rotate(0); } 60%, 100% { transform:rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { #pixel-rotate-prompt .prp-phone { animation:none; transform:rotate(-90deg); } }
+html.pixel-rotate-blocked, html.pixel-rotate-blocked body { overflow:hidden!important; }
+/* 開場動畫等 <dialog> 位於瀏覽器頂層，z-index 蓋不過；直向時把提示以外的內容與對話框底幕全部隱藏。 */
+html.pixel-rotate-blocked body *:not(#pixel-rotate-prompt):not(#pixel-rotate-prompt *) { visibility:hidden!important; }
+html.pixel-rotate-blocked dialog::backdrop { display:none!important; }
