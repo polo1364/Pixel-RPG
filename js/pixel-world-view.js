@@ -691,7 +691,8 @@
             for(const [kind,text] of [['you','你'],['npc','人物'],['road','道路出口'],['door','門口／法陣']]){const item=document.createElement('span');item.dataset.kind=kind;item.textContent=text;legend.append(item);}
             const list=document.createElement('ol');list.className='pw-localmap-exits';list.setAttribute('aria-label','出入口');
             exits.forEach((exit,i)=>{const item=document.createElement('li'),mark=document.createElement('b'),text=document.createElement('span');mark.textContent=String(i+1);mark.dataset.kind=exit.road?'road':'door';text.textContent=exit.label;item.append(mark,text);list.append(item);});
-            side.append(here,legend,list);layout.append(stage,side);body.append(layout);
+            const world=document.createElement('button');world.type='button';world.className='pw-localmap-world';world.textContent='山海全圖 →';world.addEventListener('click',()=>{root.PixelServiceAccess.withContinuation('atlas',()=>openAtlas());});
+            side.append(here,world,legend,list);layout.append(stage,side);body.append(layout);
             return true;
         }
         function openAtlas() {
