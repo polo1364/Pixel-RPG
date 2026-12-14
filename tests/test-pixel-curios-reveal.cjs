@@ -99,7 +99,6 @@ async function back(page) {
     if (await page.locator('.pcu-result.is-appraising').count()) await page.locator('.pcu-skip-reveal').click();
     // The receipt is paged; step to the page whose frame actually shows the return button.
     const ret = page.getByRole('button', { name: '返回奇物商人', exact: true });
-    for (let i = 0; i < 6 && await ret.evaluate(n => { const r = n.getBoundingClientRect(), f = n.closest('.pvp-frame')?.getBoundingClientRect(); return !!f && (r.right > f.right + 1 || r.top > f.bottom - 1); }); i++) await page.locator('#pj-panel .pj-content>.pvp-pager>button').last().click();
     await ret.click();
 }
 

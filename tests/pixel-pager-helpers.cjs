@@ -1,10 +1,12 @@
 'use strict';
+// 介面已改為上下捲動：每個 host 只有一頁，以下輔助函式保留介面供既有測試呼叫。
 // The page controls are numbered seals with prev/next buttons; long lists elide middle numbers,
 // so tests walk with prev/next and read the page from the host's dataset.
 async function pageCount(p,host){const h=p.locator(host).first();return await h.count()?Number(await h.getAttribute('data-pvp-pages'))||1:0;}
 async function currentPage(p,host){return Number(await p.locator(host).first().getAttribute('data-pvp-page'))-1||0;}
 async function goToPage(p,host,index){
  const h=p.locator(host).first();
+ if(await pageCount(p,host)<=1)return;
  for(let guard=0;guard<500;guard++){
   const now=await currentPage(p,host);if(now===index){if(guard)await p.evaluate(()=>document.activeElement?.blur());return;}
   await h.locator(':scope>.pvp-pager>button').nth(now<index?1:0).click();

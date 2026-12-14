@@ -18,16 +18,19 @@ async function inspect(page,label,mode){
    if(!r||r.height<35)bad.push('no reading space: '+host.className);
    if(!r)continue;
    const source=frame.querySelector(':scope>.pvp-flow');
-   if(source&&source.scrollHeight>frame.clientHeight+2)bad.push('flow vertical overflow: '+host.className);
+   // 上下捲動版：可捲動的外框允許內容高於框，框外才算溢出。
+   const scrollable=/auto|scroll/.test(getComputedStyle(frame).overflowY);
+   if(source&&!scrollable&&source.scrollHeight>frame.clientHeight+2)bad.push('flow vertical overflow: '+host.className);
+   if(scrollable&&frame.scrollWidth>frame.clientWidth+2)bad.push('frame horizontal overflow: '+host.className);
    for(const n of frame.querySelectorAll('button,input,select,summary')){
     if(!n.checkVisibility()||n.closest('[hidden],.pvp-page-hidden'))continue;
     const rectangles=[...n.getClientRects()];
     if(n.tagName==='BUTTON'&&n.scrollHeight>n.clientHeight+2)bad.push('button content clipped: '+n.className+' '+n.textContent.slice(0,20));
-    if(rectangles.some(b=>b.height>0&&(b.top<r.top-1||b.bottom>r.bottom+1)))bad.push('control clipped vertically: '+(n.id||n.className||n.tagName)+' '+n.textContent.slice(0,24));
+    if(!scrollable&&rectangles.some(b=>b.height>0&&(b.top<r.top-1||b.bottom>r.bottom+1)))bad.push('control clipped vertically: '+(n.id||n.className||n.tagName)+' '+n.textContent.slice(0,24));
    }
   }
   const scrollers=[...dialog.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&!n.matches('textarea,select')).map(n=>n.id||n.className);
-  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
+  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body')&&!n.includes('pvp-frame'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
   return {bad:[...new Set(bad)],pages:[...dialog.querySelectorAll('.pvp-host')].map(n=>({class:n.className,pages:n.dataset.pvpPages}))};
  });
  report.views.push({mode,label,...result});

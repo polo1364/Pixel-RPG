@@ -686,3 +686,9 @@ html body .pw-atlas-dialog .pw-atlas-chart :is(.pw-world-pin){font-size:11px;max
 }
 /* 名冊分頁：非本頁的職業卡必須真的隱藏（先前被上方 display:flex!important 蓋過，擠壓本頁卡片）。 */
 html body #ps-slots.pvp-dialog .ps-grid .pvp-grid>button.pvp-page-hidden{display:none!important}
+/* 上下捲動版：內容不再切頁，外框直向捲動；分類頁籤、工具列與主要按鈕留在框外固定。 */
+html body .pvp-frame{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8d7a4b #14110f}
+html body .pvp-frame::-webkit-scrollbar{width:6px}html body .pvp-frame::-webkit-scrollbar-thumb{background:#8d7a4b;border-radius:3px}html body .pvp-frame::-webkit-scrollbar-track{background:#14110f}
+html body .pvp-flow{column-width:auto!important;column-count:auto!important;height:auto!important}
+html body .pvp-dialog .pvp-grid:not(.pvp-body-slots):not(.pvp-fits){grid-template-rows:none!important;grid-auto-rows:minmax(var(--pvp-row-h,100px),auto);align-content:start;padding-right:2px}
+html body .pvp-dialog .pvp-pager{display:none!important}

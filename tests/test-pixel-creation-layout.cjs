@@ -75,7 +75,7 @@ async function fit(page, mode) {
         check(await detail.evaluate(n => {
           const frame = n.querySelector('.pvp-frame').getBoundingClientRect();
           return [...n.querySelectorAll('.po-hero-stage,.po-walk-direction')].every(el => {
-            const r = el.getBoundingClientRect();
+            el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= frame.left - 1 && r.right <= frame.right + 1 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1;
           });
         }), mode + ': portrait and four walking previews fit on first page ' + name);
@@ -84,7 +84,7 @@ async function fit(page, mode) {
           if (geometry.pages > 1) await nav.locator('.pvp-pip[data-page="' + i + '"]').click();
           const visible = await detail.evaluate(n => {
             const frame = n.querySelector('.pvp-frame').getBoundingClientRect();
-            const fits = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= frame.left - 1 && r.right <= frame.right + 1 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1; };
+            const fits = el => { el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= frame.left - 1 && r.right <= frame.right + 1 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1; };
             return { title: fits(n.querySelector('#po-class-name')), ultimate: fits(n.querySelector('.class-choice-ultimate strong')) };
           });
           seenTitle ||= visible.title; seenUltimate ||= visible.ultimate;

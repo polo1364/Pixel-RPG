@@ -90,7 +90,7 @@
         source.style.display='none';
         host.classList.add('pvp-host','pvp-flow-host');frame.append(source);if(tools.children.length)host.append(tools);host.append(frame,pager(rec,label));if(dock.children.length)host.append(dock);
         prepareFlow(source);
-        const width=flowWidth(frame);source.style.width=width+'px';source.style.height=frame.clientHeight+'px';source.style.columnWidth=width+'px';source.style.display='';
+        const width=flowWidth(frame);source.style.width=width+'px';source.style.height='auto';source.style.columnWidth='auto';source.style.display='';
         records.set(host,rec);resize.observe(frame);fit(rec);tools.querySelectorAll('nav').forEach(revealTab);return rec;
     }
     function detailScroll(host,dockSelector='.pj-item-actions,button.pj-primary,.pj-confirm'){
@@ -119,28 +119,23 @@
             const rect=rec.frame.getBoundingClientRect(),bodySlots=rec.host.matches('.pj-slots')&&rect.width>=520&&rect.height>=300;
             const columns=rec.host.matches('.px-index')?(rect.width>=300&&rect.width<380?2:1):roster?3:bodySlots?3:rec.host.matches('.pj-slots')?Math.min(2,Math.max(1,Math.floor((rect.width+8)/128))):Math.max(1,Math.floor((rect.width+8)/(bag?96:mobile()?120:rec.host.matches('.pj-shop-shelves')?176:145)));
             const height=rec.host.matches('.px-index')?50:rec.host.matches('.pj-shop-shelves')&&!mobile()?148:roster?84:rec.host.matches('.pk-recipes')?(innerHeight<=500?56:130):bag?88:rec.host.matches('.pj-slots')?112:100;
-            const rows=bodySlots?5:Math.min(roster?Math.max(1,Math.ceil(rec.items.length/columns)):Infinity,Math.max(1,Math.floor((rect.height+8)/(height+8))));
+            // 上下捲動：所有項目都排進格線，不再切頁。
+            const needed=Math.max(1,Math.ceil(rec.items.length/columns)),room=Math.max(1,Math.floor((rect.height+8)/(height+8))),fits=!bodySlots&&needed<=room;
+            // 放得下時維持原本撐滿的格線；放不下才改成固定列高並捲動。
+            const rows=bodySlots?5:fits?(roster?needed:room):needed;rec.frame.classList.toggle('pvp-fits',fits);rec.pageStep=columns*room;
             rec.frame.classList.toggle('pvp-body-slots',bodySlots);
-            rec.size=bodySlots?10:columns*rows;rec.frame.style.setProperty('--pvp-cols',columns);rec.frame.style.setProperty('--pvp-rows',rows);
+            rec.size=Math.max(bodySlots?10:columns*rows,rec.items.length,1);rec.frame.style.setProperty('--pvp-cols',columns);rec.frame.style.setProperty('--pvp-rows',rows);rec.frame.style.setProperty('--pvp-row-h',height+'px');
             rec.pages=Math.max(1,Math.ceil(rec.items.length/rec.size));
-            if(roster)rec.nav.classList.toggle('pvp-single-page',rec.pages===1);
+            rec.nav.classList.add('pvp-single-page');
             const selected=rec.items.find(n=>n.getAttribute('aria-pressed')==='true');
             const id=selected?(Object.values(selected.dataset).join(':')||selected.textContent):'';
-            if(id&&id!==rec.state.selected){rec.state.page=Math.floor(rec.items.indexOf(selected)/rec.size);rec.state.selected=id;}
+            if(id&&id!==rec.state.selected){rec.state.selected=id;rec.reveal=selected;}
         }else{
             fitContentDialog(rec);
             rec.width=flowWidth(rec.frame);const height=rec.frame.clientHeight;
             if(rec.width<=0||height<=0)return;
-            rec.source.style.width=rec.width+'px';rec.source.style.height=height+'px';rec.source.style.columnWidth=rec.width+'px';
-            const tall=[...rec.source.querySelectorAll('.pvp-tile')].filter(tile=>tile.checkVisibility()&&tile.offsetHeight+12>height);tall.forEach(tile=>tile.classList.add('pvp-longtile'));
-            rec.pages=Math.max(1,Math.ceil((rec.source.scrollWidth+24)/(rec.width+24)));
-            // Unbreakable controls can need more space than their natural height
-            // suggests. Keep pagination reachable if a column still overflows.
-            if(rec.pages>1&&rec.nav.classList.contains('pvp-single-page')){
-                rec.nav.classList.remove('pvp-single-page');rec.sizedDialog?.classList.remove('pvp-fit-content');
-                const available=rec.frame.clientHeight;rec.source.style.height=available+'px';
-                rec.pages=Math.max(1,Math.ceil((rec.source.scrollWidth+24)/(rec.width+24)));
-            }
+            // 上下捲動：內容是一份直向文件，由外框捲動。
+            rec.source.style.width=rec.width+'px';rec.source.style.height='auto';rec.source.style.columnWidth='auto';rec.pages=1;
             if(rec.pages===1){
                 rec.nav.classList.add('pvp-single-page');
                 if(rec.sizedDialog){
@@ -150,10 +145,14 @@
                     const chrome=height-rec.frame.clientHeight;
                     rec.sizedDialog.style.setProperty('--pvp-content-height',Math.min(height,chrome+Math.max(80,Math.ceil(bottom-top)+8))+'px');
                 }
-                rec.source.style.height=rec.frame.clientHeight+'px';
             }
         }
         paint(rec);
+        // 重新繪製後回到原本的捲動位置；新選取的項目捲進畫面。
+        if(!rec.scrollBound){rec.scrollBound=true;rec.frame.addEventListener('scroll',()=>{if(rec.frame.clientHeight)rec.state.scroll=rec.frame.scrollTop;},{passive:true});}
+        // 外框被隱藏再顯示（例如手機看完詳情返回）會歸零，這裡補回去。
+        if(rec.frame.clientHeight&&Math.abs(rec.frame.scrollTop-(rec.state.scroll||0))>1)rec.frame.scrollTop=rec.state.scroll||0;
+        if(rec.reveal){const item=rec.reveal;rec.reveal=null;if(item.isConnected)item.scrollIntoView({block:'nearest'});}
     }
     function fitContentDialog(rec){
         // Only a page's main flow controls the window size. Item details share
@@ -325,11 +324,11 @@
             const body=rec.frame.classList.contains('pvp-body-slots'),items=body?bodySlotOrder.map(slot=>rec.items.find(n=>n.dataset.equipmentSlot===slot)):rec.items;
             const current=items.findIndex(n=>n===event.target||n?.contains(event.target)),columns=Number(rec.frame.style.getPropertyValue('--pvp-cols'))||1;
             const steps=body?{ArrowLeft:current%2?-1:0,ArrowRight:current%2?0:1,ArrowUp:current>=2?-2:0,ArrowDown:current<8?2:0}:{ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
-            const step={...steps,PageUp:-rec.size,PageDown:rec.size}[event.key];
+            const step={...steps,PageUp:-(rec.pageStep||rec.size),PageDown:rec.pageStep||rec.size}[event.key];
             if(current<0||step===undefined)return;let index=Math.max(0,Math.min(items.length-1,current+step));
             // Empty slots cannot take focus; stop on the nearest real entry instead of dropping focus.
             const focusable=n=>n?.matches?.('button:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])');while(index!==current&&!focusable(items[index]))index+=index>current?-1:1;const item=items[index];
-            event.preventDefault();event.stopImmediatePropagation();rec.state.page=Math.floor(index/rec.size);paint(rec);item.focus({preventScroll:true});return;
+            event.preventDefault();event.stopImmediatePropagation();item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});return;
         }
     },true);
     document.addEventListener('focusin',event=>{

@@ -14,7 +14,7 @@ async function cells(p,label){
   const tools=document.querySelector('.pj-inventory-tools'),t=tools.getBoundingClientRect();
   return {count:cells.length,total:frame.querySelectorAll('.pj-bag-cell,.pj-bag-empty').length,
    clippedTools:[...tools.querySelectorAll('button,input')].filter(n=>{if(!n.checkVisibility())return false;const b=n.getBoundingClientRect();return b.left<t.left-1||b.right>t.right+1||b.top<t.top-1||b.bottom>t.bottom+1;}).map(n=>n.className),
-   clipped:cells.filter(n=>{const b=n.getBoundingClientRect();return b.width<70||b.height<80||b.top<r.top-1||b.bottom>r.bottom+1||b.right>r.right+1;}).length,
+   clipped:cells.filter(n=>{const b=n.getBoundingClientRect();return b.width<70||b.height<80||b.right>r.right+1;}).length,
    columns:getComputedStyle(frame).gridTemplateColumns.split(' ').length};
  });
  assert.ok(state.count>0,label+' has visible cells');assert.equal(state.clipped,0,label+' cells fit');
@@ -31,13 +31,12 @@ async function compact(p,label){
   const rects=content.flatMap(n=>[...n.getClientRects()]).filter(b=>b.left<f.right&&b.right>f.left);
   const bottom=Math.max(f.top,...rects.map(b=>b.bottom));
   return {height:r.height,viewport:innerHeight,frame:f.toJSON(),dialog:r.toJSON(),scroll:source.scrollHeight,client:frame.clientHeight,pages:Number(host.dataset.pvpPages),blank:f.bottom-bottom,
-   clipped:r.top<0||r.bottom>innerHeight+1||f.bottom>r.bottom+1||source.scrollHeight>frame.clientHeight+2,
+   clipped:r.top<0||r.bottom>innerHeight+1||f.bottom>r.bottom+1||frame.scrollWidth>frame.clientWidth+2,
    pager:getComputedStyle(host.querySelector(':scope>.pvp-pager')).display};
  });
  if(layout.clipped)await p.screenshot({path:path.join(out,'failure.png')});
  assert.equal(layout.clipped,false,label+' fits viewport '+JSON.stringify(layout));
- if(layout.pages===1)assert.equal(layout.pager,'none',label+' hides unused pager');
- else assert.notEqual(layout.pager,'none',label+' long content has reachable pages');
+ assert.equal(layout.pager,'none',label+' scrolls instead of paging');
  results.push({label,...layout});return layout;
 }
 (async()=>{const b=await chromium.launch();try{

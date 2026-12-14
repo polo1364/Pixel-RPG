@@ -51,7 +51,7 @@ async function swipe(p,selector){
   }
   // The grid pages instead of scrolling; item 25 lives beyond the first page.
   const scroll=await require('./pixel-pager-helpers.cjs').currentPage(p,'.pj-bag-grid');
-  check(await require('./pixel-pager-helpers.cjs').pageCount(p,'.pj-bag-grid')>1,mode+' long inventory scrolls independently');
+  check(await p.locator('.pj-bag-grid>.pvp-frame').evaluate(n=>n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)),mode+' long inventory scrolls independently');
   await pick(p,'bag-qa-26');
   check(await p.locator('.pj-detail h3').innerText()==='行囊驗收道具 26',mode+' consecutive selection updates detail');
   check(await require('./pixel-pager-helpers.cjs').currentPage(p,'.pj-bag-grid')===scroll,mode+' selection preserves grid scroll');
