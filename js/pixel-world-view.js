@@ -28,7 +28,7 @@
             <div class="pw-stage">
                 <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
-                <div class="pw-minimap"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
+                <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
                 <div class="pw-controls">
                     <div class="pw-dpad" aria-label="移動方向">
@@ -53,6 +53,8 @@
         if(root.ResizeObserver){const overlays=new ResizeObserver(()=>{if(active)measureInset();});panel.querySelectorAll('.pw-header,'+FADE_CONTROLS).forEach(n=>overlays.observe(n));}
         root.PixelReadability.observe(el('pw-dialog-body'));
         const canvas = el('pw-canvas'), ctx = canvas.getContext('2d'), miniCtx = el('pw-mini').getContext('2d');
+        el('pw-minimap').addEventListener('click',()=>openLocalMap());
+        el('pw-minimap').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openLocalMap();}});
         const labels = el('pw-labels'), labelCtx = labels.getContext('2d');
         let labelPixelRatio = 0;
         let viewWidth = 1, viewHeight = 1, viewInsetTop = 0, viewAvoid = [], fadeTargets = [];
@@ -656,6 +658,41 @@
             const footer=document.createElement('div');footer.className='pw-menu-footer';
             const resume=document.createElement('button');resume.textContent='繼續行旅';resume.onclick=closeDialog;
             footer.append(status,resume);browser.append(toolbar,layout);body.append(browser);body.after(footer);render();
+        }
+        function openLocalMap() {
+            if(root.PixelTreasure?.pending||root.PixelBattle?.active||!active)return false;
+            openDialog('地圖 · '+(map.entry?.name||el('pw-title').textContent),'pw-localmap-dialog');
+            const T=D.TILE,body=el('pw-dialog-body'),layout=document.createElement('div');layout.className='pw-localmap';
+            const stage=document.createElement('div');stage.className='pw-localmap-stage';
+            const chart=document.createElement('canvas'),scale=Math.max(4,Math.min(16,Math.floor(960/Math.max(map.width,map.height))));
+            chart.width=map.width*scale;chart.height=map.height*scale;chart.setAttribute('role','img');
+            const g=chart.getContext('2d');
+            for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++){
+                const tile=map.tiles[y][x];
+                g.fillStyle=tile==='path'||tile==='bridge'||tile==='stone'||tile==='floor'?'#d5c5b5':tile==='water'?'#668594':tile==='wall'||tile==='solid'?'#45404b':tile==='void'?'#29262e':'#7a8270';
+                g.fillRect(x*scale,y*scale,scale,scale);
+            }
+            const groups=new Map();
+            for(const portal of map.portals){const key=portal.label||portal.id,item=groups.get(key)||{label:key,x:0,y:0,n:0,road:!!portal.road};item.x+=portal.x+.5;item.y+=portal.y+.5;item.n++;groups.set(key,item);}
+            const exits=[...groups.values()].map(v=>({label:v.label,road:v.road,x:v.x/v.n,y:v.y/v.n})).sort((a,b)=>a.y-b.y||a.x-b.x);
+            const npcs=root.PixelLife?.npcs(map.id)||[],r=Math.max(7,Math.round(scale*.9));
+            g.fillStyle='#3d8f7b';g.strokeStyle='#10201b';g.lineWidth=2;
+            for(const npc of npcs){g.beginPath();g.arc((npc.x+.5)*scale,(npc.y+.5)*scale,Math.max(3,scale*.38),0,Math.PI*2);g.fill();g.stroke();}
+            g.font='700 '+Math.round(r*1.25)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';
+            exits.forEach((exit,i)=>{const x=Math.min(chart.width-r-1,Math.max(r+1,exit.x*scale)),y=Math.min(chart.height-r-1,Math.max(r+1,exit.y*scale));
+                g.fillStyle=exit.road?'#e8cf8a':'#f1ead6';g.strokeStyle='#1b1712';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#1b1712';g.fillText(String(i+1),x,y+1);});
+            const px=position.x/T*scale,py=position.y/T*scale;
+            g.fillStyle='#fff';g.beginPath();g.arc(px,py,Math.max(6,scale*.7),0,Math.PI*2);g.fill();g.fillStyle='#e0603a';g.beginPath();g.arc(px,py,Math.max(4,scale*.5),0,Math.PI*2);g.fill();
+            chart.setAttribute('aria-label',`${map.entry?.name||'目前地圖'}完整地圖，共 ${exits.length} 個出入口`);
+            stage.append(chart);
+            const side=document.createElement('aside');side.className='pw-localmap-side';
+            const here=document.createElement('p');here.className='pw-localmap-here';here.textContent=`目前位置 ${Math.floor(position.x/T)}, ${Math.floor(position.y/T)}`;
+            const legend=document.createElement('p');legend.className='pw-localmap-legend';
+            for(const [kind,text] of [['you','你'],['npc','人物'],['road','道路出口'],['door','門口／法陣']]){const item=document.createElement('span');item.dataset.kind=kind;item.textContent=text;legend.append(item);}
+            const list=document.createElement('ol');list.className='pw-localmap-exits';list.setAttribute('aria-label','出入口');
+            exits.forEach((exit,i)=>{const item=document.createElement('li'),mark=document.createElement('b'),text=document.createElement('span');mark.textContent=String(i+1);mark.dataset.kind=exit.road?'road':'door';text.textContent=exit.label;item.append(mark,text);list.append(item);});
+            side.append(here,legend,list);layout.append(stage,side);body.append(layout);
+            return true;
         }
         function openAtlas() {
             if(!root.PixelServiceAccess?.require('atlas'))return false;

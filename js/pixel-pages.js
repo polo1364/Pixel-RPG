@@ -230,7 +230,7 @@
             const list=host.querySelector('.ps-grid'),actions=host.querySelector('.ps-actions');
             const close=[...actions.children].find(n=>n.textContent==='關閉');if(close){close.classList.add('pvp-slots-close');host.append(close);}
             sections(host,[list,actions],['九職業名冊','備份與恢復'],base+':slots');grid(list,base+':roster','角色');flow(actions,base+':backups','備份操作');
-        }else if(host.id==='pw-dialog-body'&&host.querySelector('.pw-menu-sections')){
+        }else if(host.id==='pw-dialog-body'&&host.querySelector('.pw-menu-sections,.pw-localmap')){
             // The travel menu holds at most nine entries: its own list scrolls, while search and tabs stay put.
         }else if(host.id==='pw-dialog-body'&&host.querySelector('.pw-world-art,.pw-teleport-map')){
             const map=host.querySelector('.pw-world-art,.pw-teleport-map'),layout=map.closest('.pw-atlas-layout,.pw-teleport-atlas'),detail=host.querySelector('.pw-world-detail,.pw-teleport-detail');

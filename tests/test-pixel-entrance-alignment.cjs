@@ -45,9 +45,9 @@ async function main(){
         // Capture real ground rendering, including extra story-room exits.
         captures.length=0;R.createGround(m);
         const frame=PixelPropFrames.interior.frames[15],calls=captures.filter(a=>a[1]===frame.x&&a[2]===frame.y&&a[3]===frame.width&&a[4]===frame.height);
-        assert(calls.length===m.portals.length,m.id+' all indoor exit art exists');
+        assert(calls.length===0,m.id+' no free-standing doorway art indoors');
         for(const portal of m.portals){
-         assert(calls.some(a=>Math.hypot(a[5]+155/frame.width*a[7]-(portal.x+.5)*32,a[6]+267/frame.height*a[8]-(portal.y+.5)*32)<.01),m.id+'/'+portal.id+' indoor art aligned');if(!entry.chronicle)counts.interiorDoors++;
+         if(!entry.chronicle)counts.interiorDoors++;
         }
         continue;
        }

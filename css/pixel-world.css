@@ -239,3 +239,24 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
  #pw-dialog .pw-teleport-detail{padding:14px}
  #pw-dialog .pw-teleport-detail h3{font-size:18px;margin-bottom:10px}
 }
+/* 小地圖可點開完整地圖 */
+#pixel-world .pw-minimap { pointer-events:auto; cursor:pointer; }
+#pixel-world .pw-minimap:focus-visible { outline:2px solid #e8cf8a; outline-offset:2px; }
+#pw-dialog.pw-localmap-dialog { width:min(1100px,calc(100vw - 16px)); }
+.pw-localmap { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,260px); gap:14px; height:100%; min-height:0; flex:1; }
+.pw-localmap-stage { position:relative; min-width:0; min-height:180px; background:#14110f; border:1px solid #6d6240; overflow:hidden; }
+.pw-localmap-stage canvas { position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); object-fit:contain; image-rendering:pixelated; }
+.pw-localmap-side { min-width:0; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; color:#e8e4d4; }
+.pw-localmap-here { margin:0; font-size:14px; font-weight:700; }
+.pw-localmap-legend { margin:0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:#c9c5b4; }
+.pw-localmap-legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:1px solid #1b1712; background:#f1ead6; }
+.pw-localmap-legend span[data-kind=you]::before { background:#e0603a; border-color:#fff; }
+.pw-localmap-legend span[data-kind=npc]::before { background:#3d8f7b; }
+.pw-localmap-legend span[data-kind=road]::before { background:#e8cf8a; }
+.pw-localmap-exits { list-style:none; margin:0; padding:0; flex:1; min-height:0; overflow:auto; font-size:13px; line-height:1.4; columns:2 120px; column-gap:12px; }
+.pw-localmap-exits li { break-inside:avoid; display:flex; align-items:flex-start; gap:6px; padding:2px 0; overflow-wrap:anywhere; }
+.pw-localmap-exits b { flex:none; min-width:18px; height:18px; padding:0 3px; box-sizing:border-box; border-radius:9px; background:#f1ead6; color:#1b1712; font-size:11px; line-height:18px; text-align:center; }
+.pw-localmap-exits b[data-kind=road] { background:#e8cf8a; }
+@media(max-width:620px) and (orientation:portrait) { .pw-localmap { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; } .pw-localmap-exits { max-height:30dvh; } }
+@media(max-height:500px) and (orientation:landscape) { .pw-localmap { gap:10px; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); } .pw-localmap-stage { min-height:0; } .pw-localmap-exits { font-size:12px; line-height:1.3; } .pw-localmap-exits li { padding:1px 0; } .pw-localmap-here { font-size:13px; } .pw-localmap-legend { font-size:11px; gap:2px 10px; }
+ #pw-dialog.pw-localmap-dialog .pw-dialog-head>div>span { display:none; } #pw-dialog.pw-localmap-dialog #pw-dialog-body { padding:4px 12px 6px; } }

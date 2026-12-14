@@ -27,6 +27,14 @@
     const outdoorEntrances={6:{x:153,y:277},9:{x:157,y:287},10:{x:164,y:267},11:{x:153,y:263},12:{x:156,y:300},13:{x:158,y:224}};
     const indoorEntrance={x:155,y:267};
 
+    function exitMat(ctx,cx,cy){
+        const w=Math.round(T*1.5),h=Math.round(T*.62),x=Math.round(cx-w/2),y=Math.round(cy-h/2);
+        ctx.fillStyle='#00000040';ctx.fillRect(x+2,y+3,w,h);
+        ctx.fillStyle='#7a2f2a';ctx.fillRect(x,y,w,h);
+        ctx.fillStyle='#d2ae62';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y+h-2,w,2);ctx.fillRect(x,y,2,h);ctx.fillRect(x+w-2,y,2,h);
+        ctx.fillStyle='#9c4a3c';ctx.fillRect(x+5,y+5,w-10,h-10);
+        ctx.fillStyle='#d2ae62';for(let i=0;i<3;i++)ctx.fillRect(Math.round(cx-9+i*8),Math.round(cy-1),3,3);
+    }
     function entranceRect(frame,anchor,entrance,width,height,offset={x:0,y:0}){
         return {x:(entrance.x+.5)*T-offset.x-anchor.x*width/frame.width,
             y:(entrance.y+.5)*T-offset.y-anchor.y*height/frame.height,width,height};
@@ -269,12 +277,8 @@
         }else{
             for(const x of [8,23])interiorProp(ctx,10,x*T,3*T,2*T,2*T);
         }
-        // A doorway the 48px actor can plausibly walk through.
-        const frame=propFrames.interior.frames[15],scale=2.9*T/frame.originalCell;
-        if(interiorProps.complete&&interiorProps.naturalWidth)for(const portal of map.portals){
-            const box=entranceRect(frame,indoorEntrance,portal,frame.width*scale,frame.height*scale);
-            ctx.drawImage(roomScenery,frame.x,frame.y,frame.width,frame.height,box.x,box.y,box.width,box.height);
-        }
+        // 室內出口不再畫成獨立門樓（屋內立一座門不合理），改為地上的出口踏墊。
+        for(const portal of map.portals)exitMat(ctx,(portal.x+.5)*T,(portal.y+.5)*T);
         return softenScenery(canvas);
     }
     const furnitureTypes={bed:0,cabinet:1,books:2,herbs:3,weapons:4,forge:5,anvil:6,counter:7,desk:8,table:9};
@@ -498,5 +502,5 @@
         for (const p of map.portals) ctx.fillRect(p.x * scale - 1, p.y * scale - 1, 4, 4);
         ctx.fillStyle = '#edaa89'; ctx.beginPath(); ctx.arc(position.x / T * scale, position.y / T * scale, 3, 0, Math.PI * 2); ctx.fill();
     }
-    root.PixelWorldRenderer = {createGround, draw, minimap, markerPosition, atlas, terrain, interiorTiles, interiorProps,lifeProps,basin,buildingAtlases};
+    root.PixelWorldRenderer = {createGround, draw, minimap, exitMat, markerPosition, atlas, terrain, interiorTiles, interiorProps,lifeProps,basin,buildingAtlases};
 })(window);
