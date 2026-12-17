@@ -1,0 +1,2 @@
+# Packaging checks these files byte for byte, so Git must not convert their line endings.
+desktop/vendor/** -text
