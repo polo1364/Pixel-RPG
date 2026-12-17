@@ -42,16 +42,35 @@ async function setup(p){
     check(dims.buffer[0]===Math.round(dims.css[0]*dims.ratio)&&dims.buffer[1]===Math.round(dims.css[1]*dims.ratio),mode+' '+quality+' canvas respects quality without CSS upscaling');
    }
    await p.evaluate(()=>{
+    // ATB draws animated sheets first. Verify those before separately exercising
+    // the diagonal fallback that is normally skipped after the sheets decode.
+    // Bypass cached idle layers to observe each sheet directly on the arena.
+    PixelSettings.update({motion:'reduce'});
+    window.qaAtb=PixelATB;
+    const paint=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+     if(this.canvas.classList.contains('pb-vfx-canvas')&&image.src?.includes('/assets/battles/atb/'))
+      window.qaAnimated.add(new URL(image.src).pathname.split('/').pop());
+     return paint.call(this,image,...args);
+    };
+    window.qaAnimated=new Set();
     const art=PixelBattleCharacterArt,draw=art.draw;window.qaDraws=[];window.PixelBattleCharacterArt={...art,draw(...args){const [ctx,name,x,y,height]=args;const result=draw(...args);qaDraws.push({name,x,y,height,loaded:art.sprite(name).naturalWidth>0});return result;}};
    });
    for(const r of measurements){
-    await p.evaluate(async name=>{await PixelBattleCharacterArt.sprite(name).decode();PixelBattleVfx.start(document.querySelector('.pb-arena'),{class:name},gameState.activeEncounter.enemySnapshot,[]);qaDraws=[];},r.name);
+    await p.evaluate(async name=>{window.PixelATB=qaAtb;qaAnimated.clear();await PixelBattleCharacterArt.sprite(name).decode();PixelBattleVfx.start(document.querySelector('.pb-arena'),{class:name},gameState.activeEncounter.enemySnapshot,[]);qaDraws=[];},r.name);
+    await p.clock.runFor(32);
+    const sheet={guardian:0,iron:0,berserker:1,chain:1,shadow:2,spirit:2,dao:3,cloud:3};
+    const file=r.id==='sword'?'poses-0.webp':'motion-'+sheet[r.id]+'.webp';
+    for(let attempt=0;attempt<30&&!await p.evaluate(f=>qaAnimated.has(f),file);attempt++)await p.clock.runFor(32);
+    check(await p.evaluate(f=>qaAnimated.has(f),file),mode+' '+r.id+' animated battle sheet rendered');
+    await p.evaluate(()=>{window.PixelATB=null;qaDraws=[];});
     await p.clock.runFor(32);
     const result=await p.evaluate(()=>{const a=document.querySelector('.pb-arena'),draw=qaDraws.at(-1),art=PixelBattleCharacterArt.get(draw.name);return {draw,art,w:a.clientWidth,h:a.clientHeight,playing:PixelBattleVfx.snapshot.playing};});
-    check(result.draw.loaded&&result.draw.name===r.name&&result.art.direction==='northeast',mode+' '+r.id+' actual battle uses loaded diagonal pose');
+    check(result.draw.loaded&&result.draw.name===r.name&&result.art.direction==='northeast',mode+' '+r.id+' fallback uses loaded diagonal pose');
     check(result.draw.x===result.w*.23&&result.draw.y===result.h*.88,mode+' '+r.id+' player stays lower left at fixed foot anchor');
     check(result.draw.height<=135&&result.draw.height>0&&result.playing===0,mode+' '+r.id+' original scale and no attached effects');
    }
+   await p.evaluate(()=>{window.PixelATB=qaAtb;});
    await p.evaluate(()=>PixelBattleVfx.start(document.querySelector('.pb-arena'),gameState.player,gameState.activeEncounter.enemySnapshot,[]));await p.clock.runFor(32);
    await p.screenshot({path:path.join(out,mode+'-combat-after.png')});
    if(mode==='desktop'){
@@ -73,7 +92,9 @@ async function setup(p){
    const context=await browser.newContext({viewport:{width:1440,height:900}}),p=await context.newPage();p.on('pageerror',e=>errors.push(kind+': '+e.message));
    let release;const gate=new Promise(resolve=>{release=resolve;});
    await p.route('**/assets/battles/characters/guardian-northeast.png',async route=>{if(kind==='failed')await route.abort();else{await gate;await route.continue();}});
-   // Start by real movement, with only the new asset delayed/failed.
+   // A missing animation must fall through to the diagonal, then to the map sprite.
+   await p.route('**/assets/battles/atb/2x/motion-0.webp',route=>route.abort());
+   await p.route('**/assets/battles/atb/motion-0.png',route=>route.abort());
    await setup(p);await p.evaluate(()=>{const draw=PixelCharacterArt.draw;window.qaFallback=[];PixelCharacterArt.draw=(...args)=>{if(args[0].canvas.classList.contains('pb-vfx-canvas'))qaFallback.push(args[4]);return draw(...args);};});await p.clock.runFor(32);
    check(await p.evaluate(()=>PixelBattle.phase==='combat'),kind+' asset keeps formal combat alive');
    if(kind==='delayed'){

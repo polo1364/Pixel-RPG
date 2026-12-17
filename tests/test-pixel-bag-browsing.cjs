@@ -34,7 +34,7 @@ async function swipe(p,selector){
    gameState.inventory=Array.from({length:35},(_,i)=>({id:'bag-qa-'+i,type:'consumable',subtype:'qa_browse',name:'行囊驗收道具 '+i,description:'確認查看道具時仍能直接點選其他物品。',quantity:2}));
    gameState.inventory.push({id:'bag-qa-potion',type:'consumable',subtype:'hp_potion',name:'行囊驗收靈丹',recovery:.2,quantity:2});
    gameState.inventory.push({id:'bag-qa-weapon',type:'weapon',subtype:'sword',name:'行囊驗收長劍',rarity:'common',atk:8,level:1,description:'長道具說明仍應能立即裝備或出售。'.repeat(12)});
-   gameState.player.hp=1;gameState.autoPotion=false;gameState.autoPotionConfig.enabled=false;
+   gameState.player.hp=1;
   });
   const position=await p.evaluate(()=>PixelWorld.getSnapshot().position);await p.click('#pw-bag');
   await pick(p,'bag-qa-25');
@@ -127,7 +127,7 @@ async function swipe(p,selector){
   check(await p.evaluate(()=>gameState.player.gold===850),mode+' shop purchase charges exactly once');await p.locator('.pj-confirm').getByRole('button',{name:'完成',exact:true}).click();{const back=p.locator('.pj-back:visible,.pvp-return:visible').first();if(await back.count())await back.click();}
   check(await p.locator('.pj-list').isVisible(),mode+' shop return to list still works');
   await p.evaluate(()=>{gameState.inventory=[];PixelJourney.open('bag');});
-  check(await p.locator('.pj-bag-empty').count()===await p.evaluate(()=>gameState.maxInventory||50)&&(await p.locator('.pj-detail').innerText()).includes('空位'),mode+' empty inventory has useful state');await fits(p,'#pj-panel',mode+' empty panel');
+  check(await p.locator('.pj-bag-empty:visible').count()===await p.evaluate(()=>gameState.maxInventory)&&await p.locator('.pj-storage progress').evaluate(n=>n.value===0&&n.max===gameState.maxInventory),mode+' empty inventory has useful state');await fits(p,'#pj-panel',mode+' empty panel');
   await p.keyboard.press('Escape');check(!await p.locator('#pj-panel').isVisible(),mode+' Escape closes bag');
   await c.close();console.log(mode+' passed');
  }

@@ -117,8 +117,10 @@
             rec.items=all.filter(n=>!n.hidden&&getComputedStyle(n).display!=='none');
             const bag=rec.host.matches('.pj-bag-grid'),roster=rec.host.id==='class-selection';
             const rect=rec.frame.getBoundingClientRect(),bodySlots=rec.host.matches('.pj-slots')&&rect.width>=520&&rect.height>=300;
-            const columns=rec.host.matches('.px-index')?(rect.width>=300&&rect.width<380?2:1):roster?3:bodySlots?3:rec.host.matches('.pj-slots')?Math.min(2,Math.max(1,Math.floor((rect.width+8)/128))):Math.max(1,Math.floor((rect.width+8)/(bag?96:mobile()?120:rec.host.matches('.pj-shop-shelves')?176:145)));
-            const height=rec.host.matches('.px-index')?50:rec.host.matches('.pj-shop-shelves')&&!mobile()?148:roster?84:rec.host.matches('.pk-recipes')?(innerHeight<=500?56:130):bag?88:rec.host.matches('.pj-slots')?112:100;
+            const rowsOnly=rec.host.matches('.pj-reading-list');
+            const singleRoster=roster&&root.matchMedia('(min-width:1001px) and (min-height:561px)').matches;
+            const columns=singleRoster?1:rowsOnly?1:rec.host.matches('.px-index')?(rect.width>=300&&rect.width<380?2:1):roster?3:bodySlots?3:rec.host.matches('.pj-slots')?Math.min(2,Math.max(1,Math.floor((rect.width+8)/128))):Math.max(1,Math.floor((rect.width+8)/(bag?(mobile()?88:104):mobile()?120:rec.host.matches('.pj-shop-shelves')?176:145)));
+            const height=rowsOnly?64:rec.host.matches('.px-index')?50:rec.host.matches('.pj-shop-shelves')&&!mobile()?148:singleRoster?54:roster?84:rec.host.matches('.pk-recipes')?(innerHeight<=500?56:130):bag?104:rec.host.matches('.pj-slots')?112:100;
             // 上下捲動：所有項目都排進格線，不再切頁。
             const needed=Math.max(1,Math.ceil(rec.items.length/columns)),room=Math.max(1,Math.floor((rect.height+8)/(height+8))),fits=!bodySlots&&needed<=room;
             // 放得下時維持原本撐滿的格線；放不下才改成固定列高並捲動。
@@ -192,11 +194,11 @@
             }
         });
     }
-    function battleTools(){
-        const panel=document.getElementById('pb-screen');if(!panel?.open)return;panel.classList.add('pvp-battle');
+    function battleTools(preparing=false){
+        const panel=document.getElementById('pb-screen');if(!panel||(!preparing&&!panel.open))return;panel.classList.add('pvp-battle');
         let bar=panel.querySelector('.pvp-battle-tools');
         if(!bar){bar=node('nav','pvp-battle-tools');const select=node('select');select.setAttribute('aria-label','查看戰鬥對象');
-            const details=button('技能與狀態',()=>{const cards=[...panel.querySelectorAll('.pb-floating-card')],card=cards[Number(select.value)];if(!card)return;info(card.querySelector('h2').textContent+' · 當前狀態',(body,dialog)=>{body.append(node('p','',card.querySelector('.pb-hp-text').textContent));const controls=[...card.querySelectorAll('button')].filter(n=>!n.hidden);for(const control of controls){const b=button(control.getAttribute('aria-label')||control.title||control.textContent,()=>{dialog.close();control.click();});body.append(b);}if(!controls.length)body.append(node('p','','目前沒有額外技能或效果。'));});});
+            const details=button('技能與狀態',()=>{const cards=[...panel.querySelectorAll('.pb-floating-card')],card=cards[Number(select.value)];if(!card)return;info(card.querySelector('h2').textContent+' · 當前狀態',(body,dialog)=>{body.append(node('p','',card.querySelector('.pb-hp-text').textContent));const controls=[...card.querySelectorAll('button:not(.pb-live-status)')].filter(n=>!n.hidden);for(const control of controls){const b=button(control.getAttribute('aria-label')||control.title||control.textContent,()=>{dialog.close();control.click();});body.append(b);}if(!controls.length)body.append(node('p','','目前沒有額外技能或效果。'));});});
             const log=button('交戰紀錄',()=>info('交戰紀錄 · 開啟時的紀錄',body=>{body.append(node('p','',panel.querySelector('.pb-enemy-details').textContent));const list=node('ol');for(const item of [...panel.querySelectorAll('#pb-combat-log>li')].reverse())list.append(node('li','',item.textContent));body.append(list);}));
             bar.append(select,details,log);panel.querySelector('.pb-header').after(bar);select.onchange=()=>battleTools();
         }
@@ -221,7 +223,13 @@
             // Three alternatives belong in one comparison, not a paged document.
             [...host.querySelectorAll('.creation-skill-option,.creation-skill-option-placeholder')].forEach((option,index)=>{
                 option.style.setProperty('--pvp-skill-choice',index+1);
-                if(!option.matches('.creation-skill-option'))return;
+                if(!option.matches('.creation-skill-option')){
+                    if(!option.previousElementSibling?.matches('.creation-skill-option-placeholder')){
+                        const generate=button('生成這組招式',()=>document.getElementById('randomize-skills-btn').click());
+                        option.querySelector('span')?.replaceWith(generate);
+                    }
+                    return;
+                }
                 const info=button('查看三式說明',()=>explainSkills(option));info.classList.add('pvp-skill-info');
                 info.style.setProperty('--pvp-skill-choice',index+1);option.after(info);
             });
@@ -255,7 +263,7 @@
                 const tools=host.querySelector('.pj-inventory-tools');workspace.before(tools);
                 const loadout=workspace.querySelector('.pj-bag-loadout');loadout.classList.add('pvp-bag-loadout');
                 if(!tools.querySelector('.pvp-equipment-link')){const link=button('已穿戴裝備',()=>root.PixelJourney.open('character'));link.classList.add('pvp-equipment-link');tools.append(link);}
-                grid(list,base+':items','行囊');
+                grid(list,base+(list.matches('.pj-reading-list')?':rows':':items'),'行囊');
             }else if(screen==='character'){
                 const slots=list.querySelector('.pj-slots'),hero=slots.querySelector(':scope>.pj-hero');
                 // The character summary spans a whole row and is not an item.
@@ -283,7 +291,10 @@
         host.querySelectorAll('.pvp-catalog,.pvp-tile,.pvp-longtile').forEach(n=>n.classList.remove('pvp-catalog','pvp-tile','pvp-longtile'));
     }
     function refresh(host){
-        if(working)return;working=true;observer.disconnect();const focused=document.activeElement;
+        if(working)return;
+        // The observer schedules these again on opening or unhiding.
+        if(host.closest('#pb-screen')&&(host.hidden||host.closest('dialog:not([open])')))return;
+        working=true;observer.disconnect();const focused=document.activeElement;
         try{teardown(host);enhance(host);for(const rec of records.values())if(rec.host===host||host.contains(rec.host))fit(rec);if(focused!==document.body&&focused?.isConnected&&focused.checkVisibility())focused.focus({preventScroll:true});}finally{observer.observe(document.body,watch);working=false;}
     }
     function fitAll(){if(working)return;working=true;observer.disconnect();try{for(const rec of records.values())if(rec.host.isConnected)fit(rec);}finally{observer.observe(document.body,watch);working=false;}}
@@ -328,7 +339,7 @@
             if(current<0||step===undefined)return;let index=Math.max(0,Math.min(items.length-1,current+step));
             // Empty slots cannot take focus; stop on the nearest real entry instead of dropping focus.
             const focusable=n=>n?.matches?.('button:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])');while(index!==current&&!focusable(items[index]))index+=index>current?-1:1;const item=items[index];
-            event.preventDefault();event.stopImmediatePropagation();item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});return;
+            event.preventDefault();event.stopImmediatePropagation();item.focus({preventScroll:true});item.scrollIntoView({block:event.key.startsWith('Page')?'start':'nearest'});return;
         }
     },true);
     document.addEventListener('focusin',event=>{
@@ -350,5 +361,5 @@
             helpObserver.observe(help,{attributes:true,attributeFilter:['class']});help.querySelectorAll('.how-to-play-panel').forEach(n=>helpObserver.observe(n,{attributes:true,attributeFilter:['style']}));
         }
     });
-    root.PixelPages={refresh,fit:fitAll};
+    root.PixelPages={refresh,fit:fitAll,prepareBattle:()=>battleTools(true)};
 })(window);

@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/menu-icons-qa');fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[],httpErrors=[];const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function check(v,m){assert.ok(v,m);checks.push(m);}
-const generated=['支線記事','尋寶紀錄','職業續作','補給設定','行旅日誌'];
+const generated=['支線記事','尋寶紀錄','職業續作','補給清單','行旅日誌'];
 (async()=>{const browser=await chromium.launch();try{
  for(const [mode,width,height]of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322/')&&r.status()>=400)httpErrors.push(r.url());});
@@ -29,9 +29,9 @@ const generated=['支線記事','尋寶紀錄','職業續作','補給設定','�
    for(const item of JSON.parse(fs.readFileSync(path.join(root,'art-source/menu-icons/generation.json'),'utf8')).files){const response=await p.request.get('http://127.0.0.1:8322/'+item.runtime);check(response.status()===200&&hash(await response.body())===hash(fs.readFileSync(path.join(root,item.runtime))),item.name+' HTTP bytes match local PNG');}
    // A broken asset keeps its safe text fallback, never hides the menu action.
    await p.keyboard.press('Escape');await p.route('**/assets/ui-icons/supplies.png',route=>route.abort());await p.click('#pw-menu');
-   await p.locator('[data-menu-category="自動規則"]').click();
-   await p.waitForFunction(()=>{const n=[...document.querySelectorAll('.pw-menu-actions button')].find(n=>n.querySelector('strong')?.textContent==='補給設定');return n&&!n.querySelector('img');});
-   check(await p.locator('.pw-menu-actions button').filter({has:p.getByText('補給設定',{exact:true})}).isVisible(),'failed image keeps usable action');
+   await p.locator('[data-menu-category="隨身整備"]').click();
+   await p.waitForFunction(()=>{const n=[...document.querySelectorAll('.pw-menu-actions button')].find(n=>n.querySelector('strong')?.textContent==='補給清單');return n&&!n.querySelector('img');});
+   check(await p.locator('.pw-menu-actions button').filter({has:p.getByText('補給清單',{exact:true})}).isVisible(),'failed image keeps usable action');
   }
   await context.close();console.log(mode+' menu icons passed');
  }

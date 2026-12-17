@@ -29,6 +29,7 @@
         const art = get(name), img = sprite(name);
         if (!art || !img?.complete || !img.naturalWidth) return false;
         const cell = frame(facing, elapsed, moving, name);
+        if (scale === 1 && root.PixelActorStyle?.drawDetailed?.(ctx, art.sheet, cell.column, cell.row, x, y, figureHeight)) return true;
         let bounds = measurements.get(img);
         if (!bounds) {
             const canvas = document.createElement('canvas');
@@ -52,7 +53,7 @@
         // Whole poses share one visible height. Preserve aspect ratio and the atlas's
         // horizontal foot anchor; transparent padding must not enlarge a walking pose.
         const height = figureHeight * scale, ratio = height / box.height;
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled=true;
         // On the map the player shares the NPC treatment; the outline stays inside the 48px height.
         const style = scale === 1 && typeof root !== 'undefined' && root.PixelActorStyle, inner = (height - 2) / box.height;
         const styled = style && style.render(img, cell.column * 64 + box.x, cell.row * 64 + box.y, box.width, box.height, inner);

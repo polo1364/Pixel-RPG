@@ -12,6 +12,18 @@
 
 /* D: floating names and vitals; values still follow the original combat events. */
 #pb-screen[data-phase=combat] .pb-arena::before { display:none; }
+#pb-screen[data-phase=combat] .pb-arena.pb-introducing.pb-zoom-background { background-image:none!important; }
+#pb-screen[data-phase=combat] .pb-arena.pb-introducing > .pb-intro-backdrop {
+    display:block;content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:inherit;transform-origin:72% 48%;will-change:transform;
+}
+#pb-screen .pb-introducing :is(.pb-floating-card,.pb-figure) { visibility:hidden; }
+#pb-screen .pb-intro-skip {
+    position:absolute;right:8px;bottom:6px;z-index:8;min-height:44px;padding:0 15px;
+    color:#ffe9ad;background:#091321da;border:1px solid #e7c38799;border-radius:5px;
+    font-size:14px;font-weight:700;cursor:pointer;
+}
+#pb-screen .pb-intro-skip:is(:focus-visible,:hover) { border-color:#fff3bf;color:white; }
 #pb-screen[data-phase=combat] .pb-header { background:#fcfaee; color:#345539; border-color:#b6c79f; }
 #pb-screen[data-phase=combat] .pb-header h1 { color:#345539; }
 #pb-screen[data-phase=combat] .pb-header small,#pb-screen[data-phase=combat] .pb-status { color:#647858; }

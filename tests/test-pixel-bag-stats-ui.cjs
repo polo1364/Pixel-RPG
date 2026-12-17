@@ -9,11 +9,11 @@ async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')}
  for(const[mode,width,height]of [['desktop',1440,1000],['phone',390,844],['narrow',320,568],['landscape',844,390]]){
   const c=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await fresh(p);
   await p.evaluate(()=>{
-   gameState.hpRegenTime=Date.now()+864e5;gameState.apRegenTime=Date.now()+864e5;gameState.autoPotion=false;gameState.autoPotionConfig.enabled=false;gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;
+   gameState.hpRegenTime=Date.now()+864e5;gameState.apRegenTime=Date.now()+864e5;gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;
    gameState.inventory=[{id:'ui-potion',name:'小回靈丹',type:'consumable',subtype:'hp_fixed',recovery:20,quantity:19},...['weapon','head','chest','legs','feet','gloves','ring','necklace','earring'].map((type,i)=>({id:'ui-'+type,name:['青鋒長劍','護法道冠','流雲道袍','護腿','布靴','護腕','翠玉指環','護符','青石耳墜'][i],type,rarity:i%2?'rare':'fine',atk:type==='weapon'?20:0,def:3,hp:10,enhance:0}))];
    PixelJourney.open('bag');
   });
-  check(await p.locator('.pj-bag-empty').count()===40,mode+' real remaining capacity shown as empty slots');
+  check(await p.locator('.pj-storage progress').evaluate(n=>n.max-n.value===40),mode+' real remaining capacity shown on meter');
   check(await p.locator('.pj-bag-cell').count()===10,mode+' all real items shown');
   check(await p.locator('.pj-bag-counts').innerText().then(s=>/9/.test(s)&&/40/.test(s)),mode+' overview counts real occupied and free slots');
   const original=await p.evaluate(()=>JSON.stringify(gameState.inventory));
@@ -67,7 +67,7 @@ async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')}
   await p.locator('[data-item-id=ui-weapon]').click();await p.getByRole('button',{name:'裝備到主手',exact:true}).click();
   check(await p.evaluate(()=>gameState.player.equipment.weapon.id==='ui-weapon'),mode+' real bag equip succeeds');
   await p.evaluate(()=>{gameState.inventory=[];PixelJourney.open('bag');});
-  check(await p.locator('.pj-bag-empty').count()===50&&await p.locator('.pj-search-count').innerText()==='顯示 0 / 0 格',mode+' empty bag shows all capacity slots and search count');
+  check(await p.locator('.pj-storage progress').evaluate(n=>n.max===50&&n.value===0)&&await p.locator('.pj-search-count').innerText()==='顯示 0 / 0 格',mode+' empty bag shows capacity and search count');
   if(mode==='desktop')for(const file of ['index.html','js/pixel-journey.js','css/pixel-bag-stats.css']){const response=await p.request.get('http://127.0.0.1:8322/'+file),hash=b=>crypto.createHash('sha256').update(b).digest('hex');check(response.status()===200&&hash(await response.body())===hash(fs.readFileSync(path.resolve(__dirname,'..',file))),'HTTP current source '+file);}
   await c.close();console.log(mode+' passed');
  }

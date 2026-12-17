@@ -8,6 +8,13 @@ const allowed = new Set(['.js', '.css', '.json', '.png', '.webp', '.jpg', '.mp3'
 // Release slimming: source art, previews and superseded opening renders are never loaded at runtime.
 // Verified by searching js/css/html/json for each path (2026-11-06); keep this list in sync if loaders change.
 const excludedDirs = ['assets/monsters/generated-v2', 'assets/pixel-characters/source', 'assets/ui-previews', 'assets/ui-icons/raw-black-bg'];
+// Preview tools and retired UI layers only. Keep dynamically loaded workers.
+const excludedFiles = new Set([
+  'js/battle-ui-preview.js', 'css/battle-ui-preview.css',
+  'js/skill-vfx-compare.js', 'css/skill-vfx-compare.css',
+  'js/skill-vfx-preview.js', 'css/skill-vfx-preview.css', 'js/skill-vfx-renderer.js',
+  'js/pixel-opening-data.js', 'css/pixel-ui-material.css'
+]);
 const openingKeep = ['assets/opening/timeline.json', 'assets/opening/story-v5/cinematic.mp4', 'assets/opening/story-v5/stills/', 'assets/opening/story-v5/reduced.mp4'];
 // Optional smaller re-encodes of shipped media ({ 'assets/...': 'tmp/release-media/...' }). The v5 opening
 // (8 Mbps 1080p) ships as rendered: no re-encode has been quality-checked against it yet.
@@ -26,6 +33,7 @@ async function releaseCopy(rel, from) {
   return from;
 }
 function shipped(rel, isDir) {
+  if (excludedFiles.has(rel)) return false;
   if (excludedDirs.some(d => rel === d || rel.startsWith(d + '/'))) return false;
   if (rel === 'assets/opening' || !rel.startsWith('assets/opening/')) return true;
   // Directories stay walkable only when they lead to a kept opening file.

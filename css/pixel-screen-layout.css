@@ -1,0 +1,340 @@
+/* Loaded before reading: important rules in this layer own screen layout. */
+@layer journey {
+ :root{
+  --journey-jade:#104c46;--journey-ink:#102a2b;--journey-night:#091f23;--journey-rice:#fff3d1;--journey-mint:#a6ebd6;--journey-brass:#d8b477;
+  --journey-ridge:url('../assets/battles/backgrounds/azure_foothills.webp');
+  --journey-book:"Noto Serif TC","PMingLiU","Microsoft JhengHei",serif;
+ }
+ :is(#character-creation,#skill-selection).pvp-dialog{
+  background:linear-gradient(90deg,#051f22ed,#062626a1),var(--journey-ridge) center/cover!important;
+  padding:0!important
+ }
+ :is(#character-creation,#skill-selection)>.po-entry-shell{
+  background:linear-gradient(110deg,#102e30fa,#0b2024f5)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  width:100%!important;max-width:none!important;height:100%!important;
+  padding:clamp(12px,2.5vw,48px) max(3vw,(100vw - 1480px)/2)!important
+ }
+ :is(.po-entry-heading,.pj-header,.pw-dialog-head,.pl-header,.pxs-header) :is(h1,h2){
+  font:700 clamp(22px,2.2vw,36px)/1.2 var(--journey-book)!important;color:var(--journey-rice)!important;letter-spacing:.09em!important
+ }
+ .po-entry-heading,.po-entry-footer{border-color:#ddc08961!important}
+ .po-steps li{flex-direction:row!important;gap:8px!important;min-height:38px!important;padding:0 10px!important;color:#b3c9c3!important}
+ .po-steps li b{background:none!important;border:1px solid #97ada4!important;border-radius:50%!important;margin:0!important;color:inherit!important}
+ .po-steps li[aria-current]{color:var(--journey-rice)!important}
+ .po-steps li[aria-current] b{background:var(--journey-rice)!important;color:var(--journey-ink)!important}
+ :is(.po-entry-shell,dialog.pvp-dialog,.pw-header) :is(button,select,input:not([type=range],[type=checkbox]),.creation-skill-option,.class-choice-card){
+  background:#173939!important;color:#edf6ef!important;border:1px solid #446462!important;
+  border-radius:4px!important;box-shadow:none!important
+ }
+ :is(.po-entry-shell,dialog.pvp-dialog,.pw-header) :is(button:enabled:hover,button[aria-pressed=true],button[aria-current=page],.is-selected,.creation-skill-option.selected,.class-choice-card:hover){
+  background:#21594f!important;border-color:var(--journey-mint)!important;color:white!important
+ }
+ :is(.po-entry-shell,dialog.pvp-dialog,.pw-header) button:disabled{background:#152b30!important;color:#a5b8b7!important;border-color:#304e50!important}
+ :is(#confirm-character-btn,#confirm-skill-btn,#randomize-skills-btn):enabled{
+  background:var(--journey-rice)!important;color:var(--journey-ink)!important;border-color:#f6cb81!important;font-weight:800!important
+ }
+ #po-pick,#po-skill-status,.po-section-label,.pj-page-caption{color:var(--journey-mint)!important}
+ #character-creation :is(#po-class-preview,#px-creation-difficulty){
+  background:transparent!important;border:0!important;border-radius:0!important;padding:4px!important
+ }
+ .po-class-copy{margin:0!important;padding:0!important}
+ #po-class-name{font:700 clamp(26px,2.7vw,46px)/1.35 var(--journey-book)!important;color:var(--journey-rice)!important}
+ #po-class-preview :is(.class-choice-mechanic,.class-choice-ultimate){
+  border-radius:0!important;border-top:1px solid #d8b47766!important;background:none!important;padding:12px 0!important
+ }
+ #po-class-preview .class-choice-stats>div{background:#204442!important;border-radius:2px!important}
+ #character-creation .po-figure-column{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:0;max-height:none!important;
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(#112f3133,#132f3155 60%,#0b2527ef),var(--journey-ridge) 48% center/cover;
+  border:1px solid #bca57088
+ }
+ #character-creation .po-hero-stage{
+  display:flex!important;align-items:center;justify-content:center;position:relative;flex:1 1 0!important;width:100%!important;
+  height:auto!important;max-height:none!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important
+ }
+ #character-creation #po-class-portrait:not([hidden]){
+  position:absolute!important;inset:3%!important;margin:0!important;display:block!important;width:94%!important;max-width:none!important;height:94%!important;max-height:100%!important;
+  object-fit:contain!important;filter:drop-shadow(0 10px 10px #041a20a6);transform:none!important
+ }
+ #character-creation .po-stage-mark{display:none!important}
+ #character-creation .po-stage-caption{display:none!important}
+ #character-creation .po-figure-column:has(img[hidden]) .po-stage-caption{
+  display:block!important;position:static!important;color:white!important;background:#06262ad6;padding:10px;font-size:16px!important
+ }
+ #character-creation #po-walk-preview{
+  display:flex!important;justify-content:center;flex:none;gap:2px;width:100%!important;height:72px!important;min-height:0!important;
+  padding:4px!important;background:#082622c9!important;border:0!important;margin:0!important
+ }
+ #po-walk-preview canvas{width:min(23%,64px)!important;height:auto!important;aspect-ratio:1;object-fit:contain}
+ @media(min-width:1001px) and (min-height:561px){
+  #character-creation .po-creation-layout{
+   display:grid!important;grid-template-columns:minmax(290px,25fr) minmax(0,40fr) minmax(310px,35fr)!important;
+   grid-template-rows:auto minmax(0,1fr)!important;gap:14px 2vw!important
+  }
+  #character-creation .po-identity{grid-area:1/1/3/2!important;min-width:0}
+  #character-creation .po-figure-column{grid-area:1/2/3/3!important}
+  #character-creation .pvp-section-tabs{grid-area:1/3/2/4!important}
+  #character-creation :is(#po-class-preview,#px-creation-difficulty){grid-area:2/3/3/4!important}
+  #character-creation #class-selection .class-choice-card{
+   display:flex!important;flex-direction:row!important;text-align:left!important;gap:12px!important;
+   justify-content:flex-start!important;border:0!important;border-bottom:1px solid #51736c!important;
+   border-radius:0!important;padding:3px 10px!important;background:none!important
+  }
+  #character-creation #class-selection .class-choice-card:is(.is-selected,:hover){
+   background:linear-gradient(90deg,#276356,#153634)!important;box-shadow:inset 4px 0 var(--journey-brass)!important
+  }
+  #class-selection .class-choice-info{display:flex!important;align-items:center;justify-content:space-between;gap:4px}
+  #class-selection .class-choice-info h3{white-space:nowrap!important;font-size:16px!important}
+  #class-selection .po-role{font-size:13px!important;color:var(--journey-mint)!important}
+  #class-selection.po-comparing .po-values{display:flex!important;gap:8px;font-size:13px!important}
+  #class-selection .class-choice-card::after{display:none!important}
+  #class-selection :is(.class-choice-art,.class-choice-art img){width:46px!important;height:46px!important}
+  #character-name{min-width:0!important;flex:1!important}
+  #skill-selection>.po-entry-shell{
+   display:grid!important;grid-template-columns:24% minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+   gap:18px 2vw!important
+  }
+  #skill-selection :is(.po-entry-heading,.po-entry-footer){grid-column:1/-1}
+  #skill-selection .po-birth-summary{
+   grid-area:2/1/4/2;display:flex!important;flex-direction:column;justify-content:center;
+   background:linear-gradient(#082a2b22,#092729f5 76%),var(--journey-ridge) center/cover!important;border-radius:0!important
+  }
+  #skill-selection #po-birth-portrait{width:96%!important;height:55%!important;max-height:none!important;max-width:none!important}
+  #skill-selection #po-birth-name{font-size:25px!important;color:var(--journey-rice)!important}
+  #skill-selection .po-birth-summary p{margin:0!important;flex:none!important;text-align:center!important}
+  #skill-selection .creation-skill-layout{align-self:center;width:100%;max-height:100%!important;overflow:auto!important}
+  #skill-selection #creation-skill-slots{grid-template-rows:minmax(180px,39vh)!important}
+  #skill-selection .creation-skill-row{height:25%!important;gap:10px!important;border-top:1px solid #aecdb438}
+  #skill-selection .creation-skill-art,#skill-selection .creation-skill-art img{width:clamp(38px,4vw,52px)!important;height:clamp(38px,4vw,52px)!important}
+  #skill-selection .creation-skill-option-placeholder{background:#0d2629!important;border:1px dashed #548078!important}
+ }
+ @media(max-width:1000px),(max-height:560px){
+  :is(#character-creation,#skill-selection)>.po-entry-shell{padding:10px!important;gap:6px!important}
+  #character-creation .po-figure-column{flex:0 0 19vh!important;flex-direction:row}
+  #character-creation .po-hero-stage{height:100%!important}
+  #character-creation #po-walk-preview{width:46%!important;display:grid!important;grid-template-columns:repeat(2,min(8vh,60px))!important;height:100%!important;align-content:center}
+  #po-walk-preview canvas{width:min(8vh,60px)!important;height:min(8vh,60px)!important}
+  #character-creation .po-figure-column:has(img[hidden]) #po-walk-preview{display:none!important}
+ }
+ @media(max-height:680px) and (min-width:640px) and (max-width:1000px),(max-height:560px){
+  #character-creation .po-creation-layout{display:grid!important;grid-template-columns:32% minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+  #character-creation .po-figure-column{grid-area:1/1/3/2!important;flex-direction:column}
+  #character-creation .po-creation-layout>.pvp-section-tabs{grid-area:1/2/2/3!important}
+  #character-creation :is(.po-identity,#po-class-preview,#px-creation-difficulty){grid-area:2/2/3/3!important}
+  #character-creation #po-walk-preview{display:flex!important;width:100%!important;height:52px!important}
+  #po-walk-preview canvas{width:23%!important;height:auto!important}
+ }
+}
+
+@layer journey {
+ /* Field shortcuts stay separate from the vitals and location. */
+ #pixel-world .pw-header{
+  --hud-bg:#092426ed;--hud-text:#fff8e4;--hud-muted:#ccdfd9;
+  border:1px solid #ceb67a!important;border-radius:3px!important;
+  background:#0a2527ed!important
+ }
+ #pixel-world .pw-header #pw-task-tracker,#pixel-world .pw-location-body,
+ #pixel-world :is(.pw-portrait-frame,#pw-minimap,#pw-message){
+  background:#123937f5!important;border-radius:2px!important;border-color:#779083!important
+ }
+ #pixel-world .pw-header nav svg{stroke:#ffdc99!important}
+ @media(min-width:901px) and (min-height:561px){
+  #pixel-world .pw-header{width:380px!important;grid-template-columns:1fr!important;grid-template-rows:auto auto!important;transform:none!important}
+  #pixel-world .pw-header nav{
+   position:fixed!important;top:calc(28px + var(--pw-announcement-height,0px));right:18px;
+   display:flex!important;gap:6px!important;padding:0!important;border:none!important;
+   width:auto!important;pointer-events:auto
+  }
+  #pixel-world .pw-header nav button{min-width:74px!important;min-height:64px!important;background:#0b2c2bf5!important;border-color:#c0b48a!important}
+  #pixel-world #pw-minimap{top:calc(104px + var(--pw-announcement-height,0px))!important}
+ }
+ dialog.pvp-dialog{
+  --xy-surface:#102b2b;--xy-sunken:#0b2124;--xy-raised:#20403f;--xy-btn:#18433e;
+  --px-paper:#173837;--px-inset:#0b2528;--px-raised:#1d4440;--px-line:#46635e;
+  background:#0c2729!important;border:1px solid #9c966f!important;border-radius:5px!important
+ }
+ :is(.pj-header,.pw-dialog-head,.pl-header,.pxs-header){
+  background:linear-gradient(90deg,#123634 35%,#08262799),var(--journey-ridge) 50% 50%/cover!important;
+  border-bottom:1px solid #beaf82!important;padding:12px 20px!important
+ }
+ :is(.pj-content,.pxs-content,#pl-body,#pw-dialog-body,.pb-outcome,.pb-status-body){
+  background:#0b2225!important;border:0!important;border-radius:0!important
+ }
+ :is(.pj-detail,.px-entry,.pg-book,.pk-bench,.pe-detail,.pr-advance,.pj-identity,.pq-notice,.pj-bag-overview,.pxs-section,.pe-path-body,.pl-dialogue,.pj-shop-sign,.pg-scroll,.pj-summary){
+  background:#163937!important;border-color:#426764!important;border-radius:2px!important
+ }
+ :is(.pvp-frame,.pvp-grid,.pj-content,.po-class-preview){scrollbar-color:#69988a #10292a!important}
+ .pj-bag-grid button:not([aria-pressed=true]):not(:hover){background:#112e30!important;border:1px solid #39504e!important;border-radius:3px!important}
+ .pj-bag-grid .pj-bag-empty{background:#0e282b!important;border-style:dashed!important}
+ .pw-menu-categories{background:#0e292b!important;border:0!important}
+ #pw-dialog .pw-menu-symbol{background:none!important}
+ #pw-dialog .pw-menu-actions button{background:transparent!important;border:0!important;border-bottom:1px solid #47635f!important;border-radius:0!important}
+ #pw-dialog .pw-menu-actions button:is(:hover,:focus-visible){background:#23544d!important}
+ #pw-dialog [data-menu-group="隨身整備"] :is(h3,strong){color:#ffda9e!important}
+ #pw-dialog [data-menu-group="自動規則"] :is(h3,strong){color:#99ebd5!important}
+ #pw-dialog [data-menu-group="系統設定"] :is(h3,strong){color:#c3d9ff!important}
+ #pw-dialog .pw-menu-actions small{color:#b8d5cb!important}
+ @media(min-width:901px) and (min-height:561px){
+  #pj-panel.pvp-dialog[open],#pw-dialog[open]:has(.pw-menu-browser){
+   width:min(1440px,96vw)!important;max-width:none!important;height:94dvh!important;max-height:none!important
+  }
+  #pw-dialog .pw-menu-layout{display:flex!important;flex-direction:column!important}
+  #pw-dialog .pw-menu-categories{
+   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   grid-template-rows:auto!important;gap:8px!important;padding:10px 18px!important;flex:none!important
+  }
+  #pw-menu-results{flex:1!important;min-height:0!important;overflow-y:auto!important}
+  #pw-dialog .pw-menu-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 24px!important}
+  #pj-panel[open]:has(>.pj-nav:not([hidden])){display:flex!important;flex-direction:column!important}
+  #pj-panel>.pj-nav:not([hidden]){
+   display:flex!important;flex-direction:row!important;gap:8px!important;flex:none;
+   padding:6px 14px!important;background:#0b2225!important;border:0!important
+  }
+  #pj-panel .pj-nav button{min-height:46px!important;flex:1!important;width:auto!important;padding:4px!important}
+  #pj-panel .pj-nav-hint{display:inline!important;margin-left:14px;color:#b9d8cb!important}
+  #pj-panel .pj-workspace:has(.pj-bag-grid){grid-template-columns:minmax(300px,32%) minmax(0,1fr)!important}
+  #pj-panel .pj-workspace:has(.pj-bag-grid) .pj-detail{grid-area:1/1!important}
+  #pj-panel .pj-workspace .pj-bag-grid{grid-area:1/2!important}
+  #pj-panel .pg-top{display:grid!important;grid-template-columns:32% minmax(0,1fr)!important;gap:14px!important;align-items:center}
+  #pj-panel .pg-library{grid-template-columns:minmax(0,1fr) 33%!important}
+  #pj-panel .pg-book{position:sticky;top:0}
+  #pj-panel .pj-shop-shelves .pj-item{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;text-align:left!important}
+ }
+ @media(max-width:900px),(max-height:560px){
+  :is(.pj-header,.pw-dialog-head,.pl-header,.pxs-header){padding:5px 8px!important}
+  :is(.pj-header,.pw-dialog-head,.pl-header,.pxs-header) h2{font-size:18px!important}
+  #pw-dialog .pw-menu-actions button{padding:10px 4px!important}
+  #pj-panel .pj-nav:not([hidden]){order:5!important;flex:none;background:#0b2425!important;padding:4px!important}
+  #pj-panel .pj-nav button{min-height:44px!important}
+ }
+ /* Combat uses a vertical command rail while the arena owns the remaining space. */
+ #pb-screen.waiting-atb[data-phase=combat]{
+  background:#071d20!important;border:0!important;border-radius:0!important
+ }
+ #pb-screen :is(.pb-header,.pb-footer,.atb-actions,.pvp-battle-tools,.atb-menu,.pb-journal,.pb-player){
+  background:#102e2e!important;border-color:#56736c!important;border-radius:0!important
+ }
+ #pb-screen .pb-floating-card{background:#061f22eb!important;border-color:#bcb488!important;border-radius:3px!important}
+ #pb-screen .atb-actions button{background:#193c3b!important;border-color:#436460!important;border-radius:4px!important}
+ #pb-screen .atb-actions button:disabled{background:#102829!important;color:#b0c5bf!important}
+ #pb-screen .atb-actions [data-command=attack]:enabled{background:#246856!important;border-color:#a7eed5!important}
+ #pb-screen .atb-actions [data-command=ultimate]:enabled{background:#693f18!important;border-color:#ffcd82!important}
+ #pb-screen .atb-actions button:enabled:hover{outline:2px solid #eac881;outline-offset:-3px}
+ #pb-screen .atb-actions button small{color:#c3ddd3!important}
+ #pb-screen .pb-status{color:#ffe4a3!important}
+ @media(min-width:901px) and (min-height:561px){
+  #pb-screen.waiting-atb[open][data-phase=combat]:has(.atb-actions){
+   display:grid!important;grid-template-columns:minmax(0,1fr) clamp(174px,15vw,218px)!important;
+   grid-template-rows:auto minmax(0,1fr) auto!important;width:100vw!important;
+   grid-template-areas:"head head" "arena commands" "foot tools"!important
+  }
+  #pb-screen .pb-header{grid-area:head}
+  #pb-screen .pb-arena{grid-area:arena;min-width:0!important;min-height:0!important;height:100%!important;width:100%!important}
+  #pb-screen .pb-footer{grid-area:foot;min-width:0}
+  #pb-screen .pvp-battle-tools{grid-area:tools;padding:4px!important;gap:4px!important}
+  #pb-screen .pvp-battle-tools button{font-size:13px!important;padding:3px!important;min-width:0!important}
+  #pb-screen .atb-actions{
+   grid-area:commands;grid-template-columns:1fr!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;
+   gap:8px!important;padding:12px!important;align-items:stretch!important
+  }
+  #pb-screen .atb-actions button{width:100%!important;height:100%!important;min-height:0!important;padding:8px!important;justify-content:flex-start!important;text-align:left}
+  #pb-screen .atb-actions button img{width:clamp(36px,3.6vw,54px)!important}
+  #pb-screen .atb-actions span{font-size:18px!important}
+ }
+ @media(max-width:600px) and (min-height:630px){
+  #pb-screen .atb-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:8px!important}
+  #pb-screen .atb-actions [data-command=attack]{grid-row:span 2!important;flex-direction:column!important;height:100%!important}
+  #pb-screen .atb-actions button:not([data-command=attack]){height:58px!important;flex-direction:row!important}
+  #pb-screen .atb-actions [data-command=attack] img{width:56px!important;height:56px!important}
+ }
+}
+
+@layer journey {
+ #pb-screen[data-warning] .pb-status{color:#ffc497!important}
+ #pb-screen:is([data-warning=danger],[data-warning=breakable]) .pb-footer{background:#522638!important}
+ #pb-screen .atb-menu .atb-choice{background:#204640!important}
+ #pb-screen .atb-menu .atb-choice:disabled{background:#10282a!important}
+ #pb-screen .atb-actions button{grid-column:auto!important}
+ #pj-panel .pj-shop-shelves .pj-item>span{display:flex!important;flex-direction:column;gap:6px}
+ #pj-panel .pj-shop-shelves .pj-item strong{font-size:16px!important}
+ #skill-selection .creation-skill-option-placeholder button{min-height:44px!important;padding:5px 10px!important;color:var(--journey-mint)!important}
+ #skill-selection .creation-skill-row{background:#102b2b!important}
+ #character-creation .class-choice-card.is-selected::after{background:#e9ce90!important;color:#092527!important}
+ #character-creation .po-figure-column:has(img[hidden]) #po-walk-preview{display:none!important}
+ @media(min-width:901px) and (min-height:561px){
+  #pb-screen .atb-menu[open]:has(.atb-choice){display:grid!important;width:min(890px,94vw)!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #pb-screen .atb-menu:has(.atb-choice) :is(h2,button:last-child){grid-column:1/-1}
+  #pb-screen .atb-menu .atb-choice{height:100%!important;margin:0!important}
+  #pb-screen .pvp-battle-tools{grid-area:head!important;justify-self:center;width:36%!important;align-self:center;border:0!important}
+  #pb-screen .pb-footer{grid-column:1/-1!important}
+  #pb-screen .pb-header{grid-column:1/-1!important;grid-row:1!important}
+ }
+ @media(max-width:600px) and (min-height:681px){
+  #pixel-world .pw-header nav{
+   position:fixed!important;bottom:calc(61px + env(safe-area-inset-bottom));left:10px;right:10px;
+   border:0!important;padding:0!important;pointer-events:auto
+  }
+  #pixel-world .pw-header nav button{background:#0b292bf5!important;border-color:#b0af88!important;min-height:52px!important}
+  #pixel-world .pw-controls{bottom:calc(124px + env(safe-area-inset-bottom))!important}
+  #skill-selection .po-birth-summary{
+   display:flex!important;flex:none;height:clamp(78px,14dvh,136px)!important;align-items:center;gap:14px;
+   padding:0 12px!important;margin:0!important;border:0!important;
+   background:linear-gradient(90deg,#08202644,#082627f2 65%),var(--journey-ridge) center/cover!important
+  }
+  #skill-selection #po-birth-portrait{display:block!important;width:28%!important;height:98%!important;max-height:none!important;object-fit:contain}
+  #skill-selection .po-birth-summary p{display:none!important}
+  #skill-selection .po-birth-summary strong{color:#fff3ce!important;font-size:22px!important}
+  #skill-selection .creation-skill-layout{flex:1 1 0!important;overflow:auto!important;min-height:0!important}
+  #skill-selection .creation-skill-option>.creation-skill-row{display:flex!important;flex-direction:column;align-items:center!important;gap:3px!important}
+  #skill-selection .creation-skill-option .creation-skill-art,#skill-selection .creation-skill-art img{width:36px!important;height:36px!important}
+  #skill-selection .creation-skill-option b{font-size:14px!important;line-height:1.4!important}
+  #skill-selection .po-entry-footer{padding-bottom:env(safe-area-inset-bottom)!important}
+ }
+ @media(max-height:680px){
+  #skill-selection .creation-skill-layout{min-height:0!important;overflow:auto!important;flex:1!important}
+ }
+}
+
+@layer journey {
+ .po-lineup{display:none}
+ #character-creation .po-hero-stage:has(#po-class-portrait[hidden]) .po-lineup{
+  position:absolute;inset:4% 0 14%;display:flex;align-items:center;justify-content:center
+ }
+ #character-creation .po-lineup img{
+  position:static!important;width:43%!important;height:78%!important;max-height:100%!important;flex:none;
+  object-fit:contain;filter:drop-shadow(0 6px 6px #021916aa)
+ }
+ #character-creation .po-lineup img:nth-child(2){width:56%!important;height:100%!important;margin:0 -21%;z-index:1}
+ #character-creation .po-figure-column:has(img[hidden]) .po-stage-caption{
+  position:absolute!important;bottom:4%!important;left:50%!important;transform:translateX(-50%)!important;
+  white-space:nowrap;letter-spacing:.05em!important;padding:5px 12px;font-size:14px!important
+ }
+ #pb-screen[data-phase=result] .pb-outcome{
+  background:linear-gradient(105deg,#092323f5 20%,#092323aa),var(--journey-ridge) center/cover!important;
+  padding:clamp(12px,4vw,64px)!important
+ }
+ #pb-screen[data-phase=result] .pb-outcome h2{font:700 clamp(22px,3vw,44px)/1.4 var(--journey-book)!important;color:var(--journey-rice)!important}
+ #pb-screen[data-phase=result] .pb-rewards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))!important;gap:10px!important}
+ #pb-screen[data-phase=result] .pb-reward{max-width:none!important;align-items:flex-start!important;background:#0e3433f5!important;border:1px solid #9d996f!important;padding:14px!important}
+ @media(min-width:901px) and (min-height:561px){
+  .pvp-flow .pl-dialogue-scene{grid-template-columns:minmax(160px,26%) minmax(0,1fr)!important;gap:24px!important;align-items:center}
+  .pl-dialogue-scene .pl-portrait{justify-self:center}
+  .pl-dialogue-scene .pl-dialogue{border-left:3px solid var(--journey-brass)!important;padding:20px!important}
+ }
+ @media(max-width:600px) and (max-height:680px){
+  #character-creation .po-entry-heading{flex-direction:row!important}
+  #character-creation .po-name-row{display:grid!important;grid-template-columns:minmax(0,1fr) 56px 84px!important}
+  #character-creation .po-name-row>*{grid-column:auto!important;width:100%!important;min-width:0!important;padding:3px!important}
+  #character-creation .po-figure-column:has(img[hidden]) .po-stage-caption{font-size:12px!important;padding:2px 8px}
+ }
+}
+
+@layer journey {
+ #pj-panel .pj-content>.pj-filters{display:flex!important;gap:8px!important;flex-wrap:wrap;padding:5px 0!important}
+ #pj-panel .pj-content>.pj-filters button{min-height:44px!important;padding:5px 14px!important;font-size:15px!important}
+ @media(min-width:901px) and (min-height:561px){
+  #pj-panel .pj-shop-shelves .pvp-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(96px,auto)!important;align-content:start!important}
+ }
+}

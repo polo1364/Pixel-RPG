@@ -20,7 +20,7 @@
 .pcu-reveal-stage{
     --pcu-accent:color-mix(in srgb,var(--pcu-grade) 48%,var(--px-stone));
     --pcu-orbit:clamp(80px,16vw,158px);--pcu-art:154px;--pcu-frame:186px;
-    position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;height:320px;
+    position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;min-width:0;height:320px;
     overflow:hidden;contain:paint;pointer-events:none;color:var(--xy-text);background:var(--xy-raised);
     border:1px solid var(--px-muted);box-shadow:inset 0 0 0 7px var(--px-night),inset 0 0 0 8px var(--px-muted);
 }
@@ -62,7 +62,7 @@
 .pcu-reveal-wrap::after{content:'';position:absolute;left:8px;right:8px;top:22px;height:6px;border-top:3px double var(--px-clay);border-bottom:1px solid var(--px-muted);}
 .pcu-wrap-left{right:50%;transform-origin:right center;clip-path:polygon(0 0,100% 0,92% 24%,100% 42%,89% 64%,100% 83%,94% 100%,0 100%);}
 .pcu-wrap-right{left:50%;transform-origin:left center;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,7% 81%,0 62%,10% 43%,0 22%);}
-.pcu-reveal-knot{position:absolute;z-index:5;display:grid;place-items:center;width:50px;height:58px;color:var(--xy-text);background:var(--px-clay);border:4px double var(--px-chalk);outline:2px solid var(--px-clay);font:bold 26px var(--font-body);opacity:0;}
+.pcu-reveal-knot{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;width:50px;height:58px;color:var(--xy-text);background:var(--px-clay);border:4px double var(--px-chalk);outline:2px solid var(--px-clay);font:bold 26px var(--font-body);opacity:0;}
 .pcu-draw-orbit{position:absolute;z-index:6;inset:0;perspective:650px;opacity:0;}
 .pcu-draw-slip{position:absolute;top:calc(50% - 64px);left:calc(50% - 37px);width:74px;height:128px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:9px 4px;background:var(--px-paper);border:3px double var(--px-muted);box-shadow:4px 6px 0 #211e2490;backface-visibility:hidden;color:var(--px-panel);}
 .pcu-draw-slip::before{content:'';position:absolute;inset:5px;border:1px solid var(--px-line-strong);}
@@ -83,15 +83,15 @@
 .is-appraising .pcu-reveal-seal{right:calc(50% - 158px);bottom:calc(50% - 119px);}
 .is-appraising .pcu-stage-inscription{left:7%;font-size:26px;letter-spacing:18px;opacity:.6;}
 .is-appraising .pcu-stage-rule{right:7%;}
-.pcu-reveal-stage.is-revealing{animation:pcu-appraisal-complete 3.2s linear;}
+.pcu-reveal-stage.is-revealing{animation:pcu-appraisal-complete 3.58s linear;}
 .is-revealing .pcu-draw-orbit{animation:pcu-draw-gather 1.64s ease-out both;}
 .is-revealing .pcu-draw-slip{animation:pcu-draw-shuffle 1.6s cubic-bezier(.35,.5,.35,1) both;}
 .is-revealing .pcu-draw-slip.is-chosen{animation-name:pcu-draw-chosen;}
-.is-revealing .pcu-draw-caption{animation:pcu-draw-caption 1.28s ease-out both;}
+.is-revealing .pcu-draw-caption{animation:pcu-draw-caption 1.14s ease-out both;}
 .is-revealing .pcu-choice-caption{animation:pcu-choice-caption .7s 1.15s both;}
 .is-revealing .pcu-wrap-left{animation:pcu-unfold-left .72s 1.42s cubic-bezier(.2,.7,.2,1) forwards;}
 .is-revealing .pcu-wrap-right{animation:pcu-unfold-right .72s 1.42s cubic-bezier(.2,.7,.2,1) forwards;}
-.is-revealing .pcu-reveal-knot{animation:pcu-unseal .5s 1.42s ease-out forwards;}
+.is-revealing .pcu-reveal-knot{animation:pcu-unseal .5s 1.55s ease-out forwards;}
 .is-revealing .pcu-ink-bloom{animation:pcu-ink-bloom .75s 1.72s ease-out both;}
 .is-revealing .pcu-reveal-item{animation:pcu-item-emerge .78s 1.82s cubic-bezier(.16,1,.3,1) both;}
 .is-revealing .pcu-reveal-frame{animation:pcu-ink-frame .85s 1.75s ease-out both;}
@@ -124,7 +124,12 @@
 @keyframes pcu-unfold-right{0%,18%{opacity:1;transform:none}65%{opacity:.9}100%{opacity:0;transform:translate(90px,28px) rotate(32deg) scaleX(.45)}}
 @keyframes pcu-unseal{0%,28%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(.86)}100%{opacity:0;transform:translateY(12px) rotate(-18deg) scale(1.2)}}
 @keyframes pcu-ink-bloom{0%{opacity:0;transform:scale(.2) rotate(-8deg)}25%{opacity:.23}100%{opacity:0;transform:scale(1.35) rotate(5deg)}}
-@keyframes pcu-item-emerge{0%{opacity:0;transform:translateY(32px) scale(.66)}58%{opacity:1;transform:translateY(-6px) scale(1.055)}77%{transform:translateY(1px) scale(.985)}100%{opacity:1;transform:none}}
+@keyframes pcu-item-emerge{
+    0%{opacity:0;transform:scale(.15) rotate(-175deg)}
+    38%{opacity:1;transform:scale(1.17) rotate(8deg)}
+    74%{transform:scale(.96) rotate(-2deg)}
+    100%{opacity:1;transform:scale(1)}
+}
 @keyframes pcu-ink-frame{0%{opacity:0;transform:rotate(20deg) scale(.48)}100%{opacity:.6;transform:rotate(45deg) scale(1)}}
 @keyframes pcu-ink-echo{0%{opacity:0;transform:rotate(45deg) scale(.4)}25%{opacity:.7}100%{opacity:0;transform:rotate(45deg) scale(1.38)}}
 @keyframes pcu-ornament-reveal{from{transform:scale(.7);visibility:hidden}to{transform:scale(1);visibility:visible}}
@@ -180,3 +185,107 @@ html[data-px-motion=reduce] .pcu-appraisal,html[data-px-motion=reduce] .pcu-appr
     .pcu-reveal-stage{grid-column:1;grid-row:1/span 2;align-self:start;}
     .is-appraising .pcu-result-body{display:block;}
 }
+
+/* Row layouts stay intact in the journey pager. */
+#pj-panel .pcu-types{display:flex;flex-wrap:nowrap}
+#pj-panel .pcu-types>button{flex:1;flex-direction:row;justify-content:center;margin:0;min-width:0}
+#pj-panel .pcu-types .pcu-symbol,#pj-panel .pcu-wallet .pcu-symbol{width:42px;height:42px;flex:0 0 42px}
+#pj-panel .pcu-wallet{padding:6px 0;margin:6px 0}
+#pj-panel .pcu-types{margin:8px 0}
+#pj-panel .pcu-hero{display:block}
+#pj-panel .pcu-order{padding:12px;margin:8px 0}
+#pj-panel .pcu-order h4{min-width:125px}
+@media(max-width:700px){
+ #pj-panel .pcu-types>button{gap:4px}
+ #pj-panel .pcu-types .pcu-symbol,#pj-panel .pcu-wallet .pcu-symbol{width:32px;height:32px;flex-basis:32px}
+ #pj-panel .pcu-wallet{font-size:13px}
+}
+
+#pj-panel .pcu-hero{background:linear-gradient(90deg,#061629ba,transparent 58%),url('../assets/gambler/moon-market.webp') center 50%/cover;border:2px solid #aa753b;min-height:clamp(155px,21vw,242px);text-shadow:0 2px 4px #041020}
+#pj-panel .pcu-hero h3{font:700 clamp(29px,4vw,46px) serif;letter-spacing:.16em;margin:6px 0;color:#ffe2a1}
+#pj-panel .pcu-hero :is(.pcu-kicker,p){color:#ffefd1;background:none;margin:0}
+#pj-panel .pcu-types button[aria-pressed=true],#pj-panel .pcu-pools button[aria-pressed=true]{background:#154449!important;color:#ffe2a1!important;border-color:#d89d4f!important;box-shadow:inset 0 0 0 2px #154449,inset 0 0 0 3px #c58b48}
+.pcu-counter{border:1px solid var(--px-line-strong);padding:12px;background:var(--px-inset)}
+.pcu-pools,.pcu-wear,.pcu-slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pj-panel .pcu-pools button{flex:1;min-height:44px;padding:5px;font-size:14px}
+.pcu-wear{margin-top:10px;font-size:13px}
+.pcu-slot{gap:4px;overflow-wrap:anywhere}
+.pcu-slot .pj-art{width:32px;height:32px;flex-basis:32px}
+.pcu-compare{padding:10px 0;border-top:1px solid var(--px-line)}
+.pcu-compare summary{cursor:pointer}
+@media(max-width:700px){
+ #pj-panel .pcu-hero{background-position:64% center;padding:12px}
+ #pj-panel .pcu-hero>*{max-width:46%}
+ #pj-panel .pcu-hero :is(.pcu-kicker,p){font-size:12px}
+ .pcu-counter{padding:8px}.pcu-pools{gap:4px}
+}
+
+/* Five elemental seals and the night-sky appraisal. */
+#pj-panel .pcu-selections{display:flex;justify-content:center;gap:clamp(4px,1vw,14px);flex-wrap:nowrap;padding:16px 0}
+#pj-panel .pcu-selections button,.pcu-draw-slip{
+    color:#ffe8ac;background:linear-gradient(135deg,#114958,#0b2136 58%,#245666);
+    border:3px double #dcac63;box-shadow:0 5px 10px #0008,inset 0 0 13px #001827;
+}
+#pj-panel .pcu-selections button{
+    flex:0 1 78px;margin:0;min-width:0;height:106px;padding:4px;
+    animation:pcu-deal .42s calc(var(--index)*55ms) backwards;
+}
+#pj-panel .pcu-selections button[aria-pressed=true]{
+    transform:translateY(-8px);background:linear-gradient(155deg,#ad4928,#581b22);border-color:#fff0aa;box-shadow:0 0 14px #f9ba5988;
+}
+#pj-panel .pcu-selections b,.pcu-draw-slip b{display:block;font:bold 26px serif;color:#ffe8ac}
+#pj-panel .pcu-selections small{display:block;font-size:11px;margin-top:9px}
+.pcu-draw-slip.is-chosen{background:linear-gradient(155deg,#ad4928,#581b22);box-shadow:0 0 24px #ffce71}
+.pcu-draw-slip::before{border-color:#dbac64}
+#pj-panel .pcu-reveal-stage{
+    background:radial-gradient(ellipse at center,#205262 0%,#0a1d35 53%,#050d1c 95%);
+    color:#ffe6a7;box-shadow:inset 0 0 0 5px #081122,inset 0 0 0 6px #b28349;
+}
+#pj-panel .pcu-reveal-stage .pcu-reveal-item .pj-art{border:none;background:transparent;box-shadow:none;filter:drop-shadow(0 0 12px var(--pcu-grade))}
+#pj-panel .pcu-reveal-stage .pcu-reveal-item .pj-art img{max-height:100%!important}
+.pcu-circle,.pcu-thunder,.pcu-dragon,.pcu-flare,.pcu-insight{display:none;position:absolute;pointer-events:none}
+.is-revealing .pcu-circle{
+    display:block;width:var(--pcu-frame);height:var(--pcu-frame);border:4px double #e4c275;border-radius:50%;
+    box-shadow:0 0 25px #69ede8,inset 0 0 28px #69ede8;animation:pcu-charge 1.25s .64s both;
+}
+.pcu-circle i{position:absolute;inset:4px;text-align:center;transform:rotate(var(--a));font:bold 14px serif}
+.pcu-circle i::after{content:'';position:absolute;width:4px;height:4px;top:0;left:50%;background:white;box-shadow:0 0 9px cyan;animation:pcu-inward .85s .73s both}
+.pcu-circle::before,.pcu-circle::after{content:'';position:absolute;inset:18%;border:2px solid #93ece4;transform:rotate(45deg)}
+.pcu-circle::after{transform:rotate(0)}
+.is-revealing .pcu-flare{
+    display:block;inset:0;z-index:5;background:radial-gradient(ellipse,#fff 0%,var(--pcu-grade) 25%,transparent 72%);
+    animation:pcu-flash .64s 1.58s both;
+}
+.is-revealing .pcu-dragon{
+    display:block;width:min(80%,410px);aspect-ratio:1;background:url('../assets/companions/dragon.webp') center/contain no-repeat;
+    filter:drop-shadow(0 0 14px #ffc462);animation:pcu-ascent 1.62s 1.32s both;
+}
+.is-revealing .pcu-thunder{
+    display:block;inset:0;z-index:4;background:#fff9cd;
+    clip-path:polygon(15% 0,39% 36%,32% 33%,50% 50%,69% 25%,62% 31%,86% 0,81% 0,55% 35%,64% 30%,50% 49%,38% 35%,43% 37%,20% 0);
+    animation:pcu-lightning .47s 1.52s both;
+}
+.is-revealing[data-tier=rare]{animation:pcu-appraisal-complete 3.58s linear,pcu-quake .32s 1.68s}
+.is-revealing[data-tier=rare] .pcu-reveal-item{animation-duration:1.12s}
+.is-revealing .pcu-insight{
+    display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;
+    bottom:10px;left:6%;right:6%;padding:8px;z-index:8;background:#051222ee;border-block:1px solid var(--pcu-grade);
+    font-size:14px;color:#b7ffe2;animation:pcu-inspect .23s 2.32s both;
+}
+.pcu-insight strong{color:#fff0bf}
+.pcu-insight span{animation:pcu-inspect .21s calc(2.47s + var(--i)*.13s) both}
+.is-revealing .pcu-reveal-foot{visibility:hidden}
+@keyframes pcu-deal{from{opacity:0;transform:translateX(calc((2 - var(--index))*46px)) rotateY(78deg)}}
+@keyframes pcu-charge{0%{opacity:0;transform:scale(1.8) rotate(-160deg)}45%{opacity:1}80%{opacity:1;transform:scale(.82) rotate(95deg)}100%{opacity:0;transform:scale(1.6) rotate(135deg)}}
+@keyframes pcu-inward{from{transform:translateY(-65px)}to{transform:translateY(calc(var(--pcu-frame)*.46))}}
+@keyframes pcu-flash{0%,100%{opacity:0}28%{opacity:.88}}
+@keyframes pcu-ascent{0%{opacity:0;transform:translate(-32%,38%) rotate(-35deg) scale(.45)}32%{opacity:.86;transform:translate(-17%,3%) rotate(-8deg)}68%{opacity:.47;transform:translate(-11%,-4%) scale(1.08)}100%{opacity:0;transform:translate(6%,-18%) scale(1.24)}}
+@keyframes pcu-lightning{0%,100%{opacity:0}30%{opacity:1}70%{opacity:.35}}
+@keyframes pcu-quake{20%,60%{transform:translate(4px,-2px)}40%,80%{transform:translate(-3px,2px)}}
+@keyframes pcu-inspect{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:700px),(max-height:500px){
+    #pj-panel .pcu-selections button{height:80px;padding:2px}
+    .is-revealing .pcu-insight{left:3%;right:3%;font-size:12px;gap:3px 8px;padding:4px}
+}
+html[data-px-motion=reduce] #pj-panel .pcu-selections button{animation:none}
+@media(prefers-reduced-motion:reduce){html:not([data-px-motion=full]) #pj-panel .pcu-selections button{animation:none}}

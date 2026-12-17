@@ -6,3 +6,29 @@
 #pj-panel .pf-workshop :is(h3,h4){color:var(--ink);font-weight:700}
 #pj-panel .pf-station h4,#pj-panel .pf-receipt h4{font-size:23px;margin:8px 0}
 .pf-effects p{white-space:pre-line;font-size:13px;line-height:1.7}
+
+/* The receipt stays usable throughout the strike. */
+.pf-forge{--strike:var(--forge);position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:hidden;height:178px;margin-bottom:14px;background:radial-gradient(ellipse at 50% 78%,#234057,#0a1424 70%);border:1px solid #b08a54}
+.pf-forge[data-outcome=fail]{--strike:#ff8759}
+.pf-forge[data-outcome=guard]{--strike:#8fffd2}
+#pj-panel .pf-forge .pf-main-art{width:90px!important;height:90px!important;flex:0 0 90px;background:transparent;border:0;float:none;margin:0;filter:drop-shadow(0 0 8px var(--forge))}
+.pf-forge::before,.pf-forge::after{content:"";position:absolute;border:2px solid var(--strike);width:124px;height:124px;transform:rotate(45deg);box-shadow:0 0 12px var(--strike),inset 0 0 14px var(--strike);z-index:-1}
+.pf-forge::after{border-radius:50%;width:116px;height:116px;opacity:.5}
+.pf-strike .pf-main-art{animation:pf-hammer .8s ease-out}
+.pf-strike::after{animation:pf-flash .8s .3s ease-out backwards}
+.pf-spark{position:absolute;opacity:0;background:var(--strike);width:18px;height:3px;box-shadow:0 0 6px var(--strike);animation:pf-embers .7s .32s ease-out}
+.pf-strike[data-outcome=fail] .pf-spark{width:10px;height:13px;clip-path:polygon(0 0,100% 30%,30% 100%);animation-name:pf-shatter}
+.pf-strike[data-outcome=fail]::before{animation:pf-fracture .65s .32s both}
+@keyframes pf-hammer{0%{transform:translateY(-12px)}38%{transform:translateY(8px) scale(.84)}52%{transform:translateY(-3px) scale(1.14)}}
+@keyframes pf-flash{0%{transform:scale(.2);background:var(--strike);opacity:1}55%{transform:scale(1.42);opacity:.7}100%{transform:scale(1);opacity:.5}}
+@keyframes pf-embers{from{transform:rotate(var(--angle)) translateX(25px);opacity:1}to{transform:rotate(var(--angle)) translateX(var(--travel)) scale(.1);opacity:0}}
+@keyframes pf-shatter{from{transform:rotate(var(--angle)) translateX(48px);opacity:1}to{transform:translateY(80px) rotate(var(--angle)) translateX(var(--travel)) rotate(130deg);opacity:0}}
+@keyframes pf-fracture{from{opacity:1}to{opacity:0;transform:scale(1.4) rotate(61deg)}}
+
+.pf-forge[data-kind=reforge]{--strike:#63eafa}
+.pf-forge[data-kind=salvage]{--strike:#ffb168}
+.pf-strike[data-kind=reforge] .pf-spark{animation-name:pf-steam;filter:blur(2px);height:14px;border-radius:50%}
+.pf-strike[data-kind=salvage] .pf-spark{animation-name:pf-shatter;width:9px;height:10px}
+.pf-strike[data-kind=salvage] .pf-main-art{animation:pf-salvage .85s both}
+@keyframes pf-steam{from{opacity:.85;transform:rotate(var(--angle)) translateX(28px)}to{opacity:0;transform:translateY(-90px) rotate(var(--angle)) translateX(var(--travel)) scale(2)}}
+@keyframes pf-salvage{0%,34%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(.7);opacity:.35}}

@@ -3,6 +3,10 @@ const { app, BrowserWindow, dialog, session } = require('electron');
 const path = require('node:path');
 const { PORT, createServer } = require('./server.cjs');
 
+// Avoid cold ANGLE shader compilation for UI tiles during boss reveals.
+// Canvas 2D and compositing retain hardware acceleration.
+if (process.platform === 'win32') app.commandLine.appendSwitch('disable-gpu-rasterization');
+
 // A stable profile survives replacing or moving the portable application folder.
 const testProfile = process.env.PIXEL_RPG_TEST_PROFILE;
 app.setPath('userData', testProfile || path.join(app.getPath('appData'), 'Pixel-RPG'));

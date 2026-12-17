@@ -13,7 +13,7 @@ function finite(value,label,seen=new Set()){
 }
 function record(group,id,variant,fn){try{const evidence=fn();finite(evidence,id);results.push({group,id,variant,ok:true,evidence});}catch(error){errors.push({group,id,variant,error:error.stack});results.push({group,id,variant,ok:false,error:error.message});}}
 function fresh(cls='護法真君',level=50,skills=[]){
- const state=t.state(cls,level,'normal',skills);state.autoPotion=false;state.autoPotionConfig.enabled=false;
+ const state=t.state(cls,level,'normal',skills);
  state.player.hp=Math.max(1,Math.floor(state.player.maxHp*.2));state.player.debuffs=[{type:'audit',duration:2}];state.player.lastDamageTaken=50;
  state.player.buffs=[{name:'audit-buff',type:'audit',duration:3}];state.player.classCombat=C.createRuntime(cls);
  state.player.sharedActiveCombat=S.createActiveCombatState(skills);state.player.sharedPassiveCombat=S.createPassiveCombatState(skills,level);state.player.sharedSkillEffects={};
@@ -139,7 +139,7 @@ if(process.argv.includes('--browser'))(async()=>{
  const browser=await chromium.launch(),browserResults=[],pageErrors=[];
  try{for(const [mode,width,height,cls]of [['desktop',1440,900,'護法真君'],['portrait',390,844,'靈智真君'],['landscape',844,390,'雲霄真君']]){
   const context=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),page=await context.newPage();page.on('pageerror',e=>pageErrors.push(e.message));
-  await fresh(page,cls);await page.evaluate(()=>{gameState.player.skills=['po-jun-jian-jue','tie-gu','qiang-jian-ti-po'];gameState.player.skill=gameState.player.skills[0];gameState.autoPotion=false;gameState.player.shopHpBonus=10000;recalculateStats();gameState.player.hp=gameState.player.maxHp;gameState.player.ap=100;window.fullSkillObserved=[];const source=window.SharedSkillSystem;window.SharedSkillSystem={...source,resolveActiveSkill(...args){const result=source.resolveActiveSkill(...args);if(result?.effects?.length)window.fullSkillObserved.push(result.skillId);return result;}};});
+  await fresh(page,cls);await page.evaluate(()=>{gameState.player.skills=['po-jun-jian-jue','tie-gu','qiang-jian-ti-po'];gameState.player.skill=gameState.player.skills[0];gameState.player.shopHpBonus=10000;recalculateStats();gameState.player.hp=gameState.player.maxHp;gameState.player.ap=100;window.fullSkillObserved=[];const source=window.SharedSkillSystem;window.SharedSkillSystem={...source,resolveActiveSkill(...args){const result=source.resolveActiveSkill(...args);if(result?.effects?.length)window.fullSkillObserved.push(result.skillId);return result;}};});
   await field(page);await walk(page,{touch:mode!=='desktop'});
   for(let i=0;i<160;i++){if(await page.evaluate(()=>fullSkillObserved.length>0))break;await page.clock.runFor(400);}
   const observed=await page.evaluate(()=>({triggered:fullSkillObserved,log:document.getElementById('pb-combat-log')?.textContent||'',phase:PixelBattle.phase}));

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const {chromium} = require('playwright');
 const out = path.resolve(__dirname, '../tmp/music-qa');
 fs.mkdirSync(out, {recursive:true});
-const report = {checks:[], media:[], errors:[], httpErrors:[], limitation:'Isolated Chromium desktop and touch emulation; prepared high-level scene access for the 35-track matrix. Playback and loops are measured, not human listening or physical-phone certification.'};
+const report = {checks:[], media:[], errors:[], httpErrors:[], limitation:'Isolated Chromium desktop and touch emulation; prepared high-level scene access for the 45-track matrix. Playback and loops are measured, not human listening or physical-phone certification.'};
 let stage = 'startup';
 function check(value, label) { assert.ok(value, label); report.checks.push(label); }
 async function ready(p, key) {
@@ -36,6 +36,33 @@ async function loop(p, key) {
     check(true,key+' actually wraps from end to beginning while playing');
     check(await p.locator('#pixel-bgm').count()===1,key+' has only one music element');
     report.media.push(evidence);
+}
+async function bossLoop(p,id) {
+    stage='boss '+id;
+    await jump(p,id);await ready(p,id);
+    await p.evaluate(()=>{document.querySelector('#pixel-bgm').currentTime=13;});
+    await p.waitForFunction(()=>document.querySelector('#pixel-bgm').currentTime>=13);
+    await p.evaluate(id=>{
+        const original=generateEnemy;
+        gameState.player.hp=gameState.player.maxHp;
+        generateEnemy=r=>{
+            for(let n=0;n<100;n++){
+                const foe=original(r,true);
+                if(foe.catalogId===RegionMonsterCatalog.getBoss(id).id)
+                    return Object.assign(foe,{hp:1,maxHp:1,def:0,speed:40,affixes:[],affixEffects:{}});
+            }
+            throw Error('Boss fixture '+id);
+        };
+        try{if(!PixelBattle.encounter())throw Error('Encounter '+id);}
+        finally{generateEnemy=original;}
+    },id);
+    await loop(p,'boss/'+id);
+    await p.locator('[data-command=attack]').click({timeout:10000});
+    await ready(p,id);
+    const time=await p.evaluate(()=>PixelMusic.getSnapshot().currentTime);
+    check(time>=12&&time<20,id+' resumes exploration after victory at '+time);
+    await p.getByRole('button',{name:'返回原地',exact:true}).click({timeout:5000});
+    await ready(p,id);
 }
 async function create(p) {
     await p.click('#new-game-btn'); await p.fill('#character-name','音樂隔離測試');
@@ -85,8 +112,12 @@ async function create(p) {
                 await jump(p,'azure_foothills');await ready(p,'azure_foothills');
                 await p.screenshot({path:path.join(out,mode+'-world.png')});
             } else {
-                const cases=await p.evaluate(()=>Object.keys(PixelMusic.tracks).filter(k=>k!=='opening').map(key=>[key,key.startsWith('dungeon/')?key+'/easy':key.startsWith('element/')?key+'/1':key==='endless'?'endless/1':key]));
+                const cases=await p.evaluate(()=>Object.keys(PixelMusic.tracks).filter(k=>k!=='opening'&&!k.startsWith('boss/')).map(key=>[key,key.startsWith('dungeon/')?key+'/easy':key.startsWith('element/')?key+'/1':key==='endless'?'endless/1':key]));
                 if(!process.argv.includes('--flow-only'))for(const [key,id] of cases) {stage='media '+key;await jump(p,id);await loop(p,key);}
+                if(!process.argv.includes('--flow-only')){
+                    const regions=await p.evaluate(()=>RegionWorldSystem.regions.map(r=>r.id));
+                    for(const id of regions)await bossLoop(p,id);
+                }
                 // Actual door crossing: music should remain continuous into the same village.
                 stage='door traversal';
                 await jump(p,'village');

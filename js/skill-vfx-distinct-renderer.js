@@ -1,7 +1,7 @@
 (function(root){
  'use strict';
  const TAU=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
- const palettes={light:['#eec267','#fff9de'],circle:['#9f87ef','#ece4ff'],fire:['#f77736','#fff4bb'],ice:['#63c9ee','#efffff'],lightning:['#b18aff','#f6ebff'],water:['#56b4e7','#e0faff'],nature:['#7fc27c','#eeffd2'],metal:['#cda876','#fff2cf'],void:['#ae75de','#f1dfff'],soul:['#8999e0','#eaefff'],impact:['#e6a080','#fff3da'],status:['#63c3aa','#e9fff4']};
+ const palettes={light:['#ffba44','#fffce3'],circle:['#9074f2','#fff1db'],fire:['#ff501f','#ffe694'],ice:['#46d0ff','#edffff'],lightning:['#a367ff','#fff7ff'],water:['#168fec','#acfff7'],nature:['#55cf76','#fffbb6'],metal:['#da9741','#fff6dc'],void:['#ae46ed','#ffdffa'],soul:['#697bff','#dfffff'],impact:['#f27943','#ffeab2'],status:['#20cfaf','#effff8']};
  function random(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
  function draw(ctx,effect,progress,sources){
   const d=effect.design,t=clamp(progress),u=ease((t-d.timing.anticipation)/(d.timing.impact-d.timing.anticipation)),release=1-ease((t-d.timing.release)/(1-d.timing.release)),alpha=ease(t/d.timing.anticipation)*release;
@@ -14,14 +14,22 @@
   function ring(rx,ry,thickness){oval(0,0,rx,ry);ctx.moveTo(rx-thickness,0);ctx.ellipse(0,0,rx-thickness,ry-thickness,0,0,TAU,true);}
   function paint(builder,texture=true,opacity=1){
    ctx.save();ctx.globalAlpha*=opacity;ctx.beginPath();builder();
-   const g=ctx.createLinearGradient(-75,-100,65,100);g.addColorStop(0,color+'30');g.addColorStop(.2,color+'a0');g.addColorStop(.42,color);g.addColorStop(.52,core);g.addColorStop(.63,color+'c0');g.addColorStop(1,color+'38');
+   // Lacquer shadow, moving facet and a narrow gold reflection on the leading edge.
+   const shine=.3+.36*u+.05*Math.sin(t*TAU);
+   const g=ctx.createLinearGradient(-92,88,89,-99);
+   g.addColorStop(0,color+'40');g.addColorStop(shine-.19,color+'cf');
+   g.addColorStop(shine-.075,'#1824449c');g.addColorStop(shine-.019,color);
+   g.addColorStop(shine,core);g.addColorStop(shine+.045,'#ffe4a9');
+   g.addColorStop(shine+.16,color+'cb');g.addColorStop(1,core+'42');
    // Canvas shadow filters left a faint full-canvas tint at near-right-angle
    // rotations during release. Layered strokes follow this exact silhouette
    // and keep the glow bounded in both browser and exported frames.
    ctx.shadowBlur=0;for(const [width,opacity]of [[12,'10'],[6,'22'],[3,'30']]){ctx.strokeStyle=color+opacity;ctx.lineWidth=width;ctx.stroke();}
    ctx.fillStyle=g;ctx.fill('evenodd');
-   ctx.strokeStyle=core+'90';ctx.lineWidth=1;ctx.stroke();
-   if(texture){ctx.save();ctx.clip('evenodd');const cell=source.width/4,pos=t*15,i=Math.floor(pos),mix=pos-i,base=ctx.globalAlpha*.43;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=base*(1-mix);ctx.drawImage(source,(i%4)*cell,Math.floor(i/4)*cell,cell,cell,-110,-110,220,220);if(mix&&i<15){ctx.globalAlpha=base*mix;ctx.drawImage(source,((i+1)%4)*cell,Math.floor((i+1)/4)*cell,cell,cell,-110,-110,220,220);}ctx.restore();}
+   ctx.save();ctx.clip('evenodd');
+   ctx.strokeStyle='#15233b99';ctx.lineWidth=7;ctx.stroke();
+   ctx.strokeStyle=core;ctx.lineWidth=3;ctx.stroke();ctx.restore();
+   if(texture){ctx.save();ctx.clip('evenodd');const cell=source.width/4,pos=t*15,i=Math.floor(pos),mix=pos-i,base=ctx.globalAlpha*.58;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=base*(1-mix);ctx.drawImage(source,(i%4)*cell,Math.floor(i/4)*cell,cell,cell,-110,-110,220,220);if(mix&&i<15){ctx.globalAlpha=base*mix;ctx.drawImage(source,((i+1)%4)*cell,Math.floor((i+1)/4)*cell,cell,cell,-110,-110,220,220);}ctx.restore();}
    ctx.restore();
   }
   function detail(builder,width=1.6,opacity=.65){ctx.save();ctx.globalAlpha*=opacity;ctx.beginPath();builder();ctx.strokeStyle=color+'25';ctx.lineWidth=width+3;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowBlur=0;ctx.stroke();ctx.strokeStyle=core;ctx.lineWidth=width;ctx.stroke();ctx.restore();}
@@ -242,6 +250,14 @@
   function body(mult=1,ox=0,oy=0,opacity=1){
    for(const [x,y,s,a]of ps)glyph(d.primary,x*formationScale*mult+ox,y*formationScale*mult+oy,s*size*mult*1.08,a+(d.motion==='orbit'?t:.0),opacity);
   }
+  // The feather guard fans its pinions out behind the two closing shields.
+  if(effect.key==='normal/monster/nine-heavens-feather-guard'){
+   for(const side of [-1,1]){
+    ctx.save();ctx.scale(side,1);
+    for(let j=0;j<3;j++)glyph('feather',58+u*44-j*17,-28-j*30,48+16*u,.98-j*.35,.88);
+    ctx.restore();
+   }
+  }
   switch(d.classPattern){
    case 'bastion':body(.8);glyph('shield',-127,42,52,-.25,.7);glyph('shield',127,42,52,.25,.7);break;
    case 'cleft':ctx.rotate(-.33);body(1.08);glyph('claw',0,97,56,.9,.5);break;
@@ -262,6 +278,19 @@
   const finishMap={shards:'rock',petals:'flower',feathers:'feather',needles:'arrow',stones:'rock',stars:'star',leaves:'leaf',flames:'flame',flakes:'snowflake',chains:'chain',runes:'rune',waves:'wave',crosses:'cross',gems:'gem',fangs:'fang',clouds:'cloud',comets:'comet',seeds:'seed',blades:'dagger',prisms:'prism'};
   const finishAge=clamp((t-.49)/.51),finishOpacity=Math.sin(Math.PI*finishAge)*.62;
   if(finishOpacity>0){for(let i=0;i<6;i++){const a=TAU*i/6+(d.motion==='shower'?-.7:0),r=83+77*finishAge;glyph(finishMap[d.finish],Math.cos(a)*r,Math.sin(a)*r,11+8*finishAge,a+finishAge,finishOpacity);}}
+  // Follow the action's own impact clock. Scatter gold chips along its bearings.
+  const age=clamp((t-d.timing.impact)/(1-d.timing.impact));
+  if(age>0&&age<1){
+   ctx.save();ctx.globalAlpha*=Math.sin(age*Math.PI);
+   for(let j=0;j<effect.arms;j++){
+    const a=j*TAU/effect.arms+rotation*.5,dist=48+ease(age)*(74+17*(j%3));
+    ctx.save();ctx.rotate(a);ctx.translate(dist,0);ctx.rotate(age*.45);
+    ctx.fillStyle=j%2?core:'#ffe193';ctx.beginPath();
+    polygon([[-22*(1-age),0],[0,-3],[9,0],[0,3]]);ctx.fill();
+    ctx.fillRect(14,-1,3,3);ctx.restore();
+   }
+   ctx.restore();
+  }
   for(let i=0;i<24;i++){const a=rng()*TAU,r=45+rng()*105,speed=15+rng()*45;glow(Math.cos(a)*(r+speed*t),Math.sin(a)*(r+speed*t),1.4+rng()*2,(.13+rng()*.28)*Math.sin(Math.PI*t));}
   ctx.restore();
  }

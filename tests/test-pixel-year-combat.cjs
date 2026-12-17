@@ -53,8 +53,8 @@ for(const [classIndex, cls] of classes.entries()) {
     h.context.clearInterval = id => intervals.delete(id);
     vm.runInContext('globalThis.yearCombatState = () => ({inProgress:isBattleInProgress,activeCancel:typeof activeBattleCancel,healingHook:typeof activeBattlePlayerHealingHook});', h.context);
     let state = t.state(cls, 50, 'normal', []);
-    state.autoPotion = false;
-    state.autoPotionConfig.enabled = false;
+    
+    
     const row = {class: cls, dates: [], battles: 0, victories: 0, defeats: 0, cancelled: 0, ticks: 0, reloads: 0, generatedEquipmentLoadouts: 0, activeSkillIds: [], passiveSkillIds: [], loggedSkills: 0, initialStateBytes: JSON.stringify(state).length, checkpoints: []};
     report.classes.push(row);
     const usedActive = new Set(), usedPassive = new Set();

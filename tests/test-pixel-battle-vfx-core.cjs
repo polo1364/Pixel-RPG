@@ -23,7 +23,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/pixel-battle-vfx.js')
  let created=[],loads=[];context.performance={now:()=>100};context.requestAnimationFrame=()=>1;context.cancelAnimationFrame=()=>{};context.matchMedia=()=>({matches:false});
  context.document={createElement:()=>{const node={className:'',setAttribute(){},getContext(){return {};},remove(){this.removed=true;}};created.push(node);return node;}};
  context.Image=class{set src(value){this.source=value;this.width=2048;loads.push(this);}};
- const figure={style:{},dataset:{}};
+ const figure={style:{},dataset:{},classList:{remove(){}}};
  const host={dataset:{},querySelector:selector=>selector==='.pb-figure'?figure:null,prepend(){}};
  api.start(host,{class:'護法真君'},Object.freeze({name:'frozen enemy'}),[]);checks++;
  api.emit({kind:'class',skillId:'guardian_aegis',stableKey:'late',phase:'loop'});api.emit({kind:'class',skillId:'guardian_aegis',stableKey:'late',phase:'exit'});loads[0].onload();await new Promise(setImmediate);assert.equal(api.lastEffect,null);checks++;

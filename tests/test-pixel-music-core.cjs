@@ -59,7 +59,7 @@ function environment(options = {}) {
         Audio, PixelWorldData: D,
         PixelWorldBridge: {sources: () => sources, state: () => state},
         PixelWorld: {getSnapshot: () => world},
-        PixelBattle: {get active() { return battle; }},
+        PixelBattle: {get active() { return battle; }, get regionBoss() { return state.pixelBattle?.boss; }},
         PixelOpening: {get active() { return opening; }, get musicPlaying() { return openingPlaying; }},
         PixelSettings: {getSnapshot: () => options.settings || {masterVolume: 1, musicVolume: 0.4}},
         addEventListener: (type, handler) => listen('window', type, handler)
@@ -86,10 +86,11 @@ async function main() {
     try {
         const e = environment();
         const tracks = e.music.tracks;
-        equal(Object.keys(tracks).length, 35, '35 music mappings');
-        equal(new Set(Object.values(tracks)).size, 35, 'each mapping owns a distinct recording');
-        equal(fs.readdirSync(path.join(rootDir, 'music')).filter(name => name.endsWith('.mp3')).sort(),
-            Object.values(tracks).sort(), 'all supplied MP3 files are mapped exactly once');
+        equal(Object.keys(tracks).length, 45, '45 music mappings');
+        equal(new Set(Object.values(tracks)).size, 45, 'each mapping owns a distinct recording');
+        equal(fs.readdirSync(path.join(rootDir, 'music', 'regions-v25')).filter(name => name.endsWith('.mp3')).sort(),
+            Object.values(tracks).filter(f => f.startsWith('regions-v25/')).map(f => path.basename(f)).sort(),
+            'all new region and boss recordings are mapped exactly once');
         for (const [key, file] of Object.entries(tracks)) {
             check(fs.statSync(path.join(rootDir, 'music', file)).size > 0, key + ': recording exists and is nonempty');
         }
@@ -102,8 +103,10 @@ async function main() {
             opening: '開場曲《仙途初啟》.mp3'
         };
         for (const [key, filename] of Object.entries(fixed)) equal(tracks[key], filename, key + ': correct named recording');
-        for (const region of sources.regions)
-            check(tracks[region.id].startsWith(region.name + '｜'), region.id + ': correct region recording');
+        for (const {id} of sources.regions) {
+            equal(tracks[id], 'regions-v25/field-' + id + '.mp3', id + ' field');
+            equal(tracks['boss/' + id], 'regions-v25/boss-' + id + '.mp3', id + ' boss');
+        }
         for (const dungeon of Object.values(sources.dungeons))
             check(tracks['dungeon/' + dungeon.id].startsWith(dungeon.name + '｜'), dungeon.id + ': correct dungeon recording');
         for (const dungeon of Object.values(sources.timeDungeons))
@@ -182,6 +185,17 @@ async function main() {
             equal([e.snapshot().track, a.currentTime, a.playCalls], [expected, 29, combatPlays], challenge.kind + ': result retains challenge recording');
             e.battle(null, false); await flush();
             equal(e.snapshot().track, 'village', challenge.kind + ': closing battle restores world music');
+        }
+        for (const {id} of sources.regions) {
+            e.battle(null, false); e.world(id); await flush();
+            a.currentTime = 17;
+            e.battle({regionId: id}); await flush();
+            equal(a.currentTime, 17, id + ' regular encounter continues');
+            e.battle({regionId: id, boss: true}); await flush();
+            equal(e.snapshot().track, 'boss/' + id, id + ' boss music');
+            a.currentTime = 8;
+            e.battle({regionId: id, phase: 'result'}); await flush();
+            equal([e.snapshot().track, a.currentTime], [id, 17], id + ' resumes after boss');
         }
         e.battle({regionId: 'chaos_sea', origin: {mapId: 'chaos_sea'}}); await flush();
         equal(e.snapshot().track, 'chaos_sea', 'restored wild battle uses its region even if hidden world is village');

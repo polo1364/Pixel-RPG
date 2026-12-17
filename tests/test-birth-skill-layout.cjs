@@ -18,7 +18,11 @@ async function fit(page, label) {
   });
   check(!state.clipped.length && !state.overlaps && !state.overflow, label + ' all names, badges, plans, details and final buttons fit: ' + JSON.stringify(state));
   check(state.pages === 0, label + ' no plan pagination');
-  if(state.width >= 1000)check(state.shellHeight < 500, label + ' desktop panel follows content height');
+  if(state.width >= 1001)check(await page.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const hero = box('.po-birth-summary'), plans = box('#creation-skill-slots');
+    return hero.width > 0 && hero.right <= plans.left && plans.bottom <= box('#skill-selection .po-entry-footer').top + 1;
+  }), label + ' desktop character and choices share a row above the footer');
 }
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined });
@@ -30,6 +34,9 @@ async function fit(page, label) {
       await page.goto('http://127.0.0.1:8322'); await page.click('#new-game-btn'); await page.fill('#character-name','技能同頁驗證');
       await require('./pixel-pager-helpers.cjs').pickClass(page,'護法真君'); await page.click('#confirm-character-btn');
       await fit(page, mode + ' initial');
+      await page.getByRole('button',{name:'生成這組招式'}).click();
+      check(await page.locator('.creation-skill-option').count()===2, mode+' generate from empty slot');
+      await fit(page, mode + ' second plan');
       while(await page.locator('#randomize-skills-btn').isEnabled()) { await page.click('#randomize-skills-btn'); await fit(page, mode + ' generated'); }
       check(await page.locator('.creation-skill-option:visible').count() === 3, mode + ' all three options visible');
       const original = await page.evaluate(() => JSON.stringify(creationSkillOptions));

@@ -84,6 +84,7 @@
     function trackNode(source, dependencies, sample) {
         function cleanup() {
             if (activeGreeting === source) activeGreeting = null;
+            drawNodes.delete(source);
             activeSamples.delete(source);
             activeNodes.delete(source);
             [source].concat(dependencies || []).forEach(function (node) {
@@ -102,7 +103,109 @@
         if (cleanup) cleanup();
     }
 
+    // Only the current region's long loops live outside the short effect cache.
+    var region = null, battling = false, ambience = null;
+
+    function removeLayer(bus, loop, fade) {
+        bus.layers.delete(loop.path);
+        if (loop.request) loop.request.abort();
+        if (!loop.source) return;
+        if (!fade) return stopNode(loop.source);
+        var now = audioCtx.currentTime;
+        loop.gain.gain.setTargetAtTime(0, now, fade);
+        loop.source.stop(now + 6 * fade);
+    }
+
+    function clearAmbience(fade) {
+        var old = ambience;
+        ambience = null;
+        if (!old) return;
+        clearTimeout(old.timer);
+        old.layers.forEach(function (loop) { removeLayer(old, loop, fade ? 0.08 : 0); });
+    }
+
+    async function addLayer(bus, spec) {
+        var loop = { path: spec.path, level: spec.level, request: new AbortController() };
+        bus.layers.set(spec.path, loop);
+        try {
+            var response = await window.fetch('assets/audio/' + spec.path + '.mp3', { signal: loop.request.signal });
+            if (!response.ok) throw new Error('Ambience request failed');
+            var buffer = await audioCtx.decodeAudioData(await response.arrayBuffer());
+            if (bus.layers.get(spec.path) !== loop) return;
+            loop.request = null;
+            if (!playable()) return clearAmbience(false);
+            var gain = loop.gain = audioCtx.createGain();
+            var nodes = [gain];
+            var source = loop.source = trackNode(audioCtx.createBufferSource(), nodes, false);
+            source.buffer = buffer;
+            source.loop = true;
+            if (spec.cutoff) {
+                var filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = spec.cutoff;
+                nodes.push(filter);
+                source.connect(filter);
+                filter.connect(gain);
+            } else source.connect(gain);
+            gain.connect(bus.gain);
+            gain.gain.value = 0;
+            gain.gain.setTargetAtTime(loop.level, audioCtx.currentTime, 0.35);
+            loop.started = audioCtx.currentTime;
+            source.start(loop.started);
+        } catch (_) {
+            if (bus.layers.get(spec.path) !== loop) return;
+            removeLayer(bus, loop, 0);
+            counters.errors++;
+        }
+    }
+
+    function updateWeather(bus) {
+        if (bus !== ambience) return;
+        var now = new Date();
+        var scene = window.PixelWeather.scene(region, now);
+        var specs = window.PixelWeather.layers(region, scene.period, scene.weather);
+        bus.scene = scene;
+        bus.field = specs[0].path;
+        bus.layers.forEach(function (loop, path) {
+            if (!specs.some(function (s) { return s.path === path; })) removeLayer(bus, loop, 0.35);
+        });
+        specs.forEach(function (spec) {
+            var loop = bus.layers.get(spec.path);
+            if (!loop) return addLayer(bus, spec);
+            loop.level = spec.level;
+            if (loop.gain) loop.gain.gain.setTargetAtTime(spec.level, audioCtx.currentTime, 0.35);
+        });
+        bus.timer = setTimeout(function () { updateWeather(bus); }, 300000 - now.getTime() % 300000);
+    }
+
+    function syncAmbience() {
+        if (!region || ambience || !playable()) return;
+        var gain = audioCtx.createGain();
+        gain.connect(master);
+        gain.gain.value = battling ? 0.15 : 0.45;
+        ambience = { gain: gain, layers: new Map() };
+        updateWeather(ambience);
+    }
+
+    // Read the storm loop's playback clock without building a full audio snapshot per frame.
+    function weatherClock(id) {
+        if (id !== region || !ambience) return null;
+        var loop = ambience.layers.get('weather-v3/storm');
+        return { scene: ambience.scene, seconds: loop?.source
+            ? (audioCtx.currentTime - loop.started) % loop.source.buffer.duration : null };
+    }
+
+    function setAmbience(id, battle) {
+        if (region !== id) clearAmbience(true);
+        region = id;
+        if (battling !== battle && ambience)
+            ambience.gain.gain.setTargetAtTime(battle ? 0.15 : 0.45, audioCtx.currentTime, 0.1);
+        battling = battle;
+        syncAmbience();
+    }
+
     function stopAll() {
+        clearAmbience(false);
         delayed.forEach(function (id) { clearTimeout(id); });
         delayed.clear();
         Array.from(activeNodes.keys()).forEach(stopNode);
@@ -133,10 +236,46 @@
         });
         if (!volumes.masterVolume || !volumes.sfxVolume) stopAll();
         applyVolume();
+        syncAmbience();
         return Object.freeze({ masterVolume: volumes.masterVolume, sfxVolume: volumes.sfxVolume });
     }
 
+    // ElevenLabs v3 takes for the waiting ATB scene. Keep legacy cue names intact.
+    var drawSamples = ['draw_shuffle','draw_charge','draw_break','draw_jade','draw_rare'];
+    var tradeSamples = ['trade_open','trade_sale','trade_strike','trade_quench','trade_scrap'];
+    var studySamples = ['study_scroll','study_seal','study_star','study_lotus'];
+    function preloadStudy() {
+        if (!hasGesture || !audioCtx || !window.fetch) return;
+        studySamples.forEach(function (type) { loadSample(sourcesFor(type)[0]); });
+    }
+    var kilnSamples = ['kiln_brew','kiln_fire','kiln_elixir','kiln_relic','kiln_supreme','kiln_fizzle'];
+    function preloadKiln() {
+        if (!hasGesture || !audioCtx || !window.fetch) return;
+        kilnSamples.forEach(function (type) { loadSample(sourcesFor(type)[0]); });
+    }
+    function preloadTrades() {
+        if (!hasGesture || !audioCtx || !window.fetch) return;
+        tradeSamples.forEach(function (type) { loadSample(sourcesFor(type)[0]); });
+    }
+    var drawNodes = new Set();
+    function preloadDraw() {
+        if (!hasGesture || !audioCtx || !window.fetch) return;
+        drawSamples.forEach(function (type) { loadSample(sourcesFor(type)[0]); });
+    }
+    function stopDraw() { drawNodes.forEach(stopNode); }
+
+    var combatSamples = Object.create(null);
+    ['guardian','berserker','shadow','iron','chain','dao','spirit','sword','cloud'].forEach(function (id) {
+        combatSamples['attack_' + id] = id;
+    });
+    ['crit_accent','skill_charge','skill_short','boss_phase'].forEach(function (id) { combatSamples[id] = id; });
+
     function sourcesFor(type, npc) {
+        if (studySamples.includes(type)) return ['assets/audio/study/' + type.slice(6) + '.mp3'];
+        if (kilnSamples.includes(type)) return ['assets/audio/crafting/' + type.slice(5) + '.mp3'];
+        if (tradeSamples.includes(type)) return ['assets/audio/trades/' + type.slice(6) + '.mp3'];
+        if (drawSamples.includes(type)) return ['assets/audio/curios-draw/' + type.slice(5) + '.mp3'];
+        if (combatSamples[type]) return ['assets/audio/combat-v3/' + combatSamples[type] + '.mp3'];
         var greetings = window.PixelNPCGreetings;
         if (type === 'npc_open' && greetings) {
             var profile = greetings.profiles[greetings.profileFor(npc)];
@@ -203,6 +342,7 @@
         if (!hasGesture || !audioCtx || !window.fetch) return Promise.resolve();
         var manifest = window.PixelAudioManifest;
         var types = manifest && manifest.sounds ? Object.keys(manifest.sounds) : [];
+        if (window.PixelATB) types = types.concat(Object.keys(combatSamples));
         var jobs = [];
         fixedSamples = new Set();
         sceneSamples = new Set();
@@ -231,10 +371,11 @@
             applyVolume();
             if (ctx.state !== 'running' && ctx.resume && !resumePending) {
                 resumePending = true;
-                Promise.resolve(ctx.resume()).catch(function () {
+                Promise.resolve(ctx.resume()).then(syncAmbience).catch(function () {
                     counters.errors++;
                 }).finally(function () { resumePending = false; });
             }
+            syncAmbience();
             preload();
         } catch (_) {
             resumePending = false;
@@ -245,6 +386,7 @@
     function backgroundChanged() {
         if (inBackground()) stopAll();
         applyVolume();
+        syncAmbience();
     }
 
     function sampleSound(type, delay, npc) {
@@ -270,6 +412,7 @@
             source.buffer = touchSample(src).buffer;
             source.connect(master);
             trackNode(source, [], true);
+            if (drawSamples.includes(resolved)) drawNodes.add(source);
             if (resolved === 'npc_open') activeGreeting = source;
             source.start(audioCtx.currentTime + (delay || 0));
             counters.sample++;
@@ -508,6 +651,15 @@
         upgrade: levelSound
     };
 
+    tradeSamples.concat(kilnSamples,studySamples).forEach(function (key) { soundMap[key] = key === 'trade_scrap' ? hitSound : rewardSound; });
+    drawSamples.forEach(function (key) {
+        soundMap[key] = key === 'draw_charge' ? skillSound : key === 'draw_break' ? hitSound : rewardSound;
+    });
+    Object.keys(combatSamples).forEach(function (key) {
+        soundMap[key] = key === 'boss_phase' ? bossSound : key === 'crit_accent' ? critSound :
+            key.startsWith('attack_') ? attackSound : skillSound;
+    });
+
     function playOne(type, npc) {
         if (!playable()) return false;
         if (sampleSound(type, 0, npc)) return true;
@@ -613,6 +765,11 @@
         });
         return Object.freeze({
             volumes: Object.freeze({ masterVolume: volumes.masterVolume, sfxVolume: volumes.sfxVolume }),
+            ambience: Object.freeze({ region: region, playing: !!ambience?.layers.get(ambience.field)?.source,
+                period: ambience?.scene.period, weather: ambience?.scene.weather,
+                layers: Object.freeze(ambience ? Array.from(ambience.layers.values())
+                    .filter(function (loop) { return loop.source; }).map(function (loop) { return loop.path; }) : []),
+                gain: ambience && ambience.gain ? ambience.gain.gain.value : 0 }),
             gain: master ? master.gain.value : volumes.masterVolume * volumes.sfxVolume,
             unlocked: !!(hasGesture && audioCtx && audioCtx.state === 'running'),
             contextState: audioCtx ? audioCtx.state : 'uninitialized',
@@ -626,8 +783,8 @@
     }
 
     window.playSound = playSound;
-    window.PixelAudio = { play: playSound, capture: capture, release: release, discard: discard,
-        setVolumes: setVolumes, getSnapshot: getSnapshot, preload: preload, stop: stopAll,
+    window.PixelAudio = { play: playSound, preloadDraw: preloadDraw, preloadTrades: preloadTrades, preloadKiln: preloadKiln, preloadStudy: preloadStudy, stopDraw: stopDraw, capture: capture, release: release, discard: discard,
+        weatherClock: weatherClock, setAmbience: setAmbience, setVolumes: setVolumes, getSnapshot: getSnapshot, preload: preload, stop: stopAll,
         stopGreeting: function () { if (activeGreeting) stopNode(activeGreeting); } };
     window.__premiumBattleAudio = {
         types: SOUNDS.slice(),
@@ -639,4 +796,5 @@
     window.addEventListener('blur', function () { blurred = true; backgroundChanged(); });
     window.addEventListener('focus', function () { blurred = false; backgroundChanged(); });
     window.addEventListener('pagehide', stopAll);
+    window.addEventListener('pageshow', backgroundChanged);
 })();

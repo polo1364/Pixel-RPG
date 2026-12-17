@@ -12,8 +12,28 @@ async function setup(p){
   await setup(p);await p.clock.runFor(50);
   check(await p.locator('#pb-screen').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1;}),mode+' panel fits');
   check(await p.locator('.pb-footer button').evaluate(n=>n.getBoundingClientRect().height>=44),mode+' touch target');
-  const boxes=await p.evaluate(()=>{const a=document.querySelector('.pb-arena').getBoundingClientRect(),e=document.querySelector('.pb-figure').getBoundingClientRect();return {w:a.width,h:a.height,x:e.left-a.left,y:e.top-a.top,ew:e.width,eh:e.height};});check(boxes.x>boxes.w*.5&&boxes.y+boxes.eh<boxes.h*.7,mode+' monster upper right');
-  await p.evaluate(()=>emitPremiumCombatActiveVfx('sharedActive','jing-lei-jue'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/jing-lei-jue/guardian');await p.clock.runFor(620);
+  const boxes=await p.evaluate(()=>{
+   const a=document.querySelector('.pb-arena').getBoundingClientRect();
+   const figure=document.querySelector('.pb-figure'),e=figure.getBoundingClientRect();
+   const m=PixelMonsterArt.get(figure.dataset.monsterId);
+   const card=document.querySelector('.pb-floating-card:not(.pb-player-card)').getBoundingClientRect();
+   const foot=parseFloat(figure.style.top)+(m.foot.y-m.bounds.top)*parseFloat(figure.style.height)/m.bounds.height;
+   return {w:a.width,h:figure.offsetParent.clientHeight,x:e.left-a.left,y:e.top-a.top,ew:e.width,eh:e.height,foot,gap:e.top-card.bottom};
+  });
+  // The ATB HUD reserves more space in short arenas. Check the actual foot and card clearance.
+  check(boxes.x>boxes.w*.5&&boxes.x+boxes.ew<=boxes.w&&boxes.y>=0&&boxes.y+boxes.eh<=boxes.h,mode+' enemy inside right half '+JSON.stringify(boxes));
+  check(Math.abs(boxes.foot-boxes.h*(boxes.h<345 ? .81 : .68))<2&&boxes.gap>=-1,mode+' enemy anchor and nameplate '+JSON.stringify(boxes));
+  await p.evaluate(()=>{
+   const render=SkillVfxDistinctRenderer.draw;
+   window.skillFrames=[];
+   SkillVfxDistinctRenderer.draw=(ctx,effect,...args)=>{
+    const result=render(ctx,effect,...args);
+    skillFrames.push([effect.key,ctx.canvas.width,ctx.canvas.height]);
+    return result;
+   };
+   emitPremiumCombatActiveVfx('sharedActive','jing-lei-jue');
+  });await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/jing-lei-jue/guardian');await p.clock.runFor(620);
+  check(await p.evaluate(()=>skillFrames.some(([key,w,h])=>key==='shared/jing-lei-jue/guardian'&&w===1024&&h===1024)),mode+' live 2x skill frame');
   check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='enemy'),mode+' active hits enemy');await p.screenshot({path:path.join(out,mode+'-combat.png')});
   await p.evaluate(()=>emitPremiumCombatActiveVfx('sharedActive','hui-chun-shu'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/hui-chun-shu/guardian');check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='player'),mode+' heal on player');
   if(mode==='desktop'){
@@ -32,7 +52,11 @@ async function setup(p){
    check(await p.evaluate(()=>PixelBattleVfx.snapshot.cache<=8&&PixelBattleVfx.snapshot.playing<=6),'bounded cache and overlapping animations');
    await p.evaluate(()=>emitPremiumCombatActiveVfx('classUltimate','sage_revelation',{class:'靈智真君'},'hit'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='class/spirit/sage_revelation'&&PixelBattleVfx.lastEffect.target==='enemy');checks.push('sage damage branch targets enemy');
    await p.evaluate(()=>{window.vfxObserved=[];const emit=PixelBattleVfx.emit;PixelBattleVfx.emit=e=>{window.vfxObserved.push(e);return emit(e);};gameState.player.sharedActiveCombat=SharedSkillSystem.createActiveCombatState([]);});
-   await p.clock.runFor(4500);check(await p.evaluate(()=>vfxObserved.some(e=>e.kind==='normal')),'real ATB action emits normal effect');
+   // Default manual combat stops both gauges at the command prompt.
+   const attack=p.locator('[data-command="attack"]');
+   for(let n=0;n<60&&await attack.isDisabled();n++)await p.clock.runFor(150);
+   check(await attack.isEnabled(),'player reaches manual command phase');
+   await attack.click();await p.clock.runFor(600);check(await p.evaluate(()=>vfxObserved.some(e=>e.kind==='normal')),'real ATB action emits normal effect');
    const failureEffect=await p.evaluate(()=>PixelBattleVfx.resolve({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.route('**/'+failureEffect.atlas,r=>r.abort());
    await p.evaluate(()=>PixelBattleVfx.emit({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.waitForFunction(()=>PixelBattleVfx.snapshot.failures>0);check(await p.evaluate(()=>PixelBattle.phase==='combat'),'failed asset leaves combat running');
    await p.evaluate(()=>{const source=RegionMonsterCatalog.monsters.find(m=>m.image);window.qaFoes=Object.freeze([Object.freeze({...source}),Object.freeze({...source}),Object.freeze({...source})]);PixelBattleVfx.start(document.querySelector('.pb-arena'),gameState.player,qaFoes,[]);PixelBattleVfx.emit({kind:'shared',skillId:'po-jun-jian-jue',targetIndex:2});});await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.targetIndex===2);check(await p.evaluate(()=>PixelBattleVfx.snapshot.enemyCount===3&&qaFoes.every(foe=>!('loaded' in foe))),'three enemy layout targets third without mutating inputs');

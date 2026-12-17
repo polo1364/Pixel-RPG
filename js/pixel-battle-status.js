@@ -2,7 +2,7 @@
     'use strict';
     // Read-only projections. Never tick, normalize or initialize a combat runtime here.
     const count=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):null;
-    const names={atk_down:'攻擊降低',def_down:'防禦降低',speed_down:'速度降低',stun:'暈眩',freeze:'凍結',frost:'寒霜',slow:'緩速',poison:'中毒',bleed:'流血',fire:'灼燒',ice:'冰寒',earth:'石化',defReduce:'防禦降低',curse_damageTaken:'易傷',curse_criticalDamageTaken:'暴擊易傷',nextBurnDamage:'灼燒強化',nextPoisonDamage:'毒傷強化',nextLightningDamage:'雷擊強化',healingReceived:'受療提升',debuffResistance:'減益抵抗',controlDuration:'控制延長',controlAccuracy:'控制命中',followUpChance:'追擊提升'};
+    const names={crit_down:'暴擊率降低',all_down:'全屬性降低',control:'受控',atk_down:'攻擊降低',def_down:'防禦降低',speed_down:'速度降低',spd_down:'速度降低',stun:'暈眩',freeze:'凍結',frost:'寒霜',slow:'緩速',poison:'中毒',bleed:'流血',fire:'灼燒',ice:'冰寒',earth:'石化',defReduce:'防禦降低',curse_damageTaken:'易傷',curse_criticalDamageTaken:'暴擊易傷',nextBurnDamage:'灼燒強化',nextPoisonDamage:'毒傷強化',nextLightningDamage:'雷擊強化',healingReceived:'受療提升',debuffResistance:'減益抵抗',controlDuration:'控制延長',controlAccuracy:'控制命中',followUpChance:'追擊提升'};
     const units={round:'回合',player:'次自身出手',enemy:'次自身出手',hit:'次受擊',trigger:'次觸發',battle:'戰'};
     const clocks={round:'依原戰鬥回合結算；雙方各自出手都可能推進回合。',player:'依玩家自身出手的原結算時機扣除；不按敵方出手扣除。',enemy:'依此怪物自身出手的原結算時機扣除；不按玩家出手扣除。',hit:'依有效受擊消耗，不是回合倒數。',trigger:'依效果實際觸發消耗，不是回合倒數。',battle:'戰鬥結束時扣除，不按單次出手扣除。'};
     function icon(name){
@@ -26,7 +26,8 @@
             if(value===null||value===undefined||value===false)return;
             const n=remaining===undefined?null:count(remaining);if(remaining!==undefined&&(n===null||n<=0))return;
             const stacks=count(extra.stacks??value.stacks??1);if(!stacks)return;
-            rows.push({id:key,name,kind,icon:icon(name),unit,remaining:n,stacks,detail:extra.detail||clocks[unit]||'依實際效果條件消耗或解除。',description:extra.description||value.description||value.desc||'',amount:extra.amount,paused:!!extra.paused});
+            const visual=key.startsWith('monsterDebuff:')?(value.hardControl?'bind':({atk:'attackDown',def:'defenseDown',speed:'slow'})[value.stat]):null;
+            rows.push({...(visual?{visual}:{}),id:key,name,kind,icon:icon(name),unit,remaining:n,stacks,detail:extra.detail||clocks[unit]||'依實際效果條件消耗或解除。',description:extra.description||value.description||value.desc||'',amount:extra.amount,paused:!!extra.paused});
         }
         const timed=(key,name,kind,value,unit,field,extra)=>{if(value)add(key,name,kind,value,unit,value[field],extra);};
         const list=(values,key,kind,unit,field)=>{if(Array.isArray(values))values.forEach(value=>{if(value)timed(key+':'+(value.name||value.type||''),value.name||names[value.type]||'持續效果',kind,value,unit,field);});};
@@ -61,6 +62,8 @@
         Object.entries(entity.elementCombatBuffs||{}).forEach(([key,effect])=>timed('equipment:'+key,names[key]||'元素強化','buff',effect,'trigger','remainingTriggers'));
         if(Number(entity.shield)>0)add('shield','護盾','buff',true,'shield',undefined,{amount:count(entity.shield),detail:'剩餘可吸收傷害；受傷消耗，沒有固定回合期限。'});
         if(side==='enemy'){
+            timed('equipmentAffixPoison','中毒','debuff',entity.equipmentAffixPoison,'enemy','duration',{description:'裝備詞綴 · 劇毒，在怪物出手前扣血。'});
+            timed('equipmentAffixDefenseBreak','破甲','debuff',entity.equipmentAffixDefenseBreak,'enemy','duration',{description:'裝備詞綴 · 破甲，暫時降低怪物防禦。'});
             if(Number(entity.monsterSkillShield)>0)add('monsterShield','技能護盾','buff',true,'shield',undefined,{amount:count(entity.monsterSkillShield)});
             (entity.monsterSkillBuffs||[]).forEach(effect=>timed('monsterBuff:'+effect.type,'攻擊提升','buff',effect,'enemy','remainingActions'));
             timed('counter','反擊姿態','buff',entity.monsterCounterStance,'hit','remainingHits');

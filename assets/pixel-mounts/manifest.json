@@ -16,101 +16,101 @@
         {
           "x": 47,
           "y": 25,
-          "width": 35,
-          "height": 63,
-          "pivotX": 17,
-          "pivotY": 63
-        },
-        {
-          "x": 175,
-          "y": 26,
-          "width": 35,
-          "height": 62,
-          "pivotX": 17,
-          "pivotY": 62
-        },
-        {
-          "x": 303,
-          "y": 25,
           "width": 34,
           "height": 63,
           "pivotX": 17,
           "pivotY": 63
         },
         {
-          "x": 34,
-          "y": 128,
-          "width": 61,
-          "height": 56,
+          "x": 174,
+          "y": 25,
+          "width": 36,
+          "height": 63,
+          "pivotX": 18,
+          "pivotY": 63
+        },
+        {
+          "x": 303,
+          "y": 25,
+          "width": 35,
+          "height": 63,
+          "pivotX": 17,
+          "pivotY": 63
+        },
+        {
+          "x": 35,
+          "y": 130,
+          "width": 58,
+          "height": 54,
+          "pivotX": 29,
+          "pivotY": 54
+        },
+        {
+          "x": 162,
+          "y": 130,
+          "width": 60,
+          "height": 54,
           "pivotX": 30,
-          "pivotY": 56
+          "pivotY": 54
         },
         {
-          "x": 160,
-          "y": 128,
-          "width": 65,
-          "height": 56,
-          "pivotX": 32,
-          "pivotY": 56
-        },
-        {
-          "x": 289,
-          "y": 129,
-          "width": 63,
-          "height": 55,
-          "pivotX": 31,
-          "pivotY": 55
+          "x": 290,
+          "y": 130,
+          "width": 61,
+          "height": 54,
+          "pivotX": 30,
+          "pivotY": 54
         },
         {
           "x": 33,
-          "y": 225,
-          "width": 63,
-          "height": 55,
+          "y": 226,
+          "width": 62,
+          "height": 54,
           "pivotX": 31,
-          "pivotY": 55
+          "pivotY": 54
         },
         {
-          "x": 160,
-          "y": 225,
-          "width": 65,
-          "height": 55,
-          "pivotX": 32,
-          "pivotY": 55
+          "x": 161,
+          "y": 226,
+          "width": 63,
+          "height": 54,
+          "pivotX": 31,
+          "pivotY": 54
         },
         {
-          "x": 288,
-          "y": 225,
-          "width": 65,
-          "height": 55,
-          "pivotX": 32,
-          "pivotY": 55
+          "x": 289,
+          "y": 226,
+          "width": 63,
+          "height": 54,
+          "pivotX": 31,
+          "pivotY": 54
         },
         {
-          "x": 48,
+          "x": 47,
           "y": 308,
-          "width": 33,
+          "width": 34,
           "height": 68,
-          "pivotX": 16,
+          "pivotX": 17,
           "pivotY": 68
         },
         {
-          "x": 176,
-          "y": 306,
-          "width": 33,
-          "height": 70,
-          "pivotX": 16,
-          "pivotY": 70
+          "x": 175,
+          "y": 308,
+          "width": 35,
+          "height": 68,
+          "pivotX": 17,
+          "pivotY": 68
         },
         {
-          "x": 304,
-          "y": 306,
-          "width": 33,
-          "height": 70,
-          "pivotX": 16,
-          "pivotY": 70
+          "x": 303,
+          "y": 308,
+          "width": 34,
+          "height": 68,
+          "pivotX": 17,
+          "pivotY": 68
         }
       ],
-      "sha256": "6ba55e80d57153af2ea141fda6464bac06f7f6f6c8b33441605572238499938b"
+      "sha256": "a70990bc8881bd160c729b750711fc5fa431664c6a893cbece4eafb0659dcfe3"
     },
     "beast": {
       "sheet": "assets/pixel-mounts/beast.png",
@@ -118,103 +118,103 @@
       "rows": 4,
       "frames": [
         {
-          "x": 48,
-          "y": 26,
-          "width": 33,
-          "height": 62,
-          "pivotX": 16,
-          "pivotY": 62
-        },
-        {
-          "x": 176,
+          "x": 47,
           "y": 25,
-          "width": 33,
-          "height": 63,
-          "pivotX": 16,
-          "pivotY": 63
-        },
-        {
-          "x": 303,
-          "y": 25,
-          "width": 34,
+          "width": 35,
           "height": 63,
           "pivotX": 17,
           "pivotY": 63
         },
         {
-          "x": 33,
-          "y": 133,
-          "width": 62,
-          "height": 51,
-          "pivotX": 31,
-          "pivotY": 51
+          "x": 176,
+          "y": 25,
+          "width": 33,
+          "height": 63,
+          "pivotX": 16,
+          "pivotY": 63
         },
         {
-          "x": 162,
-          "y": 132,
-          "width": 60,
-          "height": 52,
-          "pivotX": 30,
-          "pivotY": 52
-        },
-        {
-          "x": 289,
-          "y": 132,
-          "width": 62,
-          "height": 52,
-          "pivotX": 31,
-          "pivotY": 52
+          "x": 303,
+          "y": 25,
+          "width": 35,
+          "height": 63,
+          "pivotX": 17,
+          "pivotY": 63
         },
         {
           "x": 34,
-          "y": 229,
+          "y": 130,
           "width": 61,
-          "height": 51,
+          "height": 54,
           "pivotX": 30,
-          "pivotY": 51
+          "pivotY": 54
         },
         {
-          "x": 163,
-          "y": 230,
-          "width": 59,
-          "height": 50,
-          "pivotX": 29,
-          "pivotY": 50
+          "x": 161,
+          "y": 130,
+          "width": 62,
+          "height": 54,
+          "pivotX": 31,
+          "pivotY": 54
         },
         {
           "x": 289,
-          "y": 230,
+          "y": 130,
           "width": 63,
-          "height": 50,
+          "height": 54,
           "pivotX": 31,
-          "pivotY": 50
+          "pivotY": 54
         },
         {
-          "x": 48,
-          "y": 306,
-          "width": 33,
-          "height": 70,
-          "pivotX": 16,
-          "pivotY": 70
+          "x": 34,
+          "y": 226,
+          "width": 60,
+          "height": 54,
+          "pivotX": 30,
+          "pivotY": 54
         },
         {
-          "x": 176,
-          "y": 307,
-          "width": 33,
-          "height": 69,
-          "pivotX": 16,
-          "pivotY": 69
+          "x": 163,
+          "y": 226,
+          "width": 59,
+          "height": 54,
+          "pivotX": 29,
+          "pivotY": 54
+        },
+        {
+          "x": 289,
+          "y": 226,
+          "width": 62,
+          "height": 54,
+          "pivotX": 31,
+          "pivotY": 54
+        },
+        {
+          "x": 46,
+          "y": 308,
+          "width": 36,
+          "height": 68,
+          "pivotX": 18,
+          "pivotY": 68
+        },
+        {
+          "x": 174,
+          "y": 308,
+          "width": 36,
+          "height": 68,
+          "pivotX": 18,
+          "pivotY": 68
         },
         {
           "x": 303,
           "y": 308,
-          "width": 34,
+          "width": 35,
           "height": 68,
           "pivotX": 17,
           "pivotY": 68
         }
       ],
-      "sha256": "e0f2075972e330e8536c1ff98c55fe4cdff962e46343a1d315663c34f5159dce"
+      "sha256": "9a75f984c46a57f63b919db28113abd941f26d51fc296186b28608bd37691b3e"
     },
     "sword": {
       "sheet": "assets/pixel-mounts/sword.png",
@@ -222,103 +222,103 @@
       "rows": 4,
       "frames": [
         {
-          "x": 50,
+          "x": 48,
           "y": 25,
-          "width": 28,
+          "width": 32,
           "height": 63,
-          "pivotX": 14,
+          "pivotX": 16,
           "pivotY": 63
         },
         {
-          "x": 177,
+          "x": 167,
           "y": 25,
-          "width": 31,
+          "width": 51,
           "height": 63,
-          "pivotX": 15,
+          "pivotX": 25,
           "pivotY": 63
         },
         {
-          "x": 305,
+          "x": 300,
           "y": 25,
-          "width": 30,
+          "width": 40,
           "height": 63,
-          "pivotX": 15,
+          "pivotX": 20,
           "pivotY": 63
         },
         {
-          "x": 34,
-          "y": 154,
-          "width": 60,
-          "height": 30,
-          "pivotX": 30,
-          "pivotY": 30
-        },
-        {
-          "x": 161,
-          "y": 154,
-          "width": 62,
-          "height": 30,
-          "pivotX": 31,
-          "pivotY": 30
-        },
-        {
-          "x": 290,
-          "y": 154,
-          "width": 61,
-          "height": 30,
-          "pivotX": 30,
-          "pivotY": 30
-        },
-        {
-          "x": 33,
-          "y": 249,
-          "width": 62,
-          "height": 31,
-          "pivotX": 31,
-          "pivotY": 31
-        },
-        {
-          "x": 162,
-          "y": 251,
-          "width": 61,
+          "x": 39,
+          "y": 155,
+          "width": 51,
           "height": 29,
-          "pivotX": 30,
+          "pivotX": 25,
           "pivotY": 29
         },
         {
-          "x": 289,
-          "y": 250,
-          "width": 62,
-          "height": 30,
-          "pivotX": 31,
-          "pivotY": 30
+          "x": 167,
+          "y": 155,
+          "width": 51,
+          "height": 29,
+          "pivotX": 25,
+          "pivotY": 29
         },
         {
-          "x": 51,
+          "x": 297,
+          "y": 155,
+          "width": 46,
+          "height": 29,
+          "pivotX": 23,
+          "pivotY": 29
+        },
+        {
+          "x": 38,
+          "y": 251,
+          "width": 52,
+          "height": 29,
+          "pivotX": 26,
+          "pivotY": 29
+        },
+        {
+          "x": 166,
+          "y": 251,
+          "width": 52,
+          "height": 29,
+          "pivotX": 26,
+          "pivotY": 29
+        },
+        {
+          "x": 297,
+          "y": 251,
+          "width": 47,
+          "height": 29,
+          "pivotX": 23,
+          "pivotY": 29
+        },
+        {
+          "x": 49,
           "y": 308,
-          "width": 27,
+          "width": 31,
           "height": 68,
-          "pivotX": 13,
+          "pivotX": 15,
           "pivotY": 68
         },
         {
-          "x": 175,
-          "y": 306,
-          "width": 34,
-          "height": 70,
-          "pivotX": 17,
-          "pivotY": 70
+          "x": 171,
+          "y": 308,
+          "width": 42,
+          "height": 68,
+          "pivotX": 21,
+          "pivotY": 68
         },
         {
-          "x": 305,
-          "y": 306,
-          "width": 31,
-          "height": 70,
-          "pivotX": 15,
-          "pivotY": 70
+          "x": 298,
+          "y": 308,
+          "width": 45,
+          "height": 68,
+          "pivotX": 22,
+          "pivotY": 68
         }
       ],
-      "sha256": "4dee1ca35c25dee83ad62d37c4f195a3e0fdc647cd76b472f00f721d396591e0"
+      "sha256": "d990845f0e0766149ff459093e2a74dfc7f82fa701158a07bd43cac271053526"
     }
   },
   "riders": {
@@ -336,63 +336,63 @@
           "pivotY": 48
         },
         {
-          "x": 175,
+          "x": 174,
           "y": 40,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 302,
-          "y": 40,
-          "width": 36,
+          "width": 37,
           "height": 48,
           "pivotX": 18,
           "pivotY": 48
         },
         {
-          "x": 429,
-          "y": 40,
-          "width": 39,
-          "height": 48,
-          "pivotX": 19,
-          "pivotY": 48
-        },
-        {
-          "x": 47,
-          "y": 136,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 175,
-          "y": 136,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
           "x": 302,
-          "y": 136,
-          "width": 36,
+          "y": 40,
+          "width": 37,
           "height": 48,
           "pivotX": 18,
           "pivotY": 48
         },
         {
-          "x": 431,
-          "y": 136,
-          "width": 35,
+          "x": 428,
+          "y": 40,
+          "width": 40,
           "height": 48,
-          "pivotX": 17,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 44,
+          "y": 136,
+          "width": 40,
+          "height": 48,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 172,
+          "y": 136,
+          "width": 41,
+          "height": 48,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 300,
+          "y": 136,
+          "width": 41,
+          "height": 48,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 428,
+          "y": 136,
+          "width": 41,
+          "height": 48,
+          "pivotX": 20,
           "pivotY": 48
         }
       ],
-      "sha256": "f509e307bee9eef4f3f2158de0a57ac482984f6b9202c3388c9a337d971e222d"
+      "sha256": "341074a3ca03a5be49e4b1e0b4000506e94f768231e7207178dcef3328b473fa"
     },
     "berserker": {
       "sheet": "assets/pixel-mounts/berserker-rider.png",
@@ -402,7 +402,7 @@
         {
           "x": 45,
           "y": 40,
-          "width": 39,
+          "width": 38,
           "height": 48,
           "pivotX": 19,
           "pivotY": 48
@@ -418,7 +418,7 @@
         {
           "x": 300,
           "y": 40,
-          "width": 41,
+          "width": 40,
           "height": 48,
           "pivotX": 20,
           "pivotY": 48
@@ -426,101 +426,13 @@
         {
           "x": 429,
           "y": 40,
-          "width": 39,
+          "width": 38,
           "height": 48,
           "pivotX": 19,
           "pivotY": 48
         },
         {
-          "x": 46,
-          "y": 136,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 172,
-          "y": 136,
-          "width": 41,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 300,
-          "y": 136,
-          "width": 40,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 430,
-          "y": 136,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        }
-      ],
-      "sha256": "70c39079543a06368bdaf02e4133ec30ac718d53729dbdde51d26248eb724733"
-    },
-    "shadow": {
-      "sheet": "assets/pixel-mounts/shadow-rider.png",
-      "columns": 4,
-      "rows": 2,
-      "frames": [
-        {
-          "x": 48,
-          "y": 40,
-          "width": 33,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 176,
-          "y": 40,
-          "width": 32,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 304,
-          "y": 40,
-          "width": 33,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 432,
-          "y": 40,
-          "width": 33,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 48,
-          "y": 136,
-          "width": 32,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 177,
-          "y": 136,
-          "width": 30,
-          "height": 48,
-          "pivotX": 15,
-          "pivotY": 48
-        },
-        {
-          "x": 305,
+          "x": 49,
           "y": 136,
           "width": 31,
           "height": 48,
@@ -528,15 +440,103 @@
           "pivotY": 48
         },
         {
-          "x": 432,
+          "x": 176,
           "y": 136,
-          "width": 32,
+          "width": 33,
           "height": 48,
           "pivotX": 16,
           "pivotY": 48
+        },
+        {
+          "x": 304,
+          "y": 136,
+          "width": 33,
+          "height": 48,
+          "pivotX": 16,
+          "pivotY": 48
+        },
+        {
+          "x": 433,
+          "y": 136,
+          "width": 30,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
         }
       ],
-      "sha256": "1be9a84f19558da2853f0775f9cf93c50de5fb4686417171df7376339d2f4d41"
+      "sha256": "54bca2d4b105d33eca3f41e8e6726dd078b637580bd31dffd75bc71c3287a4ce"
+    },
+    "shadow": {
+      "sheet": "assets/pixel-mounts/shadow-rider.png",
+      "columns": 4,
+      "rows": 2,
+      "frames": [
+        {
+          "x": 49,
+          "y": 40,
+          "width": 31,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        },
+        {
+          "x": 175,
+          "y": 40,
+          "width": 34,
+          "height": 48,
+          "pivotX": 17,
+          "pivotY": 48
+        },
+        {
+          "x": 303,
+          "y": 40,
+          "width": 34,
+          "height": 48,
+          "pivotX": 17,
+          "pivotY": 48
+        },
+        {
+          "x": 433,
+          "y": 40,
+          "width": 31,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        },
+        {
+          "x": 51,
+          "y": 136,
+          "width": 27,
+          "height": 48,
+          "pivotX": 13,
+          "pivotY": 48
+        },
+        {
+          "x": 178,
+          "y": 136,
+          "width": 29,
+          "height": 48,
+          "pivotX": 14,
+          "pivotY": 48
+        },
+        {
+          "x": 306,
+          "y": 136,
+          "width": 29,
+          "height": 48,
+          "pivotX": 14,
+          "pivotY": 48
+        },
+        {
+          "x": 433,
+          "y": 136,
+          "width": 30,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        }
+      ],
+      "sha256": "b3b82ba8f677ca94407d2047b691af198fcded5ea36ceb5a4be413c77a519267"
     },
     "dao": {
       "sheet": "assets/pixel-mounts/dao-rider.png",
@@ -544,19 +544,19 @@
       "rows": 2,
       "frames": [
         {
-          "x": 46,
+          "x": 45,
           "y": 40,
-          "width": 37,
+          "width": 38,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 19,
           "pivotY": 48
         },
         {
-          "x": 172,
+          "x": 173,
           "y": 40,
-          "width": 41,
+          "width": 39,
           "height": 48,
-          "pivotX": 20,
+          "pivotX": 19,
           "pivotY": 48
         },
         {
@@ -573,6 +573,150 @@
           "width": 38,
           "height": 48,
           "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 43,
+          "y": 136,
+          "width": 43,
+          "height": 48,
+          "pivotX": 21,
+          "pivotY": 48
+        },
+        {
+          "x": 171,
+          "y": 136,
+          "width": 42,
+          "height": 48,
+          "pivotX": 21,
+          "pivotY": 48
+        },
+        {
+          "x": 300,
+          "y": 136,
+          "width": 41,
+          "height": 48,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 426,
+          "y": 136,
+          "width": 45,
+          "height": 48,
+          "pivotX": 22,
+          "pivotY": 48
+        }
+      ],
+      "sha256": "f91ba4023b6506a8b909cc8ca568a49673ccdeddfa7691de8da9a521e295d535"
+    },
+    "iron": {
+      "sheet": "assets/pixel-mounts/iron-rider.png",
+      "columns": 4,
+      "rows": 2,
+      "frames": [
+        {
+          "x": 46,
+          "y": 40,
+          "width": 37,
+          "height": 48,
+          "pivotX": 18,
+          "pivotY": 48
+        },
+        {
+          "x": 176,
+          "y": 40,
+          "width": 33,
+          "height": 48,
+          "pivotX": 16,
+          "pivotY": 48
+        },
+        {
+          "x": 304,
+          "y": 40,
+          "width": 33,
+          "height": 48,
+          "pivotX": 16,
+          "pivotY": 48
+        },
+        {
+          "x": 429,
+          "y": 40,
+          "width": 38,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 46,
+          "y": 136,
+          "width": 36,
+          "height": 48,
+          "pivotX": 18,
+          "pivotY": 48
+        },
+        {
+          "x": 175,
+          "y": 136,
+          "width": 34,
+          "height": 48,
+          "pivotX": 17,
+          "pivotY": 48
+        },
+        {
+          "x": 303,
+          "y": 136,
+          "width": 34,
+          "height": 48,
+          "pivotX": 17,
+          "pivotY": 48
+        },
+        {
+          "x": 430,
+          "y": 136,
+          "width": 37,
+          "height": 48,
+          "pivotX": 18,
+          "pivotY": 48
+        }
+      ],
+      "sha256": "b81891eecd21bb7e235cf5dba1b1812d1ff9a6d36defb5cef6c5799bf161f15d"
+    },
+    "sword": {
+      "sheet": "assets/pixel-mounts/sword-rider.png",
+      "columns": 4,
+      "rows": 2,
+      "frames": [
+        {
+          "x": 46,
+          "y": 40,
+          "width": 36,
+          "height": 48,
+          "pivotX": 18,
+          "pivotY": 48
+        },
+        {
+          "x": 173,
+          "y": 40,
+          "width": 39,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 301,
+          "y": 40,
+          "width": 38,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 430,
+          "y": 40,
+          "width": 37,
+          "height": 48,
+          "pivotX": 18,
           "pivotY": 48
         },
         {
@@ -600,78 +744,6 @@
           "pivotY": 48
         },
         {
-          "x": 430,
-          "y": 136,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        }
-      ],
-      "sha256": "97fb5b82b9d22834daab7d088afdb2ab0a0d933b87122c9aad82b1357167c143"
-    },
-    "iron": {
-      "sheet": "assets/pixel-mounts/iron-rider.png",
-      "columns": 4,
-      "rows": 2,
-      "frames": [
-        {
-          "x": 45,
-          "y": 40,
-          "width": 38,
-          "height": 48,
-          "pivotX": 19,
-          "pivotY": 48
-        },
-        {
-          "x": 175,
-          "y": 40,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 303,
-          "y": 40,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 431,
-          "y": 40,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 44,
-          "y": 136,
-          "width": 40,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 176,
-          "y": 136,
-          "width": 33,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 303,
-          "y": 136,
-          "width": 34,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
           "x": 429,
           "y": 136,
           "width": 39,
@@ -680,79 +752,7 @@
           "pivotY": 48
         }
       ],
-      "sha256": "4e13f3d464b88eabdec5127fc32ffa5aaae44f163903d327ed14598d515a47e5"
-    },
-    "sword": {
-      "sheet": "assets/pixel-mounts/sword-rider.png",
-      "columns": 4,
-      "rows": 2,
-      "frames": [
-        {
-          "x": 46,
-          "y": 40,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 172,
-          "y": 40,
-          "width": 41,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 302,
-          "y": 40,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 430,
-          "y": 40,
-          "width": 36,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 47,
-          "y": 136,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 172,
-          "y": 136,
-          "width": 40,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 303,
-          "y": 136,
-          "width": 35,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 432,
-          "y": 136,
-          "width": 32,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        }
-      ],
-      "sha256": "1c318519aad51ffc0cb3dc3deabd338cbf2e950fe419599a4c6571bdc89b3b99"
+      "sha256": "89e5bc2681b493557a41ece981c4c5299a1b11c1ae6ebf65ac1fe3873e7fb003"
     },
     "chain": {
       "sheet": "assets/pixel-mounts/chain-rider.png",
@@ -760,35 +760,35 @@
       "rows": 2,
       "frames": [
         {
-          "x": 46,
+          "x": 43,
           "y": 40,
-          "width": 36,
+          "width": 42,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 21,
           "pivotY": 48
         },
         {
-          "x": 174,
+          "x": 172,
           "y": 40,
-          "width": 36,
+          "width": 40,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 20,
           "pivotY": 48
         },
         {
-          "x": 302,
+          "x": 301,
           "y": 40,
-          "width": 36,
+          "width": 39,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 19,
           "pivotY": 48
         },
         {
-          "x": 430,
+          "x": 427,
           "y": 40,
-          "width": 37,
+          "width": 42,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 21,
           "pivotY": 48
         },
         {
@@ -824,7 +824,7 @@
           "pivotY": 48
         }
       ],
-      "sha256": "a6a89ea37d41bc0fa921ce1a57d2b3aff93913d62f1e36ce136aeea8b2eb090b"
+      "sha256": "5def06aabc1757c326ead54cc7907a84c370b8f491e11128a1fde4f771a3e916"
     },
     "spirit": {
       "sheet": "assets/pixel-mounts/spirit-rider.png",
@@ -832,11 +832,11 @@
       "rows": 2,
       "frames": [
         {
-          "x": 45,
+          "x": 46,
           "y": 40,
-          "width": 38,
+          "width": 37,
           "height": 48,
-          "pivotX": 19,
+          "pivotX": 18,
           "pivotY": 48
         },
         {
@@ -850,7 +850,7 @@
         {
           "x": 300,
           "y": 40,
-          "width": 40,
+          "width": 41,
           "height": 48,
           "pivotX": 20,
           "pivotY": 48
@@ -864,11 +864,83 @@
           "pivotY": 48
         },
         {
-          "x": 46,
+          "x": 49,
           "y": 136,
-          "width": 36,
+          "width": 30,
           "height": 48,
-          "pivotX": 18,
+          "pivotX": 15,
+          "pivotY": 48
+        },
+        {
+          "x": 177,
+          "y": 136,
+          "width": 30,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        },
+        {
+          "x": 305,
+          "y": 136,
+          "width": 31,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        },
+        {
+          "x": 433,
+          "y": 136,
+          "width": 30,
+          "height": 48,
+          "pivotX": 15,
+          "pivotY": 48
+        }
+      ],
+      "sha256": "ded49f0f28aaf6e9066ce726e4351a373d3211c237dd98deea886870b78095bb"
+    },
+    "cloud": {
+      "sheet": "assets/pixel-mounts/cloud-rider.png",
+      "columns": 4,
+      "rows": 2,
+      "frames": [
+        {
+          "x": 45,
+          "y": 40,
+          "width": 38,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 173,
+          "y": 40,
+          "width": 38,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 300,
+          "y": 40,
+          "width": 40,
+          "height": 48,
+          "pivotX": 20,
+          "pivotY": 48
+        },
+        {
+          "x": 429,
+          "y": 40,
+          "width": 38,
+          "height": 48,
+          "pivotX": 19,
+          "pivotY": 48
+        },
+        {
+          "x": 49,
+          "y": 136,
+          "width": 30,
+          "height": 48,
+          "pivotX": 15,
           "pivotY": 48
         },
         {
@@ -880,95 +952,23 @@
           "pivotY": 48
         },
         {
-          "x": 303,
-          "y": 136,
-          "width": 34,
-          "height": 48,
-          "pivotX": 17,
-          "pivotY": 48
-        },
-        {
-          "x": 430,
-          "y": 136,
-          "width": 36,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        }
-      ],
-      "sha256": "e4412880d54f140836ed0498b96927f54703b4fb9018ee3db06376bf2767f014"
-    },
-    "cloud": {
-      "sheet": "assets/pixel-mounts/cloud-rider.png",
-      "columns": 4,
-      "rows": 2,
-      "frames": [
-        {
-          "x": 44,
-          "y": 40,
-          "width": 40,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 170,
-          "y": 40,
-          "width": 44,
-          "height": 48,
-          "pivotX": 22,
-          "pivotY": 48
-        },
-        {
-          "x": 299,
-          "y": 40,
-          "width": 43,
-          "height": 48,
-          "pivotX": 21,
-          "pivotY": 48
-        },
-        {
-          "x": 428,
-          "y": 40,
-          "width": 41,
-          "height": 48,
-          "pivotX": 20,
-          "pivotY": 48
-        },
-        {
-          "x": 48,
-          "y": 136,
-          "width": 32,
-          "height": 48,
-          "pivotX": 16,
-          "pivotY": 48
-        },
-        {
-          "x": 174,
-          "y": 136,
-          "width": 36,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 302,
-          "y": 136,
-          "width": 37,
-          "height": 48,
-          "pivotX": 18,
-          "pivotY": 48
-        },
-        {
-          "x": 432,
+          "x": 304,
           "y": 136,
           "width": 33,
           "height": 48,
           "pivotX": 16,
           "pivotY": 48
+        },
+        {
+          "x": 432,
+          "y": 136,
+          "width": 32,
+          "height": 48,
+          "pivotX": 16,
+          "pivotY": 48
         }
       ],
-      "sha256": "7d194cf763bab54f6fb88fbe306d30d5c11c21454aa3e824312d02475f84057e"
+      "sha256": "afe6b0825955e865e5a104ca262fa31e5d52d6b595eecfa4caa568dd9f104526"
     }
   }
 }

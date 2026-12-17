@@ -1,0 +1,80 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {fresh}=require('./test-pixel-story.cjs');
+const {visitService}=require('./pixel-service-test-helpers.cjs');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ const p=await browser.newPage({viewport:{width:1440,height:900}});
+ p.setDefaultTimeout(6500);
+ const errors=[],loaded=new Set();
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{if(r.ok()&&r.url().includes('/audio/crafting/'))loaded.add(r.url());});
+ await fresh(p);
+ await visitService(p,'alchemy');
+ const fund=async()=>p.evaluate(()=>{for(const k of ['alchemy','forging']){gameState.player[k]={level:1,exp:0,recipes:[],materials:k==='alchemy'?{herb:100,spirit_stone:100,monster_core:100,rare_herb:100}:{iron:100,spirit_stone:100,monster_core:100,rare_metal:100}};gameState.player.cultivationSystem[k]={...gameState.player[k],unlocked:[]};}gameState.player.ap=100;gameState.player.cultivation.cultivationExp=0;gameState.player.cultivation.cultivationExpToNext=100000;window.rng=Math.random;Math.random=()=>.3;saveGame();PixelJourney.refresh();});
+ await fund();
+ const pick=n=>p.selectOption('.pk-batch select',String(n));
+ const confirm=async()=>{await p.click('.pk-start');await p.getByRole('button',{name:'確認製作',exact:true}).dblclick();};
+ const back=()=>p.click('.pk-receipt button');
+ const snap=name=>p.screenshot({style:'button::selection{background:transparent}',path:'tmp/kiln/'+name+'.png'});
+ const waitSound=async name=>{await p.waitForFunction(k=>PixelAudio.getSnapshot().lastSource?.source==='assets/audio/crafting/'+k+'.mp3',name,{polling:'raf',timeout:4500});};
+ await p.click('[data-recipe=ca_dew_qi]');
+ await pick(3);
+ await p.waitForTimeout(350);
+ await snap('alchemy');
+ await p.evaluate(()=>{window.put=storage.setItem;window.startState=JSON.stringify(gameState.player);storage.setItem=()=>{throw Error('QA');};});
+ await confirm();
+ assert(await p.evaluate(()=>JSON.stringify(gameState.player)===startState));
+ assert.equal(await p.locator('.pk-receipt').count(),0);
+ await p.evaluate(()=>{
+   storage.setItem=put;
+   // Count only explicit transaction commits. The normal UI autosave timer stays active.
+   const persist=window.persistGameSnapshot;
+   window.writes=0;
+   window.persistGameSnapshot=options=>{
+     if(options?.recordOfflineTime===false)writes++;
+     return persist(options);
+   };
+ });
+ await confirm();
+ assert.deepEqual(await p.evaluate(()=>{const x=gameState.player;return [x.ap,x.alchemy.materials.herb,x.alchemy.exp,x.cultivation.cultivationExp,writes];}),[79,91,30,1800,1]);
+ await waitSound('brew');await waitSound('elixir');
+ await p.waitForTimeout(800);await snap('elixir');
+ await back();
+ await p.evaluate(()=>{Math.random=()=>.99;});
+ await p.setViewportSize({width:390,height:844});
+ await pick(5);await snap('portrait');await confirm();await waitSound('fizzle');
+ assert.equal(await p.locator('.pk-rolls').innerText().then(t=>t.match(/未成/g)?.length),5);
+ await back();
+ await p.evaluate(()=>{gameState.player.alchemy.materials.herb=2;gameState.player.cultivationSystem.alchemy.materials.herb=2;PixelJourney.refresh();});
+ await pick(3);assert(await p.isDisabled('.pk-start'));assert.match(await p.innerText('.pk-materials'),/缺 7/);
+ await p.keyboard.press('Escape');await visitService(p,'forging');
+ await p.setViewportSize({width:844,height:390});
+ await fund();await p.click('[data-recipe=cf_pine_sword]');
+ await p.locator('.pk-batch select').scrollIntoViewIfNeeded();
+ await pick(3);await p.waitForTimeout(300);await snap('landscape');
+ assert(await p.evaluate(()=>document.querySelector('.pk-batch select').getBoundingClientRect().bottom<=document.querySelector('.pk-start').getBoundingClientRect().top));
+ await p.setViewportSize({width:1440,height:900});
+ await p.waitForTimeout(300);await snap('forging');
+ await p.evaluate(()=>Math.random=()=>.01);
+ await confirm();await waitSound('fire');await waitSound('supreme');
+ assert.equal(await p.evaluate(()=>gameState.player.cultivationSystem.artifacts.cf_pine_sword.quality),'supreme');
+ await p.waitForTimeout(480);await snap('supreme');await back();
+ await p.evaluate(()=>Math.random=()=>.3);
+ await confirm();await waitSound('relic');
+ await back();await pick(3);
+ await p.evaluate(()=>{
+   PixelSettings.update({motion:'reduce'});
+   const draws=[.3,.01,.3,.3,.99];
+   Math.random=()=>draws.shift()??.99;
+ });
+ await confirm();
+ assert.deepEqual(await p.locator('.pk-rolls>*').allTextContents(),['極品','良品','未成']);
+ assert.equal(await p.evaluate(()=>gameState.player.cultivationSystem.artifacts.cf_pine_sword.quality),'good');
+ assert.equal(await p.locator('.pk-lit').count(),0);
+ assert.equal(loaded.size,6);assert.deepEqual(errors,[]);
+ console.log('PASS kiln batches, rollback, shortages, six audio events');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

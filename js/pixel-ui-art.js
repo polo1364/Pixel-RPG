@@ -1,7 +1,7 @@
 (function(root){
     'use strict';
     // Local artwork only. Paths come from trusted catalogues, never saved item image URLs.
-    const generatedMenu={'任務':'sidequests','坐騎':'mounts','支線記事':'sidequests','尋寶紀錄':'treasure','職業續作':'longform','補給設定':'supplies','行旅日誌':'journal','顯示地標名稱':'landmarks','隱藏地標名稱':'landmarks'};
+    const generatedMenu={'任務':'sidequests','坐騎':'mounts','支線記事':'sidequests','尋寶紀錄':'treasure','職業續作':'longform','補給清單':'supplies','行旅日誌':'journal','顯示地標名稱':'landmarks','隱藏地標名稱':'landmarks'};
     const special={
         starter_pack:'assets/shops/items/forging-material-chest.webp',
         reincarnation_chest:'assets/shops/items/forging-material-chest.webp',
@@ -15,7 +15,7 @@
     function safe(path){return typeof path==='string'&&/^assets\/[a-zA-Z0-9_/-]+\.(png|webp)$/.test(path)?path:'';}
     // Stable revision changes the request URL before loading, bypassing pre-remaster browser caches.
     const remasteredArt=/^assets\/(?:items|equipment|companions|companion-equipment|pets|cards|shops\/items|cultivation\/(?:techniques|alchemy|forging|legacy-forging))\//;
-    function imageURL(path){const source=safe(path);return source&&remasteredArt.test(source)?source+'?v=item-pixel-20261006b':source;}
+    function imageURL(path){const source=safe(path);return source&&remasteredArt.test(source)?source+'?v=item-pixel-remaster-v2':source;}
     function itemPath(item){
         if(!item)return '';
         if(equipmentTypes.has(item.type))return safe(root.ItemCardUI?.equipmentArtImage(item));

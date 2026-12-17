@@ -1,791 +1,791 @@
 (function(root){
     'use strict';
-    // Source rectangles are metadata only. The original generated atlas files are unchanged.
+    // Source rectangles are metadata only. Exported from the V2 building atlases.
     // door is the front doorstep / open workshop entrance in pixels relative to the trimmed frame.
     const frames={
     "lantern_ferry": {
         "width": 1254,
         "height": 1254,
-        "sha256": "8c2666f5adff2a20a52f1b0cd901e5827c91e221e7e5218f6af4e884dca17a25",
+        "sha256": "0ee409300ee1767df502711dd0238e97a3b28a029713c169cb2689020ca1e782",
         "frames": [
-            {
-                "x": 10,
-                "y": 71,
-                "width": 414,
-                "height": 325,
-                "door": {
-                    "x": 205,
-                    "y": 306
-                }
-            },
-            {
-                "x": 460,
-                "y": 45,
-                "width": 346,
-                "height": 361,
-                "door": {
-                    "x": 222,
-                    "y": 323
-                }
-            },
-            {
-                "x": 849,
-                "y": 77,
-                "width": 389,
-                "height": 331,
-                "door": {
-                    "x": 239,
-                    "y": 298
-                }
-            },
-            {
-                "x": 13,
-                "y": 429,
-                "width": 413,
-                "height": 394,
-                "door": {
-                    "x": 205,
-                    "y": 374
-                }
-            },
-            {
-                "x": 446,
-                "y": 459,
-                "width": 371,
-                "height": 365,
-                "door": {
-                    "x": 215,
-                    "y": 342
-                }
-            },
-            {
-                "x": 850,
-                "y": 417,
-                "width": 373,
-                "height": 401,
-                "door": {
-                    "x": 202,
-                    "y": 320
-                }
-            },
-            {
-                "x": 13,
-                "y": 878,
-                "width": 404,
-                "height": 316,
-                "door": {
-                    "x": 183,
-                    "y": 286
-                }
-            },
-            {
-                "x": 427,
-                "y": 863,
-                "width": 402,
-                "height": 326,
-                "door": {
-                    "x": 204,
-                    "y": 312
-                }
-            },
-            {
-                "x": 845,
-                "y": 829,
-                "width": 395,
-                "height": 387,
-                "door": {
-                    "x": 168,
-                    "y": 360
-                }
-            }
-        ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "listening_cloud": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "eb94ba233f960357715506f1b03bab7624ae8dc0c94a7c0eecff9f35fdda51d5",
-        "frames": [
-            {
-                "x": 21,
-                "y": 0,
-                "width": 406,
-                "height": 419,
-                "door": {
-                    "x": 213,
-                    "y": 399
-                }
-            },
-            {
-                "x": 449,
-                "y": 75,
-                "width": 373,
-                "height": 349,
-                "door": {
-                    "x": 242,
-                    "y": 329
-                }
-            },
-            {
-                "x": 835,
-                "y": 66,
-                "width": 406,
-                "height": 357,
-                "door": {
-                    "x": 201,
-                    "y": 333
-                }
-            },
-            {
-                "x": 6,
-                "y": 446,
-                "width": 434,
-                "height": 388,
-                "door": {
-                    "x": 218,
-                    "y": 367
-                }
-            },
-            {
-                "x": 462,
-                "y": 462,
-                "width": 363,
-                "height": 362,
-                "door": {
-                    "x": 183,
-                    "y": 343
-                }
-            },
-            {
-                "x": 865,
-                "y": 428,
-                "width": 375,
-                "height": 391,
-                "door": {
-                    "x": 111,
-                    "y": 368
-                }
-            },
-            {
-                "x": 16,
-                "y": 919,
-                "width": 419,
-                "height": 284,
-                "door": {
-                    "x": 190,
-                    "y": 264
-                }
-            },
-            {
-                "x": 448,
-                "y": 852,
-                "width": 410,
-                "height": 362,
-                "door": {
-                    "x": 164,
-                    "y": 332
-                }
-            },
-            {
-                "x": 907,
-                "y": 827,
-                "width": 322,
-                "height": 407,
-                "door": {
-                    "x": 157,
-                    "y": 390
-                }
-            }
-        ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "ore_stream": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "489d274b47394b30337a443abc0ead2731b4ae1b9922fd1aa8bc32bf36856d9e",
-        "frames": [
-            {
-                "x": 13,
-                "y": 31,
-                "width": 393,
-                "height": 388,
-                "door": {
-                    "x": 194,
-                    "y": 379
-                }
-            },
-            {
-                "x": 414,
-                "y": 64,
-                "width": 419,
-                "height": 357,
-                "door": {
-                    "x": 150,
-                    "y": 329
-                }
-            },
-            {
-                "x": 850,
-                "y": 60,
-                "width": 389,
-                "height": 358,
-                "door": {
-                    "x": 193,
-                    "y": 333
-                }
-            },
-            {
-                "x": 11,
-                "y": 431,
-                "width": 402,
-                "height": 388,
-                "door": {
-                    "x": 204,
-                    "y": 379
-                }
-            },
-            {
-                "x": 423,
-                "y": 450,
-                "width": 395,
-                "height": 369,
-                "door": {
-                    "x": 197,
-                    "y": 351
-                }
-            },
-            {
-                "x": 840,
-                "y": 423,
-                "width": 402,
-                "height": 395,
-                "door": {
-                    "x": 202,
-                    "y": 380
-                }
-            },
-            {
-                "x": 14,
-                "y": 858,
-                "width": 388,
-                "height": 348,
-                "door": {
-                    "x": 188,
-                    "y": 327
-                }
-            },
-            {
-                "x": 417,
-                "y": 882,
-                "width": 421,
-                "height": 325,
-                "door": {
-                    "x": 210,
-                    "y": 310
-                }
-            },
-            {
-                "x": 847,
-                "y": 827,
-                "width": 398,
-                "height": 379,
-                "door": {
-                    "x": 186,
-                    "y": 367
-                }
-            }
-        ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "red_maple": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "693e4bc053a072bbfbca4c8ff8f68d1e7aebf7897f71bb90902197720e0b64c3",
-        "frames": [
-            {
-                "x": 21,
-                "y": 0,
-                "width": 422,
-                "height": 410,
-                "door": {
-                    "x": 211,
-                    "y": 399
-                }
-            },
-            {
-                "x": 448,
-                "y": 71,
-                "width": 385,
-                "height": 342,
-                "door": {
-                    "x": 124,
-                    "y": 303
-                }
-            },
-            {
-                "x": 846,
-                "y": 55,
-                "width": 390,
-                "height": 364,
-                "door": {
-                    "x": 192,
-                    "y": 341
-                }
-            },
             {
                 "x": 7,
-                "y": 428,
-                "width": 446,
-                "height": 381,
+                "y": 52,
+                "width": 404,
+                "height": 315,
                 "door": {
-                    "x": 221,
-                    "y": 360
+                    "x": 202,
+                    "y": 299
                 }
             },
             {
-                "x": 445,
-                "y": 433,
-                "width": 364,
-                "height": 377,
-                "door": {
-                    "x": 208,
-                    "y": 355
-                }
-            },
-            {
-                "x": 822,
-                "y": 434,
-                "width": 422,
-                "height": 385,
-                "door": {
-                    "x": 273,
-                    "y": 363
-                }
-            },
-            {
-                "x": 10,
-                "y": 839,
-                "width": 427,
-                "height": 353,
-                "door": {
-                    "x": 210,
-                    "y": 337
-                }
-            },
-            {
-                "x": 438,
-                "y": 845,
-                "width": 420,
-                "height": 365,
-                "door": {
-                    "x": 210,
-                    "y": 345
-                }
-            },
-            {
-                "x": 863,
-                "y": 826,
-                "width": 377,
-                "height": 381,
-                "door": {
-                    "x": 171,
-                    "y": 358
-                }
-            }
-        ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "returning_tide": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "ed8d309f2ab3cff6168f2d7c78c72185b963991679d3fdc9968059fc722951bc",
-        "frames": [
-            {
-                "x": 25,
-                "y": 46,
-                "width": 381,
-                "height": 386,
-                "door": {
-                    "x": 188,
-                    "y": 361
-                }
-            },
-            {
-                "x": 428,
-                "y": 75,
-                "width": 405,
-                "height": 358,
-                "door": {
-                    "x": 244,
-                    "y": 321
-                }
-            },
-            {
-                "x": 850,
-                "y": 84,
-                "width": 389,
-                "height": 348,
-                "door": {
-                    "x": 194,
-                    "y": 329
-                }
-            },
-            {
-                "x": 15,
-                "y": 457,
-                "width": 419,
-                "height": 364,
-                "door": {
-                    "x": 204,
-                    "y": 337
-                }
-            },
-            {
-                "x": 451,
-                "y": 490,
-                "width": 387,
-                "height": 327,
-                "door": {
-                    "x": 227,
-                    "y": 305
-                }
-            },
-            {
-                "x": 847,
-                "y": 441,
-                "width": 395,
-                "height": 381,
-                "door": {
-                    "x": 208,
-                    "y": 359
-                }
-            },
-            {
-                "x": 12,
-                "y": 865,
-                "width": 396,
-                "height": 337,
-                "door": {
-                    "x": 210,
-                    "y": 311
-                }
-            },
-            {
-                "x": 427,
-                "y": 856,
-                "width": 403,
-                "height": 347,
-                "door": {
-                    "x": 195,
-                    "y": 321
-                }
-            },
-            {
-                "x": 846,
-                "y": 875,
+                "x": 432,
+                "y": 7,
                 "width": 391,
-                "height": 334,
+                "height": 404,
                 "door": {
-                    "x": 171,
-                    "y": 292
-                }
-            }
-        ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "star_ford": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "79fd6eb4aeb732c82beb9a2db11b0abc8d26136cdae7d3f1997aacdb623b3d80",
-        "frames": [
-            {
-                "x": 81,
-                "y": 119,
-                "width": 293,
-                "height": 234,
-                "door": {
-                    "x": 142,
-                    "y": 222
+                    "x": 196,
+                    "y": 384
                 }
             },
             {
-                "x": 508,
-                "y": 90,
-                "width": 264,
-                "height": 264,
+                "x": 843,
+                "y": 40,
+                "width": 404,
+                "height": 339,
                 "door": {
-                    "x": 109,
-                    "y": 245
-                }
-            },
-            {
-                "x": 898,
-                "y": 102,
-                "width": 269,
-                "height": 253,
-                "door": {
-                    "x": 135,
-                    "y": 240
-                }
-            },
-            {
-                "x": 89,
-                "y": 476,
-                "width": 276,
-                "height": 304,
-                "door": {
-                    "x": 134,
-                    "y": 290
-                }
-            },
-            {
-                "x": 497,
-                "y": 487,
-                "width": 281,
-                "height": 293,
-                "door": {
-                    "x": 135,
-                    "y": 276
-                }
-            },
-            {
-                "x": 901,
-                "y": 471,
-                "width": 263,
-                "height": 324,
-                "door": {
-                    "x": 116,
-                    "y": 318
-                }
-            },
-            {
-                "x": 70,
-                "y": 888,
-                "width": 310,
-                "height": 230,
-                "door": {
-                    "x": 156,
-                    "y": 215
-                }
-            },
-            {
-                "x": 496,
-                "y": 880,
-                "width": 282,
-                "height": 245,
-                "door": {
-                    "x": 143,
-                    "y": 231
-                }
-            },
-            {
-                "x": 892,
-                "y": 868,
-                "width": 281,
-                "height": 267,
-                "door": {
-                    "x": 124,
-                    "y": 250
-                }
-            }
-        ],
-        "note": "Regenerated separated sprites. Read-only alpha component bounds, including 3px transparent/antialias padding."
-    },
-    "town": {
-        "width": 1254,
-        "height": 1254,
-        "sha256": "c426440f02dc1ae3ada707ec597ae8498d0c51c8d7a3fe2c94ee4c7396b6c66e",
-        "frames": [
-            {
-                "x": 32,
-                "y": 41,
-                "width": 377,
-                "height": 390,
-                "door": {
-                    "x": 185,
-                    "y": 382
-                }
-            },
-            {
-                "x": 433,
-                "y": 91,
-                "width": 391,
-                "height": 343,
-                "door": {
-                    "x": 195,
+                    "x": 202,
                     "y": 322
                 }
             },
             {
-                "x": 865,
-                "y": 40,
-                "width": 357,
-                "height": 393,
-                "door": {
-                    "x": 178,
-                    "y": 378
-                }
-            },
-            {
-                "x": 19,
-                "y": 473,
-                "width": 405,
+                "x": 7,
+                "y": 435,
+                "width": 404,
                 "height": 384,
                 "door": {
-                    "x": 200,
+                    "x": 202,
                     "y": 365
                 }
             },
             {
-                "x": 470,
-                "y": 435,
-                "width": 317,
-                "height": 422,
+                "x": 425,
+                "y": 431,
+                "width": 404,
+                "height": 393,
                 "door": {
-                    "x": 156,
-                    "y": 407
+                    "x": 202,
+                    "y": 373
                 }
             },
             {
-                "x": 900,
-                "y": 445,
-                "width": 300,
-                "height": 415,
+                "x": 857,
+                "y": 425,
+                "width": 377,
+                "height": 404,
                 "door": {
-                    "x": 146,
-                    "y": 404
+                    "x": 189,
+                    "y": 384
                 }
             },
             {
-                "x": 18,
-                "y": 893,
-                "width": 407,
-                "height": 304,
+                "x": 7,
+                "y": 887,
+                "width": 404,
+                "height": 317,
                 "door": {
-                    "x": 204,
-                    "y": 291
+                    "x": 202,
+                    "y": 301
+                }
+            },
+            {
+                "x": 425,
+                "y": 882,
+                "width": 404,
+                "height": 327,
+                "door": {
+                    "x": 202,
+                    "y": 311
+                }
+            },
+            {
+                "x": 843,
+                "y": 850,
+                "width": 404,
+                "height": 390,
+                "door": {
+                    "x": 202,
+                    "y": 371
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "listening_cloud": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "284f33c81a464a8aacae09e93282c2bd0b79f3805e732c232982a8bdfe5fb3e9",
+        "frames": [
+            {
+                "x": 11,
+                "y": 7,
+                "width": 396,
+                "height": 404,
+                "door": {
+                    "x": 198,
+                    "y": 384
+                }
+            },
+            {
+                "x": 425,
+                "y": 21,
+                "width": 404,
+                "height": 376,
+                "door": {
+                    "x": 202,
+                    "y": 357
+                }
+            },
+            {
+                "x": 843,
+                "y": 33,
+                "width": 404,
+                "height": 353,
+                "door": {
+                    "x": 202,
+                    "y": 335
+                }
+            },
+            {
+                "x": 7,
+                "y": 447,
+                "width": 404,
+                "height": 360,
+                "door": {
+                    "x": 202,
+                    "y": 342
+                }
+            },
+            {
+                "x": 425,
+                "y": 430,
+                "width": 404,
+                "height": 395,
+                "door": {
+                    "x": 202,
+                    "y": 375
+                }
+            },
+            {
+                "x": 848,
+                "y": 425,
+                "width": 395,
+                "height": 404,
+                "door": {
+                    "x": 198,
+                    "y": 384
+                }
+            },
+            {
+                "x": 7,
+                "y": 908,
+                "width": 404,
+                "height": 275,
+                "door": {
+                    "x": 202,
+                    "y": 261
+                }
+            },
+            {
+                "x": 425,
+                "y": 868,
+                "width": 404,
+                "height": 354,
+                "door": {
+                    "x": 202,
+                    "y": 336
+                }
+            },
+            {
+                "x": 884,
+                "y": 843,
+                "width": 322,
+                "height": 404,
+                "door": {
+                    "x": 161,
+                    "y": 384
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "ore_stream": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "2d019948065121565d4710fbc5167c51b40b9d0ca123c646094f284cfdcb6c14",
+        "frames": [
+            {
+                "x": 7,
+                "y": 9,
+                "width": 404,
+                "height": 401,
+                "door": {
+                    "x": 202,
+                    "y": 381
+                }
+            },
+            {
+                "x": 425,
+                "y": 37,
+                "width": 404,
+                "height": 344,
+                "door": {
+                    "x": 202,
+                    "y": 327
+                }
+            },
+            {
+                "x": 843,
+                "y": 23,
+                "width": 404,
+                "height": 373,
+                "door": {
+                    "x": 202,
+                    "y": 354
+                }
+            },
+            {
+                "x": 7,
+                "y": 432,
+                "width": 404,
+                "height": 390,
+                "door": {
+                    "x": 202,
+                    "y": 371
+                }
+            },
+            {
+                "x": 425,
+                "y": 437,
+                "width": 404,
+                "height": 380,
+                "door": {
+                    "x": 202,
+                    "y": 361
+                }
+            },
+            {
+                "x": 843,
+                "y": 430,
+                "width": 404,
+                "height": 394,
+                "door": {
+                    "x": 202,
+                    "y": 374
+                }
+            },
+            {
+                "x": 7,
+                "y": 863,
+                "width": 404,
+                "height": 364,
+                "door": {
+                    "x": 202,
+                    "y": 346
+                }
+            },
+            {
+                "x": 425,
+                "y": 890,
+                "width": 404,
+                "height": 311,
+                "door": {
+                    "x": 202,
+                    "y": 295
+                }
+            },
+            {
+                "x": 843,
+                "y": 851,
+                "width": 404,
+                "height": 388,
+                "door": {
+                    "x": 202,
+                    "y": 369
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "red_maple": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "475387a85b5cfd2e02950158d92495e59bcc42dd5f1d75a7480959f1bfc14a1f",
+        "frames": [
+            {
+                "x": 7,
+                "y": 17,
+                "width": 404,
+                "height": 385,
+                "door": {
+                    "x": 202,
+                    "y": 366
+                }
+            },
+            {
+                "x": 425,
+                "y": 30,
+                "width": 404,
+                "height": 359,
+                "door": {
+                    "x": 202,
+                    "y": 341
+                }
+            },
+            {
+                "x": 843,
+                "y": 19,
+                "width": 404,
+                "height": 381,
+                "door": {
+                    "x": 202,
+                    "y": 362
+                }
+            },
+            {
+                "x": 7,
+                "y": 454,
+                "width": 404,
+                "height": 346,
+                "door": {
+                    "x": 202,
+                    "y": 329
+                }
+            },
+            {
+                "x": 431,
+                "y": 425,
+                "width": 393,
+                "height": 404,
+                "door": {
+                    "x": 197,
+                    "y": 384
+                }
+            },
+            {
+                "x": 843,
+                "y": 443,
+                "width": 404,
+                "height": 368,
+                "door": {
+                    "x": 202,
+                    "y": 350
+                }
+            },
+            {
+                "x": 7,
+                "y": 877,
+                "width": 404,
+                "height": 336,
+                "door": {
+                    "x": 202,
+                    "y": 319
+                }
+            },
+            {
+                "x": 425,
+                "y": 873,
+                "width": 404,
+                "height": 345,
+                "door": {
+                    "x": 202,
+                    "y": 328
+                }
+            },
+            {
+                "x": 845,
+                "y": 843,
+                "width": 401,
+                "height": 404,
+                "door": {
+                    "x": 201,
+                    "y": 384
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "returning_tide": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "f3d525187b2ce36e128895001c1f7f912f4a640ce9cf9a2665c4b77a06227ec8",
+        "frames": [
+            {
+                "x": 11,
+                "y": 7,
+                "width": 397,
+                "height": 404,
+                "door": {
+                    "x": 199,
+                    "y": 384
+                }
+            },
+            {
+                "x": 425,
+                "y": 29,
+                "width": 404,
+                "height": 360,
+                "door": {
+                    "x": 202,
+                    "y": 342
+                }
+            },
+            {
+                "x": 843,
+                "y": 29,
+                "width": 404,
+                "height": 360,
+                "door": {
+                    "x": 202,
+                    "y": 342
+                }
+            },
+            {
+                "x": 7,
+                "y": 452,
+                "width": 404,
+                "height": 351,
+                "door": {
+                    "x": 202,
+                    "y": 333
+                }
+            },
+            {
+                "x": 425,
+                "y": 457,
+                "width": 404,
+                "height": 340,
+                "door": {
+                    "x": 202,
+                    "y": 323
+                }
+            },
+            {
+                "x": 843,
+                "y": 431,
+                "width": 404,
+                "height": 392,
+                "door": {
+                    "x": 202,
+                    "y": 372
+                }
+            },
+            {
+                "x": 7,
+                "y": 873,
+                "width": 404,
+                "height": 345,
+                "door": {
+                    "x": 202,
+                    "y": 328
+                }
+            },
+            {
+                "x": 425,
+                "y": 872,
+                "width": 404,
+                "height": 347,
+                "door": {
+                    "x": 202,
+                    "y": 330
+                }
+            },
+            {
+                "x": 843,
+                "y": 872,
+                "width": 404,
+                "height": 346,
+                "door": {
+                    "x": 202,
+                    "y": 329
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "star_ford": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "a031fbad9bf0db7c4f965fff7769b5b3120496f2e9c4bda956ffa57e72e88765",
+        "frames": [
+            {
+                "x": 7,
+                "y": 42,
+                "width": 404,
+                "height": 335,
+                "door": {
+                    "x": 202,
+                    "y": 318
+                }
+            },
+            {
+                "x": 425,
+                "y": 12,
+                "width": 404,
+                "height": 395,
+                "door": {
+                    "x": 202,
+                    "y": 375
+                }
+            },
+            {
+                "x": 843,
+                "y": 24,
+                "width": 404,
+                "height": 371,
+                "door": {
+                    "x": 202,
+                    "y": 352
+                }
+            },
+            {
+                "x": 22,
+                "y": 425,
+                "width": 375,
+                "height": 404,
+                "door": {
+                    "x": 188,
+                    "y": 384
                 }
             },
             {
                 "x": 436,
-                "y": 930,
-                "width": 398,
-                "height": 267,
+                "y": 425,
+                "width": 383,
+                "height": 404,
                 "door": {
-                    "x": 190,
-                    "y": 253
+                    "x": 192,
+                    "y": 384
                 }
             },
             {
-                "x": 853,
-                "y": 897,
-                "width": 383,
-                "height": 307,
+                "x": 874,
+                "y": 425,
+                "width": 343,
+                "height": 404,
                 "door": {
-                    "x": 178,
-                    "y": 294
+                    "x": 172,
+                    "y": 384
+                }
+            },
+            {
+                "x": 7,
+                "y": 896,
+                "width": 404,
+                "height": 299,
+                "door": {
+                    "x": 202,
+                    "y": 284
+                }
+            },
+            {
+                "x": 425,
+                "y": 866,
+                "width": 404,
+                "height": 358,
+                "door": {
+                    "x": 202,
+                    "y": 340
+                }
+            },
+            {
+                "x": 843,
+                "y": 861,
+                "width": 404,
+                "height": 369,
+                "door": {
+                    "x": 202,
+                    "y": 351
                 }
             }
         ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
+        "note": "V2 front entrances, full silhouettes."
+    },
+    "town": {
+        "width": 1254,
+        "height": 1254,
+        "sha256": "ee08a729bb2c087553f0a3303991b34e5c5e7756e9703f88e2cdbb3fd813c6fb",
+        "frames": [
+            {
+                "x": 15,
+                "y": 7,
+                "width": 388,
+                "height": 404,
+                "door": {
+                    "x": 194,
+                    "y": 384
+                }
+            },
+            {
+                "x": 425,
+                "y": 29,
+                "width": 404,
+                "height": 361,
+                "door": {
+                    "x": 202,
+                    "y": 343
+                }
+            },
+            {
+                "x": 861,
+                "y": 7,
+                "width": 368,
+                "height": 404,
+                "door": {
+                    "x": 184,
+                    "y": 384
+                }
+            },
+            {
+                "x": 7,
+                "y": 434,
+                "width": 404,
+                "height": 386,
+                "door": {
+                    "x": 202,
+                    "y": 367
+                }
+            },
+            {
+                "x": 472,
+                "y": 425,
+                "width": 311,
+                "height": 404,
+                "door": {
+                    "x": 156,
+                    "y": 384
+                }
+            },
+            {
+                "x": 897,
+                "y": 425,
+                "width": 297,
+                "height": 404,
+                "door": {
+                    "x": 149,
+                    "y": 384
+                }
+            },
+            {
+                "x": 7,
+                "y": 895,
+                "width": 404,
+                "height": 300,
+                "door": {
+                    "x": 202,
+                    "y": 285
+                }
+            },
+            {
+                "x": 425,
+                "y": 909,
+                "width": 404,
+                "height": 272,
+                "door": {
+                    "x": 202,
+                    "y": 258
+                }
+            },
+            {
+                "x": 843,
+                "y": 882,
+                "width": 404,
+                "height": 327,
+                "door": {
+                    "x": 202,
+                    "y": 311
+                }
+            }
+        ],
+        "note": "V2 front entrances, full silhouettes."
     },
     "village": {
         "width": 1254,
         "height": 1254,
-        "sha256": "78618e9bbb58e18c8335fe33a2df5274c0121fb3529d1c02bdf8aba26c8be158",
+        "sha256": "2973029c9a80c6039d7c072b75f8a658a863dd80252732931981eb2f01c3a084",
         "frames": [
             {
-                "x": 26,
-                "y": 95,
-                "width": 388,
-                "height": 307,
+                "x": 19,
+                "y": 60,
+                "width": 379,
+                "height": 297,
                 "door": {
                     "x": 190,
+                    "y": 287
+                }
+            },
+            {
+                "x": 439,
+                "y": 42,
+                "width": 376,
+                "height": 333,
+                "door": {
+                    "x": 244,
+                    "y": 315
+                }
+            },
+            {
+                "x": 860,
+                "y": 56,
+                "width": 369,
+                "height": 306,
+                "door": {
+                    "x": 188,
                     "y": 286
-                }
-            },
-            {
-                "x": 448,
-                "y": 70,
-                "width": 384,
-                "height": 336,
-                "door": {
-                    "x": 238,
-                    "y": 306
-                }
-            },
-            {
-                "x": 867,
-                "y": 81,
-                "width": 357,
-                "height": 326,
-                "door": {
-                    "x": 175,
-                    "y": 299
                 }
             },
             {
                 "x": 22,
                 "y": 466,
-                "width": 378,
-                "height": 331,
+                "width": 374,
+                "height": 322,
                 "door": {
-                    "x": 187,
-                    "y": 315
-                }
-            },
-            {
-                "x": 431,
-                "y": 473,
-                "width": 392,
-                "height": 319,
-                "door": {
-                    "x": 197,
-                    "y": 307
-                }
-            },
-            {
-                "x": 846,
-                "y": 472,
-                "width": 392,
-                "height": 328,
-                "door": {
-                    "x": 192,
-                    "y": 308
-                }
-            },
-            {
-                "x": 40,
-                "y": 861,
-                "width": 335,
-                "height": 326,
-                "door": {
-                    "x": 165,
-                    "y": 315
+                    "x": 190,
+                    "y": 311
                 }
             },
             {
                 "x": 432,
-                "y": 878,
-                "width": 382,
-                "height": 324,
+                "y": 470,
+                "width": 389,
+                "height": 313,
                 "door": {
-                    "x": 214,
-                    "y": 302
+                    "x": 195,
+                    "y": 300
                 }
             },
             {
-                "x": 863,
-                "y": 877,
-                "width": 368,
-                "height": 335,
+                "x": 853,
+                "y": 465,
+                "width": 384,
+                "height": 324,
                 "door": {
-                    "x": 160,
-                    "y": 293
+                    "x": 190,
+                    "y": 309
+                }
+            },
+            {
+                "x": 32,
+                "y": 883,
+                "width": 353,
+                "height": 323,
+                "door": {
+                    "x": 171,
+                    "y": 310
+                }
+            },
+            {
+                "x": 435,
+                "y": 888,
+                "width": 383,
+                "height": 314,
+                "door": {
+                    "x": 126,
+                    "y": 281
+                }
+            },
+            {
+                "x": 859,
+                "y": 886,
+                "width": 372,
+                "height": 317,
+                "door": {
+                    "x": 163,
+                    "y": 298
                 }
             }
         ],
-        "note": "Read-only alpha component bounds, including 3px transparent/antialias padding."
+        "note": "V2 measured silhouettes and front thresholds."
     }
 };
     if(typeof module==='object'&&module.exports)module.exports=frames;

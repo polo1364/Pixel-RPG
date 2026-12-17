@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out=path.resolve(__dirname,'../tmp/interface-colors-qa');fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[],coverage=[];const check=(value,label)=>{assert.ok(value,label);checks.push(label);};
-const screens=['character','bag','shop','stats','skills','cards','companions','pets','codex','daily','achievements','titles','workshop','autoGear','shards','curios','sets','alchemy','forging','cultivation','roots','destiny','techniques','enlightenment','artifacts','heart','talents','builds','dungeons','timeDungeons','elements','tower','iteration','story','supplies','journal','sidequests','treasure','longform'];
+const screens=['autoGearSettings','mounts','quests','offline','character','bag','shop','stats','skills','cards','companions','pets','codex','daily','achievements','titles','workshop','autoGear','shards','curios','sets','alchemy','forging','cultivation','roots','destiny','techniques','enlightenment','artifacts','heart','talents','builds','dungeons','timeDungeons','elements','tower','iteration','story','supplies','journal','sidequests','treasure','longform'];
 async function inspect(p,mode,screen){
  const rows=await p.evaluate(()=>{
   const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
@@ -32,9 +32,12 @@ async function inspect(p,mode,screen){
   for(const category of await p.locator('[data-menu-category]').evaluateAll(ns=>ns.slice(1).map(n=>n.dataset.menuCategory))){await p.locator(`[data-menu-category="${category}"]`).click();menuRows.push(...await inspect(p,mode,'travel-menu '+category));}
   check(new Set(menuRows.map(row=>row.color)).size>=3,mode+' menu has distinct feature group colors');await p.keyboard.press('Escape');
   for(const screen of screens){
-   await p.evaluate(screen=>PixelServiceAccess.withContinuation(screen,()=>PixelJourney.open(screen)),screen);
+   await p.evaluate(screen=>PixelServiceAccess.withContinuation(screen,()=>{
+    if(screen==='offline')PixelJourney.offlineRewards({offlineHours:1,goldReward:20,expReward:12,timeCoefficient:1,efficiencyCoefficient:1,bonusCoefficient:1});
+    else PixelJourney.open(screen);
+   }),screen);
    await p.clock.runFor(32);
-   check(await p.locator('#pj-panel').getAttribute('data-screen')===screen,mode+' opens '+screen);
+   check(await p.locator('#pj-panel').getAttribute('data-screen')===(screen==='offline'?'reward':screen),mode+' opens '+screen);
    let rows=await inspect(p,mode,screen);
    // Short screens page long content; read later pages until the colored records appear.
    for(let i=0;i<6&&!rows.length;i++){const next=p.locator('#pj-panel .pvp-pager>button:last-child:visible:enabled').first();if(!await next.count())break;await next.click();rows=await inspect(p,mode,screen);}

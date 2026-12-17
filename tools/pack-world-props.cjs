@@ -42,7 +42,8 @@ async function main(){const browser=await chromium.launch();try{
     if(pixels[at*4+3]>=128){const body=b.body;body.left=Math.min(body.left,x);body.right=Math.max(body.right,x);body.top=Math.min(body.top,y);body.bottom=Math.max(body.bottom,y);}
    }
    const padding=3,largest=Math.max(...bounds.map(b=>Math.max(b.right-b.left+1,b.bottom-b.top+1)));
-   const cell=Math.ceil((largest+padding*2+8)/32)*32,atlas=document.createElement('canvas');atlas.width=atlas.height=cell*4;const target=atlas.getContext('2d');
+   // Preserve the 384px interior slots even when a new set has smaller silhouettes.
+   const cell=Math.max(family==='interior'?384:0,Math.ceil((largest+padding*2+8)/32)*32),atlas=document.createElement('canvas');atlas.width=atlas.height=cell*4;const target=atlas.getContext('2d');
    const frames=bounds.map((b,index)=>{
     const w=b.right-b.left+1+padding*2,h=b.bottom-b.top+1+padding*2;
     if(w>cell-8||h>cell-8)throw Error(family+'/'+index+' silhouette exceeds atlas slot: '+w+'x'+h);

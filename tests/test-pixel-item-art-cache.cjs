@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {visitService}=require('./pixel-service-test-helpers.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'tmp/item-art-cache-qa');
-const base='http://127.0.0.1:8322',revision='?v=item-pixel-20261006b';
+const base='http://127.0.0.1:8322',revision='?v=item-pixel-remaster-v2';
 const checks=[],errors=[],sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function check(ok,label){assert.ok(ok,label);checks.push(label);}
 async function pixels(p,selector){return p.locator(selector).evaluate(async img=>{await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,c.width,c.height).data;let transparent=0;for(let i=3;i<data.length;i+=4)if(data[i]===0)transparent++;const digest=await crypto.subtle.digest('SHA-256',data);return {hash:[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join(''),transparent};});}
@@ -34,6 +34,11 @@ async function pixels(p,selector){return p.locator(selector).evaluate(async img=
   check(safety.bad===''&&safety.traversal==='','local asset path validation preserved');
   check(safety.untouched==='assets/ui-icons/bag.png'&&safety.src.endsWith(revision),'revision set before DOM insertion; unrelated images unchanged');
   const records=JSON.parse(fs.readFileSync(path.join(root,'art-source/item-pixel-remaster-v1/manifest.json'),'utf8')).records;
+  const v2=new Map(['','D3/','E1/','E2/'].flatMap(dir=>require('../art-source/art-remaster-v2/'+dir+'outputs.json')).map(r=>[r.file,r.sha256]));
+  for(const item of records){
+   assert.ok(v2.has(item.runtime),'No V2 export '+item.runtime);
+   item.runtimeSha256=v2.get(item.runtime);
+  }
   const urls=await p.evaluate(paths=>paths.map(s=>PixelUIArt.imageURL(s)),records.map(r=>r.runtime));
   check(urls.every(s=>s.endsWith(revision)),'all 413 remastered paths receive a revision');
   for(let i=0;i<urls.length;i+=4)await Promise.all(urls.slice(i,i+4).map(async(url,j)=>{const response=await context.request.get(base+'/'+url);assert.equal(response.status(),200);assert.equal(sha(await response.body()),records[i+j].runtimeSha256,url);await response.dispose();}));

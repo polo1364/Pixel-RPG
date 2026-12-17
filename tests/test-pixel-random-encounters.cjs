@@ -35,7 +35,12 @@ async function returnVillage(p){await p.getByRole('button',{name:'認輸回村',
    }
    await field(p);await sample(p,0);await p.evaluate(()=>{gameState.player.level=1;window.savedSet=storage.setItem;storage.setItem=()=>{throw new Error('QA full storage');};});await walk(p,{limit:45,untilBattle:false});check(await p.evaluate(()=>!PixelBattle.active&&gameState.player.ap===80&&document.getElementById('pw-message').textContent.includes('存檔失敗')),'automatic encounter save failure returns to map without AP charge');await p.evaluate(()=>{storage.setItem=savedSet;});
    // Return-grace case uses the real battle engine with disposable test equipment.
-   await field(p);await sample(p,0);await walk(p);await p.evaluate(()=>{gameState.player.equipment.weapon={id:'qa',name:'驗收武器',type:'weapon',rarity:'common',level:1,atk:1000000,hp:1000000,speed:200};recalculateStats();gameState.player.hp=gameState.player.maxHp;});await p.clock.runFor(5000);await p.waitForFunction(()=>PixelBattle.phase==='result');
+   await field(p);await sample(p,0);await walk(p);await p.evaluate(()=>{gameState.player.equipment.weapon={id:'qa',name:'驗收武器',type:'weapon',rarity:'common',level:1,atk:1000000,hp:1000000,speed:200};recalculateStats();gameState.player.hp=gameState.player.maxHp;});
+   // ATB starts in manual mode. Issue the command instead of waiting at the prompt.
+   await p.clock.runFor(5000);
+   await p.click('[data-command=attack]');
+   await p.clock.runFor(5000);
+   await p.waitForFunction(()=>PixelBattle.phase==='result');
    const position=await p.evaluate(()=>PixelWorld.getSnapshot().position);await p.getByRole('button',{name:'返回原地',exact:true}).click();check(await p.evaluate(pos=>JSON.stringify(PixelWorld.getSnapshot().position)===JSON.stringify(pos),position),'victory returns to actual encounter position');await p.clock.runFor(3000);await walk(p,{limit:10,untilBattle:false});check(await p.evaluate(()=>!PixelBattle.active),'post-battle grace prevents immediate re-encounter');
   }
   await c.close();console.log(mode+' random encounters passed');

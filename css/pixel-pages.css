@@ -253,7 +253,7 @@ html body #pb-screen.pvp-battle .pvp-battle-tools>*{min-height:40px;min-width:0;
 html body #pb-screen.pvp-battle .pb-bottom{display:none!important}
 html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card{top:6px!important;left:auto!important;right:6px!important;width:45%!important;max-width:300px!important;padding:5px 8px!important;pointer-events:none}
 html body #pb-screen.pvp-battle[data-phase=combat] .pb-player-card{left:6px!important;right:auto!important}
-html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card :is(.pb-combat-details,.pb-affixes,.pb-kind){display:none!important}
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card :is(.pb-combat-details,.pb-kind){display:none!important}
 html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card.pvp-actor-hidden{display:none!important}
 html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card h2{font-size:12px}
 html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-level{font-size:11px}
@@ -431,8 +431,11 @@ html body .pvp-fit-content,html body #how-to-play-modal.pvp-dialog>.modal-conten
 html body .pvp-dialog .pvp-pager.pvp-single-page{display:none!important}
 html body #pj-panel.pvp-dialog .pj-bag-grid.pvp-host{padding:4px!important}
 html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid{grid-template-rows:repeat(var(--pvp-rows,3),minmax(0,100px))}
-html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid>.pj-bag-cell{padding:5px 3px!important}
-html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid strong{font-size:11px!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden}
+html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid>.pj-bag-cell{padding:2px 3px!important;gap:0;justify-content:center}
+html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid>.pj-bag-cell>.pj-art{width:36px;height:36px;flex:0 0 36px}
+html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid>.pj-bag-cell>:is(.pj-bag-grade,.pj-stack){position:static;line-height:14px;padding:0 4px;margin:0;align-self:center;color:#fff5ce;background:#172721}
+html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid>.pj-bag-cell>.pj-bag-grade{border:1px solid var(--item-rarity)}
+html body #pj-panel.pvp-dialog .pj-bag-grid .pvp-grid strong{font-size:11px!important;line-height:14px;flex-shrink:0;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden}
 html body #pj-panel.pvp-dialog .pj-bag-counts.pvp-linear{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:12px 0!important;padding:10px 0!important}
 /* Statistics keep their semantic grids inside the paged flow. */
 html body #pj-panel.pvp-dialog[data-screen=stats] .pj-core-stats{margin:8px 0!important;gap:6px}
@@ -692,3 +695,49 @@ html body .pvp-frame::-webkit-scrollbar{width:6px}html body .pvp-frame::-webkit-
 html body .pvp-flow{column-width:auto!important;column-count:auto!important;height:auto!important}
 html body .pvp-dialog .pvp-grid:not(.pvp-body-slots):not(.pvp-fits){grid-template-rows:none!important;grid-auto-rows:minmax(var(--pvp-row-h,100px),auto);align-content:start;padding-right:2px}
 html body .pvp-dialog .pvp-pager{display:none!important}
+
+/* The compact cards stay readable while the full skill list lives in the toolbar. */
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-live-status:not([hidden]){
+    display:flex;align-items:center;gap:4px;width:100%;min-width:0;min-height:24px;height:auto;
+    margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;pointer-events:auto;
+    font-size:13px;line-height:1.45;letter-spacing:0;justify-content:flex-start;cursor:pointer
+}
+#pb-screen .pb-live-status[hidden],#pb-screen:not([data-phase=combat]) .pb-live-status{display:none!important}
+#pb-screen .pb-status-tag{
+    display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+    padding:1px 5px;border-radius:5px;background:#111525;color:var(--status-color)!important;
+    border:1px solid color-mix(in srgb,var(--status-color) 54%,transparent)
+}
+#pb-screen .pb-status-tag[data-kind=buff]{background:#17372e}
+#pb-screen .pb-status-more{flex:none;color:#ffe6ac}
+#pb-screen .pb-hp-track{position:relative;display:block}
+#pb-screen .pb-hp-track progress{display:block;width:100%}
+#pb-screen .pb-hp-loss{position:absolute;inset-block:0;pointer-events:none;min-width:2px}
+#pb-screen .pb-arena>.pb-damage{
+    left:75%;top:47%;white-space:nowrap;line-height:1.1;
+    text-shadow:0 2px 3px #100a18,1px 0 #100a18,-1px 0 #100a18,0 -1px #100a18
+}
+#pb-screen .pb-arena>.pb-damage[data-target="0"]{left:23%;top:58%}
+@media(max-width:700px),(max-height:500px){
+    html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-live-status:not([hidden]){
+        min-height:20px;margin-top:2px;font-size:12px;gap:3px
+    }
+    #pb-screen .pb-status-tag{padding:0 3px}
+}
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-affixes:not(:empty){display:flex;margin:3px 0 0;flex-wrap:nowrap}
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-affixes button.pb-affix-tag{
+    display:none
+}
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-affixes button.pb-affix-summary{
+    display:block;width:auto;min-width:0;min-height:21px;height:auto;padding:1px 6px;
+    font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto
+}
+
+@media(max-width:700px) and (orientation:portrait){
+    #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:42%;top:65%}
+}
+@media(max-height:500px){
+    #pb-screen .pb-arena>.pb-damage[data-target]{left:58%;top:54%;font-size:16px}
+    #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:42%;top:54%}
+}
+

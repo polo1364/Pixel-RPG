@@ -11,6 +11,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 function offlineText(relative, text) {
   if (relative === 'index.html') return text
+    .replace('desktop/vendor/tailwind.js', 'vendor/tailwind.js')
     .replace('https://cdn.tailwindcss.com', 'vendor/tailwind.js')
     .replace('https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js', 'vendor/gsap.min.js');
   if (relative === 'css/tokens.css') return text.replace(

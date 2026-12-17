@@ -27,7 +27,7 @@
         const values=[];
         for(const [key,label,art] of [['hp','怪物血量','qiang-jian-ti-po'],['atk','怪物攻擊','kai-shan-zhan'],['reward','戰鬥獎勵','jian-xin-tong-ming']]){
             const item=element('div');item.className='pxd-metric pxd-metric-'+key;
-            const name=element('dt');const icon=element('img');icon.src='assets/birth-skills/'+art+'.webp';icon.alt='';icon.width=24;icon.height=24;
+            const name=element('dt');const icon=element('img');icon.src=root.PixelBirthSkillArt.get(art);icon.alt='';icon.width=24;icon.height=24;
             name.append(icon,element('span',label));
             const value=element('dd');item.append(name,value);metrics.append(item);values.push([key,value]);
         }

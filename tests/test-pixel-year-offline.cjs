@@ -15,7 +15,7 @@ async function installRandom(p,seed){await p.evaluate(seed=>{window.yearSeed=see
   const row={role,completedDays:0,reloads:0,failedSaveRetries:0,sold:0};report.roles.push(row);p.on('dialog',d=>d.accept());p.on('pageerror',e=>report.errors.push(role+': '+e.message));
   try{
    await fresh(p,role);await p.clock.setSystemTime(new Date(base));await installRandom(p,report.seed+index);
-   await p.evaluate(()=>{gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;gameState.autoPotionConfig.enabled=false;recordOfflineTime();if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('Initial save');});
+   await p.evaluate(()=>{gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;recordOfflineTime();if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('Initial save');});
    for(let day=1;day<=days;day++){
     await p.clock.setSystemTime(new Date(base+day*DAY));
     await p.evaluate(()=>checkOfflineRewards());

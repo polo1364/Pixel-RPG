@@ -1,13 +1,13 @@
 (function(root){
     'use strict';
     const slots={weapon:'主手',offhand:'副手',head:'頭冠',chest:'護甲',legs:'護腿',feet:'鞋履',gloves:'手套',ring:'戒指',necklace:'項鍊',earring:'耳飾'};
-    const tabs={autoGearSettings:'自動整備設定',offline:'離線收益',quests:'任務',longform:'職業續作',character:'角色裝備',bag:'行囊',shop:'補給交易',stats:'詳細屬性',skills:'出生技能',cards:'卡牌冊',companions:'旅伴',pets:'靈獸',mounts:'坐騎',codex:'圖鑑',daily:'每日委託',achievements:'成就紀錄',titles:'稱號整備',workshop:'裝備工坊',autoGear:'自動整備',shards:'碎片商集',curios:'奇物商人',sets:'套裝收藏',alchemy:'百草丹房',forging:'百煉鍛爐',cultivation:'修行境界',roots:'靈根養成',destiny:'天時命格',techniques:'功法研習',enlightenment:'悟道臺',artifacts:'法寶閣',heart:'心境臺',talents:'天賦命盤',builds:'流派共鳴',dungeons:'一般副本',timeDungeons:'時辰秘境',elements:'五行秘境',tower:'無盡塔',iteration:'迭代輪迴',story:'故事見聞錄',supplies:'補給設定',journal:'行旅日誌',sidequests:'支線記事',treasure:'尋寶紀錄'};
+    const tabs={autoGearSettings:'自動整備設定',offline:'離線收益',quests:'任務',longform:'職業續作',character:'角色裝備',bag:'行囊',shop:'補給交易',stats:'詳細屬性',skills:'出生技能',cards:'卡牌冊',companions:'旅伴',pets:'靈獸',mounts:'坐騎',codex:'圖鑑',daily:'每日委託',achievements:'成就紀錄',titles:'稱號整備',workshop:'裝備工坊',autoGear:'自動整備',shards:'碎片商集',curios:'奇物商人',sets:'套裝收藏',alchemy:'百草丹房',forging:'百煉鍛爐',cultivation:'修行境界',roots:'靈根養成',destiny:'天時命格',techniques:'功法研習',enlightenment:'悟道臺',artifacts:'法寶閣',heart:'心境臺',talents:'天賦命盤',builds:'流派共鳴',dungeons:'一般副本',timeDungeons:'時辰秘境',elements:'五行秘境',tower:'無盡塔',iteration:'迭代輪迴',story:'故事見聞錄',supplies:'補給清單',journal:'行旅日誌',sidequests:'支線記事',treasure:'尋寶紀錄'};
     const navGroups=[
         {label:'角色整備',pages:['character','bag','stats','skills']},
         {label:'收藏與養成',pages:['cards','companions','pets','mounts','codex']},
         {label:'名銜與成就',pages:['achievements','titles']},
     ];
-    let dialog,content,notice,screen='bag',category='all',shopTab='recovery',selected=null,equipSlot=null,pending=null,busy=false,offlineReceipt=null,selectedSkill=0,bagQuery='',bagExpansion=false;
+    let dialog,content,notice,screen='bag',category='all',shopTab='recovery',selected=null,equipSlot=null,pending=null,busy=false,offlineReceipt=null,selectedSkill=0,bagQuery='',bagExpansion=false,bagList=false;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     function button(text,action,cls=''){const b=el('button',cls,text);b.type='button';b.onclick=action;return b;}
     function plain(html){const d=new DOMParser().parseFromString(String(html),'text/html');d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));return d.body.textContent;}
@@ -19,7 +19,11 @@
         dialog=el('dialog','pj-panel');dialog.id='pj-panel';dialog.setAttribute('aria-labelledby','pj-title');
         const header=el('header','pj-header'),heading=el('div');heading.append(el('small','pj-page-caption','仙途行旅'));
         const title=el('h2','','行囊');title.id='pj-title';heading.append(title);
-        header.append(heading,button('返回地圖',close,'pj-close'));
+        const reading=el('select','pj-reading');
+        reading.setAttribute('aria-label','閱讀字體');
+        for(const [value,label] of [['standard','標準字'],['large','大字'],['largest','特大字']])reading.append(new Option(label,value));
+        reading.onchange=()=>root.PixelSettings.update({textSize:reading.value});
+        header.append(heading,reading,button('返回地圖',close,'pj-close'));
         const nav=el('nav','pj-nav');nav.setAttribute('aria-label','隨行功能');
         for(const key of navGroups.flatMap(group=>group.pages)){const b=button(tabs[key],()=>open(key));b.dataset.page=key;const hint={character:'穿戴・比較',bag:'物品・補給',stats:'戰力・來源',skills:'效果・重置'}[key];if(hint){const sub=el('small','pj-nav-hint',hint);sub.setAttribute('aria-hidden','true');b.append(sub);}nav.append(b);}
         content=el('div','pj-content');notice=el('p','pj-notice');notice.id='pj-notice';notice.setAttribute('role','status');
@@ -32,9 +36,10 @@
         if(!root.PixelServiceAccess?.require(page))return false;
         if(page==='offline'){const r=root.pendingOfflineRewards||gameState.offline?.pendingRewards;if(r){root.PixelLife?.close({preserveAccess:true});offlineRewards(r);return true;}const none='目前沒有待領的離線收益。';root.PixelWorld?.message(none);const feedback=document.getElementById('pl-feedback');if(feedback)feedback.textContent=none;return false;}
         if(root.PixelBattle?.active||(['quests','longform','sidequests','journal','supplies','roots','destiny','techniques','enlightenment','artifacts','heart','talents','builds','timeDungeons','elements','tower','iteration','story'].includes(page)&&isBattleInProgress))return false;
-        offlineReceipt=null;root.PixelLife?.close({preserveAccess:true});ensure();if(page==='quests')root.PixelQuestLog.reset();if(page==='journal')root.PixelJournal.reset();if(page==='supplies')root.PixelSupplies.reset();if(page==='longform')root.PixelLongform.reset();if(page==='story')root.PixelStory.reset();if(page==='iteration')root.PixelIteration.reset();if(page==='tower')root.PixelTower.reset();if(page==='elements')root.PixelElements.reset();root.PixelTimeDungeons.stop();if(page==='timeDungeons')root.PixelTimeDungeons.reset();root.PixelDungeons.stop();if(page==='dungeons')root.PixelDungeons.reset();if(['talents','builds'].includes(page))root.PixelBuilds.reset(page);root.PixelHeart.stop();if(page==='heart')root.PixelHeart.reset();if(page==='artifacts')root.PixelArtifacts.reset();if(page==='enlightenment')root.PixelEnlightenment.reset();if(page==='techniques')root.PixelTechniques.reset();root.PixelDestiny.stop();if(['roots','destiny'].includes(page))root.PixelDestiny.reset(page);if(page==='cultivation')root.PixelCultivation.reset();if(['alchemy','forging'].includes(page))root.PixelCrafting.reset(page);if(['curios','sets'].includes(page))root.PixelCurios.reset(page);if(page==='shards')root.PixelShardMarket.reset();if(['autoGear','autoGearSettings'].includes(page))root.PixelAutoGear.reset(page==='autoGearSettings');if(page==='workshop')root.PixelWorkshop.reset();if(page==='cards')root.PixelCards.reset();if(page==='companions')root.PixelCompanions.reset();if(page==='pets')root.PixelPets.reset();if(page==='codex')root.PixelCodex.reset();if(page==='daily')root.PixelDaily.reset();if(['achievements','titles'].includes(page))root.PixelHonors.reset(page);screen=page;selected=null;equipSlot=null;pending=null;category='all';
+        offlineReceipt=null;root.PixelLife?.close({preserveAccess:true});ensure();if(page==='quests')root.PixelQuestLog.reset();if(page==='journal')root.PixelJournal.reset();if(page==='longform')root.PixelLongform.reset();if(page==='story')root.PixelStory.reset();if(page==='iteration')root.PixelIteration.reset();if(page==='tower')root.PixelTower.reset();if(page==='elements')root.PixelElements.reset();root.PixelTimeDungeons.stop();if(page==='timeDungeons')root.PixelTimeDungeons.reset();root.PixelDungeons.stop();if(page==='dungeons')root.PixelDungeons.reset();if(['talents','builds'].includes(page))root.PixelBuilds.reset(page);root.PixelHeart.stop();if(page==='heart')root.PixelHeart.reset();if(page==='artifacts')root.PixelArtifacts.reset();if(page==='enlightenment')root.PixelEnlightenment.reset();if(page==='techniques')root.PixelTechniques.reset();root.PixelDestiny.stop();if(['roots','destiny'].includes(page))root.PixelDestiny.reset(page);if(page==='cultivation')root.PixelCultivation.reset();if(['alchemy','forging'].includes(page))root.PixelCrafting.reset(page);if(['curios','sets'].includes(page))root.PixelCurios.reset(page);if(page==='shards')root.PixelShardMarket.reset();if(['autoGear','autoGearSettings'].includes(page))root.PixelAutoGear.reset(page==='autoGearSettings');if(page==='workshop')root.PixelWorkshop.reset();if(page==='cards')root.PixelCards.reset();if(page==='companions')root.PixelCompanions.reset();if(page==='pets')root.PixelPets.reset();if(page==='codex')root.PixelCodex.reset();if(page==='daily')root.PixelDaily.reset();if(['achievements','titles'].includes(page))root.PixelHonors.reset(page);screen=page;selected=null;equipSlot=null;pending=null;category='all';
         bagQuery='';bagExpansion=false;root.PixelWorld?.clearInput();root.PixelWorld?.closeDialog();
-        if(!dialog.open)dialog.showModal();feedback('');render();dialog.querySelector(screen==='quests'?'.pql-filters [aria-pressed=true]':screen==='sidequests'?'.psq-heading':screen==='journal'?'[data-log-filter=all]':screen==='supplies'?'.psu-toggle':['talents','builds'].includes(screen)?'.pn-tabs [aria-current=page],[data-build][aria-pressed=true]':screen==='heart'?'.pm-tabs [aria-current=page]':screen==='artifacts'?'.pv-tabs [aria-current=page]':screen==='enlightenment'?'.pe-tabs [aria-current=page]':screen==='techniques'?'.pg-filters select':['roots','destiny'].includes(screen)?'.pd-tabs [aria-current=page]':screen==='cultivation'?'.pr-advance':['alchemy','forging'].includes(screen)?'.pk-filters select':screen==='curios'?'[data-curio-type=weapon]':screen==='sets'?'[data-set-filter=all]':screen==='shards'?'.ps-tabs [aria-current=page]':['autoGear','autoGearSettings'].includes(screen)?'.pa-toggle':screen==='workshop'?'.pf-tabs [aria-current=page]':screen==='cards'?'.pc-tabs [aria-current=page]':screen==='companions'?'.pt-tabs [aria-current=page]':screen==='pets'?'.pp-tabs [aria-current=page]':screen==='codex'?'.px-tabs [aria-current=page]':screen==='daily'?'.pq-filters [aria-current=page]':['achievements','titles'].includes(screen)?'.ph-tabs [aria-current=page]':'.pj-nav [aria-current=page]')?.focus();return true;
+        dialog.querySelector('.pj-reading').value=root.PixelSettings.getSnapshot().textSize;
+        if(!dialog.open)dialog.showModal();feedback('');render();dialog.querySelector(screen==='quests'?'.pql-filters [aria-pressed=true]':screen==='sidequests'?'.psq-heading':screen==='journal'?'[data-log-filter=all]':screen==='supplies'?'.psu-heading':['talents','builds'].includes(screen)?'.pn-tabs [aria-current=page],[data-build][aria-pressed=true]':screen==='heart'?'.pm-tabs [aria-current=page]':screen==='artifacts'?'.pv-tabs [aria-current=page]':screen==='enlightenment'?'.pe-tabs [aria-current=page]':screen==='techniques'?'.pg-filters select':['roots','destiny'].includes(screen)?'.pd-tabs [aria-current=page]':screen==='cultivation'?'.pr-advance':['alchemy','forging'].includes(screen)?'.pk-filters select':screen==='curios'?'[data-curio-type=weapon]':screen==='sets'?'[data-set-filter=all]':screen==='shards'?'.ps-tabs [aria-current=page]':['autoGear','autoGearSettings'].includes(screen)?'.pa-toggle':screen==='workshop'?'.pf-tabs [aria-current=page]':screen==='cards'?'.pc-tabs [aria-current=page]':screen==='companions'?'.pt-tabs [aria-current=page]':screen==='pets'?'.pp-tabs [aria-current=page]':screen==='codex'?'.px-tabs [aria-current=page]':screen==='daily'?'.pq-filters [aria-current=page]':['achievements','titles'].includes(screen)?'.ph-tabs [aria-current=page]':'.pj-nav [aria-current=page]')?.focus();return true;
     }
     function close(options={}){
         if(!dialog?.open){if(!options.preserveAccess)root.PixelServiceAccess?.clear('close');return;}
@@ -49,7 +54,7 @@
         root.PixelJournal.stop();content.replaceChildren();content.classList.remove('pc-book','pt-travel','pp-sanctuary','pmount-stable','px-journal','pq-board','ph-honors','pf-workshop','pa-auto-gear','ps-market','pcu-curios','pk-crafting','pr-cultivation','pd-destiny','pg-techniques','pg-reading','pe-enlightenment','pv-artifacts','pm-heart','pn-builds','pz-dungeons','py-time','pe5-realm','pw-tower','pi-iteration','pst-journal','psu-supplies','pjl-journal','psq-notebook','ptr-ledger','plf-journal','pql-log');dialog.classList.remove('pj-detail-open');dialog.dataset.screen=screen;
         dialog.classList.toggle('pj-preparation',['character','bag','stats','skills'].includes(screen));
         dialog.classList.toggle('pj-receipt',!!pending?.ack);
-        document.getElementById('pj-title').textContent=screen==='bag'?'角色與行囊':tabs[screen] || '行旅消息';
+        document.getElementById('pj-title').textContent=screen==='bag'?'隨身行囊':tabs[screen] || '行旅消息';
         dialog.querySelector('.pj-page-caption').textContent={bag:'隨身物品 / 行前整備',character:'十部位裝備 / 角色整備',stats:'修行者名錄 / 能力詳解',shop:'青禾村 / 百草藥鋪',skills:'出生技能 / 靈籙研習',reward:'行旅收穫 / 結算紀錄'}[screen] || '仙途行旅';
         const group=navGroups.find(group=>group.pages.includes(screen)),nav=dialog.querySelector('.pj-nav');
         nav.hidden=!group;nav.setAttribute('aria-label',group?.label || '隨行功能');
@@ -61,7 +66,7 @@
         if(screen==='quests'){root.PixelQuestLog.render(content);return;}
         if(screen==='sidequests'){root.PixelSidequests.render(content);return;}
         if(screen==='journal'){root.PixelJournal.render(content,feedback);return;}
-        if(screen==='supplies'){root.PixelSupplies.render(content,feedback);return;}
+        if(screen==='supplies'){root.PixelSupplies.render(content);return;}
         if(screen==='longform'){root.PixelLongform.render(content,feedback);return;}
         if(screen==='story'){root.PixelStory.render(content,feedback);return;}
         if(screen==='iteration'){root.PixelIteration.render(content,feedback);return;}
@@ -94,11 +99,22 @@
     function layout(){const layout=el('div','pj-workspace'),list=el('section','pj-list'),detail=el('aside','pj-detail');detail.setAttribute('aria-label','所選項目詳情');layout.append(list,detail);content.append(layout);return {list,detail};}
     function choose(b){b.setAttribute('aria-pressed','true');}
     function showDetail(detail){dialog.classList.add('pj-detail-open');detail.prepend(button('‹ 返回清單',()=>{dialog.classList.remove('pj-detail-open');dialog.querySelector('[aria-pressed=true]')?.focus();},'pj-back'));detail.querySelector('button:not(.pj-back)')?.focus({preventScroll:true});}
-    function row(item,sub,action){const b=button('',action,'pj-item');const icon=root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),item.type==='consumable'?'藥':(slots[getPlayerEquipmentSlot(item)] || '物').slice(0,1));const text=el('span');text.append(el('strong','',itemName(item)),el('small','',sub));b.append(icon,text);return b;}
+    function itemIcon(item,fallback,cls){
+        const icon=root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),fallback,cls);
+        const crest=root.PixelRegalia?.look(item)?.crest;
+        if(crest){
+            icon.classList.add('pj-set-origin');
+            icon.style.setProperty('--set-origin','url("'+new URL(root.PixelUIArt.imageURL(crest),document.baseURI).href+'")');
+        }
+        return icon;
+    }
+    function row(item,sub,action){const b=button('',action,'pj-item');const icon=itemIcon(item,item.type==='consumable'?'藥':(slots[getPlayerEquipmentSlot(item)] || '物').slice(0,1));const text=el('span');text.append(el('strong','',itemName(item)),el('small','',sub));b.append(icon,text);return b;}
     function itemDetails(detail,item){
         const grade=root.EquipmentRaritySystem.getGrade(item.rarity);detail.dataset.rarity=grade.id;detail.style.setProperty('--item-rarity',grade.color);
-        detail.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),'物','pj-detail-art'));
+        detail.append(itemIcon(item,'物','pj-detail-art'));
         detail.append(item.type==='consumable'?el('small','pj-kicker','行旅道具'):root.PixelReadability.rarity(getEquipmentRarityLabel(item.rarity),root.EquipmentRaritySystem.getGrade(item.rarity).id),el('h3','',itemName(item)));
+        const look=root.PixelRegalia?.look(item);
+        if(look)detail.append(el('small','pj-kicker',look.origin+' · '+look.name+'外觀'));
         if(item.enhance>0)detail.append(el('span','px-enhancement',`強化 +${item.enhance}`));
         if(item.description)detail.append(el('p','',item.description));
         const equipmentDetails=root.PixelEquipmentDetails.render(item);
@@ -142,7 +158,16 @@
     }
     function bag(){
         const filters=el('nav','pj-filters');filters.setAttribute('aria-label','物品分類');for(const[k,t]of [['all','全部'],['gear','裝備'],['consumable','道具']]){const b=button(t,()=>{category=k;selected=null;equipSlot=null;render();content.querySelector('.pj-filters [aria-pressed=true]')?.focus({preventScroll:true});});if(k===category)choose(b);filters.append(b);}
-        const{list,detail}=layout();list.classList.add('pj-bag-grid');list.dataset.category=category;list.setAttribute('aria-label','行囊物品格');
+        const{list,detail}=layout();list.classList.add('pj-bag-grid');
+        const view=button(bagList?'格狀':'清單',()=>{
+            bagList=!bagList;
+            render();
+            content.querySelector('.pj-view-mode')?.focus({preventScroll:true});
+        },'pj-view-mode');
+        view.setAttribute('aria-label',bagList?'切換格狀檢視':'切換清單檢視');
+        filters.append(view);
+        list.classList.toggle('pj-reading-list',bagList);
+        list.dataset.category=category;list.setAttribute('aria-label','行囊物品格');
         const workspace=list.parentElement;workspace.classList.add('pj-inventory');
         const loadout=el('details','pj-loadout pj-bag-loadout');loadout.setAttribute('aria-label','角色與十部位裝備');loadout.append(el('summary','','已穿戴裝備 · 展開查看 10 個部位'));bagLoadout(loadout);workspace.append(loadout);
         const items=gameState.inventory.filter(i=>i&&(category==='all'||(category==='consumable'?i.type==='consumable':isPlayerEquipment(i))));
@@ -153,21 +178,28 @@
         search.oninput=()=>{bagQuery=search.value;filterBag(list);};
         const count=el('small','pj-search-count');count.setAttribute('role','status');
         const expand=button('＋ 擴充',()=>{bagExpansion=true;selected=null;equipSlot=null;render();const panel=content.querySelector('.pj-detail');panel.scrollIntoView({block:'nearest'});panel.focus({preventScroll:true});},'pj-expand-bag');expand.setAttribute('aria-label','擴充背包');
-        const tools=el('div','pj-inventory-tools');tools.append(filters,storage,search,count,expand);workspace.append(tools);content.prepend(content.querySelector('.pj-summary'));
+        const tools=el('div','pj-inventory-tools');tools.append(filters,search,count,expand);content.querySelector('.pj-summary').append(storage);workspace.append(tools);content.prepend(content.querySelector('.pj-summary'));
         for(const item of items){
             const b=button('',()=>{bagExpansion=false;selected=String(item.id);equipSlot=null;render();focusBagDetail();},'pj-item pj-bag-cell');b.dataset.itemId=String(item.id);
             const number=el('span','pj-slot-number',String(gameState.inventory.indexOf(item)+1));number.setAttribute('aria-hidden','true');b.append(number);
             const grade=root.EquipmentRaritySystem.getGrade(item.rarity);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);
-            b.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),item.type==='consumable'?'藥':'物'),el('strong','',itemName(item)));
+            b.append(itemIcon(item,item.type==='consumable'?'藥':'物'),el('strong','',itemName(item)));
             const label=item.type==='consumable'?`持有 ${item.quantity || 1}`:`${slots[getPlayerEquipmentSlot(item)] || '裝備'} · ${getEquipmentRarityLabel(item.rarity)}`;
             b.append(el('small','pj-bag-type',item.type==='consumable'?'行旅道具':slots[getPlayerEquipmentSlot(item)] || '裝備'));
             if(isPlayerEquipment(item))b.append(el('span','pj-bag-grade',grade.label));
-            b.dataset.search=`${itemName(item)} ${label}`.toLocaleLowerCase();
+            b.dataset.search=`${itemName(item)} ${label} ${root.PixelRegalia?.look(item)?.name||''}`.toLocaleLowerCase();
             b.setAttribute('aria-label',`${itemName(item)}，${label}`);b.title=item.type==='consumable'?`${itemName(item)} · ${label}`:`${itemName(item)} · ${slots[getPlayerEquipmentSlot(item)] || '裝備'}`;
             if(item.type==='consumable')b.append(el('span','pj-stack',`×${item.quantity || 1}`));
             if(selected===String(item.id))choose(b);list.append(b);
         }
-        for(let i=used;i<capacity;i++){const cell=el('div','pj-bag-empty');cell.setAttribute('aria-label',`第 ${i+1} 格，空位`);cell.append(el('span','pj-slot-number',String(i+1)));list.append(cell);}
+        if(!bagList&&category==='all'){
+            for(let slot=used+1;slot<=capacity;slot++){
+                const empty=el('div','pj-bag-empty');
+                empty.setAttribute('aria-label','第 '+slot+' 格，空位');
+                empty.append(el('span','pj-slot-number',String(slot)));
+                list.append(empty);
+            }
+        }
         list.append(el('p','pj-empty',''));filterBag(list);
         detail.tabIndex=-1;
         detail.append(button('↑ 返回物品格',()=>{const target=[...content.querySelectorAll('[data-item-id]')].find(n=>!n.hidden&&n.dataset.itemId===selected)||content.querySelector('[data-item-id]:not([hidden])')||content.querySelector('.pj-bag-search');target?.scrollIntoView({block:'nearest'});target?.focus({preventScroll:true});},'pj-bag-return'));
@@ -189,8 +221,8 @@
     function filterBag(list){
         const items=[...list.querySelectorAll('[data-item-id]')],query=bagQuery.trim().toLocaleLowerCase();let visible=0;
         items.forEach(item=>{item.hidden=!item.dataset.search.includes(query);if(!item.hidden)visible++;});
-        list.querySelectorAll('.pj-bag-empty').forEach(cell=>cell.hidden=category!=='all'||!!query);
-        const empty=list.querySelector('.pj-empty');empty.hidden=visible>0||(category==='all'&&!query);empty.textContent=query?'找不到符合的物品，試試其他名稱或清除搜尋。':'這一類還沒有物品。';
+        list.querySelectorAll('.pj-bag-empty').forEach(cell=>cell.hidden=!!query);
+        const empty=list.querySelector('.pj-empty');empty.hidden=visible>0||(!query&&!!list.querySelector('.pj-bag-empty'));empty.textContent=query?'找不到符合的物品，試試其他名稱或清除搜尋。':category==='all'?'行囊目前是空的。探索地圖或前往商店取得物品。':'這一類還沒有物品。';
         content.querySelector('.pj-search-count').textContent=`顯示 ${visible} / ${items.length} 格`;
     }
     function bagExpansionDetails(detail){
@@ -214,23 +246,26 @@
     }
     function bagLoadout(host){
         const p=gameState.player,grid=el('div','pj-slots'),hero=el('div','pj-hero'),img=el('img');
-        img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt=p.class;hero.append(img,el('small','',p.class));grid.append(hero);host.append(grid);
+        img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt = p.class;root.PixelWardrobe?.portrait(img,p.class);hero.append(img,el('small','',p.class));grid.append(hero);host.append(grid);
         const order=['head','chest','legs','weapon','offhand','necklace','earring','ring','gloves','feet'];
         order.forEach((slot,index)=>{
             const item=getDisplayedEquipment(slot),label=slots[slot],b=button('',()=>{bagExpansion=false;equipSlot=slot;selected=null;render();focusBagDetail();},'pj-slot');
             b.dataset.equipmentSlot=slot;b.style.gridColumn=index<5?'1':'3';b.style.gridRow=String(index%5+1);
             if(item){const grade=root.EquipmentRaritySystem.getGrade(item.rarity);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);}
-            const copy=el('span','pj-slot-copy');copy.append(el('small','',label),el('strong','',itemName(item)));
-            b.append(root.PixelUIArt.icon(item?root.PixelUIArt.itemPath(item):root.PixelUIArt.slotPath(slot),label.slice(0,1),item?'pj-slot-art':'pj-slot-art is-empty'),copy);
-            b.title=`${label}：${itemName(item)}`;b.setAttribute('aria-label',b.title);if(equipSlot===slot)choose(b);grid.append(b);
+            const look=root.PixelRegalia?.look(item);
+            const copy=el('span','pj-slot-copy');copy.append(el('small','',label),el('strong','',look?.name||itemName(item)));
+            b.append(item?itemIcon(item,label.slice(0,1),'pj-slot-art'):root.PixelUIArt.icon(root.PixelUIArt.slotPath(slot),label.slice(0,1),'pj-slot-art is-empty'),copy);
+            b.title=label+'：'+itemName(item)+(look?' · '+look.name:'');b.setAttribute('aria-label',b.title);if(equipSlot===slot)choose(b);grid.append(b);
         });
     }
     function bagIdentity(detail){
         detail.classList.add('pj-bag-overview');
-        detail.append(el('small','pj-kicker','行前整理'),el('h3','','你的隨身行囊'),el('p','pj-bag-hint','選擇物品，查看效果、比較裝備或使用補給。'));
+        const hero=el('img','pj-pack-hero');
+        hero.alt='';hero.src=root.PixelCharacterArt.get(gameState.player.class).creationPortrait;
+        detail.append(hero);
         const counts=el('dl','pj-bag-counts');for(const[label,count]of [['裝備',gameState.inventory.filter(isPlayerEquipment).length],['道具',gameState.inventory.filter(i=>i?.type==='consumable').length],['空位',Math.max(0,(gameState.maxInventory||50)-gameState.inventory.length)]]){const cell=el('div');cell.append(el('dt','',label),el('dd','',String(count)),el('small','','格'));counts.append(cell);}detail.append(counts);
-        const guide=el('div','pj-bag-guide');for(const[title,text]of [['查看與比較','裝備明細會列出屬性、詞綴與套裝效果，並比較目前穿戴的裝備。'],['穿戴與補給','展開已穿戴裝備可換裝或卸下；選取道具後可查看用途並使用。'],['整理空間','出售前會顯示靈石價格，確認後才處理。']]){const row=el('section');row.append(el('h4','',title),el('p','',text));guide.append(row);}detail.append(guide);
-        const p=gameState.player,traveler=el('div','pj-bag-traveler');traveler.append(el('strong','',`${p.name} · Lv.${p.level}`),el('small','',p.class),experience());detail.append(traveler);
+        const guide=el('details','pj-bag-guide');guide.append(el('summary','','行囊使用說明'));for(const[title,text]of [['查看與比較','裝備明細會列出屬性、詞綴與套裝效果，並比較目前穿戴的裝備。'],['穿戴與補給','展開已穿戴裝備可換裝或卸下；選取道具後可查看用途並使用。'],['整理空間','出售前會顯示靈石價格，確認後才處理。']]){const row=el('section');row.append(el('h4','',title),el('p','',text));guide.append(row);}detail.append(guide);
+        const p=gameState.player,traveler=el('div','pj-bag-traveler');traveler.append(el('strong','',`${p.name} · Lv.${p.level}`),el('small','',p.class),experience());detail.prepend(traveler);
     }
     function bagEquipmentDetails(detail){
         const item=getDisplayedEquipment(equipSlot);
@@ -248,10 +283,14 @@
     }
     function character(){
         const metrics=el('div','pj-prep-metrics');for(const[key,label,suffix]of [['atk','攻擊',''],['def','防禦',''],['maxHp','最大氣血',''],['crit','暴擊率','%']]){const cell=el('div');cell.append(el('small','',label),el('b','',`${Number((Number(gameState.player[key])||0).toFixed(1))}${suffix}`));metrics.append(cell);}content.append(metrics);
-        const{list,detail}=layout(),p=gameState.player,hero=el('div','pj-hero'),img=el('img');img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt=p.class;
+        const{list,detail}=layout(),p=gameState.player,hero=el('div','pj-hero'),img=el('img');img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt = p.class;root.PixelWardrobe?.portrait(img,p.class);
         const copy=el('div');copy.append(el('h3','',p.name),el('p','',`${p.class} · Lv.${p.level}`),el('p','',`氣血 ${Math.floor(p.hp)} / ${p.maxHp}\n體力 ${Math.floor(p.ap)} / ${p.maxAp}`),experience());hero.append(img,copy);list.classList.add('pj-loadout');
         const grid=el('div','pj-slots');grid.append(hero);list.append(button('↑ 查看裝備效果',()=>{detail.scrollIntoView({block:'start'});(detail.querySelector('.ped-jump-slots')||detail.querySelector('button'))?.focus({preventScroll:true});},'ped-jump-effects'),grid);
-        for(const[slot,label]of Object.entries(slots)){const item=getDisplayedEquipment(slot),b=button('',()=>{equipSlot=slot;render();showDetail(content.querySelector('.pj-detail'));},'pj-slot');b.dataset.equipmentSlot=slot;b.style.gridColumn=Object.keys(slots).indexOf(slot)<5?'1':'3';b.style.gridRow=String(Object.keys(slots).indexOf(slot)%5+1);if(item){const grade=root.EquipmentRaritySystem.getGrade(item.rarity);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);}const copy=el('span','pj-slot-copy');copy.append(el('small','',label),el('strong','',itemName(item)));b.append(root.PixelUIArt.icon(item?root.PixelUIArt.itemPath(item):root.PixelUIArt.slotPath(slot),label.slice(0,1),item?'pj-slot-art':'pj-slot-art is-empty'),copy);if(equipSlot===slot)choose(b);grid.append(b);}
+        for(const[slot,label]of Object.entries(slots)){const item=getDisplayedEquipment(slot),b=button('',()=>{equipSlot=slot;render();showDetail(content.querySelector('.pj-detail'));},'pj-slot');b.dataset.equipmentSlot=slot;b.style.gridColumn=Object.keys(slots).indexOf(slot)<5?'1':'3';b.style.gridRow=String(Object.keys(slots).indexOf(slot)%5+1);if(item){const grade=root.EquipmentRaritySystem.getGrade(item.rarity);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);}
+            const look=root.PixelRegalia?.look(item),copy=el('span','pj-slot-copy');
+            if(look)b.title=label+'：'+itemName(item)+' · '+look.name;
+            copy.append(el('small','',label),el('strong','',look?.name||itemName(item)));
+            b.append(item?itemIcon(item,label.slice(0,1),'pj-slot-art'):root.PixelUIArt.icon(root.PixelUIArt.slotPath(slot),label.slice(0,1),'pj-slot-art is-empty'),copy);if(equipSlot===slot)choose(b);grid.append(b);}
         if(!equipSlot){detail.append(button('選擇裝備部位 ↓',()=>{list.scrollIntoView({block:'start'});[...list.querySelectorAll('.pj-slot')].find(n=>n.checkVisibility())?.focus({preventScroll:true});},'ped-jump-slots'),root.PixelEquipmentDetails.renderLoadout(),button('查看詳細屬性',()=>open('stats'),'ped-full-stats'));return;}
         const item=getDisplayedEquipment(equipSlot);detail.append(button('‹ 裝備效果總覽',()=>{equipSlot=null;render();content.querySelector('[data-effect-view]')?.focus({preventScroll:true});},'ped-back-overview'),el('small','pj-kicker',slots[equipSlot]));
         if(item){itemDetails(detail,item);detail.append(button('卸下裝備',()=>run(()=>transact(()=>unequipItem(equipSlot)))));}else detail.append(el('h3','','此部位未裝備'));
@@ -264,7 +303,7 @@
     const statCaps={comboRate:35,crit:50,critDmg:300,dmgRed:60,lifeSteal:30,armorPen:40,bossDmg:50,hpRegen:8,expBonus:100,goldBonus:200};
     function stats(){
         const p=gameState.player,sheet=el('div','pj-attributes'),identity=el('aside','pj-identity'),portrait=el('div','pj-identity-art'),img=el('img');
-        img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt=p.class;portrait.append(img);
+        img.src=root.PixelCharacterArt.get(p.class).creationPortrait;img.alt = p.class;root.PixelWardrobe?.portrait(img,p.class);portrait.append(img);
         const name=el('div','pj-identity-name');name.append(el('small','','修行者名錄'),el('h3','',p.name),el('p','',`${p.class} · Lv.${p.level}`));identity.append(portrait,name,experience());
         const vitals=el('div','pj-identity-vitals');for(const[key,max,label]of [['hp','maxHp','氣血'],['ap','maxAp','體力']]){
             const row=el('div'),meter=el('progress');meter.max=Math.max(1,p[max]);meter.value=p[key];meter.setAttribute('aria-label',label);
@@ -364,7 +403,6 @@
         if(['talents','builds'].includes(screen))root.PixelBuilds.handleKey(event);
         if(screen==='treasure')root.PixelTreasure.handleKey(event);
         if(screen==='journal')root.PixelJournal.handleKey(event);
-        if(screen==='supplies')root.PixelSupplies.handleKey(event);
         if(screen==='longform')root.PixelLongform.handleKey(event);
         if(screen==='story')root.PixelStory.handleKey(event);
         if(screen==='iteration')root.PixelIteration.handleKey(event);
@@ -394,7 +432,7 @@
         let step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];if(!step)return;
         const group=document.activeElement?.closest('.pj-list,.pj-nav,.pj-filters,.pj-slots,.pj-stat-tabs');if(!group)return;
         const items=[...group.querySelectorAll('button:not(:disabled):not([hidden])')];const index=items.indexOf(document.activeElement);if(index<0)return;
-        if(group.classList.contains('pj-bag-grid')&&['ArrowUp','ArrowDown'].includes(event.key))step*=getComputedStyle(group).gridTemplateColumns.split(' ').length;
+        if(group.classList.contains('pj-bag-grid')&&['ArrowUp','ArrowDown'].includes(event.key))step*=getComputedStyle(group.querySelector('.pvp-grid')||group).gridTemplateColumns.split(' ').length;
         event.preventDefault();const next=items[((index+step)%items.length+items.length)%items.length];next?.focus();if(group.classList.contains('pj-stat-tabs'))next?.click();
     }
     // Legacy item handlers request refresh before saving; keep the current confirmation until the transaction finishes.

@@ -17,7 +17,7 @@ async function restoreWrites(p){await p.evaluate(()=>storage.setItem=window.audi
  for(const [mode,width,height]of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
  const c=await b.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await fresh(p);
  p.auditMode=mode;
- await p.evaluate(()=>{gameState.autoPotion=false;gameState.autoPotionConfig.enabled=false;gameState.player.gold=10000;});
+ await p.evaluate(()=>{gameState.player.gold=10000;});
  for(const subtype of ['forge_guard_charm','affix_lock_talisman','audit_unknown'])await runCase(p,'manual use preserves '+subtype,async()=>{
   await p.evaluate(subtype=>{PixelJourney.close();gameState.inventory=[{id:'audit-item',name:'驗收材料',type:'consumable',subtype,quantity:2}];PixelJourney.open('bag');},subtype);
   await p.locator('[data-item-id="audit-item"]').click();await p.getByRole('button',{name:'使用物品',exact:true}).click();

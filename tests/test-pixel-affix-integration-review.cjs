@@ -14,11 +14,11 @@ const copy = value => JSON.parse(JSON.stringify(value));
 
 function fixture(ids = [], cls = '靈智真君') {
     const t = create(), h = t.h;
-    vm.runInContext('globalThis.reviewApi = {applyKillSpecialEffects, applyPlayerSpecialEffects, applyPlayerDefenseSpecialEffects, victory, autoUsePotion, persistGameSnapshot, getPassiveBonuses};', h.context);
+    vm.runInContext('globalThis.reviewApi = {applyKillSpecialEffects, applyPlayerSpecialEffects, applyPlayerDefenseSpecialEffects, victory, findBattlePotion, drinkBattlePotion, persistGameSnapshot, getPassiveBonuses};', h.context);
     const api = h.context.reviewApi;
     const s = t.state(cls, 50, 'normal', []);
-    s.autoPotion = false;
-    s.autoPotionConfig.enabled = false;
+    
+    
     s.player.shopHpBonus = 100000;
     s.player.expToNext = 1e12;
     for (const key of Object.keys(s.player.equipment)) s.player.equipment[key] = null;
@@ -337,11 +337,10 @@ record('alchemy-auto-potion-consumes-once-and-caps-hp', () => {
         f.s.autoPotionConfig = {enabled: true, threshold: 100};
         f.s.inventory = [{id: 'review-hp', type: 'consumable', subtype: 'hp_fixed', name: '測試回血丹', recovery: 100, quantity: 2}];
         const before = p.hp;
-        assert.equal(f.api.autoUsePotion(), true);
+        assert.equal(f.api.drinkBattlePotion(f.api.findBattlePotion()), true);
         const amount = p.hp - before;
         assert.equal(f.s.inventory[0].quantity, 1, 'one dose consumed');
-        assert.equal(f.api.autoUsePotion(), false, 'same-time retry respects potion cooldown');
-        assert.equal(f.s.inventory[0].quantity, 1);
+        assert.equal(typeof f.api.autoUsePotion, 'undefined');
         return {amount, hp: p.hp, maxHp: p.maxHp};
     }
     const base = heal([]), enabled = heal(['alchemy']), capped = heal(['alchemy'], true);

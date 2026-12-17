@@ -53,6 +53,13 @@
 
         // Retain the original selection handler and class data; add keyboard semantics.
         const cards = Array.from(document.querySelectorAll('#class-selection .class-choice-card'));
+        const compare = document.getElementById('po-compare');
+        const roster = document.getElementById('class-selection');
+        compare.onclick = () => {
+            const active = roster.classList.toggle('po-comparing');
+            compare.setAttribute('aria-pressed', String(active));
+            compare.textContent = active ? '顯示特色' : '比較屬性';
+        };
         const preview = document.getElementById('po-class-preview');
         const walkPreview = document.getElementById('po-walk-preview');
         root.PixelCharacterArt.directions.forEach(direction => {
@@ -69,10 +76,11 @@
             });
             const card = cards.find(node => node.classList.contains('is-selected'));
             preview.dataset.empty = String(!card);
+            document.getElementById('po-pick').textContent = card ? '已選擇 · ' + selectedClass : '尚未選擇職業';
             const portrait = document.getElementById('po-class-portrait');
             portrait.hidden = !card;
             document.getElementById('po-class-name').textContent = selectedClass || '選擇你的職業';
-            document.getElementById('po-class-description').textContent = card?.querySelector('.class-choice-info > p').textContent || '從左側九種職業中，尋一條適合你的道路。';
+            document.getElementById('po-class-description').textContent = card?.querySelector('.class-choice-info > p').textContent || '選擇職業後，可在這裡查看能力、戰鬥特色與絕招。';
             for (const [id, source] of [['po-class-stats','.class-choice-stats'],['po-class-details','.class-choice-combat-summary']]) {
                 const host = document.getElementById(id), content = card?.querySelector(source);
                 host.replaceChildren(...(content ? [content.cloneNode(true)] : []));
@@ -89,11 +97,40 @@
             if (art) {
                 card.querySelector('.class-choice-art img').src = art.creationPortrait;
             }
+            const summary = document.createElement('small');
+            summary.className = 'po-role';
+            summary.textContent = card.querySelector('.class-choice-info > p').textContent.split('，').pop();
+            const numbers = document.createElement('small');
+            numbers.className = 'po-values';
+            for (const stat of card.querySelectorAll('.class-choice-stats > div')) {
+                const value = document.createElement('span');
+                value.textContent = stat.textContent.trim().replace(/[:：]/g,' ');
+                numbers.append(value);
+            }
+            card.querySelector('.class-choice-info').append(summary,numbers);
             card.addEventListener('click', syncSelection);
             card.addEventListener('keydown', event => {
+                const columns = parseInt(getComputedStyle(card.parentElement).getPropertyValue('--pvp-cols'), 10) || 3;
+                const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-columns, ArrowDown:columns}[event.key];
+                if (step) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const next = cards[cards.indexOf(card) + step];
+                    if (next) { next.focus(); next.click(); }
+                    return;
+                }
                 if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); event.stopPropagation(); card.click();}
             });
         });
+        // Show a group portrait until a choice is made, without changing selectedClass.
+        const lineup = document.createElement('div');
+        lineup.className = 'po-lineup';
+        lineup.setAttribute('aria-hidden', 'true');
+        for (const index of [2, 0, 5]) {
+            const art = cards[index]?.querySelector('.class-choice-art img');
+            if (art) lineup.append(art.cloneNode(false));
+        }
+        document.querySelector('.po-hero-stage').prepend(lineup);
         function syncSkillStatus() {
             const selected = document.querySelector('#creation-skill-slots .is-selected > strong');
             document.getElementById('po-skill-status').textContent = selected ? '已選擇 ' + selected.textContent + ' · 三個技能將隨你啟程' : '請選擇一組出生技能';

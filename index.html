@@ -35,7 +35,7 @@
     </script>
     <title>仙途行旅 Pixel-RPG｜地圖探索版</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2314100c' stroke='%23c9a84c' stroke-width='3'/%3E%3Ccircle cx='50' cy='50' r='32' fill='none' stroke='%236ecfa8' stroke-width='1.5' stroke-dasharray='5 4'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-size='28' fill='%23c9a84c'%3E道%3C/text%3E%3C/svg%3E">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="desktop/vendor/tailwind.js"></script>
     <link rel="stylesheet" href="css/tokens.css?v=game-settings-20261002a">
     <link rel="stylesheet" href="css/style.css?v=premium-vfx-20260810b">
     <link rel="stylesheet" href="css/legacy-bridge.css">
@@ -178,25 +178,25 @@
     <link rel="stylesheet" href="css/pixel-builds.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-heart.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-artifacts.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-enlightenment.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-techniques.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-enlightenment.css?v=study1">
+    <link rel="stylesheet" href="css/pixel-techniques.css?v=reader1">
     <link rel="stylesheet" href="css/pixel-destiny.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-cultivation.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-crafting.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-curios.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-shard-market.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-crafting.css?v=kiln1">
+    <link rel="stylesheet" href="css/pixel-curios.css?v=draw2">
+    <link rel="stylesheet" href="css/pixel-shard-market.css?v=trades1">
     <link rel="stylesheet" href="css/pixel-journey.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-battle.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-battle.css?v=manual2">
     <link rel="stylesheet" href="css/pixel-theme.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-cards.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-companions.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-pets.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-mounts.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-codex.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-ui-art.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-workshop.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-ui-art.css?v=sets1">
+    <link rel="stylesheet" href="css/pixel-workshop.css?v=trades1">
     <link rel="stylesheet" href="css/pixel-auto-gear.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-supplies.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-supplies.css?v=manual2">
     <link rel="stylesheet" href="css/pixel-journal.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-palette.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-readability.css?v=release-20261106a">
@@ -207,7 +207,7 @@
     <link rel="stylesheet" href="css/pixel-menu.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-difficulty.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-settings.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-battle-vfx.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-battle-vfx.css?v=boss60e">
     <link rel="stylesheet" href="css/pixel-battle-status.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-monster-art.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-creation.css?v=release-20261106a">
@@ -217,9 +217,12 @@
     <link rel="stylesheet" href="css/pixel-bag-stats.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-dialogue.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-map-hud.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-pages.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-pages.css?v=cardfx1">
     <link rel="stylesheet" href="css/pixel-ui-kit.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-ui-material.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-dawn.css?v=fit50">
+    <link rel="stylesheet" href="css/pixel-screen-layout.css?v=jade2">
+    <link rel="stylesheet" href="css/pixel-interface.css?v=cardfx1">
+    <link rel="stylesheet" href="css/pixel-atb.css?v=boss60">
 </head>
 <body class="pixel-onboarding h-screen w-screen flex items-center justify-center p-2">
 
@@ -228,18 +231,19 @@
         <!-- ===== 主選單 ===== -->
         <div id="start-screen" class="screen-overlay">
             <div class="panel menu-panel flex flex-col shadow-2xl">
-                <div class="menu-title">
-                    <span class="po-eyebrow">PIXEL RPG · 山海行記</span>
-                    <h1>仙途<span>行旅</span></h1>
-                    <p class="subtitle">一人一劍，從青禾啟程。<br>走過山河，尋你的修行之路。</p>
-                </div>
-                <div class="menu-actions">
-                    <button id="new-game-btn" class="menu-btn menu-btn-primary"><span>初入仙途 · 建立角色</span><span aria-hidden="true">↗</span></button>
-                    <button id="load-game-btn" class="menu-btn menu-btn-secondary"><span>繼續行旅 · 載入角色</span><span aria-hidden="true">→</span></button>
+                <header class="dawn-title">
+                    <p>山 海 行 記</p>
+                    <h1>仙途行旅</h1>
+                    <span>一人一劍，從青禾啟程</span>
+                </header>
+                <nav class="dawn-play" aria-label="開始遊戲">
+                    <button id="new-game-btn" class="menu-btn menu-btn-primary">建立角色</button>
+                    <button id="load-game-btn" class="menu-btn menu-btn-secondary">繼續行旅</button>
+                </nav>
+                <div class="dawn-options">
                     <button id="how-to-play-btn" class="menu-btn menu-btn-ghost">遊戲說明</button>
                     <button id="home-settings-btn" class="menu-btn menu-btn-ghost">遊戲設定</button>
                 </div>
-                <p class="po-home-note">山河萬里，一步啟程。</p>
             </div>
         </div>
 
@@ -247,31 +251,31 @@
         <div id="character-creation" class="screen-overlay" style="display:none;">
             <div class="panel menu-panel menu-panel-wide po-entry-shell">
                 <header class="menu-title po-entry-heading">
-                    <div><span class="po-eyebrow">山海行記 / 建立角色</span><h1>此身入山海</h1><p>留下名號，選擇你的修行之道。</p></div>
+                    <div><span class="po-eyebrow">山海行記 / 建立角色</span><h1>建立角色</h1><p>留下名號，選擇你的修行之道。</p></div>
                     <ol class="po-steps" aria-label="建立角色進度"><li aria-current="step"><b>01</b> 名號與職業</li><li><b>02</b> 出生技能</li><li><b>03</b> 青禾啟程</li></ol>
                 </header>
                 <div class="po-creation-layout">
                     <section class="po-identity">
                         <div class="form-section po-name-field">
-                            <h2><label for="character-name">你的名號</label><small>最多 12 字</small></h2>
+                            <h2><label for="character-name">角色名稱</label><small>最多 12 字</small></h2>
                             <div class="po-name-row"><input type="text" id="character-name" placeholder="自己取名，或按隨機取名" autocomplete="off" maxlength="12">
                                 <select id="character-name-style" aria-label="隨機名稱類型"><option value="any">不限</option><option value="male">男名</option><option value="female">女名</option><option value="title">道號</option></select>
                                 <button type="button" id="character-name-random">隨機取名</button></div>
                         </div>
                         <div class="form-section po-class-list">
-                            <h2>九種修行之道<small>點選查看職業詳情</small></h2>
+                            <h2>選擇職業<button type="button" id="po-compare" aria-pressed="false">比較屬性</button></h2>
                             <div id="class-selection"></div>
                         </div>
                     </section>
+                    <div class="po-figure-column">
+                        <div class="po-hero-stage"><span class="po-stage-mark" aria-hidden="true">九</span><img id="po-class-portrait" alt="" hidden><span class="po-stage-caption">選擇職業，查看身法</span></div>
+                        <div id="po-walk-preview" class="po-walk-preview" aria-label="四方向行走預覽：前、左、右、後"></div>
+                    </div>
                     <aside id="po-class-preview" class="po-class-preview" data-empty="true" aria-label="職業預覽">
-                        <div class="po-figure-column">
-                            <div class="po-hero-stage"><span class="po-stage-mark" aria-hidden="true">九</span><img id="po-class-portrait" alt="" hidden><span class="po-stage-caption">一人一途 · 山海萬里</span></div>
-                            <div id="po-walk-preview" class="po-walk-preview" aria-label="四方向行走預覽：前、左、右、後"></div>
-                        </div>
                         <div class="po-class-copy">
                             <span class="po-section-label">修行之道</span>
                             <h2 id="po-class-name" role="status" aria-live="polite">選擇你的職業</h2>
-                            <p id="po-class-description">從左側九種職業中，尋一條適合你的道路。</p>
+                            <p id="po-class-description">選擇職業後，可在這裡查看能力、戰鬥特色與絕招。</p>
                             <div id="po-class-stats"></div>
                             <div id="po-class-details"></div>
                         </div>
@@ -279,6 +283,7 @@
                 </div>
                 <footer class="po-entry-footer">
                     <button id="back-to-menu-btn" class="menu-btn menu-btn-ghost">← 返回主選單</button>
+                    <output id="po-pick" aria-live="polite">尚未選擇職業</output>
                     <button id="confirm-character-btn" class="menu-btn menu-btn-primary">下一步 · 出生技能 →</button>
                 </footer>
             </div>
@@ -288,7 +293,7 @@
         <div id="skill-selection" class="screen-overlay" style="display:none;">
             <div class="panel menu-panel menu-panel-skill po-entry-shell">
                 <header class="menu-title po-entry-heading">
-                    <div><span class="po-eyebrow">山海行記 / 出生技能</span><h1>第一份機緣</h1><p>三式傍身，從此踏入青禾。</p></div>
+                    <div><span class="po-eyebrow">山海行記 / 出生技能</span><h1>選擇出生技能</h1><p>三式傍身，從此踏入青禾。</p></div>
                     <ol class="po-steps" aria-label="建立角色進度"><li><b>01</b> 名號與職業</li><li aria-current="step"><b>02</b> 出生技能</li><li><b>03</b> 青禾啟程</li></ol>
                 </header>
                 <div class="po-birth-summary"><img id="po-birth-portrait" alt=""><div><span class="po-section-label">即將啟程</span><strong id="po-birth-name"></strong><span id="po-birth-class"></span></div><p>每組包含三個技能。最多生成三組，已生成的方案會保留。</p></div>
@@ -365,20 +370,6 @@
                         </div>
                         <div style="background:rgba(0,0,0,0.3);height:24px;border-radius:12px;border:2px solid rgba(255,107,107,0.5);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,0.3);">
                             <div id="player-hp-bar" style="height:100%;background:linear-gradient(90deg,#ff6b6b 0%,#ee5a6f 100%);transition:width 0.3s ease;box-shadow:0 0 10px rgba(255,107,107,0.5);width:100%;"></div>
-                        </div>
-                        <div style="margin-top:8px;padding:8px;background:rgba(0,0,0,0.2);border-radius:6px;border:1px solid rgba(255,215,0,0.2);">
-                            <div style="font-size:0.75rem;color:#c0c0c0;margin-bottom:6px;">🧪 自動喝藥</div>
-                            <div style="font-size:0.7rem;color:#5a9fb8;margin-bottom:8px;">智能模式：自動選擇回復最多的靈丹</div>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span style="font-size:0.75rem;color:#c0c0c0;">觸發氣血：</span>
-                                <select id="auto-potion-threshold" onchange="setAutoPotionThreshold(this.value)" style="flex:1;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);color:#ffd700;padding:4px 8px;border-radius:4px;font-size:0.75rem;cursor:pointer;">
-                                    <option value="30">30%</option>
-                                    <option value="40">40%</option>
-                                    <option value="50" selected>50%</option>
-                                    <option value="60">60%</option>
-                                    <option value="70">70%</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
                     <div style="margin-bottom:12px;">
@@ -3019,7 +3010,7 @@
     <script src="js/cultivation-system.js?v=builds-20260929a"></script>
     <script src="js/region-world-system.js?v=region-world-20260802a"></script>
     <script src="js/region-expedition-system.js?v=region-expedition-20260730a"></script>
-    <script src="js/pixel-monster-art-data.js?v=release-20261106a"></script>
+    <script src="js/pixel-monster-art-data.js?v=d1"></script>
     <script src="js/pixel-monster-art.js?v=release-20261106a"></script>
     <script src="js/region-monster-catalog.js?v=approved-monsters-20261004a"></script>
     <script src="js/region-realm-difficulty.js?v=region-realm-difficulty-20260802a"></script>
@@ -3040,38 +3031,43 @@
     <script src="js/combat-turn-runtime.js?v=combat-balance-runtime-20260802c"></script>
     <script src="js/offline-reward-model.js?v=offline-reward-20260802a"></script>
     <script src="js/general-shop-items.js?v=general-shop-items-20260809b"></script>
-    <script src="js/pixel-save-slots.js?v=release-20261106a"></script>
-    <script src="js/pixel-birth-skill-art.js?v=release-20261106a"></script>
-    <script src="js/game.js?v=offline-return-20261011"></script>
+    <script src="js/pixel-save-slots.js?v=pace1"></script>
+    <script src="js/pixel-birth-skill-art.js?v=spell2"></script>
+    <script src="js/game.js?v=manual2"></script>
     <script src="js/cultivation-expanded-ui.js?v=builds-20260929a"></script>
     <script src="js/pixel-audio-manifest.js?v=release-20261106a"></script>
-    <script src="js/pixel-npc-roster.js?v=release-20261106a"></script>
+    <script src="js/pixel-npc-roster.js?v=art-v2"></script>
     <script src="js/pixel-npc-identities.js?v=release-20261106a"></script>
     <script src="js/pixel-npc-greetings.js?v=release-20261106a"></script>
-    <script src="js/audio-enhance.js?v=npc-villages-20261007b"></script>
-    <script src="js/pixel-music.js?v=release-20261106a"></script>
+    <script src="js/pixel-weather.js?v=weather-v3"></script>
+    <script src="js/pixel-weather-fx.js?v=flash2"></script>
+    <script src="js/audio-enhance.js?v=study1"></script>
+    <script src="js/pixel-music.js?v=regions-v25-ambience"></script>
     <script src="js/combat-vfx-router.js?v=premium-combat-vfx-20260813-final-four"></script>
     <script src="js/monster-combat-vfx-router.js?v=first-two-region-monster-vfx-20260825"></script>
     <script src="js/combat-vfx-player.js?v=logic-audit-fixes-20260909"></script>
-    <script src="js/ui-enhance.js?v=distinct-live-20261003a"></script>
+    <script src="js/ui-enhance.js?v=boss60d"></script>
     <script src="js/dungeon-visuals.js?v=dungeon-monsters-rewards-20260711a"></script>
     <script src="js/five-elements-visuals.js?v=all-shop-clarity-20261011"></script>
     <script src="js/shard-overview.js?v=shard-overview-20260712a"></script>
-    <script src="js/left-panel-layout.js?v=left-companion-cards-20260713b"></script>
-    <script src="js/luxury-card-renderer.js?v=all-shop-clarity-20261011"></script>
+    <script src="js/left-panel-layout.js?v=manual2"></script>
+    <script src="js/pixel-equipment-art.js?v=wardrobe1"></script>
+    <script src="js/pixel-regalia.js?v=trails1"></script>
+    <script src="js/pixel-wardrobe.js?v=boss60e"></script>
+    <script src="js/luxury-card-renderer.js?v=reveal1"></script>
     <script src="js/bag-enhance.js?v=starter-mounts-20261004b"></script>
     <script src="js/luxury-collections.js?v=pet-art-20260709a"></script>
     <script src="js/menu-icons.js?v=shop-menu-icons-20260713g"></script>
     <script src="js/region-backgrounds.js?v=react-bits-phase-one-20260716a"></script>
     <script src="js/modal-layout.js?v=salvage-modal-reopen-20260713d"></script>
-    <script src="js/ui-motion.js?v=npc-front-keyboard-20260928"></script>
-<script src="js/pixel-actor-style.js?v=release-20261106a"></script>
-    <script src="js/pixel-character-art.js?v=release-20261106a"></script>
+    <script src="js/ui-motion.js?v=boss60"></script>
+<script src="js/pixel-actor-style.js?v=m3qa"></script>
+    <script src="js/pixel-character-art.js?v=actors2x"></script>
 <script src="js/pixel-mount-quest-data.js?v=release-20261106a"></script>
 <script src="js/pixel-mounts.js?v=release-20261106a"></script>
-<script src="js/pixel-mount-art.js?v=release-20261106a"></script>
+<script src="js/pixel-mount-art.js?v=m3qa"></script>
     <script src="js/pixel-settlements.js?v=release-20261106a"></script>
-    <script src="js/pixel-building-frames.js?v=release-20261106a"></script>
+    <script src="js/pixel-building-frames.js?v=art-v2"></script>
     <script src="js/pixel-village-designs.js?v=release-20261106a"></script>
     <script src="js/pixel-gatekeepers.js?v=release-20261106a"></script>
     <script src="js/pixel-travel.js?v=release-20261106a"></script>
@@ -3079,21 +3075,22 @@
     <script src="js/pixel-world-authored.js?v=release-20261106a"></script>
     <script src="js/pixel-world-data.js?v=release-20261106a"></script>
     <script src="js/pixel-world-bridge.js?v=release-20261106a"></script>
-<script src="js/pixel-prop-frames.js?v=release-20261106a"></script>
-<script src="js/pixel-world-art.js?v=release-20261106a"></script>
-    <script src="js/pixel-world-renderer.js?v=release-20261106a"></script>
+<script src="js/pixel-prop-frames.js?v=art-v2"></script>
+<script src="js/pixel-world-art.js?v=art-a2"></script>
+    <script src="js/pixel-followers.js?v=conditions1"></script>
+    <script src="js/pixel-world-renderer.js?v=party1"></script>
     <script src="js/pixel-world-inspect.js?v=release-20261106a"></script>
-    <script src="js/pixel-settings.js?v=release-20261106a"></script>
-    <script src="js/pixel-world-view.js?v=release-20261106a"></script>
-    <script src="js/pixel-onboarding.js?v=release-20261106a"></script>
-    <script src="js/pixel-difficulty-ui.js?v=release-20261106a"></script>
+    <script src="js/pixel-settings.js?v=manual2"></script>
+    <script src="js/pixel-world-view.js?v=pace4"></script>
+    <script src="js/pixel-onboarding.js?v=jade1"></script>
+    <script src="js/pixel-difficulty-ui.js?v=spell2"></script>
     <script src="js/pixel-pwa.js?v=release-20261106a"></script>
     <script src="js/pixel-names.js?v=release-20261106a"></script>
-    <script src="js/pixel-slots-ui.js?v=release-20261106a"></script>
-    <script src="js/pixel-npc-data.js?v=release-20261106a"></script>
-    <script src="js/pixel-ui-art.js?v=release-20261106a"></script>
+    <script src="js/pixel-slots-ui.js?v=dawn1"></script>
+    <script src="js/pixel-npc-data.js?v=manual2"></script>
+    <script src="js/pixel-ui-art.js?v=manual2"></script>
     <script src="js/pixel-readability.js?v=release-20261106a"></script>
-    <script src="js/pixel-pages.js?v=release-20261106a"></script>
+    <script src="js/pixel-pages.js?v=cardfx1"></script>
     <script src="js/pixel-mount-quest-ui.js?v=release-20261106a"></script>
     <script src="js/pixel-service-access.js?v=release-20261106a"></script>
     <script src="js/pixel-life.js?v=release-20261106a"></script>
@@ -3101,8 +3098,8 @@
     <script src="js/pixel-npc-sheets.js?v=release-20261106a"></script>
     <script src="js/pixel-journey-data.js?v=release-20261106a"></script>
     <script src="js/pixel-cards.js?v=release-20261106a"></script>
-    <script src="js/pixel-companions.js?v=release-20261106a"></script>
-    <script src="js/pixel-pets.js?v=release-20261106a"></script>
+    <script src="js/pixel-companions.js?v=party1"></script>
+    <script src="js/pixel-pets.js?v=party1"></script>
     <script src="js/pixel-codex.js?v=release-20261106a"></script>
     <script src="js/pixel-daily.js?v=release-20261106a"></script>
     <script src="js/pixel-honors.js?v=release-20261106a"></script>
@@ -3116,7 +3113,7 @@
     <script src="js/pixel-story-court.js?v=release-20261106a"></script>
     <script src="js/pixel-story-heavens.js?v=release-20261106a"></script>
     <script src="js/pixel-story-chaos.js?v=release-20261106a"></script>
-    <script src="js/pixel-story-data.js?v=release-20261106a"></script>
+    <script src="js/pixel-story-data.js?v=manual2"></script>
     <script src="js/pixel-treasure-system.js?v=release-20261106a"></script>
     <script src="js/pixel-treasure.js?v=release-20261106a"></script>
     <script src="js/pixel-sidequest-system.js?v=release-20261106a"></script>
@@ -3145,25 +3142,33 @@
     <script src="js/pixel-builds.js?v=release-20261106a"></script>
     <script src="js/pixel-heart.js?v=release-20261106a"></script>
     <script src="js/pixel-artifacts.js?v=release-20261106a"></script>
-    <script src="js/pixel-enlightenment.js?v=release-20261106a"></script>
-    <script src="js/pixel-techniques.js?v=release-20261106a"></script>
+    <script src="js/pixel-enlightenment.js?v=study1"></script>
+    <script src="js/pixel-techniques.js?v=study1"></script>
     <script src="js/pixel-destiny.js?v=release-20261106a"></script>
     <script src="js/pixel-cultivation.js?v=release-20261106a"></script>
-    <script src="js/pixel-crafting.js?v=release-20261106a"></script>
-    <script src="js/pixel-curios.js?v=release-20261106a"></script>
-    <script src="js/pixel-shard-market.js?v=release-20261106a"></script>
+    <script src="js/pixel-crafting.js?v=kiln1"></script>
+    <script src="js/pixel-curios.js?v=draw2"></script>
+    <script src="js/pixel-shard-market.js?v=trades1"></script>
     <script src="js/pixel-auto-gear.js?v=release-20261106a"></script>
-    <script src="js/pixel-workshop.js?v=release-20261106a"></script>
-    <script src="js/pixel-supplies.js?v=release-20261106a"></script>
+    <script src="js/pixel-workshop.js?v=trades1"></script>
+    <script src="js/pixel-supplies.js?v=manual2"></script>
     <script src="js/pixel-journal.js?v=release-20261106a"></script>
     <script src="js/pixel-equipment-details.js?v=release-20261106a"></script>
-    <script src="js/pixel-journey.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle-character-art.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle-vfx.js?v=release-20261106a"></script>
+    <script src="js/pixel-journey.js?v=manual2"></script>
+    <script src="js/pixel-battle-character-art.js?v=battle2x"></script>
+    <script src="js/pixel-enemy-poses.js?v=art-v2"></script>
+    <script src="js/pixel-monster-idle.js?v=boss60e"></script>
+    <script src="js/pixel-battle-motion.js?v=manual2"></script>
+    <script src="js/pixel-boss-vfx.js?v=pace6"></script>
+    <script src="js/pixel-class-vfx.js?v=boss60d"></script>
+    <script src="js/skill-vfx-distinct-renderer.js?v=battle2x"></script>
+    <script src="js/pixel-condition-vfx.js?v=cardfx1"></script>
+    <script src="js/pixel-battle-vfx.js?v=pace6"></script>
     <script src="js/pixel-battle-backgrounds.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle-status.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle-status-ui.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle.js?v=release-20261106a"></script>
-    <script src="js/pixel-opening.js?v=story-v5"></script>
+    <script src="js/pixel-battle-status.js?v=cardfx1"></script>
+    <script src="js/pixel-battle-status-ui.js?v=pace1"></script>
+    <script src="js/pixel-atb.js?v=pace5"></script>
+    <script src="js/pixel-battle.js?v=pace6"></script>
+    <script src="js/pixel-opening.js?v=dawn1"></script>
 </body>
 </html>

@@ -264,6 +264,7 @@
 
     var animatedLogEntries = new WeakSet();
     function animateLogEntry(node) {
+        if (window.PixelBattle?.phase === 'combat') return;
         if (!motionAvailable() || node.nodeType !== 1 || !node.classList.contains('log-entry') ||
             !node.isConnected || node.offsetParent === null || animatedLogEntries.has(node)) return;
         // GSAP can reinsert nodes while measuring transforms; never animate that mutation again.
@@ -289,6 +290,8 @@
         var enemy = document.getElementById('enemy-hp-container');
         if (!stage || !enemy || typeof MutationObserver === 'undefined') return;
         function enemyVisible() {
+            // Avoid measuring the legacy stage while the pixel arena hides #app-root.
+            if (document.body.classList.contains('pixel-battle-active')) return false;
             var style = window.getComputedStyle(enemy);
             return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0;
         }
@@ -298,6 +301,7 @@
             if (visible === wasVisible) return;
             wasVisible = visible;
             if (!visible) clearCombatEffects();
+            if (document.body.classList.contains('pixel-battle-active')) return;
             if (!motionAvailable()) return;
             window.gsap.killTweensOf(stage);
             window.gsap.fromTo(stage,
@@ -314,7 +318,7 @@
         function enter() {
             if (hasEntered || window.getComputedStyle(game).display === 'none') return;
             hasEntered = true;
-            if (!motionAvailable()) return;
+            if (!motionAvailable() || document.getElementById('app-root')?.inert) return;
             var columns = ['#col-left', '#col-center', '#col-right'];
             window.gsap.fromTo(columns,
                 { autoAlpha: 0, y: 10 },

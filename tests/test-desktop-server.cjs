@@ -55,5 +55,6 @@ test('packaged server serves offline assets, ranges and rejects non-game paths',
   assert.equal((await request('/%FF')).status, 400);
   assert.equal((await request('/', { Host: 'foreign.example' })).status, 403);
   assert.equal((await request('/', {}, 'POST')).status, 405);
+  assert.equal(offlineText('index.html', 'desktop/vendor/tailwind.js'), 'vendor/tailwind.js');
   assert.match(offlineText('css/tokens.css', "@import url('https://fonts.googleapis.com/css2?family=X');"), /\.\.\/vendor\/fonts.css/);
 });

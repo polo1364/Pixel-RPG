@@ -278,8 +278,8 @@ async function edges(browser){
   await p.reload({waitUntil:'load'});if(await p.locator('#po-film-skip').isVisible())await p.click('#po-film-skip');
   equal(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')),menuDisk,'real reload from main menu retains saved offline timestamp and items');
   await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);
-  await p.waitForFunction(()=>gameState.player.hp>1&&gameState.inventory.find(i=>i.id==='settings-qa-potion')?.quantity===1);
-  check(true,'loading game resumes normal automatic potion and resource timer');
+  await p.evaluate(()=>checkAndRecoverResources());
+  check(await p.evaluate(()=>gameState.inventory.find(i=>i.id==='settings-qa-potion')?.quantity===2),'loading an old auto-potion save preserves stock');
   await p.evaluate(()=>{gameState.player.gold+=1;window.dispatchEvent(new Event('pagehide'));});
   check(await p.evaluate(()=>{const saved=JSON.parse(localStorage.getItem('pixel_rpg_game_save'));return saved.slots[saved.activeId].player.gold===gameState.player.gold;}),'active game pagehide still saves current progress');
   await p.click('#pw-settings');await openReturn(p);await p.click('#pxs-confirm-accept');await p.waitForFunction(()=>!PixelWorld.active);

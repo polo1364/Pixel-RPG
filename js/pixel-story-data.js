@@ -77,7 +77,7 @@
          tip('bag','investigate','整理行囊','行囊可以查看物品與藥品；裝備頁比較穿戴，出生技能頁查看自己的招式。先了解效果，無須購買或消耗。','bag'),
          tip('gear','investigate','查看裝備與招式','打開角色裝備看十個部位，再從出生技能頁了解三式配置；本教學不要求重置技能。','character'),
          tip('skills','investigate','了解出生技能','戰鬥沿用已選招式與職業機制，自動進行；查看技能效果即可，無須花費重置。','skills'),
-         tip('supplies','battle','出村前確認補給','氣血是生命，體力供探索使用。藥鋪可補給，自動喝藥只用已有生命藥，不自動買藥；門檻可以自行設定。','supplies'),
+         tip('supplies','battle','出村前確認補給','氣血是生命，體力供探索使用。藥鋪可補給，戰鬥中可在自己的回合選擇「用藥」，消耗一份生命藥。','supplies'),
          tip('rest','battle','青禾客舍能休息','青禾村客舍床尾可免費補滿氣血，不恢復體力。靠近按 E 休息；先準備好，再過橋沿村北道路前往山麓。',null,'青禾村客舍床尾可免費補滿氣血，不恢復體力。靠近按「休息」；先準備好，再過橋沿村北道路前往山麓。'),
          tip('encounter','battle','首次野外交戰','在山麓行走會隨機遇敵，站著不會。戰鬥自動進行，勝利留在原地；戰敗或認輸回村。選單打開時停止移動。'),
          tip('return','report','把見聞帶回村','戰利品已在戰後結算。沿道路步行回村，找金色 ? 的人物回報，另領本章補給；保存成功才算領取。','bag')],
@@ -93,7 +93,7 @@
         [tip('elements','start','五行與套裝','五行秘境提供層數、精華與套裝兌換；先確認需求與材料，不必為主線立即兌換。','elements')],
         [tip('materials','start','材料用在需要的地方','強化、重鑄、丹器製作各有成本。先查看手上裝備和材料，再選擇投入的項目。','workshop'),tip('sets','report','查看套裝效果','套裝收藏可查已持有與系列效果；收藏紀錄不代表現在必須穿滿一套。','sets')],
         [tip('prepare','start','高階挑戰先整備','比較裝備、技能與氣血，再選挑戰難度；打不過可先回頭養成，不需強行消耗補給。','character')],
-        [tip('difficulty','battle','選擇合適難度','副本出征頁可看原難度與敵人資料。先選能穩定通過的難度，再逐步挑戰；主線不要求最高難度。','dungeons'),tip('stock','start','檢查補給存量','自動喝藥不等於無限藥品。先查看生命藥與門檻；沒有藥品時不會自動購買。','supplies')],
+        [tip('difficulty','battle','選擇合適難度','副本出征頁可看原難度與敵人資料。先選能穩定通過的難度，再逐步挑戰；主線不要求最高難度。','dungeons'),tip('stock','start','檢查補給存量','先查看生命藥存量。自動戰鬥時，請先切回手動再選擇「用藥」。','supplies')],
         [tip('iteration','report','結局後的旅程','迭代頁列出重置與保留內容，確認前先讀清楚；主線紀念物與已領報酬不會重發。','iteration'),tip('sequel','report','職業續作','本線結局回報後，可從職業續作或青雲城本職業聯絡人查看新案件；原主線見聞仍可回看。','longform')]
     ];
     for(const chapter of chapters){const n=Number(chapter.chapterId.split('.ch')[1]);chapter.tutorials=guidance[n];chapter.reward={gold:100*(n+1),enhanceStone:2*n,supplies:[...(n<2?[{kind:'hp',quantity:5}]:[]),{kind:'ap',quantity:2}]};}

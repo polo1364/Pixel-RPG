@@ -108,6 +108,7 @@ async function main(){
   await p.getByRole('button',{name:'返回青禾村',exact:true}).click();await combat(p);
   check(await p.evaluate(()=>gameState.pixelBattle.outcome==='victory'),mode+' actual combat reaches victory');
   check(await count(p,'victory')===1,mode+' actual victory emits one result sound');
+  await p.clock.runFor(1300); // Victory sound precedes the field victory animation.
   await p.getByRole('button',{name:'返回原地',exact:true}).click();
   await approach(p,'elder');await lines(p);await p.locator('.pst-dialogue-actions button').first().click();
   before=await count(p,'ui_confirm');await failWrites(p);await p.getByRole('button',{name:'接受委託並保存',exact:true}).click();

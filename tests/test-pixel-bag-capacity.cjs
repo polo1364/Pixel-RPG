@@ -13,10 +13,18 @@ async function herbalist(p){await p.evaluate(()=>{
 (async()=>{const b=await chromium.launch();try{for(const [mode,width,height]of [['desktop',1440,1000],['phone',390,844],['narrow',320,568],['landscape',844,390]]){
  const c=await b.newContext({viewport:{width,height}}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await fresh(p);
  await p.evaluate(()=>{gameState.inventory=EquipmentRaritySystem.grades.map(g=>({id:g.id,type:'head',name:'護法道冠',rarity:g.id,def:1}));gameState.inventory.push({id:'expand-scroll',type:'consumable',subType:'bag_expand',name:'背包擴充卷',quantity:2});gameState.maxInventory=50;gameState.player.gold=10000;gameState.player.shopPurchases={};PixelJourney.open('bag');});
- check(await p.locator('.pj-bag-cell,.pj-bag-empty').count()===50,mode+' 50 real slots');
- check(await p.locator('.pj-bag-empty').last().innerText().then(t=>t.includes('50')),mode+' last slot numbered 50');
- check(await p.locator('.pj-bag-cell').first().evaluate(n=>n.getBoundingClientRect().height<=100),mode+' item cells compact');
- check(await p.locator('.pj-bag-grade').first().evaluate(n=>n.getBoundingClientRect().height<=20),mode+' grade badge compact');
+ check(await p.locator('.pj-storage progress').evaluate(n=>n.max===50&&n.value===gameState.inventory.length),mode+' 50 real slots');
+ check(await p.locator('.pj-bag-empty:visible,.pj-bag-cell:visible').count()===50,mode+' capacity includes empty slots');
+ check(await p.locator('.pj-bag-grid .pvp-grid').evaluate(grid=>{
+   const frame=grid.getBoundingClientRect();
+   const slots=grid.querySelectorAll('.pj-bag-cell,.pj-bag-empty');
+   return grid.scrollHeight<=grid.clientHeight+1&&grid.scrollWidth<=grid.clientWidth+1&&[...slots].every(slot=>{
+     const r=slot.getBoundingClientRect(),art=slot.querySelector('.pj-art');
+     return r.width>=32&&r.height>=32&&r.top>=frame.top&&r.bottom<=frame.bottom+1&&r.left>=frame.left&&r.right<=frame.right+1&&
+       (!art||art.clientWidth>=22&&art.clientHeight>=22);
+   });
+ }),mode+' all fifty slots and item artwork fit without scrolling');
+ check(await p.locator('.pj-bag-grade').first().evaluate(n=>n.getBoundingClientRect().height<=30),mode+' grade badge compact');
  await p.screenshot({path:path.join(out,mode+'-bag.png')});
  await p.getByRole('searchbox').fill('護法');check(await p.locator('.pj-bag-empty:visible').count()===0,mode+' filters hide free slots');await p.getByRole('searchbox').fill('');
  await p.getByRole('button',{name:'擴充背包',exact:true}).click();check(await p.locator('.pj-bag-expansion').isVisible(),mode+' expansion panel');
@@ -28,7 +36,7 @@ async function herbalist(p){await p.evaluate(()=>{
  check(await p.evaluate(()=>gameState.maxInventory===50&&gameState.inventory.find(i=>i.id==='expand-scroll').quantity===2&&storage.getItem('pixel_rpg_game_save')===bagDisk),mode+' failed expansion preserves capacity scroll and save');
  await p.evaluate(()=>storage.setItem=window.bagPut);await p.getByRole('button',{name:'重試',exact:true}).dblclick();
  check(await p.evaluate(()=>gameState.maxInventory===51&&gameState.inventory.find(i=>i.id==='expand-scroll').quantity===1),mode+' retry expands exactly once');
- await p.getByRole('button',{name:'完成',exact:true}).click();check(await p.locator('.pj-bag-cell,.pj-bag-empty').count()===51,mode+' capacity grid refreshes after expansion');
+ await p.getByRole('button',{name:'完成',exact:true}).click();check(await p.locator('.pj-storage progress').evaluate(n=>n.max===51&&n.value===gameState.inventory.length),mode+' capacity meter refreshes after expansion');
  if(!await p.getByRole('button',{name:/使用擴充卷/}).isVisible())await p.getByRole('button',{name:'擴充背包',exact:true}).click(); await p.getByRole('button',{name:/使用擴充卷/}).click();await p.getByRole('button',{name:'取消',exact:true}).click();check(await p.evaluate(()=>gameState.maxInventory===51),mode+' cancellation preserves capacity');
  await p.evaluate(()=>{gameState.maxInventory=100;PixelJourney.refresh();});check(await p.getByRole('button',{name:/使用擴充卷/,includeHidden:true}).isDisabled(),mode+' scroll limit enforced');
  await p.evaluate(()=>{gameState.maxInventory=51;gameState.inventory=[];PixelJourney.refresh();});check(await p.getByRole('button',{name:/使用擴充卷/,includeHidden:true}).isDisabled(),mode+' missing scroll disabled');
@@ -36,7 +44,7 @@ async function herbalist(p){await p.evaluate(()=>{
  check(await p.locator('.pj-detail h3').innerText()==='背包擴充券',mode+' shortcut selects existing shop offer');
  await p.getByRole('button',{name:'確認購買',exact:true}).click();await p.locator('.pj-confirm').getByRole('button',{name:'確認',exact:true}).click();
  check(await p.evaluate(()=>gameState.maxInventory===56&&gameState.player.gold===9500&&gameState.player.shopPurchases['bag_expand_背包擴充券']===1),mode+' original shop price capacity and quota preserved');
- await p.evaluate(()=>PixelJourney.open('bag'));check(await p.locator('.pj-bag-empty').count()===56,mode+' purchased capacity has 56 cells');
+ await p.evaluate(()=>PixelJourney.open('bag'));check(await p.locator('.pj-storage progress').evaluate(n=>n.max===56&&n.value===0)&&await p.locator('.pj-bag-empty:visible').count()===56,mode+' purchased capacity has 56 slots');
  await p.evaluate(()=>{gameState.player.shopPurchases['bag_expand_背包擴充券']=10;});await p.getByRole('button',{name:'擴充背包',exact:true}).click();check(await p.getByRole('button',{name:'已達購買上限',exact:true}).isDisabled(),mode+' shop quota enforced');
  check(await p.locator('.pj-content').evaluate(n=>n.scrollWidth<=n.clientWidth+1),mode+' expansion no horizontal overflow');
  await c.close();console.log(mode+' passed');

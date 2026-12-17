@@ -10,9 +10,17 @@ async function main() {
   async function download(url, filename) {
     const response = await fetch(url);
     if (!response.ok) throw Error(`${response.status}: ${url}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    let bytes = Buffer.from(await response.arrayBuffer());
+    const metadata = { filename, url };
+    if (filename === 'tailwind.js') {
+      // The Play CDN writes its entire sheet even for non-utility class names.
+      // Keep the existing CSSOM when opening a battle has not changed any rule.
+      metadata.upstreamSha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+      if (metadata.upstreamSha256 !== '176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15') throw Error('Review Tailwind update before applying CSS write guard');
+      bytes = Buffer.from(bytes.toString().replace('Yt.textContent=i', 'Yt.textContent!==i&&(Yt.textContent=i)'));
+    }
     await fs.writeFile(path.join(out, filename), bytes);
-    sources.push({ filename, url, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+    sources.push({ ...metadata, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
     return bytes;
   }
   await download('https://cdn.tailwindcss.com/3.4.17', 'tailwind.js');

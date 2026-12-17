@@ -9,12 +9,13 @@
     function entries(){const rows=[],seen=new Set();for(const [slot,item]of Object.entries(gameState.player.equipment||{})){if(isPlayerEquipment(item)&&!seen.has(item)){rows.push({key:'slot:'+slot,item,place:'穿戴中 · '+getEquipmentSlotLabel(item.type,item),equipped:true});seen.add(item);}}for(const [i,item]of gameState.inventory.entries()){if(isPlayerEquipment(item)&&!seen.has(item)){rows.push({key:'bag:'+i,item,place:'行囊',equipped:false});seen.add(item);}}return rows;}
     function current(){return entries().find(e=>e.key===selected);}
     function reset(){mode='enhance';selected=null;lock='';pending=null;receipt=null;fresh=true;}
+    const stonesForLevel=level=>level>=11?3:level>=6?2:1;
     function quote(entry,kind=mode,position=lock){
         if(!entry)return {reason:'請先選擇裝備。',costs:[]};const item=entry.item,level=Number(item.enhance||0),costs=[];let reason='',rate=null;
         if(entries().filter(e=>String(e.item.id)===String(item.id)).length!==1)reason='此裝備編號重複，請先匯出備份確認資料。';
         if(kind==='enhance'){
             if(!Number.isInteger(level)||level<0||level>15)reason='強化等級資料異常。';else if(level>=15)reason='已達強化上限 +15。';
-            else {rate=ENHANCE_SUCCESS_RATE[level];costs.push({key:'gold',label:'靈石',need:ENHANCE_COST[level],have:gameState.player.gold},{key:'enhanceStone',label:'強化石',need:level>=11?3:level>=6?2:1,have:gameState.materials?.enhanceStone||0});}
+            else {rate=ENHANCE_SUCCESS_RATE[level];costs.push({key:'gold',label:'靈石',need:ENHANCE_COST[level],have:gameState.player.gold},{key:'enhanceStone',label:'強化石',need:stonesForLevel(level),have:gameState.materials?.enhanceStone||0});}
         }else if(kind==='reforge'){
             if(!RARITIES.some(r=>(r.id||r.name)===item.rarity))reason='此品質不支援重鑄。';
             const c=getReforgeCosts(item.rarity);costs.push({key:'gold',label:'靈石',need:c.gold,have:gameState.player.gold},{key:'shards',label:'裝備碎片',need:c.shards,have:gameState.player.shards},{key:'reforgeStone',label:'重鑄石',need:c.stones,have:gameState.materials?.reforgeStone||0});
@@ -26,8 +27,34 @@
     function art(item,cls=''){return root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),'裝',cls);}
     function resource(key,label){return root.PixelUIArt.icon(key==='affix_lock_talisman'?root.PixelUIArt.itemPath({subtype:key}):root.PixelUIArt.resourcePath(key),label);}
     function focus(selector){host.querySelector(selector)?.focus({preventScroll:true});}
+    function planner(item,level){
+        const box=el('details','pf-plan'),select=el('select'),cost=el('p','pf-estimate'),label=el('label','','目標等級 ');
+        box.append(el('summary','','試算強化材料'));
+        for(let n=level+1;n<=15;n++)select.append(new Option('+'+n,n));
+        select.value=String([6,11,15].find(n=>n>level));
+        const preview=['weapon','shield'].includes(item.type);
+        function update(){
+            const target=Number(select.value);
+            let gold=0,stones=0;
+            for(let i=level;i<target;i++){gold+=ENHANCE_COST[i];stones+=stonesForLevel(i);}
+            cost.textContent='至少需要靈石 '+gold+'、強化石 '+stones+'。不含失敗或降級的額外消耗。';
+            if(preview&&box.open){
+                const img=el('img','pf-preview');img.alt='試穿 +'+target+' '+item.name;
+                box.querySelector('img')?.remove();
+                box.append(img);
+                root.PixelWardrobe.preview(img,gameState.player.class,{...item,enhance:target});
+            }
+        }
+        label.append(select);box.append(label,cost);
+
+        select.onchange=update;box.ontoggle=update;
+        return box;
+    }
     function render(container=host,feedback=notify){host=container;notify=feedback;host.replaceChildren();host.classList.add('pf-workshop');host.dataset.mode=mode;if(fresh){host.scrollTop=0;fresh=false;}
-        const head=el('header','pf-heading'),copy=el('div');copy.append(el('small','','青禾爐火 / 裝備工坊'),el('h3','','百鍊成器'));head.append(root.PixelUIArt.atlas('daily-quest',mode==='enhance'?7:8,'鍛'),copy,el('p','',`靈石 ${gameState.player.gold}\n裝備碎片 ${gameState.player.shards}`));host.append(head);
+        root.PixelAudio?.preloadTrades?.();
+        const head=el('header','pf-heading pf-smith');
+        head.append(el('small','','鐵匠鋪 ／ 裝備工坊'),el('h3','','百鍊成器'),el('p','','靈石 '+gameState.player.gold+' · 裝備碎片 '+gameState.player.shards));
+        host.append(head);
         const nav=el('nav','pf-tabs');for(const [key,label]of Object.entries(modes)){const b=button(label,()=>{mode=key;pending=null;receipt=null;lock='';render();focus('.pf-tabs [aria-current]');});if(mode===key)b.setAttribute('aria-current','page');nav.append(b);}host.append(nav);
         if(receipt){showReceipt();return;}
         const rows=entries(),list=el('nav','pf-rack');list.setAttribute('aria-label','選擇工坊裝備');if(!rows.some(e=>e.key===selected))selected=null;
@@ -38,6 +65,7 @@
         const item=entry.item,q=quote(entry),title=el('h4','',item.name);title.tabIndex=-1;const grade=el('p');grade.append(root.PixelReadability.rarity(getEquipmentRarityLabel(item.rarity),root.EquipmentRaritySystem.getGrade(item.rarity).id),document.createTextNode(` · 強化 +${q.level}`));station.append(art(item,'pf-main-art'),el('small','',entry.place),title,grade);
         if(mode==='enhance'){
             station.append(el('div','pf-level',`+${q.level} → ${q.level>=15?'極限':`+${q.level+1}`}`),el('p','pf-rate',q.rate===null?q.reason:`成功率 ${q.rate}%`));
+            if(Number.isInteger(q.level)&&q.level>=0&&q.level<15)station.append(planner(item,q.level));
             statTable(station,item,q.level<15?{...item,enhance:q.level+1}:null);
             station.append(el('p','pf-rule',q.level>=11?`失敗會降 1 級；持有煉器護符時自動消耗 1 張保級（目前 ${getConsumableQuantity('forge_guard_charm')} 張）。成功或失敗皆扣靈石與強化石。`:'失敗不降級；成功或失敗皆扣靈石與強化石。'));
             if(q.level>=11)station.append(art({subtype:'forge_guard_charm'},'pf-charm'));
@@ -65,13 +93,33 @@
             else if(action.kind==='reforge'){success=reforgeEquipment(entry.item.id,action.lock||null);if(!success)throw Error('重鑄未完成，已還原材料。');}
             else {success=salvageItem(entry.item.id,{keepBag:true});if(!success)throw Error('分解未完成，已還原裝備。');}
             root.saveGame=save;if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('存檔失敗，裝備與材料已還原，請重試或匯出備份。');
-            });root.PixelAudio?.release(sound,action.kind==='salvage'?'item':success?'craft_success':'craft_fail');
-            receipt={kind:action.kind,before,after:action.kind==='salvage'?null:clone(entry.item),title:action.kind==='enhance'?(success?'強化成功':entry.item.enhance<before.enhance?'強化失敗 · 降一級':'強化失敗 · 等級保留'):action.kind==='reforge'?'重鑄完成':'回收完成',q,guardUsed:guardBefore-getConsumableQuantity('forge_guard_charm')};
+            });
+            root.PixelAudio?.release(sound,action.kind==='salvage'?'trade_scrap':success?'craft_success':'craft_fail');
+            if(action.kind!=='salvage')root.PixelAudio?.play(action.kind==='enhance'?'trade_strike':'trade_quench');
+            receipt={kind:action.kind,success,before,after:action.kind==='salvage'?null:clone(entry.item),title:action.kind==='enhance'?(success?'強化成功':entry.item.enhance<before.enhance?'強化失敗 · 降一級':'強化失敗 · 等級保留'):action.kind==='reforge'?'重鑄完成':'回收完成',q,guardUsed:guardBefore-getConsumableQuantity('forge_guard_charm')};
             selected=entries().find(e=>e.item===entry.item)?.key||null;
         }catch(error){gameState=snapshot;recalculateStats();updateUI();notify(error.message);}
         finally{root.saveGame=save;busy=false;render();if(receipt)host.scrollTop=0;focus(receipt?'.pf-receipt button':'.pf-station>.pj-primary');}
     }
-    function showReceipt(){const r=receipt,box=el('section','pf-receipt');box.append(art(r.after||r.before,'pf-main-art'),el('small','','工坊回執 / 已保存'),el('h4','',r.title),el('p','',r.before.name));if(r.after){if(r.kind==='enhance')box.append(el('p','pf-level',`+${r.before.enhance||0} → +${r.after.enhance||0}`));statTable(box,r.before,r.after,'操作後');}else box.append(el('p','pf-recycle',`已取得 ${r.q.shards} 裝備碎片`));if(r.guardUsed)box.append(el('p','',`煉器護符 −${r.guardUsed} · 已保住強化等級`));box.append(el('p','',r.kind==='salvage'?'裝備已移除。':r.q.costs.map(c=>`${c.label} −${c.need}`).join(' · ')),button('返回工坊',()=>{receipt=null;render();focus('.pf-tabs [aria-current]');},'pj-primary'));host.append(box);}
-    function handleKey(event){const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];if(!step||event.altKey||event.ctrlKey||event.metaKey)return;const group=document.activeElement?.closest('.pf-tabs,.pf-rack,.pf-locks,.pf-confirm,.pf-receipt');if(!group)return;const buttons=[...group.querySelectorAll('button:enabled')],i=buttons.indexOf(document.activeElement);if(i<0)return;event.preventDefault();buttons[(i+step+buttons.length)%buttons.length]?.focus();}
+    function forgeStage(r){
+        const stage=el('div','pf-forge'),level=r.after?.enhance||0;
+        stage.dataset.kind=r.kind;
+        stage.dataset.outcome=r.success?'success':r.guardUsed?'guard':'fail';
+        stage.style.setProperty('--forge',level>=15?'#ff88d4':level>=11?'#ffbe45':level>=6?'#b89bff':'#66ebff');
+        stage.append(art(r.after||r.before,'pf-main-art'));
+        if(!r.shown&&!(root.PixelSettings?.reducedMotion()??root.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+            stage.classList.add('pf-strike');
+            for(let i=0;i<18;i++){
+                const spark=el('i','pf-spark');
+                spark.style.setProperty('--angle',i*20+'deg');
+                spark.style.setProperty('--travel',52+i%4*11+'px');
+                stage.append(spark);
+            }
+        }
+        r.shown=true;
+        return stage;
+    }
+    function showReceipt(){const r=receipt,box=el('section','pf-receipt');box.append(forgeStage(r),el('small','','工坊回執 / 已保存'),el('h4','',r.title),el('p','',r.before.name));if(r.after){if(r.kind==='enhance')box.append(el('p','pf-level',`+${r.before.enhance||0} → +${r.after.enhance||0}`));statTable(box,r.before,r.after,'操作後');}else box.append(el('p','pf-recycle',`已取得 ${r.q.shards} 裝備碎片`));if(r.guardUsed)box.append(el('p','',`煉器護符 −${r.guardUsed} · 已保住強化等級`));box.append(el('p','',r.kind==='salvage'?'裝備已移除。':r.q.costs.map(c=>`${c.label} −${c.need}`).join(' · ')),button('返回工坊',()=>{receipt=null;render();focus('.pf-tabs [aria-current]');},'pj-primary'));host.append(box);}
+    function handleKey(event){if(event.target.tagName==='SELECT')return;const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];if(!step||event.altKey||event.ctrlKey||event.metaKey)return;const group=document.activeElement?.closest('.pf-tabs,.pf-rack,.pf-locks,.pf-confirm,.pf-receipt');if(!group)return;const buttons=[...group.querySelectorAll('button:enabled')],i=buttons.indexOf(document.activeElement);if(i<0)return;event.preventDefault();buttons[(i+step+buttons.length)%buttons.length]?.focus();}
     root.PixelWorkshop={reset,render,handleKey};
 })(window);

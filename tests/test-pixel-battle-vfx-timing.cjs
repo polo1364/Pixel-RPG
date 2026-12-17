@@ -27,7 +27,7 @@ for(const effect of catalog.effects.filter(e=>e.category==='monster')){const row
 for(const template of ['defense','healing'])check(catalog.effects.filter(e=>e.category==='monster'&&e.template===template).every(e=>e.target==='enemy'),template+' targets caster');
 
 let now=0,render;const draws=[];
-const window={fetch:async()=>({ok:true,json:async()=>catalog})},context=vm.createContext({window,fetch:window.fetch,performance:{now:()=>now},requestAnimationFrame:f=>{render=f;return 1;},cancelAnimationFrame(){},matchMedia:()=>({matches:false}),Image:class{set src(s){this.width=2048;queueMicrotask(()=>this.onload());}},document:{createElement(){return {width:960,height:480,setAttribute(){},remove(){},getContext:()=>({setTransform(){},clearRect(){},beginPath(){},ellipse(){},fill(){},drawImage(...args){draws.push(args);}})};}}});
+const window={fetch:async()=>({ok:true,json:async()=>catalog})},context=vm.createContext({window,fetch:window.fetch,performance:{now:()=>now},requestAnimationFrame:f=>{render=f;return 1;},cancelAnimationFrame(){},matchMedia:()=>({matches:false}),Image:class{set src(s){this.width=2048;queueMicrotask(()=>this.onload());}},document:{createElement(){return {width:960,height:480,setAttribute(){},remove(){},getContext:()=>({save(){},restore(){},setTransform(){},clearRect(){},translate(){},scale(){},quadraticCurveTo(){},bezierCurveTo(){},rotate(){},arc(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillRect(){},beginPath(){},ellipse(){},fill(){},drawImage(...args){draws.push(args);}})};}}});
 vm.runInContext(fs.readFileSync(path.join(root,'js/pixel-battle-vfx.js'),'utf8'),context);
 const flush=()=>new Promise(setImmediate),arena={dataset:{},clientWidth:960,clientHeight:480,querySelector:()=>null,prepend(){}};
 (async()=>{

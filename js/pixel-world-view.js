@@ -1,12 +1,13 @@
 (function (root) {
     'use strict';
     const D = root.PixelWorldData, R = root.PixelWorldRenderer;
-    const FADE_CONTROLS = '.pw-minimap,.pw-dpad,.pw-action,#pw-message';
+    const FADE_CONTROLS = '.pw-header nav,.pw-location,.pw-minimap,.pw-dpad,.pw-action,#pw-message';
     const KEY_DIRECTIONS = {arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right'};
     const REGION_PINS = [[34, 64], [22, 49], [38, 40], [10, 30], [15, 16], [36, 15], [51, 16], [66, 18], [80, 18], [93, 15]];
 
     function create(bridge) {
         const catalog = D.createCatalog(bridge.sources());
+        const follow = root.PixelFollowers?.createTrail();
         let active = false, map = null, position = null, ground = null, near = null, nearNpc = null;
         let lastFrame = 0, frame = 0, previousFocus = null, previousViewport = null, returnAnchor = null;
         let showLandmarks = root.PixelSettings?.getSnapshot().landmarks || false, modalFocus = null, entryTimer = null, settlementViewport = null;
@@ -21,14 +22,14 @@
         panel.innerHTML = `
             <header class="pw-header">
                 <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
-                <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><small class="pw-traveller-label">行旅之人</small><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
+                <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
                 <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具（B）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span><kbd>B</kbd></button><button id="pw-character" title="角色裝備與人物狀態（C）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span><kbd>C</kbd></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
             </header>
             <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
             <div class="pw-stage">
                 <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
-                <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
+                <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><span class="pw-north" aria-hidden="true">北</span><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
                 <div class="pw-controls">
                     <div class="pw-dpad" aria-label="移動方向">
@@ -59,6 +60,19 @@
         let labelPixelRatio = 0;
         let viewWidth = 1, viewHeight = 1, viewInsetTop = 0, viewAvoid = [], fadeTargets = [];
         const dialog = el('pw-dialog');
+        const hud=panel.querySelector('.pw-header');
+        const compact=document.createElement('button');
+        compact.id='pw-compact';compact.type='button';compact.textContent='收合';
+        compact.setAttribute('aria-label','收合角色資訊');
+        compact.setAttribute('aria-controls','pw-status');
+        compact.setAttribute('aria-expanded','true');
+        compact.onclick=()=>{
+            const folded=hud.classList.toggle('pw-folded');
+            compact.setAttribute('aria-expanded',String(!folded));
+            compact.setAttribute('aria-label',folded?'展開角色資訊':'收合角色資訊');
+            compact.textContent=folded?'展開':'收合';
+        };
+        hud.append(compact);
         // Ground canvases are 13-66 MB each; free the old backing store at once instead of waiting for GC (long sessions crashed after ~30 map changes).
         function replaceGround(next){if(ground&&ground!==next&&'width' in ground){ground.width=0;ground.height=0;}ground=next;}
         [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) replaceGround(R.createGround(map));}));
@@ -224,7 +238,7 @@
             const story=bridge.state().pixelStory;
             if(markerHUD&&markerHUD.story===story&&markerHUD.map===map)return markerHUD.rects;
             const box=canvas.getBoundingClientRect(),sx=viewWidth/box.width,sy=viewHeight/box.height;
-            const rects=[...panel.querySelectorAll('.pw-header,.pw-location-body,.pw-minimap')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:(r.left-box.left)*sx,right:(r.right-box.left)*sx,top:(r.top-box.top)*sy,bottom:(r.bottom-box.top)*sy}));
+            const rects=[...panel.querySelectorAll('.pw-header,.pw-header nav,.pw-location,.pw-location-body,.pw-minimap')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:(r.left-box.left)*sx,right:(r.right-box.left)*sx,top:(r.top-box.top)*sy,bottom:(r.bottom-box.top)*sy}));
             markerHUD={story,map,rects};return rects;
         }
         function saveProgress(){
@@ -269,6 +283,16 @@
             resetEncounters();
             facing = 'down';
             map = D.makeMap(entry, catalog);
+            if(entry.kind==='region'){
+                const boss=root.RegionMonsterCatalog?.getBoss(map.id);
+                if(boss)root.PixelBattleMotion?.preloadRegionBoss?.(boss.id);
+                // Decode the same WebP used by the arena and its zoom layer before combat.
+                if(root.PixelBattleBackgrounds&&root.Image){
+                    const background=new Image();
+                    background.src=root.PixelBattleBackgrounds.path(map.id);
+                    background.decode?.().catch(()=>{ /* CSS will retry on entry. */ });
+                }
+            }
             root.PixelMounts.enterScene(bridge.state(), entry.kind);
             updateMountButton();
             position = D.safeLanding(map,landing,root.PixelLife?.npcs(map.id)||[]);
@@ -594,9 +618,9 @@
                     ['背包與道具', '隨時使用補給、整理行囊（B）', () => root.PixelLife.open('bag')],
                     ['角色與裝備', '隨時查看人物與更換裝備（C）', () => root.PixelLife.open('character')],
                     ['詳細屬性', '查看人物狀態、戰力與屬性來源', () => root.PixelLife.open('stats')],
+                    ['補給清單', '查看隨身生命藥與數量', () => root.PixelLife.open('supplies')],
                 ]],
                 ['自動規則', [
-                    ['補給設定', '自動喝藥開關與生命門檻', () => root.PixelLife.open('supplies')],
                     ['自動整備設定', '保存後續自動換裝、分解與保護規則', () => root.PixelLife.open('autoGearSettings')],
                 ]],
                 ['系統設定', [
@@ -607,7 +631,7 @@
                 ]],
             ];
             const entries=sections.flatMap(([group,actions])=>actions.map(([text,hint,action])=>({group,text,hint,action})));
-            const common=['背包與道具','角色與裝備','詳細屬性','補給設定','自動整備設定','遊戲設定','九職業角色名冊','保存進度'];
+            const common=['背包與道具','角色與裝備','詳細屬性','補給清單','自動整備設定','遊戲設定','九職業角色名冊','保存進度'];
             let selected='常用入口';
             const browser=document.createElement('div');browser.className='pw-menu-browser';
             const toolbar=document.createElement('div');toolbar.className='pw-menu-searchbar';
@@ -616,6 +640,13 @@
             const clear=document.createElement('button');clear.textContent='清除';clear.setAttribute('aria-label','清除搜尋');clear.hidden=true;
             const status=document.createElement('p');status.className='pw-menu-status';status.setAttribute('role','status');
             toolbar.append(label,search,clear);
+            search.addEventListener('keydown',event=>{
+                if(event.isComposing)return;
+                if(event.key==='ArrowDown'||event.key==='Enter'){
+                    event.preventDefault();
+                    list.querySelector('button')?.focus();
+                }
+            });
             const layout=document.createElement('div');layout.className='pw-menu-layout';
             const nav=document.createElement('nav');nav.className='pw-menu-categories';nav.setAttribute('aria-label','功能分類');
             list.id='pw-menu-results';list.tabIndex=0;list.setAttribute('aria-label','功能列表');
@@ -838,13 +869,22 @@
                 if (p.hp <= 0) message('氣血已盡，野外不會遇敵；請先休息或服藥恢復。');
                 else if (p.ap < 1) message('體力不足，野外暫時不會遇敵；體力會隨時間恢復。');
             }
+            // The desktop command layout also fills wide screens at 561px and taller.
+            // Keep simulation above running, including timers and encounter transitions.
+            if (root.PixelBattle?.phase === 'combat' && (window.innerWidth <= 1440 || window.innerHeight >= 561) &&
+                document.getElementById('pb-screen')?.classList.contains('waiting-atb')) {
+                frame = requestAnimationFrame(tick);
+                return;
+            }
             if (labelPixelRatio !== (window.devicePixelRatio || 1)) resize();
             labelCtx.setTransform(1, 0, 0, 1, 0, 0);
             labelCtx.clearRect(0, 0, labels.width, labels.height);
             labelCtx.setTransform(labels.width / viewWidth, 0, 0, labels.height / viewHeight, 0, 0);
             ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
+            const mountId=mountSnapshot().activeId;
             R.draw(ctx, map, ground, position, {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid},
-                {near, showLandmarks, openedGates:bridge.state().pixelStory?.dialogue||{}, travelUnlocked:root.PixelTravel.unlocked(bridge.state(),map.id), labelCtx, className: bridge.state().player.class, facing, walkTime, moving, mountId:mountSnapshot().activeId,
+                {near, showLandmarks, openedGates:bridge.state().pixelStory?.dialogue||{}, travelUnlocked:root.PixelTravel.unlocked(bridge.state(),map.id), labelCtx, className: bridge.state().player.class, facing, walkTime, moving, mountId,
+                    followers:follow?.(bridge.state(),map,position,facing,mountId,now),
                     npcs:root.PixelLife?.npcs(map.id) || [],questMarkers:root.PixelQuestMarkers?.forMap(bridge.state(),map.id)||{},markerObstacles:markerObstacles(),nearNpc,treasures:root.PixelTreasure?.boxes(map)||[]});
             inspection.update(ctx);
             fadeControls();
@@ -858,10 +898,15 @@
             // Capture before legacy bubbling listeners; native Tab/button activation remain available.
             event.stopImmediatePropagation();
             if(root.PixelSettings?.active){root.PixelSettings.handleKey(event);return;}
-            if(root.PixelBattle?.active){if(gameState.pixelBattle?.challenge?.kind==='tower')root.PixelTower.handleKey(event);if(KEY_DIRECTIONS[key]||['e','m','b'].includes(key))event.preventDefault();return;}
+            if(root.PixelBattle?.active){root.PixelATB?.current?.commandKey?.(event);if(gameState.pixelBattle?.challenge?.kind==='tower')root.PixelTower.handleKey(event);if(KEY_DIRECTIONS[key]||['e','m','b'].includes(key))event.preventDefault();return;}
             if (root.PixelLife?.active || root.PixelSlotsUI?.active) {
                 if(key==='escape'){event.preventDefault();root.PixelLife?.close();root.PixelSlotsUI?.close();}
                 else root.PixelLife?.handleKey(event);
+                return;
+            }
+            if(dialog.open && event.target.id==='pw-menu-search' && !event.isComposing && (key==='arrowdown'||key==='enter')){
+                event.preventDefault();
+                dialog.querySelector('#pw-menu-results button')?.focus();
                 return;
             }
             if (key === 'tab' && dialog.open) return;

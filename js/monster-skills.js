@@ -2,6 +2,7 @@
   'use strict';
 
   const skills = Object.create(null);
+  const finishers = Object.create(null);
   const definitions = Object.create(null);
   const definitionsById = Object.create(null);
   const registrationErrors = [];
@@ -11,12 +12,12 @@
     fiveElement: []
   };
 
-  function addSkill(skill) {
-    if (skills[skill.id]) {
+  function addSkill(skill, registry = skills) {
+    if (getSkill(skill.id)) {
       registrationErrors.push('duplicate skill id: ' + skill.id);
       return;
     }
-    skills[skill.id] = Object.freeze({
+    registry[skill.id] = Object.freeze({
       id: skill.id,
       name: skill.name,
       description: skill.description,
@@ -529,7 +530,7 @@
   }
 
   function getSkill(id) {
-    return skills[id] || null;
+    return skills[id] || finishers[id] || null;
   }
 
   function getMonsterDefinition(value) {
@@ -710,6 +711,45 @@
     return items[items.length - 1];
   }
 
+  // Phase skills are appended to a live ATB opponent only. The saved skill list
+  // also records that the boss has transformed, even after healing above half.
+  const phaseSkills = new Map();
+  const phaseEffects = new Map();
+  [
+    ['azure-greenhorn-king', '裂峰三爪', 165, '破甲 12%', { type: 'playerDebuff', stat: 'def', amount: 12 }],
+    ['blackstone-vein-dragon', '龍脈晶獄', 170, '獲得 8% 氣血護盾', { type: 'enemyShield', amount: 8 }],
+    ['scarlet-burning-sky-vermilion', '焚天浴火', 160, '回復 6% 氣血', { type: 'healEnemy', amount: 6 }],
+    ['nether-emperor-wraith', '冥鎖封魂', 165, '降低速度 15%', { type: 'playerDebuff', stat: 'speed', amount: 15 }],
+    ['celestial-sky-kunpeng', '鯤鵬裂空', 170, '自身行動條增加 25%', { type: 'gaugeModifier', target: 'enemy', amount: 25 }],
+    ['tribulation-ancient-venerable', '三劫天雷', 215, '高威力雷擊'],
+    ['stellar-star-devourer', '星淵吞噬', 175, '削減行動條 25%', { type: 'gaugeModifier', target: 'player', amount: -25 }],
+    ['void-court-relic-emperor', '帝印鎮天', 175, '降低攻擊 12%', { type: 'playerDebuff', stat: 'atk', amount: 12 }],
+    ['nine-heavens-responsive-dragon', '應龍雷返', 165, '下一次受擊反擊', { type: 'counterStance', amount: 45, amountMode: 'attackPercent' }],
+    ['chaos-progenitor-dragon', '界海歸墟', 195, '額外削減行動條 15%', { type: 'gaugeModifier', target: 'player', amount: -15 }]
+  ].forEach(function ([monsterId, name, power, detail, effect]) {
+    const id = monsterId + '-awakened';
+    addSkill({
+      id, name, power, template: 'charge', icon: '✦', interruptible: true,
+      description: '蓄力後造成 ' + power + '% 攻擊傷害，' + detail + '。命中並造成傷害可打斷。',
+      cooldown: 3, weight: 1, tags: ['attack'], conditions: [],
+      vfx: { monsterId, lifecycle: 'telegraph', fallbackKind: 'charge' }
+    }, finishers);
+    phaseSkills.set(monsterId, getSkill(id));
+    if (effect) phaseEffects.set(id, effect);
+  });
+
+  function awakenBoss(enemy) {
+    const skill = phaseSkills.get(enemy.catalogId);
+    const runtime = enemy.skillRuntime;
+    if (!skill || !enemy.isBoss || enemy.isSpecialBoss || !runtime || !(enemy.hp > 0)) return null;
+    if (!runtime.skillIds.includes(skill.id)) {
+      if (!(enemy.hp <= enemy.maxHp * 0.5)) return null;
+      runtime.skillIds.push(skill.id);
+      runtime.cooldowns[skill.id] = 0;
+    }
+    return skill;
+  }
+
   function chooseAction(runtime, context, rng) {
     const state = context || {};
     const random = rng || Math.random;
@@ -717,6 +757,8 @@
       .map(getSkill)
       .filter(Boolean)
       .filter(function (skill) { return isSkillAvailable(skill, runtime, state); });
+    const finisher = candidates.find(skill => finishers[skill.id]);
+    if (finisher) return { type: 'skill', skillId: finisher.id };
     const withoutRepeat = candidates.filter(function (skill) { return skill.id !== runtime.lastSkillId; });
     const pool = withoutRepeat.length ? withoutRepeat : candidates;
     if (!pool.length) return { type: 'normalAttack', skillId: null };
@@ -768,6 +810,8 @@
           ? amount
           : Math.min((state.enemyAtk || 0) * effect.power / 100, (state.enemyAtk || 0) * 6);
         addCommand('damage', { amount: Math.max(0, Math.floor(chargedDamage)), amountMode: 'flatCapped', charged: true });
+        const bonus = phaseEffects.get(skill.id);
+        if (bonus) result.commands.push({ ...bonus });
       } else {
         runtime.charging = skill.id;
         addCommand('charge', { skillId: skill.id, interruptible: effect.interruptible });
@@ -946,6 +990,7 @@
     resolveCatalogMonsterName: resolveCatalogMonsterName,
     createLoadout: createLoadout,
     createRuntime: createRuntime,
+    awakenBoss: awakenBoss,
     chooseAction: chooseAction,
     resolveSkill: resolveSkill,
     finishEnemyAction: finishEnemyAction,

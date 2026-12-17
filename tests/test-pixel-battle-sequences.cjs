@@ -51,6 +51,7 @@ async function run(p, mode) {
     await p.evaluate(() => persistGameSnapshot()); await reload(p);
     const resumed = await p.evaluate(() => ({ class: gameState.player.classCombat, shield: gameState.player.shield, classShields: gameState.player.classShields, ap: gameState.player.ap, enemy: gameState.activeEncounter.enemySnapshot.catalogId }));
     check(JSON.stringify(resumed) === JSON.stringify(opening), mode + ' next battle reload preserves opening runtime without duplicate shield/AP', { opening, resumed });
+    await p.locator('.atb-auto').click();
     const kills = await p.evaluate(() => gameState.stats.kills);
     for (let n = 0; n < 100 && await p.evaluate(() => PixelBattle.phase === 'combat'); n++) {
         await p.evaluate(() => { gameState.player.atk = 1e10; gameState.player.def = 1e10; gameState.player.hp = gameState.player.maxHp; });

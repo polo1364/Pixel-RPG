@@ -419,15 +419,25 @@
 
     function equipmentArtImage(item) {
         if (!item || typeof item !== 'object') return '';
+        var appearance = window.PixelRegalia?.look(item);
+        if (appearance) return appearance.path;
+        var set = window.PixelRegalia?.setName(item) || item.setName;
+        var setArt = ownStringMapValue(EQUIPMENT_SET_ART, set);
+        if (setArt && item.type === 'earring') return 'assets/equipment/set-regalia/' + setArt + '/earring.webp';
         var itemSpecificArt = ownStringMapValue(EXPANDED_EQUIPMENT_ART_BY_NAME, item.baseName)
             || ownStringMapValue(EXPANDED_EQUIPMENT_ART_BY_NAME, item.name);
-        if (itemSpecificArt) return itemSpecificArt;
+        if (itemSpecificArt && !set) return itemSpecificArt;
+        if (!set) {
+            var icons = window.PixelEquipmentArt?.icons;
+            var index = icons?.[item.type + ':' + (item.baseName || item.name)];
+            if (Number.isInteger(index)) return 'assets/equipment/wardrobe/loot-' + index + '.webp';
+        }
         if (['toString', 'constructor', '__proto__'].includes(item.baseName || item.name)) return '';
         var categoryFallbackArt = ownStringMapValue(EXPANDED_EQUIPMENT_CATEGORY_FALLBACK_ART, item.type);
         if (categoryFallbackArt) return categoryFallbackArt;
         var slot = ownStringMapValue(EQUIPMENT_SLOT_ART, item.type);
         if (!slot) return '';
-        var artSet = ownStringMapValue(EQUIPMENT_SET_ART, item.setName)
+        var artSet = setArt
             || ownStringMapValue(EQUIPMENT_REGION_ART, item.region)
             || ownStringMapValue(EQUIPMENT_REGION_ART, currentEquipmentRegionName());
         if (!artSet) artSet = 'initiate-path';
@@ -745,6 +755,8 @@
             badges.push({ text: '套裝', className: 'equipment-set-badge' });
         }
         if (item.setName) badges.push(item.setName);
+        var appearance = window.PixelRegalia?.look(item);
+        if (appearance) badges.push((appearance.crest ? appearance.origin + ' · ' : '外觀 · ') + appearance.name);
         if (enhance > 0) badges.push('+' + enhance);
         if (item.type === 'shield' || item.handedness === 'off_hand') badges.push('盾牌');
         if (item.type === 'earring') badges.push('耳環');
@@ -1037,6 +1049,7 @@
         esc: esc,
         attr: attr,
         statRow: statRow,
+        equipmentStats: equipmentStats,
         rarityMeta: rarityMeta,
         equipmentArtImage: equipmentArtImage,
         expandedEquipmentArtByName: EXPANDED_EQUIPMENT_ART_BY_NAME,

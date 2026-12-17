@@ -996,6 +996,7 @@
         randomizeSelection,
         randomize: randomizeSelection,
         createActiveCombatState,
+        isActiveSkillEligible,
         chooseActiveSkill,
         resolveActiveSkill,
         markActiveSkillUsed,

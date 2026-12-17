@@ -34,11 +34,8 @@ async function fits(page){return page.locator('#pj-panel').evaluate(panel=>{cons
         await page.screenshot({path:path.join(out,mode+'-grade-controls.png')});
         await page.keyboard.press('Escape');await open(page,'自動整備設定');
         check(!(await page.locator('.pa-grade input[value=rare]').isChecked()),mode+' leaving discards grade draft');
-        await page.keyboard.press('Escape');await open(page,'補給設定');
-        if(mode==='desktop')await page.locator('[data-threshold="70"]').click();else await page.locator('[data-threshold="70"]').tap();
-        check(await page.locator('.psu-threshold-value strong').innerText()==='70%',mode+' threshold readout follows selection');
-        await page.getByRole('button',{name:'保存補給設定',exact:true}).click();
-        check(await page.evaluate(()=>gameState.autoPotionConfig.threshold===70),mode+' visible threshold saves');
+        await page.keyboard.press('Escape');await open(page,'補給清單');
+        check(await page.locator('.psu-stock').isVisible()&&await page.locator('.psu-toggle,[data-threshold]').count()===0,mode+' stock only');
         check(await fits(page),mode+' supplies fit viewport');
         await page.locator('.psu-links').scrollIntoViewIfNeeded();
         await page.screenshot({path:path.join(out,mode+'-supplies-stock.png')});

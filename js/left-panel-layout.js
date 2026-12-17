@@ -261,10 +261,6 @@
                 if (node) vitals.appendChild(node);
             });
 
-            var potionSelect = document.getElementById('auto-potion-threshold');
-            var potionBlock = potionSelect;
-            while (potionBlock && potionBlock.parentElement !== hpBlock) potionBlock = potionBlock.parentElement;
-            if (potionBlock) makeSectionAfter('potion', '自動喝藥', hpBlock, [potionBlock], true);
         }
 
         var resources = panel.querySelector('.resources');

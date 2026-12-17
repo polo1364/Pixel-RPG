@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out=path.resolve(__dirname,'../tmp/travel-menu-qa');fs.mkdirSync(out,{recursive:true});
 const checks=[],errors=[],httpErrors=[];
 const formerGroups={
- '角色整備':{'角色與裝備':'character','背包與道具':'bag','詳細屬性':'stats','補給設定':'supplies','裝備工坊':'workshop','自動整備':'autoGear'},
+ '角色整備':{'角色與裝備':'character','背包與道具':'bag','詳細屬性':'stats','補給清單':'supplies','裝備工坊':'workshop','自動整備':'autoGear'},
  '任務記事':{'故事見聞錄':'story','支線記事':'sidequests','職業續作':'longform','每日委託':'daily'},
  '修行成長':{'迭代輪迴':'iteration','天賦命盤':'talents','流派共鳴':'builds','功法研習':'techniques','悟道臺':'enlightenment','法寶閣':'artifacts','心境臺':'heart','修行境界':'cultivation','靈根養成':'roots','天時命格':'destiny'},
  '商店製作':{'碎片商集':'shards','奇物商人':'curios','百草丹房':'alchemy','百煉鍛爐':'forging'},
@@ -12,7 +12,7 @@ const formerGroups={
  '探索挑戰':{'查看世界總覽':null,'尋寶紀錄':'treasure','無盡塔':'tower','一般副本':'dungeons','時辰秘境':'timeDungeons','五行秘境':'elements'},
  '系統記錄':{'遊戲設定':null,'行旅日誌':'journal','九職業角色名冊':null,'保存進度':null,'顯示地標名稱':null}
 };
-const groups={'隨身整備':{'背包與道具':'bag','角色與裝備':'character','詳細屬性':'stats'},'自動規則':{'補給設定':'supplies','自動整備設定':'autoGearSettings'},'系統設定':{'遊戲設定':null,'九職業角色名冊':null,'保存進度':null,'顯示地標名稱':null}};
+const groups={'隨身整備':{'背包與道具':'bag','角色與裝備':'character','詳細屬性':'stats','補給清單':'supplies'},'自動規則':{'自動整備設定':'autoGearSettings'},'系統設定':{'遊戲設定':null,'九職業角色名冊':null,'保存進度':null,'顯示地標名稱':null}};
 function check(v,label){assert.ok(v,label);checks.push(label);}
 const action=(p,label)=>p.locator('.pw-menu-actions button').filter({has:p.getByText(label,{exact:true})});
 async function artwork(p){await p.locator('.pw-menu-actions img').evaluateAll(ns=>Promise.all(ns.map(n=>n.decode())));}
@@ -47,7 +47,7 @@ async function fits(p,selector,width,height){
   await p.locator('#pw-menu-search').fill('換裝 分解');
   assert.deepEqual((await p.locator('.pw-menu-actions strong').allTextContents()).sort(),['自動整備設定'].sort());checks.push(mode+' multi-word name and purpose search');
   check(await p.locator('[data-menu-category][aria-pressed=true]').count()===0,mode+' search covers all categories');
-  await p.locator('#pw-menu-search').fill('  自動規則  ');check(await p.locator('.pw-menu-actions button').count()===2,mode+' search matches category with surrounding spaces');
+  await p.locator('#pw-menu-search').fill('  自動規則  ');check(await p.locator('.pw-menu-actions button').count()===1,mode+' search matches category with surrounding spaces');
   await p.locator('#pw-menu-search').fill('不存在的功能');check(await p.locator('.pw-menu-empty').isVisible(),mode+' empty search explains recovery');
   await p.getByRole('button',{name:'清除搜尋',exact:true}).click();check(await p.locator('#pw-menu-search').inputValue()==='',mode+' clear restores selected category');
   check(await p.locator('#pw-menu-search').evaluate(n=>n===document.activeElement),mode+' clear returns focus to search');

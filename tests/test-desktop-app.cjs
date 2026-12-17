@@ -35,6 +35,9 @@ async function main() {
     }, null, { timeout: 30000 });
     check(await page.evaluate(() => document.getElementById('po-film-video').videoWidth) === 1920, 'offline opening video decodes at 1920px');
     await page.screenshot({ path: path.join(out, 'opening.png') });
+    await page.locator('#po-film-skip').evaluate(button => button.click());
+    check(await page.locator('#start-screen button:visible').count() === 6, 'packaged start screen includes all six actions');
+    await page.screenshot({ path: path.join(out, 'home.png') });
     await page.click('#new-game-btn');
     check(await page.locator('#class-selection .class-choice-card:visible').count() === 9, 'packaged creation shows all nine classes');
     check(!await page.locator('#class-selection .pvp-pager').isVisible(), 'single-page roster hides unused pager');
@@ -70,6 +73,13 @@ async function main() {
     check(await page.locator('#pj-panel .pvp-pager').count() === 0, 'packaged reward details stay on one page');
     await page.screenshot({ path: path.join(out, 'reward-art.png') });
     await page.getByRole('button', { name: '整理行囊', exact: true }).click();
+    await page.locator('.pj-bag-cell').first().waitFor();
+    check(await page.locator('.pj-bag-cell').count() === await page.evaluate(() => gameState.inventory.length) &&
+      await page.locator('.pj-bag-empty:visible,.pj-bag-cell:visible').count() === await page.evaluate(() => gameState.maxInventory||50), 'packaged inventory includes all available slots');
+    check(await page.locator('.pj-bag-grid .pvp-grid').evaluate(grid =>
+      grid.scrollHeight <= grid.clientHeight + 1 && grid.scrollWidth <= grid.clientWidth + 1
+    ), 'all 50 slots fit without scrolling');
+    await page.screenshot({ path: path.join(out, 'bag.png') });
     await page.locator('.pj-item').first().click();
     check(await page.locator('.pj-detail .pvp-pager').count() === 0 && await page.locator('.pvp-detail-body').innerText().then(t => t.includes('基礎屬性') && t.includes('裝備比較')), 'packaged equipment details and comparison share one page');
     await page.screenshot({ path: path.join(out, 'item-details.png') });

@@ -110,6 +110,7 @@
         stamp(look.path,cellLayer(W,H,inside(i=>fPath[i]+edge(i)>.46)),'saturate(.86) brightness(.94)');
         // Trodden centres lighten, shoulders darken, so a road has volume instead of one flat fill.
         layer(cellLayer(W,H,(x,y,i)=>{const v=fPath[i]+edge(i);return v<=.46?0:v<.6?pack(40,30,22,Math.round((.6-v)*260)):v>.9?pack(255,244,214,Math.round(12+(fine[i]*16))):0;}));
+        if(look===THEMES.jade)grassShoulders(ctx,map,fPath,fWater,fStone,fWall,W,H);
         decals(ctx,map,look,fPath,fWater,fStone,fWall,W);
         canopyShadows(ctx,map);
         paintWater(ctx,layer,stamp,W,H,fWater,edge,look,map);
@@ -148,26 +149,56 @@
             return pack(14,16,24,Math.min(226,Math.round(92+(FACE-depth)*9+seam)));
         }));
     }
+    // Painted at ground-build time. Keep tufts outside the worn walking line.
+    function grassShoulders(ctx,map,path,water,stone,wall,W,H){
+        const rand=rngFrom(map.seed+403),s=GROUND;
+        for(let y=2;y<H-2;y+=2)for(let x=2;x<W-2;x+=2){
+            const i=y*W+x;
+            if(path[i]<.24||path[i]>.49||water[i]>.2||stone[i]>.3||wall[i]>.2||rand()>.34)continue;
+            const px=x*CELL_PX,py=y*CELL_PX,h=2+Math.floor(rand()*4);
+            ctx.fillStyle='#27382a85';ctx.fillRect(px-2*s,py,6*s,2*s);
+            ctx.fillStyle=rand()<.5?'#336544':'#51823c';
+            ctx.fillRect(px,py-h*s,2*s,(h+1)*s);
+            ctx.fillRect(px-2*s,py-2*s,2*s,2*s);
+            ctx.fillRect(px+2*s,py-3*s,2*s,3*s);
+            ctx.fillStyle=rand()<.2?'#ffe3a1':'#a6c85c';
+            ctx.fillRect(px,py-h*s,s,2*s);ctx.fillRect(px+3*s,py-3*s,s,s);
+        }
+    }
     function drawBridge(ctx,b){
         const s=GROUND,x=b.left*T*s,y=b.top*T*s,w=(b.right-b.left+1)*T*s,h=(b.bottom-b.top+1)*T*s,plank=8*s,rail=5*s;
         ctx.fillStyle='#0a1a2a55';
         if(b.horizontal)ctx.fillRect(x,y+h,w,6*s);else ctx.fillRect(x+w,y,6*s,h);
         const length=b.horizontal?w:h;
         for(let i=0,k=0;i<length;i+=plank,k++){
-            const tone=['#a0845c','#b09468','#96795a','#a98c62'][(k*7+(k>>1))%4];
+            const tone=['#a86339','#b77845','#975536','#b97240'][(k*7+(k>>1))%4];
             ctx.fillStyle=tone;
             if(b.horizontal)ctx.fillRect(x+i,y,plank-s,h);else ctx.fillRect(x,y+i,w,plank-s);
-            ctx.fillStyle='#d9c28e55';
+            ctx.fillStyle='#783d3066';
+            const grain=(k*17)%(Math.max(1,(b.horizontal?h:w)/s-12))*s;
+            if(b.horizontal)ctx.fillRect(x+i+4*s,y+grain,s,10*s);
+            else ctx.fillRect(x+grain,y+i+4*s,10*s,s);
+            ctx.fillStyle='#ffcd77a8';
             if(b.horizontal)ctx.fillRect(x+i,y,s,h);else ctx.fillRect(x,y+i,w,s);
             ctx.fillStyle='#3d2e2288';
             if(b.horizontal)ctx.fillRect(x+i+plank-s,y,s,h);else ctx.fillRect(x,y+i+plank-s,w,s);
         }
         const rails=b.horizontal?[[x,y,w,rail],[x,y+h-rail,w,rail]]:[[x,y,rail,h],[x+w-rail,y,rail,h]];
         for(const [rx,ry,rw,rh] of rails){ctx.fillStyle='#5b4330';ctx.fillRect(rx,ry,rw,rh);ctx.fillStyle='#8a6a48';ctx.fillRect(rx,ry,b.horizontal?rw:s*2,b.horizontal?s*2:rh);}
-        for(let i=0;i<=length-rail;i+=T*s){
-            ctx.fillStyle='#3f2e20';
+        for(const [rx,ry,rw,rh] of rails){
+            ctx.fillStyle='#dfad5d';
+            ctx.fillRect(rx,ry,b.horizontal?rw:s,b.horizontal?s:rh);
+        }
+        const bays=Math.max(1,Math.round(length/(T*s)));
+        for(let i=0;i<=bays;i++){
+            const along=Math.round(i*(length-rail-s)/bays);
             for(const off of [0,(b.horizontal?h:w)-rail-s]){
-                if(b.horizontal)ctx.fillRect(x+i,y+off,rail+s,rail+s);else ctx.fillRect(x+off,y+i,rail+s,rail+s);
+                const cx=x+(b.horizontal?along:off)+3*s,cy=y+(b.horizontal?off:along)+3*s;
+                ctx.fillStyle='#382539';ctx.fillRect(cx-5*s,cy-5*s,10*s,11*s);
+                ctx.fillStyle='#b47038';ctx.fillRect(cx-4*s,cy-4*s,8*s,8*s);
+                ctx.fillStyle='#ffdb84';ctx.fillRect(cx-4*s,cy-4*s,8*s,2*s);
+                ctx.fillStyle='#134d4d';ctx.fillRect(cx-2*s,cy-2*s,4*s,4*s);
+                ctx.fillStyle='#75e5be';ctx.fillRect(cx-2*s,cy-2*s,3*s,2*s);
             }
         }
     }

@@ -158,8 +158,8 @@
         slots:()=>ready().read(), report};
     document.addEventListener('DOMContentLoaded',()=>{
         const start=document.getElementById('start-screen');
-        const buttonEl=button('角色名冊／匯入匯出',open);buttonEl.id='ps-roster-entry';
-        document.getElementById('load-game-btn').after(buttonEl);
+        const buttonEl=button('角色名冊',open);buttonEl.id='ps-roster-entry';
+        start.querySelector('.dawn-options').prepend(buttonEl);
         if(storageError){const p=document.createElement('p');p.textContent='存檔未載入：'+storageError;p.setAttribute('role','alert');start.append(p);}
         const cancel=button('取消創角，返回名冊',()=>{
             cancelCreation();document.getElementById('skill-selection').style.display='none';

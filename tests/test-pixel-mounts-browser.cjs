@@ -85,7 +85,11 @@ async function defeat(p){await p.getByRole('button',{name:'認輸回村',exact:t
    const collection=await p.evaluate(()=>JSON.stringify(gameState.pixelMounts));await p.getByRole('button',{name:'查看最終確認',exact:true}).click();await p.getByRole('button',{name:'確認迭代並保存',exact:true}).click();
    check(await p.evaluate(value=>gameState.iteration.count===1&&JSON.stringify(gameState.pixelMounts)===value,collection),'actual iteration retains collection selection and riding');await close(p);
    // The actual battle engine keeps riding after victory.
-   await field(p);await p.evaluate(()=>{PixelMounts.perform('ride');gameState.player.equipment.weapon={id:'mount-qa',name:'驗收武器',type:'weapon',rarity:'common',level:1,atk:1000000,hp:1000000,speed:200};recalculateStats();gameState.player.hp=gameState.player.maxHp;});await walk(p);await p.clock.runFor(5000);await p.waitForFunction(()=>PixelBattle.phase==='result');await p.getByRole('button',{name:'返回原地',exact:true}).click();await p.clock.runFor(32);
+   await field(p);await p.evaluate(()=>{PixelMounts.perform('ride');gameState.player.equipment.weapon={id:'mount-qa',name:'驗收武器',type:'weapon',rarity:'common',level:1,atk:1000000,hp:1000000,speed:200};recalculateStats();gameState.player.hp=gameState.player.maxHp;});await walk(p);
+   await p.evaluate(()=>document.querySelector('.atb-auto[aria-pressed=false]')?.click());
+   for(let i=0;i<60&&await p.evaluate(()=>PixelBattle.phase==='combat');i++)await p.clock.runFor(400);
+   check(await p.evaluate(()=>PixelBattle.phase==='result'&&gameState.pixelBattle.outcome==='victory'),'mounted battle reaches victory');
+   await p.clock.runFor(1800);await p.getByRole('button',{name:'返回原地',exact:true}).click();await p.clock.runFor(32);
    check(await p.evaluate(()=>gameState.pixelMounts.riding&&PixelWorld.getSnapshot().mountId==='sword'),'victory resumes mounted appearance');
   }
   await context.close();console.log(mode+' mounts passed');

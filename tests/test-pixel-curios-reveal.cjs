@@ -27,7 +27,7 @@ async function setup(page) {
         window.__curiosOriginalSound = PixelAudio.play;
         window.__curiosCues = [];
         PixelAudio.play = function (type) {
-            if (type === 'chest_open' || type === 'reward') {
+            if (type.startsWith('draw_')) {
                 const saved = JSON.parse(storage.getItem('pixel_rpg_game_save'));
                 window.__curiosCues.push({ type, saved: saved.gambler?.totalRolls === gameState.gambler?.totalRolls &&
                     saved.player.shards === gameState.player.shards });
@@ -329,7 +329,7 @@ async function main() {
             await assertActionFocusLoop(page, mode + ' skipped reveal');
             if (mode === 'desktop') {
                 await page.waitForTimeout(3300);
-                check(await page.evaluate(() => window.__curiosCues.length === 0), 'skip before opening prevents later reveal sound cues');
+                check(await page.evaluate(() => window.__curiosCues.every(c=>c.type==='draw_shuffle')), 'skip before opening prevents later reveal sound cues');
             }
             await back(page);
 
@@ -387,7 +387,7 @@ async function main() {
             check(await page.evaluate(() => window.__curiosRevealProbe.nativeCompletions.includes('finished') ||
                 window.__curiosRevealProbe.completions.some(event => event.type === 'animationend' && event.trusted)),
                 mode + ' native CSS completion naturally finishes reveal');
-            check(await page.evaluate(() => JSON.stringify(window.__curiosCues.map(cue => cue.type)) === JSON.stringify(['chest_open', 'reward']) &&
+            check(await page.evaluate(() => JSON.stringify(window.__curiosCues.map(cue => cue.type)) === JSON.stringify(['draw_shuffle','draw_charge','draw_break','draw_jade']) &&
                 window.__curiosCues.every(cue => cue.saved)), mode + ' natural reveal cues play once after saved settlement');
             check(await page.getByRole('button', { name: '返回奇物商人', exact: true }).evaluate(node => node === document.activeElement),
                 mode + ' natural completion moves focus away from hidden skip');

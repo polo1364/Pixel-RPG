@@ -30,12 +30,13 @@ async function encode(target,total,next,label){
 }
 (async()=>{
  for(const d of [build,review,output,path.join(output,'stills')])fs.mkdirSync(d,{recursive:true});
- // Normalise the drawn figure originals: trim transparent margin, common 356 px height like the v3-hd actors.
- const normalized=path.join(folder,'normalized'),figures={};fs.mkdirSync(normalized,{recursive:true});
- for(const id of ['npc-child-front','npc-child-back','traveller-back']){const src=path.join(folder,'sources',id+'.png'),meta=await sharp(src).metadata();assert.ok(meta.hasAlpha,'figure needs alpha: '+id);
-  const target=path.join(normalized,id+'.png');const {data:raw,info}=await sharp(src).ensureAlpha().raw().toBuffer({resolveWithObject:true});let x0=info.width,y0=info.height,x1=-1,y1=-1;
-  for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(raw[(y*info.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}   // ignore faint stray alpha at the canvas edge
-  await sharp(src).extract({left:x0,top:y0,width:x1-x0+1,height:y1-y0+1}).resize({height:356}).png().toFile(target);figures[id]={sourceSha256:sha(src),normalizedSha256:sha(target)};}
+ // The V2 atlas packer trims the figures before rendering.
+ const normalized=path.join(root,'art-source/art-remaster-v2/H1/normalized'),figures={};
+ for(const id of ['npc-child-front','npc-child-back','traveller-back']){
+  const target=path.join(normalized,id+'.png'),meta=await sharp(target).metadata();
+  assert.ok(meta.hasAlpha&&meta.height===356,id+' invalid pose');
+  figures[id]={sourceSha256:sha(path.join(normalized,'../shot3.png')),normalizedSha256:sha(target)};
+ }
  const browser=await chromium.launch(),parts=[];
  try{
   const page=await browser.newPage({viewport:{width:1100,height:780}});page.on('pageerror',e=>{throw e;});

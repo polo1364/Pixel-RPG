@@ -12,6 +12,20 @@
         enemy:Object.freeze(['turnStart','companionTurnStart','enemyAction','statusEffects','companionRegen','petAction','turnEnd','cardFinalize']),
     });
 
+    // Stop both clocks at the first eligible arrival, even within a single tick.
+    function advanceRound(bars,used,playerSpeed,enemySpeed,elapsedMs){
+        const rate = speed => Math.max(40,Math.min(300,Number(speed)||100))*0.36;
+        const p=rate(playerSpeed), e=rate(enemySpeed);
+        const pt=used==='player'?Infinity:(100-bars.player)/p;
+        const et=used==='enemy'?Infinity:(100-bars.enemy)/e;
+        const seconds=Math.min(Math.max(0,elapsedMs)/1000,pt,et);
+        bars.player=Math.min(100,bars.player+p*seconds);
+        bars.enemy=Math.min(100,bars.enemy+e*seconds);
+        const actor=seconds>=pt?'player':seconds>=et?'enemy':null;
+        if(actor)bars[actor]=100;
+        return actor;
+    }
+
     function tickAtbGauges(state,playerSpeed,enemySpeed,elapsedMs){
         const elapsedSeconds = Math.max(0,Math.min(Number(elapsedMs) || 0,250)) / 1000;
         const fillScale = 0.36;
@@ -99,6 +113,7 @@
 
     const api = Object.freeze({
         getPhaseOrder,
+        advanceRound,
         tickAtbGauges,
         getCombatPacingMultiplier,
         scaleOutgoingDamage,

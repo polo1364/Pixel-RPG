@@ -21,7 +21,7 @@ async function main(){const browser=await chromium.launch();try{
   p.on('pageerror',e=>errors.push(mode+': '+e.message));p.on('dialog',d=>d.accept());await fresh(p);
   // Only disposable profiles receive deterministic inventory/progress fixtures.
   // All confirmations, service permissions, mutations, saves and reloads are production code.
-  await p.evaluate(()=>{gameState.player.gold=10000;gameState.inventory=[];gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;gameState.autoPotion=false;gameState.autoPotionConfig.enabled=false;});await save(p);
+  await p.evaluate(()=>{gameState.player.gold=10000;gameState.inventory=[];gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;});await save(p);
   await runCase(mode,'shop cancel, failed save, different NPC, reload and retry',async()=>{
    await visitService(p,'shop');await p.locator('[data-shop-index="0"]').click();
    const item=await p.evaluate(()=>PixelJourneyData.shop('recovery')[0]);

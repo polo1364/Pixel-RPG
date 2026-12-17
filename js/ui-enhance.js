@@ -484,6 +484,7 @@
         if (!nameDisplay || !mobCard) return;
 
         var visible = container && container.style.visibility !== 'hidden' && nameDisplay.textContent.trim() !== '';
+        if (visible && window.PixelBattle?.phase === 'combat') return;
         var arenaStage = duelStage ? duelStage.closest('.arena-stage') : null;
         var statsDisplay = document.getElementById('enemy-stats-display');
         if (!visible) {

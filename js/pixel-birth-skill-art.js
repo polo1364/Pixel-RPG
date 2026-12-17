@@ -10,7 +10,7 @@
         'xian-fa-zhi-ren','yu-zhan-yu-yong','yi-shou-wei-gong','jue-jing-fan-ji','bu-qu-yi-zhi','cheng-sheng-zhui-ji',
         'ling-li-hui-xiang','fa-shu-zhuan-zhu','jing-xin-tiao-xi','yuan-su-gong-ming','qu-ji-bi-xiong','tian-ming-juan-gu'
     ];
-    const paths = Object.freeze(Object.fromEntries(ids.map(id => [id, `assets/birth-skills/${id}.webp`])));
+    const paths = Object.freeze(Object.fromEntries(ids.map(id => [id, `assets/skill-icons/${id}.webp`])));
     const api = Object.freeze({paths, get: id => Object.hasOwn(paths,id) ? paths[id] : null});
     root.PixelBirthSkillArt = api;
     if (typeof module === 'object' && module.exports) module.exports = api;

@@ -12,6 +12,7 @@ function check(v,t){assert.ok(v,t);checks.push(t);}
   check(await p.evaluate(()=>gameState.player.ap===99&&gameState.player.classCombat&&isBattleInProgress),role+' movement enters one battle and original class runtime');
   check(await p.locator('.pb-player h2').textContent().then(t=>t.includes(role)),role+' correct class presentation');
   if(role==='護法真君'){
+   await p.locator('.atb-auto').click();
    // Persisted test equipment, full inventory, and failed result write: original settlement only.
    await p.evaluate(()=>{gameState.player.equipment.weapon={id:'qa',name:'驗收武器',type:'weapon',level:1,rarity:'common',atk:1000000,hp:1000000,speed:200};recalculateStats();gameState.player.hp=gameState.player.maxHp;gameState.maxInventory=1;window.oldPut=storage.setItem;storage.setItem=()=>{throw new Error('QA result quota');};});
     await p.clock.runFor(5000);await p.waitForFunction(()=>PixelBattle.phase==='result',null,{timeout:30000});check(await p.getByRole('button',{name:'重試保存',exact:true}).isVisible(),'victory save failure holds receipt');

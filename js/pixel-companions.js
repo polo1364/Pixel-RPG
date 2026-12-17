@@ -34,7 +34,7 @@
     function company(body){
         const id=state().active,c=ZODIAC_COMPANIONS[id];
         if(!c||!owned(id)){const empty=node('div','pt-empty');empty.append(node('strong','','旅途尚無同行者'),node('p','','開啟出生禮包或在野外取得隨從後，到旅伴名冊選擇同行。'),button('選擇同行旅伴',()=>change('roster'),'pj-primary'));body.append(empty);return;}
-        const scene=node('div','pt-company'),portrait=node('figure','pt-companion-stage'),caption=node('figcaption');caption.append(node('small','',getCompanionRarityLabel(c.rarity)),node('h3','',c.name),node('p','',c.description));portrait.append(image(id),caption);scene.append(portrait);
+        const scene=node('div','pt-company'),portrait=node('figure','pt-companion-stage'),caption=node('figcaption');caption.append(node('small','',getCompanionRarityLabel(c.rarity)),node('h3','',c.name),node('p','',c.description));portrait.append(root.PixelFollowers.portrait(image(id),id),caption);scene.append(portrait);
         const camp=node('div','pt-camp');progression(camp,id);const loadout=node('section','pt-loadout');loadout.append(node('h4','','專屬行裝'));
         for(const [slot,label]of Object.entries(slots)){
             const itemId=state().equipment?.[id]?.[slot],item=ZODIAC_EQUIPMENT[itemId],row=node('div','pt-equipped');row.dataset.equipmentSlot=slot;
@@ -52,7 +52,7 @@
         if(!values.some(c=>c.id===selected))selected=values.find(c=>c.id===state().active)?.id||values[0].id;
         const layout=node('div','pt-roster'),list=node('div','pt-roster-list');list.setAttribute('aria-label','旅伴名冊');layout.append(list);
         for(const c of values){const entry=owned(c.id),b=button('',()=>{selected=c.id;render();focus('.pt-roster-list [aria-pressed=true]');},'pt-roster-row'),copy=node('span');b.dataset.companion=c.id;b.setAttribute('aria-pressed',String(selected===c.id));copy.append(node('strong','',c.name),node('small','',entry?`Lv.${entry.level||1} · ${state().active===c.id?'同行中':'已結契'}`:'尚未結契'));b.append(image(c.id),copy);list.append(b);}
-        const detail=node('article','pt-roster-detail'),c=ZODIAC_COMPANIONS[selected],entry=owned(selected),portrait=node('div','pt-roster-portrait');portrait.append(image(selected));detail.append(portrait,node('small','',getCompanionRarityLabel(c.rarity)),node('h3','',c.name),node('p','',c.description));progression(detail,c.id);
+        const detail=node('article','pt-roster-detail'),c=ZODIAC_COMPANIONS[selected],entry=owned(selected),portrait=node('div','pt-roster-portrait');portrait.append(root.PixelFollowers.portrait(image(selected),selected));detail.append(portrait,node('small','',getCompanionRarityLabel(c.rarity)),node('h3','',c.name),node('p','',c.description));progression(detail,c.id);
         const actions=node('div','pt-actions');detail.append(actions);
         if(entry){const active=state().active===c.id;actions.append(button(active?'同行中':'邀請同行',()=>perform('equip',c.id),'pj-primary'));actions.firstChild.disabled=active;
             const salvage=button('解除靈契 · 50 碎片',()=>confirm(detail,`分解「${c.name}」將失去這位旅伴及其成長進度，取得 50 隨從碎片。持有器物保留。`,()=>perform('salvage',c.id,null,false)));salvage.disabled=active||state().owned.length<=1;actions.append(salvage);if(active||state().owned.length<=1)actions.append(node('small','',active?'同行者需先休息，才能解除靈契。':'至少保留一位旅伴。'));

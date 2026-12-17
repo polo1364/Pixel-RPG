@@ -31,7 +31,7 @@ const economy=p=>p.evaluate(()=>JSON.stringify({gambler:gameState.gambler,invent
         await approachCurios(p);await p.clock.runFor(80);await p.evaluate(()=>PixelAudio.preload());
         await p.waitForFunction(()=>PixelAudio.getSnapshot().loaded.filter(s=>s.includes('/curios-merchant-')).length===3);
         await p.screenshot({path:path.join(out,mode+'-merchant-map.png')});await p.keyboard.press('e');
-        check(await p.locator('.pl-portrait img').evaluate(img=>img.complete&&img.naturalWidth===1182&&img.src.endsWith('/curios-merchant.png')),mode+' dedicated merchant portrait decoded');
+        check(await p.locator('.pl-portrait img').evaluate(async img=>{await img.decode();return img.naturalWidth===95&&img.naturalHeight===142&&img.src.endsWith('/portraits/map-001-1.png');}),mode+' dedicated merchant portrait decoded');
         check(await p.evaluate(()=>PixelAudio.getSnapshot().lastSource.source.includes('/curios-merchant-')),mode+' real dialogue plays exclusive merchant sample');
         check(await p.locator('.pl-portrait').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>0;}),mode+' portrait fits viewport');
         await p.screenshot({path:path.join(out,mode+'-merchant-dialogue.png')});

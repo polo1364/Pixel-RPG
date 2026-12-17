@@ -42,10 +42,11 @@
         try { document=parse(baseline); } catch(e) { issue=e.message; document=parse(null); }
         function commit(next, replaceDamaged=false) {
             if(issue && !replaceDamaged)throw new Error('原存檔無法讀取，請從名冊匯入或恢復備份：'+issue);
-            parse(next);
+            // Validate the same serialized snapshot that will be written and verified.
             if (rawStorage.getItem(KEY) !== baseline) throw new Error('另一個分頁已更新存檔，請先匯出目前角色，再重新整理。');
             next.revision = (Number(document.revision) || 0) + 1;
             const text = JSON.stringify(next);
+            const checked = parse(text);
             if (baseline) {
                 const old = issue ? null : JSON.parse(baseline);
                 if (issue) {
@@ -62,19 +63,19 @@
             }
             rawStorage.setItem(KEY, text);
             if (rawStorage.getItem(KEY) !== text) throw new Error('存檔寫入驗證失敗，未切換角色。');
-            baseline = text; document = next; issue='';
+            baseline = text; document = checked; issue='';
             return true;
         }
         function put(payload, isNew = false, overwrite = false) {
             validatePayload(payload);
-            const id = idFor(payload.player.class), next = clone(document);
+            const id = idFor(payload.player.class), next = {...document,slots:{...document.slots}};
             if (overwrite && !isNew) throw new Error('只有建立新角色時才能覆蓋職業欄位。');
             const replacing = isNew && overwrite && Object.hasOwn(next.slots,id);
             const locked=next.slots[id]?.gameDifficulty;
             if(!replacing&&locked!==undefined&&payload.gameDifficulty!==locked)throw new Error('角色遊戲難度已鎖定，不能變更。');
             if (isNew && Object.hasOwn(next.slots,id) && !replacing) throw new Error('此職業已有角色，請使用角色切換。');
             if (!isNew && next.activeId && next.activeId !== id) throw new Error('目前角色與存檔欄位不符，已停止寫入。');
-            next.slots[id] = clone(payload); next.activeId = id;
+            next.slots[id] = payload; next.activeId = id;
             if (replacing) preserve('_before_overwrite');
             return commit(next);
         }

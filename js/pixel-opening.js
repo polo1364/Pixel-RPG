@@ -102,7 +102,7 @@
         video.addEventListener('error',()=>{if(active)status.textContent='影片無法播放，請跳過開場進入遊戲。';root.PixelMusic?.refresh();});
         dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
         const replay=button('replay-opening-btn','重播開場',play);replay.className='menu-btn menu-btn-ghost';
-        document.querySelector('#start-screen .menu-actions').append(replay);play();
+        document.querySelector('#start-screen .dawn-options').append(replay);play();
     });
     root.PixelOpening={play,close,setVolumes,unlockMusic,get active(){return active;},
         get musicPlaying(){return !!(active&&soundEnabled&&!paused&&video&&!video.paused&&!video.error&&video.readyState>=3);}};

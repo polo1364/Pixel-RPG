@@ -51,7 +51,7 @@ async function fit(page, mode) {
         return { columns: Number(frame.style.getPropertyValue('--pvp-cols')), rows: Number(frame.style.getPropertyValue('--pvp-rows')),
           emptyBottom: r.bottom - Math.max(...cards.map(n => n.bottom)), pages: Number(n.dataset.pvpPages), visible: cards.length };
       });
-      check(roster.columns === 3 && roster.emptyBottom < 12, mode + ': balanced three-column roster has no unused rows');
+      check(roster.columns === (width >= 1001 ? 1 : 3) && roster.emptyBottom < 12, mode + ': responsive roster has no unused rows');
       if (height >= 800) check(roster.visible === 9 && roster.pages === 1, mode + ': all nine classes on one page');
       check(await page.locator('#class-selection .pvp-pager').isVisible() === (roster.pages > 1), mode + ': pager shown only when needed');
       await buttons(page, mode + '-roster');
@@ -72,8 +72,9 @@ async function fit(page, mode) {
         check(geometry.width > 200 && geometry.text.includes(name) && geometry.text.includes('職業絕招'), mode + ': complete visible detail content ' + name);
         const nav = detail.locator('.pvp-pager');
         if (geometry.pages > 1) await nav.locator('.pvp-pip[data-page="0"]').click();
-        check(await detail.evaluate(n => {
-          const frame = n.querySelector('.pvp-frame').getBoundingClientRect();
+        check(await page.locator('.po-figure-column').evaluate(n => {
+          const frame = n.getBoundingClientRect();
+          if (n.querySelectorAll('.po-walk-direction').length !== 4) return false;
           return [...n.querySelectorAll('.po-hero-stage,.po-walk-direction')].every(el => {
             el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= frame.left - 1 && r.right <= frame.right + 1 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1;

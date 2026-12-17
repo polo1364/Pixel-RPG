@@ -71,7 +71,7 @@
         const scale=Math.min(6*T/frame.width,6*T/frame.height),w=frame.width*scale,h=frame.height*scale;
         const box=frame.door&&item.entrance?entranceRect(frame,frame.door,item.entrance,w,h,offset):
             {x:item.x-offset.x-w/2,y:item.y-offset.y-h,width:w,height:h};
-        ctx.imageSmoothingEnabled=false;
+        ctx.imageSmoothingEnabled=true;
         ctx.drawImage(record.image,frame.x,frame.y,frame.width,frame.height,box.x,box.y,box.width,box.height);
         return true;
     }
@@ -123,11 +123,13 @@
     const sheetImages=new Map(),sheetBounds=new WeakMap();
     function drawSheetNpc(ctx,x,y,npc,entry){
         const sheets=root.PixelNpcSheets,size=sheets.frameSize;
+        const pose=root.PixelNpcPatrol?.pose(npc),facing=Math.max(0,['down','left','right','up'].indexOf(pose?.facing||'down'));
+        const column=facing*2+(pose?.moving&&Math.floor(pose.time*4)%2===0?1:0),key=entry.row*8+column;
+        if(root.PixelActorStyle?.drawDetailed?.(ctx,entry.sheet,column,entry.row,x,y,
+            npc.figureHeight||root.PixelCharacterArt.figureHeight,entry.unit))return true;
         if(!sheetImages.has(entry.sheet)){const image=new Image();image.src=entry.sheet;sheetImages.set(entry.sheet,image);}
         const image=sheetImages.get(entry.sheet);
         if(!image.complete||!image.naturalWidth)return false;
-        const pose=root.PixelNpcPatrol?.pose(npc),facing=Math.max(0,['down','left','right','up'].indexOf(pose?.facing||'down'));
-        const column=facing*2+(pose?.moving&&Math.floor(pose.time*4)%2===0?1:0),key=entry.row*8+column;
         let all=sheetBounds.get(image);
         if(!all){all=new Map();sheetBounds.set(image,all);}
         let box=all.get(key);
@@ -147,7 +149,7 @@
         ctx.fillStyle='#10282240';ctx.beginPath();ctx.ellipse(x,y-3,Math.round(13*height/48),4,0,0,Math.PI*2);ctx.fill();
         const styled=style?.render(image,column*size+box.x,entry.row*size+box.y,box.width,box.height,inner);
         if(!styled)return false;
-        ctx.imageSmoothingEnabled=false;
+        ctx.imageSmoothingEnabled=true;
         // Feet stay on the anchor whatever the pose's own height.
         ctx.drawImage(styled,Math.round(x-(sheets.footX-box.x)*inner)-style.MARGIN,y-1-Math.ceil(box.height*inner-1e-6)-style.MARGIN);
         return true;
@@ -169,11 +171,6 @@
         const frameKey=JSON.stringify(source);
         cached.frames ||= new Map();
         let npcBounds=frame?.bounds||(frame?cached.frames.get(frameKey):cached.bounds);
-        // New residents are already normalized as complete individual silhouettes.
-        if(npc.ambient&&!npcBounds&&!frame){
-            npcBounds={x:0,y:0,width:npcFront.naturalWidth,height:npcFront.naturalHeight};
-            cached.bounds=npcBounds;
-        }
         if (!npcBounds) {
             // Measure the front-facing figure once; transparent padding never changes its scale.
             const sample = document.createElement('canvas');
@@ -207,7 +204,7 @@
         const cols=Math.floor((source.x+source.width-sx)*inner+1e-6),rows=Math.floor((source.y+source.height-sy)*inner+1e-6);
         const styled=style?.render(npcFront,sx,sy,cols/inner,rows/inner,inner);
         if(styled){
-            ctx.imageSmoothingEnabled=false;
+            ctx.imageSmoothingEnabled=true;
             // Residents have one front-facing picture: a stroll is shown as a small step-hop, mirrored when heading left.
             const pose=root.PixelNpcPatrol?.pose(npc),hop=pose?.moving?Math.round(Math.abs(Math.sin(pose.time*9))*2):0;
             const left=Math.round(x-npcBounds.width/2*inner)-padX-style.MARGIN,top=y-height+1-padY-style.MARGIN-hop;
@@ -407,7 +404,7 @@
         const offset = D.camera(map, position, view.width, view.height, view.insetTop, view.avoid);
         const labelCtx = options.labelCtx || ctx;
         const nearby = item => Math.hypot(position.x-(item.x+.5)*T,position.y-(item.y+.5)*T)<58;
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled=true;
         // Ground is already downsampled at high quality once; keep frame sampling cheap.
         ctx.imageSmoothingQuality = 'low';
         ctx.fillStyle = '#29262e'; ctx.fillRect(0, 0, view.width, view.height);
@@ -416,6 +413,7 @@
         const items = scenery.map(p => ({...p, x: (p.x + 0.5) * T, y: (p.y + 0.85) * T}));
         for (const npc of options.npcs || []) items.push({x:(npc.x+.5)*T,y:(npc.y+.5)*T,sprite:14,size:1.8,npc});
         for (const box of options.treasures || []) items.push({x:(box.x+.5)*T,y:(box.y+.5)*T,treasure:box});
+        for (const follower of options.followers || []) items.push({x:follower.x,y:follower.y,follower});
         items.push({x: position.x, y: position.y, sprite: 14, size: 2.2, character: true});
         items.sort((a, b) => a.y - b.y);
         for (const item of items) {
@@ -428,12 +426,14 @@
                 if(!options.mountId){ctx.fillStyle='#10282240';ctx.beginPath();ctx.ellipse(Math.round(item.x-offset.x),Math.round(item.y-offset.y)-3,13,4,0,0,Math.PI*2);ctx.fill();}
                 const mounted = options.mountId && root.PixelMountArt?.draw(ctx, options.mountId, options.className,
                     item.x - offset.x, item.y - offset.y, options.facing, options.walkTime, options.moving);
-                const drawn = mounted || root.PixelCharacterArt?.draw(ctx, options.className, item.x - offset.x,
+                const drawn = mounted || root.PixelWardrobe?.walk(ctx, options.className, item.x - offset.x,
+                    item.y - offset.y, options.facing, options.walkTime, options.moving) || root.PixelCharacterArt?.draw(ctx, options.className, item.x - offset.x,
                     item.y - offset.y, options.facing, options.walkTime, options.moving);
                 ctx.restore();
                 if (drawn) continue;
             }
-            if (item.treasure) root.PixelTreasure.draw(ctx,item.treasure,item.x-offset.x,item.y-offset.y);
+            if (item.follower) root.PixelFollowers.mapActor(ctx,item.follower,item.x-offset.x,item.y-offset.y);
+            else if (item.treasure) root.PixelTreasure.draw(ctx,item.treasure,item.x-offset.x,item.y-offset.y);
             else if (item.furniture) furniture(ctx,item,offset);
             else if (item.npc) drawNpc(ctx, item.x - offset.x, item.y - offset.y, item.npc);
             else if(!item.buildingArt||!drawBuilding(ctx,item,offset))sprite(ctx, item, offset, item.character);
@@ -444,6 +444,10 @@
         }
         const settings=root.PixelSettings?.getSnapshot?.();
         root.PixelWorldArt.atmosphere(ctx,map,view,offset,performance.now(),{eco:settings?.quality==='eco',reduced:settings?.motion==='reduce'||(settings?.motion!=='full'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)});
+        if (map.entry?.kind === 'region' && !root.PixelBattle?.active) {
+            root.PixelWeatherFx?.draw(ctx, map.id, view.width, view.height, performance.now(),
+                position.x - offset.x, position.y - offset.y, offset);
+        }
         // Draw markers on the crisp label layer after actors; other sprites cannot cover them.
         for(const npc of options.npcs||[]){const markers=options.questMarkers?.[npc.id];if(!markers?.length)continue;const x=(npc.x+.5)*T-offset.x,y=(npc.y+.5)*T-offset.y-(npc.figureHeight||48)-15;if(x>=-10&&x<=view.width+10&&y>=-10&&y<=view.height+10){const point=markerPosition(x,y,markers.length,view,options.markerObstacles);questMarker(labelCtx,markers,point.x,point.y);}}
         for (const portal of map.portals) {

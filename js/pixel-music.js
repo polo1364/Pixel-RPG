@@ -11,16 +11,26 @@
             "village/listening_cloud": "聽雲村｜《茶煙聽雲》.mp3",
             "village/star_ford": "星津村｜《星盤長夜》.mp3",
             "village/returning_tide": "歸潮村｜《潮盡歸燈》.mp3",
-            "azure_foothills": "青雲山麓｜《踏雲入山》.mp3",
-            "blackstone_cavern": "玄石洞窟｜《玄石回音》.mp3",
-            "scarlet_forest": "赤霞古林｜《赤影藤火》.mp3",
-            "nether_abyss": "幽冥深淵｜《冥河無聲》.mp3",
-            "celestial_expanse": "蒼穹天域｜《風行天際》.mp3",
-            "tribulation_ruins": "萬劫仙墟｜《劫後殘碑》.mp3",
-            "stellar_road": "星河古道｜《星渡千程》.mp3",
-            "grand_void_court": "太虛仙庭｜《玉階空庭》.mp3",
-            "nine_heavens_domain": "九霄神域｜《九霄法輪》.mp3",
-            "chaos_sea": "混沌界海｜《界海無岸》.mp3",
+            "azure_foothills": "regions-v25/field-azure_foothills.mp3",
+            "boss/azure_foothills": "regions-v25/boss-azure_foothills.mp3",
+            "blackstone_cavern": "regions-v25/field-blackstone_cavern.mp3",
+            "boss/blackstone_cavern": "regions-v25/boss-blackstone_cavern.mp3",
+            "scarlet_forest": "regions-v25/field-scarlet_forest.mp3",
+            "boss/scarlet_forest": "regions-v25/boss-scarlet_forest.mp3",
+            "nether_abyss": "regions-v25/field-nether_abyss.mp3",
+            "boss/nether_abyss": "regions-v25/boss-nether_abyss.mp3",
+            "celestial_expanse": "regions-v25/field-celestial_expanse.mp3",
+            "boss/celestial_expanse": "regions-v25/boss-celestial_expanse.mp3",
+            "tribulation_ruins": "regions-v25/field-tribulation_ruins.mp3",
+            "boss/tribulation_ruins": "regions-v25/boss-tribulation_ruins.mp3",
+            "stellar_road": "regions-v25/field-stellar_road.mp3",
+            "boss/stellar_road": "regions-v25/boss-stellar_road.mp3",
+            "grand_void_court": "regions-v25/field-grand_void_court.mp3",
+            "boss/grand_void_court": "regions-v25/boss-grand_void_court.mp3",
+            "nine_heavens_domain": "regions-v25/field-nine_heavens_domain.mp3",
+            "boss/nine_heavens_domain": "regions-v25/boss-nine_heavens_domain.mp3",
+            "chaos_sea": "regions-v25/field-chaos_sea.mp3",
+            "boss/chaos_sea": "regions-v25/boss-chaos_sea.mp3",
             "dungeon/exp": "修煉之地｜《凝息問道》.mp3",
             "dungeon/gold": "靈石洞府｜《靈礦藏光》.mp3",
             "dungeon/equipment": "古仙遺跡｜《古陣甦醒》.mp3",
@@ -40,6 +50,7 @@
     });
     const volumes = {masterVolume: 1, musicVolume: 0.4, openingVolume: 0.35};
     let catalog, audio, track = null, unlocked = false, blurred = false, suspended = false;
+    let interruptedField = null;
     let pending = false, request = 0, blocked = false, failed = false;
 
     function resolveMap(mapId) {
@@ -65,6 +76,8 @@
         const state = root.PixelWorldBridge?.state();
         if (root.PixelBattle?.active) {
             const battle = state?.pixelBattle, challenge = battle?.challenge;
+            const bossKey = 'boss/' + battle?.regionId;
+            if (!challenge && root.PixelBattle.regionBoss && Object.hasOwn(tracks, bossKey)) return bossKey;
             let key;
             if (challenge?.kind === 'dungeon') key = 'dungeon/' + challenge.dungeonId;
             else if (challenge?.kind === 'timeDungeon') key = 'time/' + challenge.dungeonId;
@@ -110,6 +123,10 @@
         if (audio.getAttribute('src') !== src) {
             pause();
             audio.src = src;
+            if (interruptedField?.key === track) {
+                audio.currentTime = interruptedField.time;
+                interruptedField = null;
+            }
             failed = false;
             blocked = false;
         }
@@ -133,7 +150,15 @@
         if (!catalog && root.PixelWorldData && root.PixelWorldBridge)
             catalog = root.PixelWorldData.createCatalog(root.PixelWorldBridge.sources());
         const next = sceneTrack();
-        if (next !== track) { pause(); track = next; failed = false; blocked = false; }
+        const region = next?.startsWith('boss/') ? next.slice(5) : next;
+        root.PixelAudio?.setAmbience?.(Object.hasOwn(tracks, 'boss/' + region) ? region : null,
+            !!root.PixelBattle?.active);
+        if (next !== track) {
+            if (next === 'boss/' + track && audio?.getAttribute('src') === 'music/' + tracks[track]) {
+                interruptedField = {key: track, time: audio.currentTime};
+            } else if (next !== interruptedField?.key) interruptedField = null;
+            pause(); track = next; failed = false; blocked = false;
+        }
         sync();
     }
 
