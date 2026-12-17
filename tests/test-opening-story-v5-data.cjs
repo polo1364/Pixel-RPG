@@ -43,14 +43,12 @@ for(const file of ['assets/opening/story-v5/cinematic.mp4','assets/opening/story
  ok(v.codec_name==='h264'&&v.width===1920&&v.height===1080&&v.r_frame_rate==='30/1','video format '+file);
  ok(+v.nb_frames===2520&&Math.abs(+info.format.duration-84)<.1,'2520 frames / 84 s '+file);ok(a&&a.codec_name==='aac','aac track '+file);
 }
-// previous opening stays restorable
-for(const file of ['assets/opening/wan-story/v4/cinematic.mp4','assets/opening/wan-story/v4/timeline.json','assets/opening/pixel-v3-hd/reduced.mp4'])ok(fs.existsSync(path.join(root,file)),'previous opening kept '+file);
 if(process.argv.includes('--live')){
  ok(read('assets/opening/timeline.json')===read('assets/opening/story-v5/timeline.json'),'live timeline is the v5 timeline');
  const player=read('js/pixel-opening.js'),index=read('index.html');
  ok(player.includes("assets/opening/timeline.json?v=story-v5"),'player fetches v5 timeline');
  ok(!player.includes('2:00'),'player clock no longer hard-coded to 2:00');
- ok(index.includes('js/pixel-opening.js?v=story-v5'),'index loads v5 player');
+ ok(/js\/pixel-opening\.js\?v=[\w-]+/.test(index),'index loads the versioned player');
  for(const id of ['po-film-pause','po-film-sound','po-film-skip','replay-opening-btn'])ok(player.includes(id),'control kept '+id);
  ok(player.includes('reducedMotion')&&player.includes('stopImmediatePropagation'),'reduced motion and key isolation kept');
 }

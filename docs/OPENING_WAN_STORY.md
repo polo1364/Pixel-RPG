@@ -1,6 +1,6 @@
 # Wan 故事版開場
 
-> 2026-11-20 起正式入口已改用故事版 v5，見 [OPENING_REDO_SCRIPT.md](OPENING_REDO_SCRIPT.md)。本文件為前一版（v4）的歷史紀錄，v4 影片保留供回復。
+> 2026-11-20 起正式入口已改用故事版 v5，見 [OPENING_REDO_SCRIPT.md](OPENING_REDO_SCRIPT.md)。本文件為前一版（v4）的歷史紀錄，成片 `assets/opening/wan-story/` 已於 2026-12-17 刪除，`tests/test-opening-wan-data.cjs` 一併移除；`art-source/opening-wan-story/` 仍保留 13 段整理後的片段與製作計畫。下方指令僅供參考。
 
 範圍：Pixel-RPG。120 秒、13 個鏡頭、16:9、1280×720、30fps。沿用九條獨立序章、人物身分、固定鏡頭、原文字幕及現有環境音。古樹失光後，九條路線分別察覺與查驗異常，最後引向青雲山麓；不新增共同隊伍、襲村、反派或謎團答案。
 

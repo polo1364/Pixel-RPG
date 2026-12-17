@@ -2,9 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const timeline=require('../assets/opening/timeline.json'),out=path.resolve(__dirname,'../tmp/opening-qa');
-const revision=['v4/','v3/','v2/',''].find(v=>fs.existsSync(path.resolve(__dirname,'../art-source/opening-wan-story/'+v+'production-plan.json')));
-const plan=require('../art-source/opening-wan-story/'+revision+'production-plan.json'),expectedSrc=plan.outputDirectory+'/cinematic.mp4?v=wan-story-v'+plan.version;
-assert.equal(timeline.src,expectedSrc,'Live timeline selects the accepted Wan film');
+const folder='assets/opening/story-v5',expectedSrc=folder+'/cinematic.mp4?v=story-v5';
+assert.equal(timeline.src,expectedSrc,'Live timeline selects the story v5 film');
 const checks=[],errors=[];fs.mkdirSync(out,{recursive:true});
 const check=(value,label)=>{assert.ok(value,label);checks.push(label);};
 const saved=p=>p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save'));
@@ -26,14 +25,14 @@ async function fits(p,width,height){for(const id of ['po-film-video','po-film-co
  const real=await browser.newContext({viewport:{width:1440,height:900}}),p=await real.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.dismiss());
  await p.goto('http://127.0.0.1:8322');await loaded(p);const before=await saved(p),began=Date.now();
  check(await p.evaluate(()=>document.querySelector('#po-film-video').muted&&PixelMusic.getSnapshot().paused&&!PixelMusic.getSnapshot().unlocked),'initial autoplay awaits a gesture before music');
- check(await p.locator('#po-film-video').getAttribute('src')===expectedSrc,'Accepted Wan film selected by runtime');
- check(await p.locator('#po-film-video').evaluate((v,size)=>v.videoWidth===size.width&&v.videoHeight===size.height,{width:plan.width,height:plan.height}),'real decoder reports accepted Wan dimensions');
+ check(await p.locator('#po-film-video').getAttribute('src')===expectedSrc,'story v5 film selected by runtime');
+ check(await p.locator('#po-film-video').evaluate((v,size)=>v.videoWidth===size.width&&v.videoHeight===size.height,{width:1920,height:1080}),'real decoder reports 1920x1080');
  // Real media time, normal playback speed, no fake clock or seek in this pass.
  if(!process.argv.includes('--controls-only'))for(const s of timeline.shots){const c=s.captions.at(-1),time=c.start+.8;await p.waitForFunction(time=>document.querySelector('#po-film-video').currentTime>=time,time,{timeout:20000});
   check(await p.locator('#pixel-opening').getAttribute('data-shot')===s.id,'real playback '+s.id);
   await p.screenshot({path:path.join(out,'real-'+s.id+'.png')});console.log('Observed real playback '+s.id+' '+Math.round((Date.now()-began)/1000)+'s');
  }
- if(!process.argv.includes('--controls-only')){await p.waitForFunction(()=>!PixelOpening.active,null,{timeout:15000});check(Date.now()-began>115000,'full normal-speed 120-second playback');check(await saved(p)===before,'full playback never writes character save');}
+ if(!process.argv.includes('--controls-only')){await p.waitForFunction(()=>!PixelOpening.active,null,{timeout:15000});check(Date.now()-began>(timeline.duration-5)*1000,'full normal-speed '+timeline.duration+'-second playback');check(await saved(p)===before,'full playback never writes character save');}
  else await p.click('#po-film-skip');
  check(await p.evaluate(()=>document.activeElement.id==='new-game-btn'),'end restores menu focus');check(await p.locator('#po-film-video').getAttribute('src')===null,'end releases media');
  await p.click('#replay-opening-btn');await loaded(p);await musicAdvances(p,'replay with an existing gesture advances MP3 playback');
@@ -57,10 +56,10 @@ async function fits(p,width,height){for(const id of ['po-film-video','po-film-co
  const existing=await saved(p);check(!!existing,'created character saved');await p.reload();await loaded(p);const playbackSave=await saved(p),initial=await progress(p);await seek(p,65);await p.click('#po-film-skip');check(await saved(p)===playbackSave,'opening preserves existing nine-slot save');check(await progress(p)===initial,'opening preserves character and quest progress');await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);check(await p.evaluate(()=>gameState.player.name==='片頭驗證'),'load restores character after opening');await real.close();
  for(const [name,viewport]of Object.entries({desktop:{width:1440,height:900},portrait:{width:390,height:844},landscape:{width:844,height:390},small:{width:320,height:568}})){
   const c=await browser.newContext({viewport,isMobile:name!=='desktop',hasTouch:name!=='desktop'}),q=await c.newPage();q.on('pageerror',e=>errors.push(e.message));await q.goto('http://127.0.0.1:8322');await loaded(q);await q.click('#po-film-pause');
-  const line=timeline.shots.find(s=>s.id==='spirit').captions.at(-1);await seek(q,line.start+.8);await q.waitForFunction(text=>document.querySelector('#po-film-caption').textContent===text,line.text);check(await q.locator('#po-film-caption').isVisible(),'caption visible '+name);await fits(q,viewport.width,viewport.height);await q.screenshot({path:path.join(out,name+'.png')});
+  const line=timeline.shots.find(s=>s.id==='dimming').captions.at(-1);await seek(q,line.start+.8);await q.waitForFunction(text=>document.querySelector('#po-film-caption').textContent===text,line.text);check(await q.locator('#po-film-caption').isVisible(),'caption visible '+name);await fits(q,viewport.width,viewport.height);await q.screenshot({path:path.join(out,name+'.png')});
   await q.keyboard.press('Tab');check(['po-film-pause','po-film-sound','po-film-skip'].includes(await q.evaluate(()=>document.activeElement.id)),'Tab stays in modal '+name);await q.click('#po-film-skip');await c.close();
  }
  const rc=await browser.newContext({reducedMotion:'reduce'}),rp=await rc.newPage();await rp.goto('http://127.0.0.1:8322');await loaded(rp);check((await rp.locator('#po-film-video').getAttribute('src')).includes('reduced.mp4'),'reduced motion chooses static-camera film');await rp.click('#po-film-skip');await rc.close();
- const fc=await browser.newContext(),fp=await fc.newPage();let aborted=0;await fp.route('**/'+plan.outputDirectory+'/*.mp4*',r=>{aborted++;return r.abort();});await fp.goto('http://127.0.0.1:8322');await fp.locator('#pixel-opening[open]').waitFor();await fp.waitForFunction(()=>document.querySelector('#po-film-video').error!==null);check(aborted>0,'failure scenario aborts the active Wan media');await fp.click('#po-film-skip');check(!await fp.evaluate(()=>PixelOpening.active),'failed media remains skippable');await fc.close();
+ const fc=await browser.newContext(),fp=await fc.newPage();let aborted=0;await fp.route('**/'+folder+'/*.mp4*',r=>{aborted++;return r.abort();});await fp.goto('http://127.0.0.1:8322');await fp.locator('#pixel-opening[open]').waitFor();await fp.waitForFunction(()=>document.querySelector('#po-film-video').error!==null);check(aborted>0,'failure scenario aborts the active media');await fp.click('#po-film-skip');check(!await fp.evaluate(()=>PixelOpening.active),'failed media remains skippable');await fc.close();
  check(errors.length===0,'no browser script errors');fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({checks,errors},null,2));console.log('PASS opening browser '+checks.length+' checks');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
