@@ -146,10 +146,14 @@
             worker.postMessage({effect,passive});
         }catch{clearUltimate();}
     }
+    function readyFrames(effect){
+        if(ultimate?.effect===effect)return ultimate.frames;
+        if(ultimate?.passive===effect)return ultimate.passiveFrames;
+        return normal?.effect===effect?normal.frames:[];
+    }
     function detailFrame(p,frame){
-        if(ultimate?.effect===p.effect&&ultimate.frames[frame])return ultimate.frames[frame];
-        if(ultimate?.passive===p.effect&&ultimate.passiveFrames[frame])return ultimate.passiveFrames[frame];
-        if(normal?.effect===p.effect&&normal.frames[frame])return normal.frames[frame];
+        const ready=readyFrames(p.effect)[frame];
+        if(ready)return ready;
         if(!p.source)return null;
         if(!p.ink){
             const layer=document.createElement('canvas');
@@ -217,7 +221,9 @@
         }
         const token=epoch,ticket=++serial;requests.set(key,ticket);
         const texture=material(effect)?.catch(()=>null);
-        image(effect.atlas,true).then(atlas=>{
+        // Start with the full-resolution material. Showing the 2048px fallback sheet until it
+        // arrives cost a 16 MB copy to the GPU for a single, softer frame.
+        Promise.all([image(effect.atlas,true),texture]).then(([atlas,source])=>{
             if(token!==epoch||!host||requests.get(key)!==ticket)return;requests.delete(key);
             playing=playing.filter(p=>p.key!==key);
             if(playing.length>=MAX_PLAYING){const disposable=playing.findIndex(p=>!p.persistent);if(disposable>=0)playing.splice(disposable,1);else return;}
@@ -230,12 +236,12 @@
             if(prepared?.effect===effect&&prepared.source){
                 Object.assign(animation,prepared);
                 prepared=null;
-            }else texture?.then(source=>{animation.source=source;});
+            }else animation.source=source;
             lastEffect={key:effect.key,target,name:effect.name,targetIndex:Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0))};
         }).catch(()=>{if(token===epoch&&requests.get(key)===ticket){requests.delete(key);failures++;}});
         return true;
     }
-    let bossStrike=null,ending=null;
+    let bossStrike=null,ending=null,resumeWarm=null,warming=0;
     function holdVictory(atb,cleanup){
         if(!host||foes.length!==1||reduced()||document.hidden)return false;
         const move={...atb.move,hurtEnemy:true,impactMs:0};
@@ -411,7 +417,7 @@
         }
         c.restore();
     }
-    function filigree(effect,t,x,y,size){
+    function filigree(ctx,effect,t,x,y,size){
         if(reduced()||!effect.design)return;
         const hit=effect.design.timing.impact,after=t-hit;
         const light=after<0?Math.pow(t/hit,2):Math.pow((1-t)/(1-hit),2);
@@ -448,6 +454,134 @@
             if(p.target==='enemy'&&!p.owner&&p.targetIndex===index&&Math.abs(t-impact)<.12)return 3;
         }
         return 0;
+    }
+    // A caster's shot, drawn around the origin and pointing along +x.
+    function projectile(ctx,foe,progress,size,height){
+        if(foe?.startsWith('chaos-')){
+            const tide=foe==='chaos-tide-lord',dragon=foe==='chaos-progenitor-dragon';
+            const color=tide?'#53ffdf':'#ce80ff';
+            const scale=size/(dragon?76:100);
+            ctx.scale(scale,scale);
+            ctx.shadowColor=color;ctx.shadowBlur=7;
+            ctx.strokeStyle=color;ctx.lineWidth=1.6;
+            for(let i=0;i<3;i++){
+                const angle=progress*9+i*Math.PI*2/3;
+                ctx.beginPath();ctx.moveTo(0,0);
+                ctx.bezierCurveTo(-16,18*Math.sin(angle),-20,-14*Math.sin(angle),-36,9*Math.cos(angle));
+                ctx.stroke();
+            }
+            ctx.rotate(progress*6);
+            ctx.fillStyle=tide?'#085278':'#351051';
+            ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+            ctx.fillStyle='#fff5ff';
+            ctx.beginPath();ctx.ellipse(0,0,2,6,0,0,Math.PI*2);ctx.fill();
+        }else if(foe?.startsWith('nine-heavens-')){
+            const gold=foe==='nine-heavens-law-light'||foe==='nine-heavens-law-executor';
+            const color=gold?'#ffbd49':'#43bcff';
+            const scale=size/(foe==='nine-heavens-responsive-dragon'?80:100);
+            ctx.scale(scale,scale);
+            ctx.shadowColor=color;ctx.shadowBlur=8;
+            ctx.lineJoin='round';
+            for(const branch of [-1,1,0]){
+                ctx.beginPath();ctx.moveTo(0,0);
+                for(let i=1;i<=8;i++){
+                    const jitter=Math.sin(progress*18+i*2.4+branch)*Math.min(i,3);
+                    ctx.lineTo(-i*(branch?4:6),branch*i*1.5+jitter);
+                }
+                ctx.strokeStyle=color;ctx.lineWidth=branch?2:5;ctx.stroke();
+                ctx.strokeStyle='#fffde4';ctx.lineWidth=branch ? .8:1.8;ctx.stroke();
+            }
+            ctx.fillStyle='#fffde4';
+            ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();
+        }else if(foe?.startsWith('stellar-')){
+            const eclipse=foe==='stellar-star-devourer';
+            const radius=eclipse?10:6;
+            ctx.scale(height/100,height/100);
+            ctx.shadowColor='#9981ff';ctx.shadowBlur=8;
+            ctx.lineWidth=2;ctx.strokeStyle='#bdaaff';
+            ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(0,0);ctx.stroke();
+            ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);
+            ctx.fillStyle=eclipse?'#171031':'#fff4bf';ctx.fill();ctx.stroke();
+            ctx.rotate(progress*Math.PI*2);
+            ctx.strokeStyle='#ffda83';ctx.lineWidth=1.4;
+            ctx.beginPath();ctx.ellipse(0,0,radius*1.6,radius*.46,0,0,Math.PI*2);ctx.stroke();
+        }else if(foe?.startsWith('void-court-')){
+            const flame=foe==='void-court-chaotic-furnace'||foe==='void-court-relic-attendant';
+            const seal=foe==='void-court-relic-emperor';
+            ctx.scale(size/100,size/100);
+            ctx.shadowColor=flame?'#4affec':'#ffe07b';ctx.shadowBlur=7;
+            ctx.strokeStyle=flame?'#87ffef':'#ffe598';ctx.lineWidth=2;
+            for(let i=-1;i<=1;i++){
+                ctx.beginPath();ctx.moveTo(0,0);
+                ctx.quadraticCurveTo(-12,i*10,-26,i*4+Math.sin(progress*14+i)*3);
+                ctx.stroke();
+            }
+            if(flame){
+                ctx.fillStyle='#deffef';
+                ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+            }else{
+                ctx.rotate(progress*Math.PI);
+                ctx.fillStyle='#12645a';
+                const side=seal?11:7;
+                ctx.fillRect(-side,-side,side*2,side*2);
+                ctx.strokeRect(-side,-side,side*2,side*2);
+                ctx.strokeRect(-3,-3,6,6);
+            }
+        }else if(foe?.startsWith('tribulation-')){
+            const spirit=foe==='tribulation-stela-wisp'||foe==='tribulation-fallen-immortal-wisp';
+            const color=spirit?'#88ebcc':'#ff9635';
+            ctx.scale(height/100,height/100);
+            ctx.shadowColor=color;ctx.shadowBlur=7;
+            ctx.strokeStyle=color;ctx.lineWidth=1.4;
+            for(let j=-1;j<=1;j++){
+                ctx.beginPath();ctx.moveTo(-3,0);
+                ctx.quadraticCurveTo(-13,j*8,-24,j*3+Math.sin(progress*12+j)*3);
+                ctx.stroke();
+            }
+            ctx.rotate(progress*Math.PI);
+            ctx.fillStyle=spirit?'#245263':'#772d28';
+            ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);
+            ctx.fillStyle='#fff4c8';ctx.fillRect(-3,-3,6,6);
+        }else if(foe?.startsWith('celestial-')){
+            ctx.scale(height/100,height/100);
+            ctx.shadowColor='#80f6ff';ctx.shadowBlur=7;
+            for(let i=-1;i<=1;i++){
+                const offset=i*11*Math.sin(progress*Math.PI);
+                ctx.fillStyle=i?'#82ecfd':'#fffed1';
+                ctx.beginPath();
+                ctx.moveTo(-26,offset-6);
+                ctx.quadraticCurveTo(24,offset,-26,offset+6);
+                ctx.quadraticCurveTo(8,offset,-26,offset-6);
+                ctx.fill();
+            }
+        }else if(foe?.startsWith('nether-')){
+            const violet=foe==='nether-bone-mage'||foe==='nether-soul-eater-flame';
+            const flame=violet?'#b87aff':'#56f6ec';
+            const unit=Math.max(1.2,height/56);
+            ctx.scale(unit,unit);
+            ctx.shadowColor=flame;ctx.shadowBlur=8;
+            for(let i=0;i<3;i++){
+                const bend=Math.sin(progress*12+i*2.1)*4;
+                ctx.fillStyle=[violet?'#52248f':'#12627c',flame,'#fffef5'][i];
+                ctx.beginPath();
+                ctx.moveTo(5,0);
+                ctx.bezierCurveTo(3,-10,-8,-3,-23,bend);
+                ctx.quadraticCurveTo(-10,bend+2,-4,5);
+                ctx.quadraticCurveTo(3,7,5,0);
+                ctx.fill();
+                ctx.scale(.73,.73);
+            }
+        }else if(foe==='scarlet-venomfire-priest'){
+            ctx.shadowColor='#94e745';ctx.shadowBlur=8;
+            for(let i=4;i>=0;i--){
+                const side=Math.max(3,height*(.103-i*.018));
+                ctx.fillStyle=i?'#91d338ba':'#f3ff9c';
+                ctx.fillRect(-i*height*.055-side/2,Math.sin(i+progress*12)*i-side/2,side,side);
+            }
+        }else{
+            ctx.fillStyle='#ffe5a1';ctx.fillRect(-height*.32,-2,height*.32,4);
+            ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(9,0);ctx.lineTo(0,5);ctx.fill();
+        }
     }
     function drawActors(w,h,height,pos,time,visualAge){
         const atb=ending||root.PixelATB?.current,move=atb?.move,command=move?.command;
@@ -604,131 +738,7 @@
                     ctx.scale(grow,grow);
                 }
                 ctx.rotate(Math.atan2(py-my,px-ex));
-                if(chaos){
-                    const tide=foe==='chaos-tide-lord',dragon=foe==='chaos-progenitor-dragon';
-                    const color=tide?'#53ffdf':'#ce80ff';
-                    const scale=size/(dragon?76:100);
-                    ctx.scale(scale,scale);
-                    ctx.shadowColor=color;ctx.shadowBlur=7;
-                    ctx.strokeStyle=color;ctx.lineWidth=1.6;
-                    for(let i=0;i<3;i++){
-                        const angle=progress*9+i*Math.PI*2/3;
-                        ctx.beginPath();ctx.moveTo(0,0);
-                        ctx.bezierCurveTo(-16,18*Math.sin(angle),-20,-14*Math.sin(angle),-36,9*Math.cos(angle));
-                        ctx.stroke();
-                    }
-                    ctx.rotate(progress*6);
-                    ctx.fillStyle=tide?'#085278':'#351051';
-                    ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.stroke();
-                    ctx.fillStyle='#fff5ff';
-                    ctx.beginPath();ctx.ellipse(0,0,2,6,0,0,Math.PI*2);ctx.fill();
-                }else if(heavens){
-                    const gold=foe==='nine-heavens-law-light'||foe==='nine-heavens-law-executor';
-                    const color=gold?'#ffbd49':'#43bcff';
-                    const scale=size/(foe==='nine-heavens-responsive-dragon'?80:100);
-                    ctx.scale(scale,scale);
-                    ctx.shadowColor=color;ctx.shadowBlur=8;
-                    ctx.lineJoin='round';
-                    for(const branch of [-1,1,0]){
-                        ctx.beginPath();ctx.moveTo(0,0);
-                        for(let i=1;i<=8;i++){
-                            const jitter=Math.sin(progress*18+i*2.4+branch)*Math.min(i,3);
-                            ctx.lineTo(-i*(branch?4:6),branch*i*1.5+jitter);
-                        }
-                        ctx.strokeStyle=color;ctx.lineWidth=branch?2:5;ctx.stroke();
-                        ctx.strokeStyle='#fffde4';ctx.lineWidth=branch ? .8:1.8;ctx.stroke();
-                    }
-                    ctx.fillStyle='#fffde4';
-                    ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();
-                }else if(stellar){
-                    const eclipse=foe==='stellar-star-devourer';
-                    const radius=eclipse?10:6;
-                    ctx.scale(height/100,height/100);
-                    ctx.shadowColor='#9981ff';ctx.shadowBlur=8;
-                    ctx.lineWidth=2;ctx.strokeStyle='#bdaaff';
-                    ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(0,0);ctx.stroke();
-                    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);
-                    ctx.fillStyle=eclipse?'#171031':'#fff4bf';ctx.fill();ctx.stroke();
-                    ctx.rotate(progress*Math.PI*2);
-                    ctx.strokeStyle='#ffda83';ctx.lineWidth=1.4;
-                    ctx.beginPath();ctx.ellipse(0,0,radius*1.6,radius*.46,0,0,Math.PI*2);ctx.stroke();
-                }else if(court){
-                    const flame=foe==='void-court-chaotic-furnace'||foe==='void-court-relic-attendant';
-                    const seal=foe==='void-court-relic-emperor';
-                    ctx.scale(size/100,size/100);
-                    ctx.shadowColor=flame?'#4affec':'#ffe07b';ctx.shadowBlur=7;
-                    ctx.strokeStyle=flame?'#87ffef':'#ffe598';ctx.lineWidth=2;
-                    for(let i=-1;i<=1;i++){
-                        ctx.beginPath();ctx.moveTo(0,0);
-                        ctx.quadraticCurveTo(-12,i*10,-26,i*4+Math.sin(progress*14+i)*3);
-                        ctx.stroke();
-                    }
-                    if(flame){
-                        ctx.fillStyle='#deffef';
-                        ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
-                    }else{
-                        ctx.rotate(progress*Math.PI);
-                        ctx.fillStyle='#12645a';
-                        const side=seal?11:7;
-                        ctx.fillRect(-side,-side,side*2,side*2);
-                        ctx.strokeRect(-side,-side,side*2,side*2);
-                        ctx.strokeRect(-3,-3,6,6);
-                    }
-                }else if(ruins){
-                    const spirit=foe==='tribulation-stela-wisp'||foe==='tribulation-fallen-immortal-wisp';
-                    const color=spirit?'#88ebcc':'#ff9635';
-                    ctx.scale(height/100,height/100);
-                    ctx.shadowColor=color;ctx.shadowBlur=7;
-                    ctx.strokeStyle=color;ctx.lineWidth=1.4;
-                    for(let j=-1;j<=1;j++){
-                        ctx.beginPath();ctx.moveTo(-3,0);
-                        ctx.quadraticCurveTo(-13,j*8,-24,j*3+Math.sin(progress*12+j)*3);
-                        ctx.stroke();
-                    }
-                    ctx.rotate(progress*Math.PI);
-                    ctx.fillStyle=spirit?'#245263':'#772d28';
-                    ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);
-                    ctx.fillStyle='#fff4c8';ctx.fillRect(-3,-3,6,6);
-                }else if(sky){
-                    ctx.scale(height/100,height/100);
-                    ctx.shadowColor='#80f6ff';ctx.shadowBlur=7;
-                    for(let i=-1;i<=1;i++){
-                        const offset=i*11*Math.sin(progress*Math.PI);
-                        ctx.fillStyle=i?'#82ecfd':'#fffed1';
-                        ctx.beginPath();
-                        ctx.moveTo(-26,offset-6);
-                        ctx.quadraticCurveTo(24,offset,-26,offset+6);
-                        ctx.quadraticCurveTo(8,offset,-26,offset-6);
-                        ctx.fill();
-                    }
-                }else if(abyss){
-                    const violet=foe==='nether-bone-mage'||foe==='nether-soul-eater-flame';
-                    const flame=violet?'#b87aff':'#56f6ec';
-                    const unit=Math.max(1.2,height/56);
-                    ctx.scale(unit,unit);
-                    ctx.shadowColor=flame;ctx.shadowBlur=8;
-                    for(let i=0;i<3;i++){
-                        const bend=Math.sin(progress*12+i*2.1)*4;
-                        ctx.fillStyle=[violet?'#52248f':'#12627c',flame,'#fffef5'][i];
-                        ctx.beginPath();
-                        ctx.moveTo(5,0);
-                        ctx.bezierCurveTo(3,-10,-8,-3,-23,bend);
-                        ctx.quadraticCurveTo(-10,bend+2,-4,5);
-                        ctx.quadraticCurveTo(3,7,5,0);
-                        ctx.fill();
-                        ctx.scale(.73,.73);
-                    }
-                }else if(venom){
-                    ctx.shadowColor='#94e745';ctx.shadowBlur=8;
-                    for(let i=4;i>=0;i--){
-                        const side=Math.max(3,height*(.103-i*.018));
-                        ctx.fillStyle=i?'#91d338ba':'#f3ff9c';
-                        ctx.fillRect(-i*height*.055-side/2,Math.sin(i+progress*12)*i-side/2,side,side);
-                    }
-                }else{
-                    ctx.fillStyle='#ffe5a1';ctx.fillRect(-height*.32,-2,height*.32,4);
-                    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(9,0);ctx.lineTo(0,5);ctx.fill();
-                }
+                projectile(ctx,foe,progress,size,height);
                 ctx.restore();
             }
             if(ending){
@@ -784,9 +794,12 @@
         cancelAnimationFrame(raf);
         draw(performance.now());
     }
+    function renderScale(){
+        return Math.min(3,root.PixelSettings?.renderRatio(root.devicePixelRatio||1,1)??Math.max(2,Math.min(3,root.devicePixelRatio||1)));
+    }
     function draw(time){
         if(!host)return;
-        const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(3,root.PixelSettings?.renderRatio(root.devicePixelRatio||1,1)??Math.max(2,Math.min(3,root.devicePixelRatio||1)));
+        const w=host.clientWidth,h=host.clientHeight,dpr=renderScale();
         if(w&&h){
             if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
             ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -855,7 +868,7 @@
                 const pos=p.target==='player'?actors.player:p.targetIndex?{x:anchor.x*w,y:anchor.y*h}:actors.enemy;
                 const size=Math.min(w*.64,h*.82,p.effect.category==='normal'?230:335);
                 if(p.effect.category==="monster"&&!reduced())monsterGlyph(ctx,p.effect,(elapsed%duration)/duration,pos.x,pos.y-height*.48,size);
-                else if(!p.persistent&&p===playing[playing.length-1])filigree(p.effect,Math.min(1,elapsed/duration),pos.x,pos.y-height*.48,size);
+                else if(!p.persistent&&p===playing[playing.length-1])filigree(ctx,p.effect,Math.min(1,elapsed/duration),pos.x,pos.y-height*.48,size);
                 const detail=dpr>=2&&detailFrame(p,frame),left=pos.x-size/2,top=pos.y-height*.48-size/2;
                 ctx.imageSmoothingEnabled=true;
                 if(detail)ctx.drawImage(detail,left,top,size,size);
@@ -899,6 +912,7 @@
         }
         if(host?.style?.backgroundPosition)host.style.backgroundPosition='';
         bossStrike=null;
+        if(resumeWarm){root.requestIdleCallback(resumeWarm);resumeWarm=null;}
         root.PixelBattleStatusUI?.stop();
         root.PixelConditionVfx?.stop();
         followers=[];clearUltimate();clearNormal();prepared=null;epoch++;cancelAnimationFrame(raf);raf=0;playing=[];pending=[];requests.clear();lastEffect=null;
@@ -962,32 +976,163 @@
         catalog=value;byKey=new Map(value.effects.map(e=>[e.key,e]));bySkill=new Map(value.effects.filter(e=>e.category==='monster').map(e=>[e.id,e]));
         const queued=pending;pending=[];queued.forEach(emit);return true;
     }).catch(()=>{failures++;pending=[];return false;});
-    // Compile the common blur and gradient passes once before the first encounter.
+    // Disabled command buttons combine a filter with the shared button blur, so the
+    // compositor filters them on the GPU. Submit one copy, at an opacity below one
+    // colour step, so that shader is ready before the first battle panel appears.
+    function warmFilter(){
+        const sample=document.createElement('div'),key=document.createElement('button');
+        if(!sample.showPopover)return;
+        // The opening film is a modal dialog. Only the top layer is drawn above it.
+        sample.popover='manual';sample.inert=true;sample.setAttribute('aria-hidden','true');
+        sample.style.cssText='position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;pointer-events:none;opacity:.002';
+        key.type='button';key.textContent='攻';
+        key.style.cssText='width:240px;height:92px;border-radius:44px;background:#392c46;filter:saturate(.45);backdrop-filter:blur(10px)';
+        sample.append(key);document.body.append(sample);sample.showPopover();
+        setTimeout(()=>sample.remove(),250);
+    }
+    // The ultimate cut-in is the only rotating, fading set of page layers. Show one
+    // through the same hidden sample so its compositor shaders are ready as well.
+    function warmReveal(role,id){
+        const sample=document.createElement('div');
+        if(!sample.showPopover)return;
+        sample.popover='manual';sample.inert=true;sample.setAttribute('aria-hidden','true');
+        sample.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;opacity:.002';
+        document.body.append(sample);sample.showPopover();
+        const step=root.PixelClassVfx?.reveal(sample,role,id,'絕招',800);
+        if(step){step(120);setTimeout(()=>step(400),120);}
+        setTimeout(()=>sample.remove(),300);
+    }
+    // The GPU compiles a drawing program the first time a shape, blur or gradient of a
+    // given kind and size appears. Draw the effects once, off screen and at the real
+    // battle resolution, so none of that work lands on a frame of the first encounter.
+    // One small batch per idle period; an encounter that starts early pauses the queue.
     root.requestIdleCallback?.(()=>{
-        const boss=root.PixelBossVfx,motion=root.PixelBattleMotion;
+        const boss=root.PixelBossVfx,motion=root.PixelBattleMotion,hero=root.PixelClassVfx;
         if(host||!boss||!motion||!root.PixelBattleBackgrounds||!root.PixelMonsterArt||reduced()||!root.createImageBitmap)return;
-        const layer=document.createElement('canvas');
-        layer.width=512;layer.height=384;
-        const c=layer.getContext('2d');
-        const id='azure-greenhorn-king',style=boss.styles[id];
-        // Exercise the distinct opening paths before a cold region encounter.
-        for(const key of Object.keys(boss.styles)){
-            boss.entrance(c,{id:key,duration:2400,warmup:true},0,512,384);
+        const layer=document.createElement('canvas'),dpr=renderScale();
+        const w=Math.max(320,root.innerWidth),h=Math.max(240,Math.round(root.innerHeight*.76));
+        layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr);
+        const c=layer.getContext('2d'),size=Math.min(h*.5,w*.27);
+        const px=w*.23,ex=w*.72,y=h*.88;
+        const stamp=document.createElement('canvas');
+        stamp.width=stamp.height=256;
+        stamp.getContext('2d',{willReadFrequently:true}).fillRect(64,64,128,128);
+        const queue=[()=>{
+            // The map and arena share the weather shaders, so the dusk and night lights go first.
+            for(const period of ['night','dusk']){
+                root.PixelWeatherFx?.draw(c,'azure_foothills',w,h,1000,px,h*.74,null,{scene:{period,weather:'clear'}});
+            }
+            // A slim curved outline taller than 256 device pixels has its own fill program.
+            c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#203040';
+            c.beginPath();c.moveTo(60,20);c.quadraticCurveTo(210,180,70,350);
+            c.quadraticCurveTo(130,180,60,20);c.fill();
+            warmFilter();
+        },()=>{
+            // Actor shadows, guard shell, status emblems, damage numbers and the critical flash.
+            c.beginPath();c.ellipse(px,y,size*.46,size*.085,0,0,Math.PI*2);
+            c.fillStyle='#39453078';c.fill();c.strokeStyle='#fff1a3';c.lineWidth=2;c.stroke();
+            c.beginPath();c.ellipse(px,y-size*.49,size*.47,size*.57,0,0,Math.PI*2);
+            c.fillStyle='#77faff35';c.fill();c.strokeStyle='#c4ffff';c.stroke();
+            for(const alpha of [1,.5]){
+                c.globalAlpha=alpha;c.drawImage(stamp,px,y-size,size,size);c.drawImage(stamp,px,y,38,38);
+                c.save();c.translate(ex,y-size);c.rotate(.4);c.drawImage(stamp,-64,-64,128,128);c.restore();
+            }
+            c.textAlign='center';c.lineJoin='round';c.fillStyle='#aaffbb';c.strokeStyle='#153226';
+            for(const font of ['bold 20px system-ui','900 34px system-ui']){
+                c.lineWidth=4;c.font=font;c.strokeText('暴擊+0123456789',px,y-size);c.fillText('暴擊+0123456789',px,y-size);
+            }
+            impact(c,{critical:'enemy'},{enemy:{x:ex,y}},size,w,h,120);
+        },()=>{
+            // Neighbouring strokes of different widths and colours are drawn as one batch,
+            // which has its own program (about 11 ms to compile).
+            for(const cap of ['butt','round'])for(let i=0;i<40;i++){
+                c.lineCap=cap;c.lineWidth=1+i%4;c.strokeStyle='hsl('+i*9+' 80% 60%)';
+                c.beginPath();c.arc(px+i*9,y-size,60+i,0,1.5+i*.1);c.stroke();
+            }
+            for(const category of ['normal','ultimate'])for(const t of [.4,.6]){
+                filigree(c,{category,family:'fire',seed:1,design:{timing:{impact:.5}}},t,ex,y-size*.5,Math.min(w*.64,h*.82,category==='normal'?230:335));
+            }
+        }];
+        // Glowing shapes are blurred, then resampled, by programs that depend on the blur
+        // size, the blend, rotation and which canvas edge the glow touches.
+        // Several glows in one batch share a program of their own, so keep each batch whole.
+        const edges=[[w*.5,h*.5],[w*.5,h-6],[6,h*.5],[6,h-6],[w*.5,6]];
+        for(const blur of [5,6,7,8])for(const blend of ['source-over','lighter'])queue.push(()=>{
+            c.globalCompositeOperation=blend;c.shadowColor='#ffb066';c.shadowBlur=blur;
+            c.fillStyle='#ffb066';c.strokeStyle='#fff5ce';
+            for(const [x,top] of edges)for(const turn of [0,.5]){
+                c.save();c.translate(x,top);c.rotate(turn);c.lineWidth=3;
+                c.fillRect(-9,-9,18,18);c.strokeRect(-14,-14,28,28);
+                c.beginPath();c.arc(0,0,60,0,2);c.stroke();
+                c.beginPath();c.ellipse(0,0,64,18,0,0,Math.PI*2);c.stroke();c.fill();
+                c.beginPath();c.moveTo(-50,0);c.quadraticCurveTo(20,-60,50,0);c.lineTo(0,24);c.fill();
+                c.drawImage(stamp,-40,-40,80,80);
+                c.restore();
+            }
+        });
+        queue.push(()=>warmReveal('護法真君','guardian'));
+        // Rain, mist and lightning at each time of day. The bolt appears once or twice per storm,
+        // so its program (about 11 ms) would otherwise compile in the middle of a fight.
+        for(const period of ['night','dawn','day','dusk'])queue.push(()=>{
+            for(const seconds of [9.46,9.8])root.PixelWeatherFx?.draw(c,'azure_foothills',w,h,9000,px,y,null,{scene:{period,weather:'storm'},seconds});
+        });
+        // Monster shots: one caster per art style, in flight and while a boss gathers it.
+        for(const foe of ['chaos-progenitor-dragon','chaos-tide-lord','nine-heavens-responsive-dragon','nine-heavens-law-light',
+            'stellar-star-devourer','stellar-rift-walker','void-court-relic-emperor','void-court-relic-attendant',
+            'tribulation-ancient-venerable','tribulation-stela-wisp','celestial-sky-kunpeng','nether-emperor-wraith',
+            'nether-bone-mage','scarlet-venomfire-priest'])for(const gather of [true,false])queue.push(()=>{
+            for(const t of [.06,.2,.4,.6,.8,.97]){
+                c.save();c.translate(gather?ex-size*.4:ex+(px-ex)*t,y-size*.5);
+                if(gather)c.scale(t,t);
+                c.rotate(Math.PI-.05);projectile(c,foe,gather?0:t,size,size);c.restore();
+            }
+        });
+        // Hit bursts (one skill per element) and the warning rings under a target.
+        queue.push(()=>{
+            for(const key of ['po-jun-jian-jue','kai-shan-zhan','zhui-hun-ci','xue-sha-zhan','lie-yan-jian-qi','jing-lei-jue','qing-xin-jue','hui-chun-shu']){
+                for(const age of [60,250])motion.burst(c,key,age,px,y,size);
+            }
+            for(const strong of [false,true])motion.threat(c,px,y,size,.5,strong);
+        });
+        // One template per emblem drawn over a monster skill.
+        for(const template of ['damage','control','dotPlayer','dispelPlayer','gaugeModifier','defense','counterStance','revive','healing','charge'])queue.push(()=>{
+            for(const t of [.2,.5,.8])monsterGlyph(c,{template,seed:2},t,ex,y-size*.5,Math.min(w*.64,h*.82,335));
+        });
+        // The program also depends on how far an animation has grown, so sample each closely,
+        // a few drawings per batch: larger ones would hold up the title or map behind them.
+        function sample(from,to,step,draw){
+            for(let at=from;at<=to;at+=step*3)queue.push(()=>{
+                for(let i=0;i<3&&at+i*step<=to;i++)draw(at+i*step);
+            });
         }
-        boss.charge(c,style,384,250,120,.6);
-        boss.impact(c,style,128,180,120,110);
-        const storm=boss.styles['nine-heavens-responsive-dragon'];
-        boss.cast(c,storm,384,160,128,180,120,95);
-        boss.impact(c,storm,128,180,120,110);
-        motion.spell(c,'guardian',{kind:'ultimate'},-110,128,230,384,220,120);
-        // The map and arena share the weather shaders. Compile the dusk/night
-        // lights before the first map frame can overlap an immediate encounter.
-        for(const period of ['night','dusk']){
-            root.PixelWeatherFx?.draw(c,'azure_foothills',512,384,1000,155,210,null,{scene:{period,weather:'clear'}});
+        for(const [id,style] of Object.entries(boss.styles)){
+            for(const ms of [0,700,2100])queue.push(()=>boss.entrance(c,{id,duration:2400,warmup:true},ms,w,h));
+            sample(0,238,34,age=>boss.cast(c,style,ex,y-size*.5,px,y-size*.5,size,age));
+            sample(0,1,.12,charge=>boss.charge(c,style,ex,y,size,charge));
+            sample(0,612,68,age=>boss.impact(c,style,px,y,size,age));
         }
-        root.PixelClassVfx?.combo(c,'chain',motion.colors.chain,{resolved:true,command:{kind:'ultimate'}},275,240,250,120,true);
-        root.createImageBitmap(layer).then(img=>img.close()).catch(()=>{});
+        for(const id of Object.keys(motion.colors)){
+            const color=motion.colors[id],command={kind:'ultimate',offensive:true},attack={kind:'attack'};
+            queue.push(()=>hero?.prepareWeapon?.(id,color));
+            sample(-760,410,90,age=>motion.spell(c,id,command,age,px,y,ex,y,size));
+            for(const type of [command,attack])sample(1,600,34,age=>
+                hero?.combo(c,id,color,{resolved:true,hurtEnemy:true,command:type},age,ex,y,size,false));
+            sample(-228,170,34,age=>hero?.weaponTrail?.(c,id,color,
+                {command:attack,contact:400,resolved:age>=0,hurtEnemy:true},age,{x:px,y},{x:ex,y},size,null));
+        }
+        function warm(){
+            if(host){resumeWarm=warm;return;}
+            c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+            c.save();queue.shift()();c.restore();
+            // Reading one pixel back as a bitmap submits the batch without blocking.
+            root.createImageBitmap(layer,0,0,1,1).then(img=>{
+                img.close();warming=queue.length;
+                if(queue.length)root.requestIdleCallback(warm);
+            }).catch(()=>{});
+        }
+        warming=queue.length;
+        warm();
     });
     root.PixelBattleVfx={start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,resolve,positions,ready,
-        get busy(){return requests.size>0||playing.some(p=>!p.persistent);},get active(){return !!host;},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
+        get busy(){return requests.size>0||playing.some(p=>!p.persistent);},get active(){return !!host;},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
 })(window);

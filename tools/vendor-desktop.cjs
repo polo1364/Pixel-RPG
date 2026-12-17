@@ -17,7 +17,13 @@ async function main() {
       // Keep the existing CSSOM when opening a battle has not changed any rule.
       metadata.upstreamSha256 = crypto.createHash('sha256').update(bytes).digest('hex');
       if (metadata.upstreamSha256 !== '176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15') throw Error('Review Tailwind update before applying CSS write guard');
-      bytes = Buffer.from(bytes.toString().replace('Yt.textContent=i', 'Yt.textContent!==i&&(Yt.textContent=i)'));
+      let script = bytes.toString().replace('Yt.textContent=i', 'Yt.textContent!==i&&(Yt.textContent=i)');
+      // It also re-reads every class on the page after any DOM change, several times per
+      // battle frame. Look only at the nodes that changed, and stop unless one is new.
+      const scan = 'await pf(e)}).observe(document.documentElement,';
+      if (script.split(scan).length !== 2) throw Error('Review Tailwind update before applying class scan guard');
+      script = script.replace(scan, () => 'if(!e&&!Ev&&Yt&&Yt.isConnected){let s=n=>[...n.classList].some(o=>!ff.has(o));if(!r.some(n=>n.type==="attributes"?s(n.target):[...n.addedNodes].some(o=>o.nodeType===1&&(s(o)||[...o.querySelectorAll("[class]")].some(s)))))return}await pf(e)}).observe(document.documentElement,');
+      bytes = Buffer.from(script);
     }
     await fs.writeFile(path.join(out, filename), bytes);
     sources.push({ ...metadata, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });

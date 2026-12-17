@@ -7,6 +7,10 @@ const { PORT, createServer } = require('./server.cjs');
 // Canvas 2D and compositing retain hardware acceleration.
 if (process.platform === 'win32') app.commandLine.appendSwitch('disable-gpu-rasterization');
 
+// Chromium moves loaded images to a file on disk to save memory. A slow write holds up
+// tile drawing and compositing, which froze some boss entrances for 100-500 ms.
+app.commandLine.appendSwitch('enable-features', 'CompressParkableStrings:max_disk_capacity_mb/1');
+
 // A stable profile survives replacing or moving the portable application folder.
 const testProfile = process.env.PIXEL_RPG_TEST_PROFILE;
 app.setPath('userData', testProfile || path.join(app.getPath('appData'), 'Pixel-RPG'));

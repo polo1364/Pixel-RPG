@@ -2,6 +2,9 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium,_electron}=require('playwright');
 const path=require('node:path');
+const presentation=require('./pixel-presentation.cjs');
+// --present: judge by the time frames reach the screen; the packaged window moves on-screen, unfocused.
+const present=process.argv.includes('--present');
 const dev=process.argv.includes('--electron');
 const desktop=dev||process.argv.includes('--desktop');
 const {field}=require('./pixel-encounter-helpers.cjs');
@@ -45,16 +48,24 @@ async function run(browser,i,width,height){
                 return draw(ctx,team,w,h,time,intro);
             };
         });
+        // Weather follows the real clock, so two runs are only comparable when it is fixed:
+        // --weather=night-storm (the heaviest), --weather=day-clear, ...
+        const fixed=process.argv.find(arg=>arg.startsWith('--weather='))?.slice(10).split('-');
+        if(fixed)await page.evaluate(([period,weather])=>{window.PixelWeather={...PixelWeather,scene:()=>({period,weather})};},fixed);
+        // A player walks to the boss; this test teleports. Let the idle shader warm-up finish first.
+        const loaded=Date.now();
+        await page.waitForFunction(()=>!PixelBattleVfx.snapshot.warming,null,{timeout:20000});
+        console.log('warm-up wait',Date.now()-loaded,'ms');
         await field(page,region);
         // Optional field dwell to distinguish first map paint from battle setup.
         if(process.argv.includes('--field'))await page.waitForTimeout(2000);
         let session;
         const events=[];
         const trace=process.argv.includes('--trace');
-        if(trace){
+        if(trace||present){
             session=await page.context().newCDPSession(page);
             session.on('Tracing.dataCollected',e=>events.push(...e.value));
-            await session.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,gpu,disabled-by-default-devtools.timeline,toplevel,v8,cc',transferMode:'ReportEvents'});
+            await session.send('Tracing.start',present?{transferMode:'ReportEvents',traceConfig:{recordMode:'recordUntilFull',traceBufferSizeInKb:1200000,includedCategories:presentation.categories.split(','),excludedCategories:['*']}}:{categories:'devtools.timeline,blink.user_timing,gpu,disabled-by-default-devtools.timeline,toplevel,v8,cc',transferMode:'ReportEvents'});
         }
         const fallback=process.argv.includes('--fallback');
         const stats=await page.evaluate(async ({region,fallback,trace,conditions})=>{
@@ -137,6 +148,7 @@ async function run(browser,i,width,height){
             const tick=()=>new Promise(requestAnimationFrame);
             const before=await tick();
             if(!PixelBattle.encounter())throw Error('no encounter');
+            performance.mark('present/begin');
             generateEnemy=generate;
             if(conditions){
                 p.elementalEffects={fire:{duration:20,damagePercent:.001},poison:{duration:20,damagePercent:.001}};
@@ -149,27 +161,27 @@ async function run(browser,i,width,height){
             const times={intro:[],battle:[],ultimate:[],phase:[],boss:[]},gaps=[];
             const start=await tick();
             let last=start,stage='intro',cast=false,awakened=false,reveal=false,sawBoss=false;
-            performance.mark('intro');
+            performance.mark('intro');performance.mark('present/intro');
             for(;;){
                 const now=await tick(),atb=PixelATB.current;
                 if(!atb||now-start>44000)throw Error('timeout '+stage+' '+p.class);
                 const dt=now-last;last=now;
                 if(dt>25){gaps.push([stage,Math.round(now-start),Math.round(dt)]);performance.mark('gap'+Math.round(dt));}
                 times[stage].push(dt);
-                if(stage==='intro'&&!atb.intro){stage='battle';performance.mark(stage);}
+                if(stage==='intro'&&!atb.intro){stage='battle';performance.mark(stage);performance.mark('present/'+stage);}
                 const button=document.querySelector('[data-command=ultimate]');
                 if(!cast&&!button.disabled){
                     // Trigger the half-health transition at the same hit for support and attack classes.
                     foe.hp=foe.maxHp/2;
-                    stage='ultimate';performance.mark(stage);button.click();cast=true;
+                    stage='ultimate';performance.mark(stage);performance.mark('present/'+stage);button.click();cast=true;
                 }
                 if(document.querySelector('.atb-reveal'))reveal=true;
-                if(!awakened&&atb.awakened){stage='phase';performance.mark(stage);awakened=true;}
+                if(!awakened&&atb.awakened){stage='phase';performance.mark(stage);performance.mark('present/'+stage);awakened=true;}
                 if(awakened&&atb.move?.actor==='enemy'){
-                    if(!sawBoss){stage='boss';performance.mark(stage);sawBoss=true;}
+                    if(!sawBoss){stage='boss';performance.mark(stage);performance.mark('present/'+stage);sawBoss=true;}
                 }
                 if(awakened&&!atb.move){
-                    if(sawBoss&&impacts&&!atb.charging)break;
+                    if(sawBoss&&impacts&&!atb.charging){performance.mark('present/end');break;}
                     document.querySelector('[data-command=guard]:enabled')?.click();
                 }
             }
@@ -180,19 +192,27 @@ async function run(browser,i,width,height){
                 frames.sort((a,b)=>a-b);
                 results[key]=[+(1000*frames.length/frames.reduce((a,b)=>a+b,0)).toFixed(2),+frames[Math.ceil(frames.length*.95)-1].toFixed(2),+frames.at(-1).toFixed(2)];
             }
-            return {role:p.class,id:boss.id,width:innerWidth,followerFrames:window.followerFrames,results,slowFrames,gaps,styleWrites,titleUsed,sizes,setup:Math.round(start-before),transformed,impacts,framesUsed,passiveDraws,reveal,ratio:canvas.width/arena.clientWidth,failures:PixelBattleVfx.snapshot.failures};
+            return {frames:Object.values(times).flat().length,role:p.class,id:boss.id,width:innerWidth,followerFrames:window.followerFrames,results,slowFrames,gaps,styleWrites,titleUsed,sizes,setup:Math.round(start-before),transformed,impacts,framesUsed,passiveDraws,reveal,ratio:canvas.width/arena.clientWidth,failures:PixelBattleVfx.snapshot.failures};
         },{region,fallback,trace,conditions:process.argv.includes('--conditions')});
-        if(trace){
+        if(trace||present){
+            if(present)await page.waitForTimeout(300);
             const done=new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
-            await session.send('Tracing.end');await done;
-            fs.writeFileSync(out+'/trace.json',JSON.stringify(events));
+            await session.send('Tracing.end');
+            const {dataLossOccurred}=await done;
+            if(present){
+                assert(!dataLossOccurred,'Trace lost data');
+                stats.present=presentation.analyse(events,stats.frames);
+                // A metric that misses frames would hide gaps.
+                assert(stats.present.coverage>.98,'Presentation coverage '+stats.present.coverage);
+            }
+            if(trace||stats.present.gaps.length)fs.writeFileSync(out+(present?'/present-'+(process.env.TAG||i):'/trace')+'.json',JSON.stringify(events));
         }
         console.log(JSON.stringify(stats));
         assert.deepEqual(errors,[]);
         if(followers)assert(stats.followerFrames>100);
         assert.equal(stats.sizes.length,1);
         assert(stats.transformed&&stats.impacts>0);
-        if(!desktop&&process.argv.includes('--strict'))assert.deepEqual(stats.gaps,[],'Frame over 25 ms');
+        if(!desktop&&process.argv.includes('--strict'))assert.deepEqual(present?stats.present.gaps:stats.gaps,[],'Frame over 25 ms');
         assert((fallback?stats.framesUsed===0:stats.framesUsed>0)&&stats.reveal&&stats.ratio>=2&&!stats.failures);
         return stats;
     }finally{if(!desktop)await page.close();}
@@ -205,6 +225,10 @@ async function run(browser,i,width,height){
         delete env.ELECTRON_RUN_AS_NODE;
         const app=await _electron.launch({...exe,env});
         try{
+            if(present){
+                await app.firstWindow();
+                await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.setPosition(40,20);w.moveTop();});
+            }
             const i=Number(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||0);
             const result=await run(app,i);
             result.graphics=await app.evaluate(({app})=>{
@@ -213,7 +237,7 @@ async function run(browser,i,width,height){
             });
             console.log(result.graphics);
             fs.writeFileSync(out+(dev?'/electron-':'/desktop-')+(process.argv.includes('--conditions')?'conditions-':process.argv.includes('--followers')?'followers-':'')+i+'.json',JSON.stringify(result,null,2));
-            if(process.argv.includes('--strict'))assert.deepEqual(result.gaps,[],'Frame over 25 ms');
+            if(process.argv.includes('--strict'))assert.deepEqual(present?result.present.gaps:result.gaps,[],'Frame over 25 ms');
         }finally{await app.close();}
         return;
     }

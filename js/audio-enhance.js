@@ -124,13 +124,26 @@
         old.layers.forEach(function (loop) { removeLayer(old, loop, fade ? 0.08 : 0); });
     }
 
+    // Delivering a decoded loop copies its samples on the frame thread for several
+    // milliseconds. Decode one loop at a time, and only start it in a quiet moment.
+    var loopDecode = Promise.resolve();
+    function decodeLoop(bytes) {
+        var decoded = loopDecode.then(function () {
+            return window.requestIdleCallback && new Promise(function (resolve) {
+                window.requestIdleCallback(resolve, { timeout: 1500 });
+            });
+        }).then(function () { return audioCtx.decodeAudioData(bytes); });
+        loopDecode = decoded.catch(function () {});
+        return decoded;
+    }
+
     async function addLayer(bus, spec) {
         var loop = { path: spec.path, level: spec.level, request: new AbortController() };
         bus.layers.set(spec.path, loop);
         try {
             var response = await window.fetch('assets/audio/' + spec.path + '.mp3', { signal: loop.request.signal });
             if (!response.ok) throw new Error('Ambience request failed');
-            var buffer = await audioCtx.decodeAudioData(await response.arrayBuffer());
+            var buffer = await decodeLoop(await response.arrayBuffer());
             if (bus.layers.get(spec.path) !== loop) return;
             loop.request = null;
             if (!playable()) return clearAmbience(false);

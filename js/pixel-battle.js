@@ -63,6 +63,15 @@
             const sample=node('span','pb-damage','−1');
             sample.style.cssText='position:fixed;visibility:hidden;font:800 30px/1.1 var(--ui-sans)';
             sample.setAttribute('aria-hidden','true');
+            // Tailwind rebuilds its sheet whenever it sees an unknown class name, even one
+            // it has no rule for. Show it the battle's own names now, not on the first frame.
+            const names=node('span','pixel-battle-active waiting-atb atb-auto atb-percent atb-actions atb-menu atb-animated atb-reveal '+
+                'pb-zoom-background pb-introducing pb-intro-backdrop pb-intro-skip pb-vfx-canvas pb-affixes pb-live-status pb-status-tag '+
+                'pb-status-more pb-combat-details pb-combat-group pb-combat-token pb-combat-more pb-token-list pb-token-name pb-token-count '+
+                'pb-token-stacks pb-skill-icon pb-no-effects pb-pixel-monster pb-hp-loss enemy-skill-slot enemy-skill-icon enemy-skill-name '+
+                'enemy-skill-cooldown is-hidden is-revealed is-cooling '+
+                ['圖鑑','稱號','戰鬥','詞綴','元素','回復','職業'].map(type=>'log-type-'+type).join(' '));
+            names.style.setProperty('display','none','important');sample.append(names);
             document.body.append(sample);
             requestAnimationFrame(()=>requestAnimationFrame(()=>sample.remove()));
         }

@@ -135,9 +135,10 @@
             var originalChangeRegion = window.changeRegion;
             window.changeRegion = function () {
                 var result = originalChangeRegion.apply(this, arguments);
-                window.setTimeout(function () {
-                    applyRegionBackground(true);
-                }, 0);
+                // Encounters change region too. Repaint the arena after the battle has opened.
+                var repaint = function () { applyRegionBackground(true); };
+                if (window.requestIdleCallback) window.requestIdleCallback(repaint, { timeout: 500 });
+                else window.setTimeout(repaint, 0);
                 return result;
             };
             window.changeRegion.regionBgWrapped = true;

@@ -2105,7 +2105,7 @@ body button {
     transition: opacity 160ms var(--ease-out), visibility 160ms var(--ease-out);
 }
 
-body:has(#auto-explore-btn.running) #auto-battle-hp-display,
+.battle-controls-inner:has(> #auto-explore-btn.running) + #auto-battle-hp-display,
 #auto-battle-hp-display[style*="display: block"],
 #auto-battle-hp-display[style*="display:block"] {
     opacity: 1;

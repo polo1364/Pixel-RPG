@@ -51,12 +51,34 @@
             }
         });
     }
+    // A 2048px sheet holds sixteen poses. Drawing a pose from it for the first time copies
+    // all 16 MB to the GPU, on the frame a hit also resolves a turn. Cut this monster's
+    // poses out beforehand, one per idle period, so a new pose only copies its own 1 MB.
+    const cells=new WeakMap();
+    function cut(index,row){
+        const img=sheets.get(index);
+        if(!root.ImageBitmap||!(img instanceof root.ImageBitmap)||!root.requestIdleCallback)return;
+        const size=img.width/4;
+        let ready=cells.get(img);
+        if(!ready)cells.set(img,ready=new Map());
+        function next(frame){
+            if(frame>7||sheets.get(index)!==img)return;
+            const key=row*4+frame;
+            if(ready.has(key))return next(frame+1);
+            root.createImageBitmap(img,frame%4*size,(row+Math.floor(frame/4))*size,size,size).then(cell=>{
+                ready.set(key,cell);
+                root.requestIdleCallback(()=>next(frame+1));
+            }).catch(()=>{});
+        }
+        root.requestIdleCallback(()=>next(0));
+    }
     function preload(id,foe){
         if(heroes[id])sheet(heroes[id][0]);
         for(const key of [foe,foe+'-awakened']){
             const row=root.PixelEnemyPoses?.[key];
             if(!row)continue;
             const atlas=sheet(row[0]);
+            Promise.resolve(atlas.ready).then(()=>cut(detailed()?row[0]:~row[0],row[1]));
             if(key===foe||!root.requestIdleCallback||!root.PixelMonsterIdle?.prepare)continue;
             // Pre-cut the awakened idle and charge layers before the half-HP hit.
             const index=detailed()?row[0]:~row[0];
@@ -83,6 +105,11 @@
         // y=135 to 186 in the 256px cell; keep it on the same flight path.
         const pivotY=id==='void-court-runaway-sword'&&frame===2?228+51:228;
         const k=height/182,cell=width/4;
+        const single=cells.get(img)?.get(pose[1]*4+frame);
+        if(single){
+            ctx.drawImage(single,x-128*k,y-pivotY*k,256*k,256*k);
+            return true;
+        }
         ctx.drawImage(img,frame%4*cell,(pose[1]+Math.floor(frame/4))*cell,cell,cell,x-128*k,y-pivotY*k,256*k,256*k);
         return true;
     }

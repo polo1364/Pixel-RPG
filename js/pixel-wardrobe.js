@@ -53,6 +53,16 @@
         outlines.set(img,points);
         return points;
     }
+    // Wait for an idle moment with a few milliseconds left, but only for a few frames.
+    function quiet(){
+        if(!root.requestIdleCallback)return null;
+        return new Promise(resolve=>{
+            let tries=8;
+            const check=idle=>idle.didTimeout||idle.timeRemaining()>=6||!--tries
+                ?resolve():root.requestIdleCallback(check,{timeout:250});
+            root.requestIdleCallback(check,{timeout:250});
+        });
+    }
     // Bake the silhouette glow once per upgrade. No blur/filter work on the battle loop.
     async function gear(item,shield){
         if(!item)return null;
@@ -64,6 +74,7 @@
             look?.crest?load(root.PixelUIArt.imageURL(look.crest)):null
         ]);
         if(!img)return null;
+        await quiet();
         const w=img.width,h=img.height,pad=Math.ceil(Math.max(w,h)*.24);
         const art=canvas(w+pad*2,h+pad*2),ctx=art.getContext('2d',{willReadFrequently:true});
         if(n){
@@ -436,6 +447,7 @@
         }
         return pose(ctx,state,'battle',i,x,y,h);
     }
+    const portraits=root.FinalizationRegistry&&new FinalizationRegistry(url=>URL.revokeObjectURL(url));
     function doll(state){
         if(!state)return null;
         const s=sheet(state,'doll');
@@ -445,15 +457,15 @@
             const f=frame(state,'doll',0,s.img,s.frames[0]);
             const img=new Image();
             animate(f.art.getContext('2d'),f.lights,740);
-            // Encode asynchronously without stalling the first battle frames.
+            // Encode asynchronously without stalling the first battle frames. Reading the
+            // pixels back still takes a few milliseconds, so wait for a quiet moment.
+            await quiet();
             const blob=await new Promise(resolve=>f.art.toBlob(resolve,'image/png'));
             if(!blob)return;
-            img.src=await new Promise((resolve,reject)=>{
-                const reader=new FileReader();
-                reader.onload=()=>resolve(reader.result);
-                reader.onerror=()=>reject(reader.error);
-                reader.readAsDataURL(blob);
-            });
+            // A data URL of this size blocks the frame thread for two frames while it
+            // is parsed. Release the object URL together with the portrait instead.
+            img.src=URL.createObjectURL(blob);
+            portraits?.register(img,img.src);
             await img.decode();
             state.image=img;
         });

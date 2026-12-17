@@ -79,6 +79,11 @@ fs.mkdirSync(out,{recursive:true});
                             if(!PixelMountArt.draw(c,mount,player.class,120,150,dir,.2,true))throw Error('rider '+dir);
                         }
                     }
+                    // Portraits are object URLs, so compare the pictures rather than the addresses.
+                    const picture=async img=>{
+                        const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await (await fetch(img.src)).arrayBuffer()));
+                        return bytes.join();
+                    };
                     const looks=new Set(),stages=[0,3,6,9,12,15];
                     const sheet=document.createElement('canvas');sheet.width=1260;sheet.height=282;
                     const ink=sheet.getContext('2d');
@@ -88,7 +93,7 @@ fs.mkdirSync(out,{recursive:true});
                         e.weapon.enhance=n;
                         const img=new Image();
                         await PixelWardrobe.portrait(img,player.class);
-                        looks.add(img.src);
+                        looks.add(await picture(img));
                         if(stages.includes(n)){
                             await img.decode();
                             const center=stages.indexOf(n)*210+105,w=228*img.naturalWidth/img.naturalHeight;
@@ -101,7 +106,7 @@ fs.mkdirSync(out,{recursive:true});
                     equipIntoSlot(two,'weapon');
                     const heavy=new Image();
                     await PixelWardrobe.portrait(heavy,player.class);
-                    if(!heavy.dataset.wardrobe||looks.has(heavy.src)||e.offhand||!gameState.inventory.some(i=>i.id==='qa-shield'))throw Error('two hand projection');
+                    if(!heavy.dataset.wardrobe||looks.has(await picture(heavy))||e.offhand||!gameState.inventory.some(i=>i.id==='qa-shield'))throw Error('two hand projection');
                     unequipItem('weapon');
                     if(e.weapon||PixelWardrobe.battle(c,player.class,0,145,220,120))throw Error('stale weapon');
                     equipIntoSlot(two,'weapon');

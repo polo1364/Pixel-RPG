@@ -493,8 +493,15 @@
         }
         return offset;
     }
-    function minimap(ctx, map, position, size = 150) {
-        ctx.clearRect(0, 0, size, size);
+    // The terrain never changes after a map loads. Paint its 1728 tiles once, then
+    // only copy that picture and move the player's dot.
+    const miniatures = new WeakMap();
+    function miniature(map, size) {
+        const ready = miniatures.get(map);
+        if (ready?.width === size) return ready;
+        const image = document.createElement('canvas');
+        image.width = image.height = size;
+        const ctx = image.getContext('2d');
         const scale = size / Math.max(map.width, map.height);
         ctx.fillStyle = '#29262ef0'; ctx.fillRect(0, 0, size, size);
         for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
@@ -504,6 +511,13 @@
         }
         ctx.fillStyle = '#a5becd';
         for (const p of map.portals) ctx.fillRect(p.x * scale - 1, p.y * scale - 1, 4, 4);
+        miniatures.set(map, image);
+        return image;
+    }
+    function minimap(ctx, map, position, size = 150) {
+        const scale = size / Math.max(map.width, map.height);
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(miniature(map, size), 0, 0);
         ctx.fillStyle = '#edaa89'; ctx.beginPath(); ctx.arc(position.x / T * scale, position.y / T * scale, 3, 0, Math.PI * 2); ctx.fill();
     }
     root.PixelWorldRenderer = {createGround, draw, minimap, exitMat, markerPosition, atlas, terrain, interiorTiles, interiorProps,lifeProps,basin,buildingAtlases};

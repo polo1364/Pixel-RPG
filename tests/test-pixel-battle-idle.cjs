@@ -54,8 +54,10 @@ async function poses(){
             const p=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:width<900});
             p.on('pageerror',error=>errors.push(error.message));
             // Let image decoding finish while the game clock and autosave stay paused.
-            await p.addInitScript(()=>{window.waitForArt=window.setTimeout.bind(window);});
+            await p.addInitScript(()=>{window.waitForArt=window.setTimeout.bind(window);window.realIdle=window.requestIdleCallback.bind(window);});
             await fresh(p,'劍仙真君');
+            // Equipment glow waits for an idle moment, which a paused clock never reports.
+            await p.evaluate(()=>{window.requestIdleCallback=window.realIdle;});
             if(width===1440)assert.equal(await p.evaluate(poses),27);
             await p.clock.resume();
             await field(p);

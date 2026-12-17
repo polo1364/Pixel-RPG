@@ -93,7 +93,7 @@
         // Sample between 50 ms simulation steps. Only tick() can cross contact
         // or resolve an action. Keep the same hit stop and critical slow motion.
         function sample(time){
-            if(intro)return {age:intro.elapsed+(paused||!lastStep?0:Math.max(0,Math.min(time-lastStep,50)))};
+            if(intro)return {age:intro.elapsed+(paused||!intro.started?0:Math.max(0,Math.min(time-lastStep,50)))};
             if(!move)return {age};
             if(!paused)visualStep=Math.max(visualStep,Math.min(time-lastStep,50));
             const dt=visualStep;
@@ -249,16 +249,19 @@
             }
         }
         function tick(elapsed,ps,es){
-            lastStep=performance.now();
+            const since=performance.now()-lastStep;
+            lastStep+=since;
             if(document.hidden||ui.actions.childElementCount!==1||panel.querySelector('dialog[open]')||document.querySelector('#pvp-info[open]')){
                 if(!paused)intro?.zoom?.pause();
                 paused=true;return;
             }
-            if(paused){paused=false;intro?.zoom?.play();paint();return}
+            if(paused){paused=false;if(intro?.started)intro.zoom?.play();paint();return}
             visualStep=0;
             const dt=Math.max(0,Math.min(elapsed,250));
             if(intro){
-                intro.elapsed+=dt;
+                if(!intro.started)return;
+                // The first step may include time from before the opening was released.
+                intro.elapsed+=intro.elapsed?dt:Math.min(dt,since);
                 if(intro.zoom&&Math.abs(intro.zoom.currentTime-intro.elapsed)>50)intro.zoom.currentTime=intro.elapsed;
                 if(intro.elapsed>=intro.duration||root.PixelSettings?.reducedMotion())finishIntro();
                 return;
@@ -367,7 +370,16 @@
                 const frames=Math.ceil(intro.duration*60/1000);
                 const keys=Array.from({length:frames+1},(_,i)=>({transform:'scale('+root.PixelBossVfx.entranceZoom(i/frames)+')'}));
                 intro.zoom=backdrop.animate(keys,{duration:intro.duration,fill:'both'});
+                intro.zoom.pause();
             }
+            // Opening the battle takes several refreshes, so its first frame carries an old
+            // timestamp. Hold that frame still, then start the zoom and the entrance together.
+            const opening=intro;
+            requestAnimationFrame(()=>requestAnimationFrame(now=>{
+                if(intro!==opening)return;
+                opening.started=true;lastStep=now;
+                if(!paused)opening.zoom?.play();
+            }));
             skip=button('略過  ››',finishIntro);skip.className='pb-intro-skip';
             ui.arena.classList.add('pb-introducing');ui.arena.append(skip);
         }
