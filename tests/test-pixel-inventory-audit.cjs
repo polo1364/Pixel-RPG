@@ -64,10 +64,10 @@ async function restoreWrites(p){await p.evaluate(()=>storage.setItem=window.audi
  });
  await runCase(p,'HP crystal survives stat recalculation',async()=>{
   await provider(p,'herbs');await p.locator('[data-service="shop"]').click();await p.getByRole('button',{name:'其他',exact:true}).click();
-  await p.evaluate(()=>{gameState.player.gold=10000;recalculateStats();window.auditMaxHp=gameState.player.maxHp;window.auditPermanentHp=gameState.player.shopHpBonus||0;});
+  await p.evaluate(()=>{gameState.player.gold=10000;recalculateStats();window.auditMaxHp=gameState.player.maxHp;window.auditPermanentHp=gameState.player.shopHpBonus||0;window.auditCrystalPrice=getHpCrystalPrice();});
   await p.locator('.pj-product').filter({hasText:'生命結晶'}).click();await failWrites(p);await p.getByRole('button',{name:'確認購買',exact:true}).click();await p.locator('.pj-confirm').getByRole('button',{name:'確認',exact:true}).click();
   const preserved=await p.evaluate(()=>gameState.player.gold===10000&&gameState.player.maxHp===auditMaxHp&&(gameState.player.shopHpBonus||0)===auditPermanentHp);await restoreWrites(p);assert.ok(preserved);
-  await p.getByRole('button',{name:'重試',exact:true}).click();const hp=await p.evaluate(()=>{recalculateStats();recalculateStats();return {before:auditMaxHp,after:gameState.player.maxHp,bonus:gameState.player.shopHpBonus,gold:gameState.player.gold};});assert.ok(hp.after===hp.before+50&&hp.gold===9500);
+  await p.getByRole('button',{name:'重試',exact:true}).click();const hp=await p.evaluate(()=>{recalculateStats();recalculateStats();return {before:auditMaxHp,after:gameState.player.maxHp,bonus:gameState.player.shopHpBonus,gold:gameState.player.gold,price:auditCrystalPrice,next:getHpCrystalPrice()};});assert.ok(hp.after===hp.before+50&&hp.price>=500&&hp.gold===10000-hp.price&&hp.next>hp.price,JSON.stringify(hp));
   await p.reload();await p.locator('#load-game-btn').click();await p.waitForFunction(()=>window.PixelWorld?.active);assert.ok(await p.evaluate(hp=>gameState.player.maxHp===hp.after&&gameState.player.shopHpBonus===hp.bonus,hp));
  });
  await runCase(p,'failed equipment change preserves original loadout',async()=>{

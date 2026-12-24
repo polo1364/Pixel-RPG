@@ -10,9 +10,9 @@ const development=/試走|尚未接入|原規則|原生戰利品|本批|按 E|WA
 const screens=['bag','character','stats','shop','skills','cards','companions','pets','codex','daily','achievements','titles','workshop','autoGear','shards','curios','sets','alchemy','forging','cultivation','roots','destiny','techniques','enlightenment','artifacts','heart','talents','builds','dungeons','timeDungeons','elements','tower','iteration','story','supplies','journal','sidequests','treasure','longform'];
 async function skipOpening(p){if(await p.locator('#pixel-opening').isVisible())await p.locator('#po-film-skip').click();}
 async function create(p){
- await p.goto('http://127.0.0.1:8322');await skipOpening(p);await p.click('#new-game-btn');await p.fill('#character-name','雲舟');
+ /* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');await skipOpening(p);await p.click('#new-game-btn');await p.fill('#character-name','雲舟');
  await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');
- await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+ await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
 }
 (async()=>{const browser=await chromium.launch();try{
  for(const [mode,width,height]of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){

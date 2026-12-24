@@ -125,6 +125,8 @@
     function getConsumableEffectLines(item){
         const lines=[];if(item.quantity)lines.push(`持有 ${item.quantity} 個`);
         if(item.recovery)lines.push(`回復量：${item.recovery<1?`${item.recovery*100}%` : item.recovery}`);
+        const potion=root.ClassTalents?.rank(gameState,'support-06');
+        if(item.recovery&&potion)lines.push(`藥理加成 +${4*potion}%`);
         if(item.duration)lines.push(`持續 ${item.duration} 戰`);return lines.join('\n');
     }
     function run(action,keepConfirmation=false){
@@ -229,8 +231,8 @@
         detail.classList.add('pj-bag-expansion');
         detail.append(button('行囊總覽',()=>{bagExpansion=false;render();},'pj-inspect-reset'),el('h3','','擴充背包'),el('p','',`目前 ${gameState.inventory.length} / ${gameState.maxInventory||50} 格`));
         const scrolls=gameState.inventory.filter(i=>i?.type==='consumable'&&i.subType==='bag_expand'),owned=scrolls.reduce((n,i)=>n+(i.quantity||1),0);
-        const use=button(`使用擴充卷 · 持有 ${owned} 張`,()=>confirm(detail,'使用 1 張背包擴充卷，容量永久增加 1 格？',()=>transact(()=>{const live=gameState.inventory.find(i=>i?.type==='consumable'&&i.subType==='bag_expand');if(live)useConsumable(live.id);})), 'pj-primary');use.disabled=!owned||(gameState.maxInventory||50)>=100;
-        detail.append(el('h4','','使用持有道具'),el('p','','每張增加 1 格；容量達 100 格時無法使用。'),use);
+        const use=button(`使用擴充卷 · 持有 ${owned} 張`,()=>confirm(detail,'使用 1 張背包擴充卷，容量永久增加 1 格？',()=>transact(()=>{const live=gameState.inventory.find(i=>i?.type==='consumable'&&i.subType==='bag_expand');if(live)useConsumable(live.id);})), 'pj-primary');use.disabled=!owned||(root.ClassTalents?.permanentCapacity(gameState)??gameState.maxInventory??50)>=100;
+        detail.append(el('h4','','使用持有道具'),el('p','','每張永久增加 1 格，最多 100 格。輕囊另計。'),use);
         const offers=root.PixelJourneyData.shop('other'),index=offers.findIndex(i=>i.type==='bag_expand'),offer=offers[index];
         if(offer){
             const bought=Number(gameState.player.shopPurchases?.[offer.type+'_'+offer.name])||0;
@@ -342,8 +344,8 @@
         if(!item)return;
         detail.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),'物','pj-detail-art'),el('h3','',item.name),el('p','',item.desc),el('p','',`單價 ${item.price} 靈石`));
         if(item.maxPurchase){const bought=gameState.player.shopPurchases?.[item.type+'_'+item.name],today=new Date().setHours(0,0,0,0);const count=item.resetDaily?(bought&&new Date(bought.lastReset).setHours(0,0,0,0)>=today?Number(bought.count)||0:0):Number(bought)||0;detail.append(el('p','',`${item.resetDaily?'每日':'總共'}限購 ${item.maxPurchase} 次 · 剩餘 ${Math.max(0,item.maxPurchase-count)} 次`));}
-        const label=el('label','pj-quantity','購買數量'),input=el('input');input.id='pj-buy_quantity';input.type='number';input.min='1';input.max=item.maxPurchase?'1':String(Number.MAX_SAFE_INTEGER);input.value='1';input.setAttribute('aria-label','購買數量');label.append(input);detail.append(label);
-        if(!item.maxPurchase){const amounts=el('div','pj-filters');for(const amount of [1,5,10,'最大'])amounts.append(button(String(amount),()=>{input.value=String(amount==='最大'?Math.max(1,Math.floor(gameState.player.gold/item.price)):amount);input.dispatchEvent(new Event('input'));}));detail.append(amounts);} 
+        const label=el('label','pj-quantity','購買數量'),input=el('input');input.id='pj-buy_quantity';input.type='number';input.min='1';input.max=item.maxPurchase||item.single?'1':String(Number.MAX_SAFE_INTEGER);input.value='1';input.setAttribute('aria-label','購買數量');label.append(input);detail.append(label);
+        if(!item.maxPurchase&&!item.single){const amounts=el('div','pj-filters');for(const amount of [1,5,10,'最大'])amounts.append(button(String(amount),()=>{input.value=String(amount==='最大'?Math.max(1,Math.floor(gameState.player.gold/item.price)):amount);input.dispatchEvent(new Event('input'));}));detail.append(amounts);} 
         const total=el('strong','pj-total',`合計 ${item.price} 靈石`);detail.append(total);
         const buy=button('確認購買',()=>{
             const quantity=Number(input.value);if(!Number.isInteger(quantity)||quantity<1||quantity>Number(input.max)){feedback('請輸入有效的整數數量。');return;}
@@ -353,12 +355,12 @@
         },'pj-primary');input.oninput=()=>{total.textContent=`合計 ${item.price*(Number(input.value)||0)} 靈石`;detail.querySelector('.pj-confirm')?.remove();};detail.append(buy,button('查看行囊',()=>open('bag')));
     }
     function skills(){
-        const system=getManagedSkillSystem(),heading=el('header','pj-skill-heading');heading.append(el('small','','三式隨行'),el('h3','','出生技能'),el('p','','主動技能依戰鬥規則施放，被動技能持續生效。使用靈籙可重置指定一式。'));content.append(heading);
+        const system=getManagedSkillSystem(),heading=el('header','pj-skill-heading');heading.append(el('small','',root.ClassTalents?.rank(gameState,'support-11')?'博學 · 第四式限被動':'三式隨行'),el('h3','','出生技能'),el('p','','主動技能依戰鬥規則施放，被動技能持續生效。使用靈籙可重置指定一式。'));content.append(heading);
         const {list,detail}=layout();list.classList.add('pj-skills');detail.classList.add('pj-skill');
-        const ids=gameState.player.skills || [];selectedSkill=Math.min(selectedSkill,Math.max(0,ids.length-1));
-        ids.forEach((id,index)=>{const skill=system.getScaledSkill(id,getManagedSkillLevel()),b=button('',()=>{selectedSkill=index;render();content.querySelector(`[data-skill-index="${index}"]`)?.focus({preventScroll:true});},'pj-skill-choice'),copy=el('span');b.dataset.skillIndex=String(index);copy.append(el('small','',`第 ${index+1} 式 · ${skill.type==='active'?'主動技':'被動技'}`),el('strong','',skill.name),el('small','',skill.cooldown?`冷卻 ${skill.cooldown} 次出手`:'持續生效'));b.append(root.PixelUIArt.icon(root.PixelBirthSkillArt?.get(id),'訣','pj-skill-art'),copy);if(index===selectedSkill)choose(b);list.append(b);
+        const ids=root.ClassTalents?.skills(gameState) || gameState.player.skills || [];selectedSkill=Math.min(selectedSkill,Math.max(0,ids.length-1));
+        ids.forEach((id,index)=>{const extra=gameState.classTalents?.focusSlot===index?root.ClassTalents?.rank(gameState,'attack-07'):0;const skill=system.getScaledSkill(id,getManagedSkillLevel(),extra),b=button('',()=>{selectedSkill=index;render();content.querySelector(`[data-skill-index="${index}"]`)?.focus({preventScroll:true});},'pj-skill-choice'),copy=el('span');b.dataset.skillIndex=String(index);copy.append(el('small','',`第 ${index+1} 式 · ${skill.type==='active'?'主動技':'被動技'}`),el('strong','',skill.name),el('small','',skill.cooldown?`冷卻 ${skill.cooldown} 次出手`:'持續生效'));b.append(root.PixelUIArt.icon(root.PixelBirthSkillArt?.get(id),'訣','pj-skill-art'),copy);if(index===selectedSkill)choose(b);list.append(b);
             if(index!==selectedSkill)return;
-            const card=detail,mark=el('header','pj-skill-mark');mark.append(el('b','',String(index+1).padStart(2,'0')),el('small','',skill.type==='active'?'主動技':'被動技'));card.append(mark,root.PixelUIArt.icon(root.PixelBirthSkillArt?.get(id),'訣','pj-detail-art'),el('h3','',skill.name),el('p','pj-skill-description',skill.description || skill.desc || ''));if(skill.cooldown)card.append(el('p','pj-skill-cooldown',`冷卻 ${skill.cooldown} 次出手`));card.append(el('h4','','靈籙重置'));
+            const card=detail,mark=el('header','pj-skill-mark');mark.append(el('b','',String(index+1).padStart(2,'0')),el('small','',skill.type==='active'?'主動技':'被動技'));card.append(mark,root.PixelUIArt.icon(root.PixelBirthSkillArt?.get(id),'訣','pj-detail-art'),el('h3','',skill.name),el('p','pj-skill-description',skill.description || skill.desc || ''));if(skill.cooldown)card.append(el('p','pj-skill-cooldown',`冷卻 ${skill.cooldown} 次出手`));if(index===3){card.append(el('p','','博學被動 · 請至修行院的職業天賦頁重抽。'));return;}card.append(el('h4','','靈籙重置'));
             for(const scroll of Object.values(root.SkillResetSystem.SCROLLS || {})){
                 const owned=findManagedResetScroll(scroll.subtype);const b=button(`以${scroll.name}重置 · 成功率 ${scroll.successRate*100}%`,()=>confirm(card,'重置成功或失敗皆消耗 1 張靈籙，確認繼續？',()=>transact(()=>{openSkillResetConfirm(index);selectSkillResetScroll(scroll.subtype);confirmSkillReset();document.getElementById('skill-reset-modal').classList.remove('active');})));b.prepend(root.PixelUIArt.icon(root.PixelUIArt.itemPath({subtype:scroll.subtype}),'籙','pu-scroll'));b.disabled=!owned;card.append(b);
             }
@@ -383,6 +385,7 @@
         const rows=[`離線 ${Math.floor(r.offlineHours*60)} 分鐘`,`靈石 +${r.goldReward} · 歷練 +${r.expReward}`,
             `時間效率 ×${r.timeCoefficient} · 修行效率 ×${r.efficiencyCoefficient} · 通用加成 ×${r.bonusCoefficient}`,
             `靈石專精 ×${r.goldMultiplier || 1} · 歷練專精 ×${r.expMultiplier || 1}`];
+        if(r.offlineGoldPercent<100)rows.push(`離線靈石按 ${r.offlineGoldPercent}% 計算。每日前 100 點勝場體力另有靈石，無須先離線。`);
         if(r.shardReward)rows.push(`裝備碎片 +${r.shardReward}`);
         if(r.companionExpReward)rows.push(`${r.companionName} · 經驗 +${r.companionExpReward}`);
         if(r.petExpReward)rows.push(`${r.petName} · 經驗 +${r.petExpReward}`);

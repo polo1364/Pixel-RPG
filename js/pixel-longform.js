@@ -114,7 +114,7 @@
         // Retained sequel progress remains playable after iteration resets the player's level.
         let regionIndex=0;for(let i=0;i<=Math.min(v.quest.volume-1,REGIONS.length-1);i++)if(isRuntimeRegionUnlocked(i))regionIndex=i;
         const originRegion=gameState.region;let enemy;
-        try{gameState.region=regionIndex;enemy=generateEnemy(REGIONS[regionIndex],false);}
+        try{gameState.region=regionIndex;enemy=generateEnemy(REGIONS[regionIndex],false,true);}
         catch(e){notify?.('交鋒尚未開始：'+e.message);return false;}
         finally{gameState.region=originRegion;}
         enemy.name=n.enemyName;enemy.baseName=n.enemyName;enemy.cleanDisplayName=n.enemyName;

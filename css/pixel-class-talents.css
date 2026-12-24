@@ -1,0 +1,116 @@
+@layer dawn {
+    #pj-panel[data-screen=talents] .pn-builds[data-kind=classTalents] {
+        display:flex!important; flex-direction:column; gap:8px!important; min-height:0;flex:1;
+        padding:10px 16px!important; overflow:auto; background:#0c1728!important;
+    }
+    #pj-panel .ct-head,#pj-panel .ct-tabs,#pj-panel .ct-area,#pj-panel .ct-actions,
+    #pj-panel .ct-controls,#pj-panel .ct-card {display:flex;align-items:center;gap:10px}
+    #pj-panel .ct-head {
+        background:linear-gradient(90deg,#112139 27%,#11213910 60%,#112139 90%),url('../assets/class-talents/hero.webp') center 37% / 60% auto no-repeat;
+        border-bottom:1px solid #bd9462; padding-right:14px; flex-shrink:0
+    }
+    #pj-panel .ct-head img {width:55px;height:66px;object-fit:contain}
+    #pj-panel .ct-head strong {font-size:18px!important;color:#ffce8e!important}
+    #pj-panel .ct-remain {margin-left:auto}
+    #pj-panel [data-tree=attack] {--ct-accent:#ff9976;--ct-shade:#482734}
+    #pj-panel [data-tree=defense] {--ct-accent:#91ccff;--ct-shade:#193858}
+    #pj-panel [data-tree=support] {--ct-accent:#92e3be;--ct-shade:#113b38}
+    #pj-panel .ct-tabs button[data-tree] {
+        display:flex!important;align-items:center;gap:12px;flex:1;min-width:0;
+        min-height:44px!important; padding:6px 14px!important;background:var(--ct-shade)!important;
+        border:1px solid #465e79!important;box-shadow:none!important
+    }
+    #pj-panel .ct-tabs button[data-tree][aria-current=page] {border-color:var(--ct-accent)!important}
+    #pj-panel .ct-tabs button strong {font-size:18px!important;color:var(--ct-accent)!important}
+    #pj-panel .ct-tabs button b {margin-left:auto}
+    #pj-panel .ct-scroll {
+        display:flex;align-items:flex-start;flex:1;gap:10px;min-height:120px;overflow:auto;overscroll-behavior:contain;
+        scrollbar-color:#6588ad #112139
+    }
+    #pj-panel .ct-branch {
+        position:relative;flex:1;min-width:0;height:1320px;isolation:isolate;
+        background:linear-gradient(#101f34e3,#101f34f5),url('../assets/battles/backgrounds/azure_foothills.webp') center / cover;
+        border:1px solid #445b76;border-radius:6px;
+    }
+    #pj-panel .ct-branch svg {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+    #pj-panel .ct-branch path {fill:none;stroke:#667f9b;stroke-width:2;vector-effect:non-scaling-stroke}
+    #pj-panel .ct-branch .ct-lit {stroke:var(--ct-accent);stroke-width:3;filter:drop-shadow(0 0 2px var(--ct-accent))}
+    #pj-panel .ct-index {position:absolute;left:3px;transform:translateY(-50%);color:#93aac1;font-size:12px!important}
+    #pj-panel .ct-pair {
+        display:grid;place-items:center;position:absolute;height:96px;transform:translate(-50%,-50%);
+        background:var(--ct-shade);border:1px solid var(--ct-accent);border-radius:7px;
+        font-size:13px!important;color:var(--ct-accent);pointer-events:none;z-index:1
+    }
+    #pj-panel .ct-branch button.ct-node {
+        display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+        width:21%!important;min-width:0!important;max-width:104px;height:84px!important;
+        position:absolute;transform:translate(-50%,-50%)!important;z-index:2;
+        color:#eaf3ff!important;gap:4px!important;line-height:1.25!important;
+        border:0!important;padding:0!important;box-shadow:none!important;background:none!important;
+    }
+    #pj-panel .ct-node img {
+        width:54px!important;height:54px!important;border-radius:4px;object-fit:contain;
+        border:2px solid #738aa5;box-shadow:0 2px 5px #0008;pointer-events:none
+    }
+    #pj-panel .ct-node.ct-full img {border-color:#ffcd89}
+    #pj-panel .ct-node.ct-draft img {border-color:#8be7fa;box-shadow:0 0 9px #8be7fa}
+    #pj-panel .ct-node:is(:hover,[aria-pressed=true]) img {outline:2px solid white;outline-offset:2px}
+    #pj-panel .ct-node.ct-locked img {opacity:.48;filter:saturate(.65)}
+    #pj-panel .ct-node span {font-size:14px!important;white-space:nowrap}
+    #pj-panel .ct-node b {position:absolute;top:39px;left:50%;background:#0b1629ef;border:1px solid #7286a1;border-radius:4px;padding:1px 4px;font-size:12px!important}
+    #pj-panel .ct-node.ct-locked :is(span,b) {color:#abbdcc!important}
+    #pj-panel .ct-node.ct-full :is(span,b) {color:#ffcd89!important}
+    #pj-panel .ct-node.ct-draft :is(span,b) {color:#8be7fa!important}
+    #pj-panel .ct-area {
+        padding:8px 12px;border:1px solid #47617f;border-radius:7px;background:#14263e;
+        flex:none;max-height:28dvh;overflow:auto;flex-wrap:wrap
+    }
+    #pj-panel .ct-card {flex:1;min-width:0;align-self:stretch}
+    #pj-panel .ct-card+.ct-card {border-left:1px solid #45617b;padding-left:10px}
+    #pj-panel .ct-card img {width:55px;height:55px;border-radius:5px}
+    #pj-panel .ct-copy {display:grid;flex:1;min-width:0;font-size:14px!important;line-height:1.5}
+    #pj-panel .ct-copy strong {color:#ffcd89!important;font-size:16px!important}
+    #pj-panel .ct-copy small {font-size:13px!important;color:#a9dff9!important}
+    #pj-panel .ct-controls button {min-width:44px!important;min-height:44px!important;font-size:18px!important;padding:0 8px!important}
+    #pj-panel .ct-actions {justify-content:flex-end;flex-wrap:wrap;flex-shrink:0}
+    #pj-panel .ct-actions button {min-height:44px!important}
+    #pj-panel .ct-actions button:first-child {margin-right:auto}
+    #pj-panel .pn-builds[data-kind=classTalents] :is(.ct-actions,.ct-controls) button:disabled {opacity:.6!important}
+    #pj-panel .ct-actions button.pj-primary:enabled {background:#ffcc89!important;color:#22180e!important}
+    #pj-panel .ct-offer {height:auto!important;white-space:normal!important;font-size:14px!important}
+    @media(max-width:1060px){
+        #pj-panel .ct-branch:not(.ct-current),#pj-panel .ct-tabs button span {display:none!important}
+        #pj-panel .ct-branch {height:1166px}
+        #pj-panel .ct-area {display:grid;grid-template-columns:minmax(0,1fr);padding:7px;gap:6px;max-height:32dvh}
+        #pj-panel .ct-card+.ct-card {border-left:0;border-top:1px solid #45617b;padding:5px 0 0}
+        #pj-panel .ct-card img {width:40px;height:40px}
+        #pj-panel .ct-node img {width:46px!important;height:46px!important}
+        #pj-panel .ct-node span {font-size:13px!important}
+    }
+    @media(max-width:600px),(max-height:500px) {
+        #pj-panel[data-screen=talents] .pn-builds[data-kind=classTalents] {padding:6px!important;gap:5px!important}
+        #pj-panel .pn-heading:has(.ct-entry) .pu-hero {display:none!important}
+        #pj-panel .ct-head {background:#112139;padding:0}
+        #pj-panel .ct-head img {width:35px;height:44px}
+        #pj-panel .ct-head strong,#pj-panel .ct-head button,#pj-panel .ct-actions button {font-size:13px!important}
+        #pj-panel .ct-head button,#pj-panel .ct-actions button {padding:4px 6px!important;min-width:0!important}
+        #pj-panel .ct-head,#pj-panel .ct-actions,#pj-panel .ct-tabs,#pj-panel .ct-controls,#pj-panel .ct-card {gap:5px}
+        #pj-panel .ct-tabs button[data-tree] {padding:5px 8px!important;gap:3px}
+        #pj-panel .ct-tabs button strong {font-size:15px!important}
+        #pj-panel .ct-tabs button b {font-size:13px!important}
+        #pj-panel .ct-copy strong {font-size:14px!important}
+        #pj-panel .ct-copy {font-size:13px!important}
+        #pj-panel .ct-controls {flex-wrap:wrap;max-width:94px}
+        #pj-panel .ct-actions button {flex:1 0 auto}
+    }
+    @media(max-height:500px) {
+        #pj-panel[data-screen=talents] .pn-builds[data-kind=classTalents] {
+            display:grid!important;grid-template-columns:56% 1fr!important;grid-template-rows:auto minmax(125px,1fr) auto!important;gap:4px!important;
+        }
+        #pj-panel .ct-tabs {grid-area:1 / 1}
+        #pj-panel .ct-head {grid-area:1 / 2}
+        #pj-panel .ct-scroll {grid-area:2 / 1 / 4 / 2}
+        #pj-panel .ct-area {grid-area:2 / 2;max-height:none;align-content:start}
+        #pj-panel .ct-actions {grid-area:3 / 2}
+    }
+}

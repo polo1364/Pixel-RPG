@@ -15,7 +15,7 @@ async function field(p,mapId='azure_foothills'){
  },mapId);p.encounterCorridor=corridor;return corridor;
 }
 async function step(p,direction,touch=false,ms=128){
- if(touch){const n=p.locator(`[data-direction="${direction}"]`),r=await n.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.clock.runFor(ms);await p.mouse.up();}
+ if(touch){const r=await p.locator('.pw-stick').boundingBox(),[dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[direction];await p.mouse.move(r.x+r.width*(.5+dx*.4),r.y+r.height*(.5+dy*.4));await p.mouse.down();await p.clock.runFor(ms);await p.mouse.up();}
  else{const key='Arrow'+direction[0].toUpperCase()+direction.slice(1);await p.keyboard.down(key);await p.clock.runFor(ms);await p.keyboard.up(key);}
 }
 async function walk(p,{touch=false,limit=80,untilBattle=true}={}){
@@ -31,4 +31,13 @@ async function walk(p,{touch=false,limit=80,untilBattle=true}={}){
  if(untilBattle)assert.equal(await p.evaluate(()=>PixelBattle.phase),'combat','walking starts a random encounter');
  return distance;
 }
-module.exports={field,step,walk};
+// Round-based combat waits for a command, and the receipt only appears after the
+// defeat animation: enable auto, then advance until the receipt is visible.
+async function settle(p,limit=240){
+ for(let i=0;i<limit;i++){
+  if(await p.evaluate(()=>{const o=document.querySelector('.pb-outcome');if(PixelBattle.phase==='result'&&o&&!o.hidden)return true;document.querySelector('.atb-auto[aria-pressed=false]')?.click();return false;}))return;
+  await p.clock.runFor(400);
+ }
+ throw Error('battle did not settle');
+}
+module.exports={field,step,walk,settle};

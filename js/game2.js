@@ -602,9 +602,11 @@ function showEndlessRewardWindow(options = {}){
     if(floor > (gameState.endlessMode.highestFloor || 0)){
         gameState.endlessMode.highestFloor = floor;
     }
-    const baseReward = Math.floor(100 * Math.pow(1.15, floor));
+    // Keep the opening ten floors, then grow linearly even on checkpoint replays.
+    const baseReward = Math.floor(100 * Math.pow(1.15, Math.min(floor, 10))) + 25 * Math.max(0, floor - 10);
     let goldReward = baseReward + Math.floor(Math.random() * baseReward * 0.5);
-    let expReward = Math.floor(50 * Math.pow(1.12, floor));
+    // Past floor 50 grow by 2% of the floor-50 reward a floor, so a fast climber cannot outlevel the daily pace.
+    let expReward = Math.floor(50 * Math.pow(1.12, Math.min(floor, 50)) * (1 + 0.02 * Math.max(0, floor - 50)));
     if(gameState.endlessMode.buffStats){
         if(gameState.endlessMode.buffStats.gold){
             goldReward = Math.floor(goldReward * (1 + gameState.endlessMode.buffStats.gold));
@@ -618,6 +620,7 @@ function showEndlessRewardWindow(options = {}){
     gameState.player.exp = (gameState.player.exp || 0) + expReward;
     gameState.endlessMode.stats.totalGold = (gameState.endlessMode.stats.totalGold || 0) + goldReward;
     const chest = generateEndlessChest(floor, gameState.stats?.currentWinStreak || 0);
+    chest.amount += globalThis.ClassTalents?.rank(gameState,'support-12') || 0;
     if(chest.shardType === 'equipment'){
         gameState.player.shards = (gameState.player.shards || 0) + chest.amount;
     } else {
@@ -737,7 +740,15 @@ function showEndlessBuffSelection(options = {}){
         {name:'全能強化',icon:'✨',desc:'全屬性+5%',effect:{all:0.05}}
     ];
     const selectedBuffs = [];
-    while(selectedBuffs.length < 3){
+    const rank = globalThis.ClassTalents?.rank(gameState,'support-14') || 0;
+    if(rank){
+        const size = rank >= 2 ? 4 : 3;
+        const excluded = options.reroll ? gameState.endlessMode.pendingBuffs : [];
+        const pool = buffOptions.filter(b=>!excluded.some(old=>old.name===b.name));
+        while(selectedBuffs.length < size && pool.length){
+            selectedBuffs.push(pool.splice(Math.floor(Math.random() * pool.length),1)[0]);
+        }
+    } else while(selectedBuffs.length < 3){
         const buff = buffOptions[Math.floor(Math.random() * buffOptions.length)];
         if(!selectedBuffs.find(b => b.name === buff.name)){
             selectedBuffs.push(buff);

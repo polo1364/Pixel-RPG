@@ -207,7 +207,8 @@
             const y=h*(pet?.94:w<550?.624:.785);
             const t=Math.max(0,Math.min(1,(time-m.start)/(m.skill?640:410)));
             const power=reduced()?0:Math.sin(t*Math.PI)**2;
-            if(power){
+            m.anchor={x:x+power*size*.48,y:y-power*size*.18,size};
+            if(power&&!m.spiritArt){
                 ctx.save();ctx.translate(x,y);ctx.globalAlpha=power*.9;
                 ctx.strokeStyle=a.color;ctx.lineWidth=1.7;
                 ctx.beginPath();ctx.ellipse(0,0,size*(.35+.45*t),size*(.07+.1*t),0,0,tau);ctx.stroke();

@@ -34,9 +34,9 @@ const out=path.resolve(__dirname,'../tmp/village-designs-qa');fs.mkdirSync(out,{
                 if(mode==='desktop'){
                     await page.keyboard.down('ArrowUp');await page.clock.runFor(650);await page.keyboard.up('ArrowUp');
                 }else{
-                    const box=await page.locator('.pw-dpad [data-direction=up]').boundingBox();
-                    assert.ok(box&&box.width>=44&&box.height>=44,'mobile directional target remains usable');
-                    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+                    const box=await page.locator('.pw-stick').boundingBox();
+                    assert.ok(box&&box.width>=96&&box.height>=96,'mobile stick remains usable');
+                    await page.mouse.move(box.x+box.width/2,box.y+box.height*.1);await page.mouse.down();
                     await page.clock.runFor(650);await page.mouse.up();
                 }
                 assert.equal(await page.evaluate(()=>PixelWorld.getSnapshot().mapId),info.roomId,mode+' real movement enters '+key+' inn');

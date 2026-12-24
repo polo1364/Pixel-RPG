@@ -87,6 +87,32 @@ fs.mkdirSync(out,{recursive:true});
                 PixelBattle.refreshStatus(testFoe);
                 if(/中毒|破甲/.test(document.querySelector('.pb-enemy-card .pb-live-status').textContent))throw Error('expired status label');
                 if(paint(1,800)===prev||model().enemy.statuses.some(r=>/equipmentAffix/.test(r.id)))throw Error('expired');
+                fx.start({},[{}],[]);
+                const ally={zodiacBuffs:[{name:'龍威',remainingTurns:3}],companionBuffs:[{name:'隨機增益',remainingTurns:2}]};
+                const refresh=()=>fx.sync([PixelBattleStatus.snapshot(ally,{}).player]);
+                refresh();
+                const both=paint(0,60000);
+                ally.companionBuffs[0].remainingTurns=0;
+                refresh();
+                const dragon=paint(0,60000);
+                if(both===dragon||dragon===clean)throw Error('companion effects must expire independently');
+                ally.zodiacBuffs[0].remainingTurns=1;
+                refresh();
+                if(paint(0,60000)!==dragon)throw Error('last active turn must remain visible');
+                ally.zodiacBuffs=[];
+                refresh();
+                if(paint(0,60000)!==clean)throw Error('dispel must clear aura immediately');
+                const layers=[{duration:1},{duration:3},{duration:5}];
+                const stackFrames=new Set();
+                for(let i=0;i<3;i++){
+                    const state=PixelBattleStatus.snapshot({},{poisons:layers});
+                    fx.sync([state.player,state.enemy]);
+                    stackFrames.add(paint(1,60000));
+                    layers[i].duration=0;
+                }
+                if(stackFrames.size!==3||stackFrames.has(clean))throw Error('missing poison stack badge');
+                fx.sync([model().player,PixelBattleStatus.snapshot({},{poisons:layers}).enemy]);
+                if(paint(1,60000)!==clean)throw Error('last poison layer did not clear');
                 if(innerWidth===1440){
                     const owners=new Set();
                     for(const effect of effects){

@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const D = root.PixelWorldData, R = root.PixelWorldRenderer;
-    const FADE_CONTROLS = '.pw-header nav,.pw-location,.pw-minimap,.pw-dpad,.pw-action,#pw-message';
+    const FADE_CONTROLS = '.pw-header nav,.pw-location,.pw-minimap,.pw-dpad,.pw-stick,.pw-action,#pw-message';
     const KEY_DIRECTIONS = {arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right'};
     const REGION_PINS = [[34, 64], [22, 49], [38, 40], [10, 30], [15, 16], [36, 15], [51, 16], [66, 18], [80, 18], [93, 15]];
 
@@ -16,6 +16,8 @@
         let markerHUD = null;
         let encounterRemaining = 0, portalLatch = null, nearStation = null, nearTreasure = null;
         const inputs = new Map();
+        // Analog aim from the touch stick or a gamepad: a direction vector, or null when centred.
+        let analog = null, padVector = null, stickPointer = null;
         const panel = document.createElement('section');
         panel.id = 'pixel-world'; panel.hidden = true;
         panel.setAttribute('aria-label', '世界地圖探索');
@@ -27,17 +29,12 @@
             </header>
             <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
             <div class="pw-stage">
-                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵或 WASD 移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
+                <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵、WASD 或手把移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
                 <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><span class="pw-north" aria-hidden="true">北</span><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
                 <div class="pw-controls">
-                    <div class="pw-dpad" aria-label="移動方向">
-                        <button data-direction="up" aria-label="向上移動">▲</button>
-                        <button data-direction="left" aria-label="向左移動">◀</button>
-                        <span aria-hidden="true">✦</span><button data-direction="right" aria-label="向右移動">▶</button>
-                        <button data-direction="down" aria-label="向下移動">▼</button>
-                    </div>
+                    <div class="pw-stick" aria-label="移動搖桿：按住並拖往要走的方向"><span class="pw-stick-knob" aria-hidden="true"></span><span data-direction="up" aria-hidden="true">▲</span><span data-direction="left" aria-hidden="true">◀</span><span data-direction="right" aria-hidden="true">▶</span><span data-direction="down" aria-hidden="true">▼</span></div>
                     <div class="pw-action"><button id="pw-mount" type="button">上坐騎</button><button id="pw-inspect" hidden aria-label="查看附近物件資訊">查看資訊</button><span id="pw-near"></span><button id="pw-interact" disabled>互動 <kbd>E</kbd></button></div>
                 </div>
             </div>
@@ -120,7 +117,8 @@
         function clearInput() {
             inspection.clear();
             moving = false; walkTime = 0;
-            inputs.clear(); panel.querySelectorAll('.pw-dpad button').forEach(button => button.classList.remove('pressed'));
+            inputs.clear();
+            resetStick(); padVector = null;
             walkTarget = null; walkPath = null; heldPointer = null;
         }
         // Mouse walking: a click sets a destination, holding keeps following the cursor. Movement stays
@@ -148,6 +146,22 @@
                 walkPath.push({x: last.x + dx * 24, y: last.y + dy * 24});
             }
             walkPlan = {target: walkTarget, time: performance.now()};
+        }
+        function resetStick() {
+            stickPointer = null; analog = null;
+            const stick = panel.querySelector('.pw-stick');
+            if (stick) {stick.classList.remove('pressed'); stick.firstElementChild.style.transform = '';}
+        }
+        // Analog aim: the nearest of the four directions, or both axes at once when held on a diagonal.
+        // Each axis still goes through D.move, so walls, people, chests and doorways behave as with the keys.
+        function analogStep(aim, step, delta) {
+            const ax = Math.abs(aim.x), ay = Math.abs(aim.y), horizontal = ax >= ay;
+            const major = horizontal ? (aim.x > 0 ? 'right' : 'left') : (aim.y > 0 ? 'down' : 'up');
+            if (Math.min(ax, ay) < Math.max(ax, ay) * .414) return {direction: major, landing: step(major).landing};
+            const minor = horizontal ? (aim.y > 0 ? 'down' : 'up') : (aim.x > 0 ? 'right' : 'left');
+            const first = step(major, delta * Math.SQRT1_2);
+            if (first.crossing) return {direction: major, landing: first.landing};
+            return {direction: major, landing: step(minor, delta * Math.SQRT1_2, first.landing).landing};
         }
         function walkStep(step) {
             if (heldPointer?.drag || heldPointer && performance.now() - heldPointer.since > 300) {
@@ -276,7 +290,8 @@
         }
         function resetEncounters() {
             // Distance in world pixels: independent of frame rate and input device.
-            encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 9));
+            const bonus = root.ClassTalents?.rank(bridge.state(), 'support-16') || 0;
+            encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 9)) * (1 + bonus / 10);
         }
         function setMap(entry, landing, restoring = false) {
             root.PixelServiceAccess?.clear('map');
@@ -827,15 +842,15 @@
             let travelled = 0;
             updateMountButton();
             if (!modalOpen() && !root.PixelTreasure?.pending && !document.hidden && document.hasFocus()) {
-                const step = direction => {
-                    const next = D.move(map, position, direction, delta, blockingNpcs(), root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
-                    const crossing = D.portalCrossing(map, position, next, portalLatch, direction);
+                const step = (direction, seconds = delta, from = position) => {
+                    const next = D.move(map, from, direction, seconds, blockingNpcs(), root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
+                    const crossing = D.portalCrossing(map, from, next, portalLatch, direction);
                     return {crossing: !!crossing, landing: crossing ? crossing.position : next};
                 };
-                const pressed = Array.from(inputs.values()).at(-1);
-                // Keys and the on-screen pad always win over a mouse destination.
-                if (pressed) {walkTarget = null; walkPath = null;}
-                const walk = pressed ? {direction: pressed, landing: step(pressed).landing} : walkTarget ? walkStep(step) : null;
+                const pressed = Array.from(inputs.values()).at(-1), aim = pressed ? null : analog || padVector;
+                // Keys, the touch stick and a gamepad always win over a mouse destination.
+                if (pressed || aim) {walkTarget = null; walkPath = null;}
+                const walk = pressed ? {direction: pressed, landing: step(pressed).landing} : aim ? analogStep(aim, step, delta) : walkTarget ? walkStep(step) : null;
                 if (walk) {
                     facing = walk.direction;
                     const landing = walk.landing;
@@ -936,16 +951,73 @@
         window.addEventListener('blur', clearInput);
         document.addEventListener('visibilitychange', clearInput);
         window.addEventListener('resize', () => {clearInput(); resize();});
-        panel.querySelectorAll('[data-direction]').forEach(button => {
-            button.addEventListener('pointerdown', event => {
-                if (modalOpen() || !active) return;
-                event.preventDefault(); button.setPointerCapture(event.pointerId);
-                inputs.set(`pointer:${event.pointerId}`, button.dataset.direction); button.classList.add('pressed');
-            });
-            const release = event => {inputs.delete(`pointer:${event.pointerId}`); button.classList.remove('pressed');};
-            ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
-            button.addEventListener('contextmenu', event => event.preventDefault());
+        // Touch stick: hold and drag; the knob follows the thumb inside the ring.
+        const stick = panel.querySelector('.pw-stick');
+        function aimStick(event) {
+            const box = stick.getBoundingClientRect(), radius = box.width / 2, reach = radius * .62;
+            let x = event.clientX - box.left - radius, y = event.clientY - box.top - radius;
+            const length = Math.hypot(x, y);
+            if (length > reach) {x = x / length * reach; y = y / length * reach;}
+            stick.firstElementChild.style.transform = `translate(${x}px,${y}px)`;
+            // A small dead zone keeps a resting thumb from drifting the traveller.
+            analog = length > radius * .18 ? {x, y} : null;
+        }
+        stick.addEventListener('pointerdown', event => {
+            if (modalOpen() || !active || stickPointer !== null) return;
+            event.preventDefault(); stick.setPointerCapture(event.pointerId);
+            stickPointer = event.pointerId; stick.classList.add('pressed'); aimStick(event);
         });
+        stick.addEventListener('pointermove', event => {if (event.pointerId === stickPointer) aimStick(event);});
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => stick.addEventListener(type, event => {if (event.pointerId === stickPointer) resetStick();}));
+        stick.addEventListener('contextmenu', event => event.preventDefault());
+        // Gamepads (standard mapping). On the map the left stick or D-pad moves, A talks (E), X inspects (F),
+        // Y rides (R), B or Start opens the menu (Esc) and Back opens the bag. In menus and battle the
+        // D-pad moves focus between buttons, A presses the focused one and B goes back.
+        const PAD_KEYS = {0: 'e', 1: 'Escape', 2: 'f', 3: 'r', 8: 'b', 9: 'Escape'};
+        const padHeld = new Set();
+        let padFrame = 0, padRepeat = {dir: 0, at: 0};
+        function sendKey(key) {
+            const target = document.activeElement && document.activeElement !== document.body ? document.activeElement : canvas;
+            for (const type of ['keydown', 'keyup']) target.dispatchEvent(new KeyboardEvent(type, {key, bubbles: true, cancelable: true}));
+        }
+        function padFocus(step) {
+            const scope = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
+            const items = [...scope.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+                .filter(node => !node.disabled && node.getClientRects().length && !node.closest('[hidden],[inert]'));
+            if (!items.length) return;
+            const index = items.indexOf(document.activeElement);
+            const next = index < 0 ? items[0] : items[(index + step + items.length) % items.length];
+            next.focus({focusVisible: true}); next.scrollIntoView?.({block: 'nearest'});
+        }
+        function pollPad() {
+            padFrame = 0;
+            const pad = [...(navigator.getGamepads?.() || [])].find(p => p?.connected);
+            if (!pad) {padVector = null; padHeld.clear(); return;}
+            padFrame = requestAnimationFrame(pollPad);
+            if (!active || document.hidden) {padVector = null; return;}
+            const held = index => !!pad.buttons[index]?.pressed;
+            let x = pad.axes[0] || 0, y = pad.axes[1] || 0;
+            if (Math.hypot(x, y) < .3) x = y = 0;
+            x += (held(15) ? 1 : 0) - (held(14) ? 1 : 0); y += (held(13) ? 1 : 0) - (held(12) ? 1 : 0);
+            const menu = modalOpen();
+            padVector = !menu && (x || y) ? {x, y} : null;
+            if (menu && (x || y)) {
+                // One focus step per push, repeating while held.
+                const dir = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : Math.sign(y), now = performance.now();
+                if (padRepeat.dir !== dir || now >= padRepeat.at) {padFocus(dir); padRepeat = {dir, at: now + (padRepeat.dir === dir ? 140 : 380)};}
+            } else padRepeat = {dir: 0, at: 0};
+            for (const [index, key] of Object.entries(PAD_KEYS)) {
+                if (!held(index)) {padHeld.delete(index); continue;}
+                if (padHeld.has(index)) continue;
+                padHeld.add(index);
+                if (!menu) sendKey(key);
+                else if (key === 'e') {
+                    const focused = document.activeElement;
+                    if (focused && focused !== document.body && focused.matches('button,a[href],input,select,[tabindex]')) focused.click(); else padFocus(1);
+                } else if (key === 'Escape') sendKey(key);
+            }
+        }
+        root.addEventListener('gamepadconnected', () => {if (!padFrame) padFrame = requestAnimationFrame(pollPad);});
         canvas.addEventListener('pointerdown', event => {
             if (!active || !map || modalOpen() || root.PixelTreasure?.pending || event.button !== 0 || event.pointerType === 'touch') return;
             // People, facilities and chests keep their click-to-inspect card; a door or road is walked to.

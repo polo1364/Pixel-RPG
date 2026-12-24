@@ -222,6 +222,8 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 #pixel-world #pw-dialog .pw-teleport-pin[aria-pressed=true]{outline:3px solid #ffe3a5;outline-offset:3px;background:#314c39;color:#fff1cc}
 #pw-dialog .pw-teleport-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #pw-dialog .pw-teleport-pin:disabled{opacity:1}
+/* 圖釘靠 transform 置中；通用按鈕的按下位移會蓋掉置中，圖釘跳開後放開滑鼠就點不到。 */
+html body #pw-dialog .pw-teleport-pin:active:not(:disabled){transform:translate(-50%,-50%)!important}
 #pw-dialog .pw-teleport-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pw-dialog .pw-teleport-route polyline{fill:none;stroke:#fff0ac;stroke-width:.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.4 1;filter:drop-shadow(0 1px 2px #152c1c)}
 #pw-dialog .pw-teleport-detail{padding:18px;background:#2d281c;border:1px solid #595340;min-width:0}
@@ -261,3 +263,20 @@ body.pixel-world-active > :not(#pixel-world) { display:none!important; }
 @media(max-height:500px) and (orientation:landscape) { .pw-localmap { gap:10px; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); } .pw-localmap-stage { min-height:0; } .pw-localmap-exits { font-size:12px; line-height:1.3; } .pw-localmap-exits li { padding:1px 0; } .pw-localmap-here { font-size:13px; } .pw-localmap-legend { font-size:11px; gap:2px 10px; }
  #pw-dialog.pw-localmap-dialog .pw-dialog-head>div>span { display:none; } #pw-dialog.pw-localmap-dialog #pw-dialog-body { padding:4px 12px 6px; } }
 #pixel-world .pw-localmap-world { flex:none; align-self:flex-start; min-height:44px; padding:6px 16px; font-size:14px; }
+/* Mouse and keyboard: move with WASD or arrow keys and ride with R, so the touch D-pad and mount button stay hidden. */
+/* Touch stick: a jade knob in a ring. Drag in any direction; release recentres it. */
+#pixel-world .pw-stick { --stick:132px; --knob:54px; position:relative; flex:none; width:var(--stick); height:var(--stick); border-radius:50%; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; background:radial-gradient(circle,color-mix(in srgb,var(--px-night) 50%,transparent) 0 60%,color-mix(in srgb,var(--px-night) 82%,transparent) 61%); border:2px solid var(--px-line-strong); box-shadow:0 3px 10px #0006,inset 0 0 0 5px color-mix(in srgb,var(--px-panel) 55%,transparent); }
+#pixel-world .pw-stick::before { content:""; position:absolute; inset:14px; border-radius:50%; border:1px dashed color-mix(in srgb,var(--px-line) 45%,transparent); pointer-events:none; }
+#pixel-world .pw-stick-knob { position:absolute; left:50%; top:50%; width:var(--knob); height:var(--knob); margin:calc(var(--knob) / -2) 0 0 calc(var(--knob) / -2); border-radius:50%; background:radial-gradient(circle at 35% 30%,#5aa88c,#2f6b57 70%); border:3px solid #c9a35c; box-shadow:0 3px 6px #0008; pointer-events:none; transition:transform .12s ease-out; }
+#pixel-world .pw-stick.pressed .pw-stick-knob { transition:none; }
+/* Faint arrows on the ring show which way it pushes; pressing one is the same as dragging there. */
+#pixel-world .pw-stick [data-direction] { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; display:grid; place-items:center; font-size:11px; line-height:1; color:color-mix(in srgb,var(--px-line-strong) 70%,transparent); pointer-events:none; }
+#pixel-world .pw-stick [data-direction=up] { left:50%; top:10%; }
+#pixel-world .pw-stick [data-direction=down] { left:50%; top:90%; }
+#pixel-world .pw-stick [data-direction=left] { left:10%; top:50%; }
+#pixel-world .pw-stick [data-direction=right] { left:90%; top:50%; }
+@media(max-height:500px) and (orientation:landscape) { #pixel-world .pw-stick { --stick:108px; --knob:46px; } }
+/* Mouse and keyboard: move with WASD, arrow keys or a gamepad and ride with R, so the touch stick and mount button stay hidden. */
+@media (hover:hover) and (pointer:fine) {
+    #pixel-world .pw-controls :is(.pw-dpad,.pw-stick), #pixel-world .pw-controls #pw-mount { display:none; }
+}

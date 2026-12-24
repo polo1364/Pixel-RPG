@@ -51,8 +51,8 @@
     burst: Object.freeze({ outgoing: Object.freeze([0.73, 0.73, 0.77, 0.74]), incoming: Object.freeze([1.35, 0.90, 0.75, 0.86]), criticalTaken: Object.freeze([1.50, 1.30, 1, 1.03]) }),
     balanced: Object.freeze({ outgoing: 0.82, incoming: Object.freeze([1.52, 1.18, 0.78, 0.98]), criticalTaken: Object.freeze([1.50, 1, 1, 1]) }),
     guardian: Object.freeze({ outgoing: Object.freeze([0.91, 0.87, 0.87, 0.87]), incoming: Object.freeze([1.90, 1.28, 0.85, 0.98]), criticalTaken: Object.freeze([1.50, 1, 1, 1.15]) }),
-    juggernaut: Object.freeze({ outgoing: Object.freeze([0.92, 0.88, 0.88, 0.88]), incoming: Object.freeze([3.14, 1.40, 0.85, 1.08]) }),
-    barrier: Object.freeze({ outgoing: 0.88, incoming: Object.freeze([3.42, 1.76, 1.00, 1.28]), criticalTaken: Object.freeze([0.90, 0.77, 0.77, 0.77]) })
+    juggernaut: Object.freeze({ outgoing: Object.freeze([0.92, 0.88, 0.88, 0.88]), incoming: Object.freeze([3.14, 1.40, 0.85, 0.98]) }),
+    barrier: Object.freeze({ outgoing: 0.88, incoming: Object.freeze([3.42, 1.76, 1.00, 1.02]), criticalTaken: Object.freeze([0.90, 0.77, 0.77, 0.77]) })
   });
 
   // These broad bands describe progression eras, not individual matrix cells.

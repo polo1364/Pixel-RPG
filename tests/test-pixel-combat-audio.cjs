@@ -39,7 +39,8 @@ async function check(browser,role){
         const snapshot=()=>p.evaluate(()=>PixelAudio.getSnapshot());
         await choose();
         const before=await snapshot();
-        assert.equal(before.loaded.filter(s=>s.includes('/combat-v3/')).length,13);
+        assert.equal(before.loaded.filter(s=>s.includes('/cultivation/')).length,30);
+        assert.equal(before.loaded.filter(s=>s.includes('/audio/spirit/')).length,4);
         await p.click('[data-command=attack]');
         await p.clock.runFor(600);
         const hit=await snapshot();

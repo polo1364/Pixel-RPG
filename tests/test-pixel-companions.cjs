@@ -8,7 +8,7 @@ const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
  for(const [mode,width,height]of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]){
   const c=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
   let nativeDialogs=0;p.on('dialog',async d=>{nativeDialogs++;await d.dismiss();});
-  await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','旅伴驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();
+  await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());/* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','旅伴驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
   const tab=name=>p.locator('.pt-tabs').getByRole('button',{name,exact:true}).click();
   const gear=id=>p.locator('.pt-gear-row[data-gear="'+id+'"]');
   const execute=()=>p.locator('.pt-confirm').getByRole('button',{name:'確認執行',exact:true}).dblclick();

@@ -211,6 +211,8 @@
     function enhance(host){
         const dialog=host.closest('dialog,.screen-overlay,#how-to-play-modal');if(!dialog||(dialog.tagName==='DIALOG'?!dialog.open:!visible(dialog)))return;
         if(!dialog.classList.contains('pvp-dialog'))dialog.classList.add('pvp-dialog');
+        // The talent graph uses its own scrolling pane with fixed controls.
+        if(host.querySelector(':scope > .ct-scroll'))return;
         const screen=dialog.dataset.screen,base=keyFor(host,activeFilter(host));
         if(host.id==='how-to-play-content'){
             flow(host,base+':help:'+host.querySelector('.how-to-play-panel:not([style*="none"])')?.id,'說明');

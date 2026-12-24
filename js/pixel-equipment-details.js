@@ -79,7 +79,11 @@
         const element=root.EquipmentElementSystem?.ELEMENTS[item.element];
         if(element){
             const elements=section('元素效果');
-            elements.append(effectCard(element.name,'元素',getEquipmentElementEffectDescription(item),'special'));box.append(elements);
+            const category=root.EquipmentElementSystem.getCategory(item.type);
+            const talent=category==='weapon'?'attack-15':['armor','shield'].includes(category)?'defense-15':null;
+            const bonus=talent&&root.ClassTalents?.rank(gameState,talent);
+            const note=bonus?`（基礎值，生效時${category==='weapon'?'元鋒':'元甲'} +${bonus*10}%）`:'';
+            elements.append(effectCard(element.name,'元素',getEquipmentElementEffectDescription(item)+note,'special'));box.append(elements);
         }
         if(!options.effectsOnly&&item.setName)box.append(renderSets(item.setName));
         if(!box.children.length)box.append(node('p','ped-empty','此裝備沒有額外屬性。'));

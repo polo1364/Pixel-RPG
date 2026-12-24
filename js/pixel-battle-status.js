@@ -60,7 +60,9 @@
         }
         timed('frozen','凍結','debuff',entity.frozen,side,'duration');timed('iceDebuff','冰寒','debuff',entity.iceDebuff,'round','duration');
         Object.entries(entity.elementCombatBuffs||{}).forEach(([key,effect])=>timed('equipment:'+key,names[key]||'元素強化','buff',effect,'trigger','remainingTriggers'));
-        if(Number(entity.shield)>0)add('shield','護盾','buff',true,'shield',undefined,{amount:count(entity.shield),detail:'剩餘可吸收傷害；受傷消耗，沒有固定回合期限。'});
+        const pet=side==='player'&&entity.petShieldTurns>0?count(entity.classShields?.shield_generator)||0:0;
+        if(pet)add('petShield','寵物護盾','buff',true,'enemyAction',entity.petShieldTurns,{amount:pet,detail:'敵方出手後扣除一次，重放時補滿並刷新。'});
+        if(Number(entity.shield)>pet)add('shield','護盾','buff',true,'shield',undefined,{amount:count(entity.shield-pet),detail:'剩餘可吸收傷害；受傷消耗，沒有固定回合期限。'});
         if(side==='enemy'){
             timed('equipmentAffixPoison','中毒','debuff',entity.equipmentAffixPoison,'enemy','duration',{description:'裝備詞綴 · 劇毒，在怪物出手前扣血。'});
             timed('equipmentAffixDefenseBreak','破甲','debuff',entity.equipmentAffixDefenseBreak,'enemy','duration',{description:'裝備詞綴 · 破甲，暫時降低怪物防禦。'});
@@ -90,6 +92,7 @@
             const remaining=row.layers.map(l=>l.remaining).filter(n=>n!==null);row.remaining=remaining.length?Math.min(...remaining):null;
             row.mixed=new Set(remaining).size>1;const prefix=row.mixed?'最近到期 ':'剩 ';
             row.label=row.unit==='shield'?`吸收 ${row.amount}`:row.remaining!==null?`${prefix}${row.remaining} ${units[row.unit]||'回合'}`:row.unit==='permanent'?'常駐':'持續中';
+            if(row.unit==='enemyAction')row.label=`吸收 ${row.amount} · 敵方剩 ${row.remaining} 次出手`;
             if(row.paused)row.label+='（凍結中）';return row;
         });
     }

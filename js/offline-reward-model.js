@@ -78,6 +78,10 @@
       realmIndex: Math.max(0, Math.floor(finite(input.realmIndex))),
       iterationCount,
       realmDifficulty: typeof input.realmDifficulty === 'string' ? input.realmDifficulty : 'qi_refining',
+      fieldGrowth: {
+        hp: Math.max(1, finite(input.fieldGrowth?.hp, 1)), atk: Math.max(1, finite(input.fieldGrowth?.atk, 1)),
+        def: Math.max(1, finite(input.fieldGrowth?.def, 1)),
+      },
       capturedAt: Math.max(0, finite(input.capturedAt)),
       expBonus: clamp(input.expBonus, 0, 100), goldBonus: clamp(input.goldBonus, 0, constants.GOLD_BONUS_CAP),
     };
@@ -170,6 +174,12 @@
     return { outgoingDamage, outgoingDps, incomingDps, killSeconds, defeatSeconds, safetyRatio, efficiency: classifyEfficiency(safetyRatio) };
   }
 
+  // Share a standard eight-hour gold budget with paid victories. No offline
+  // receipt is required to earn the battle share, and XP and drops stay intact.
+  function offlineGoldPercent(level) {
+    return 50 - Math.round(15 * clamp((level - 1) / 99, 0, 1));
+  }
+
   function calculateBudget(input, offlineTimeMs, options = {}) {
     const snapshot = normalizeSnapshot(input);
     const rawHours = Math.max(0, finite(offlineTimeMs)) / 3600000;
@@ -185,13 +195,29 @@
     const progressBudget = getExperienceForProgress(snapshot, progress);
     const twoLevelExpCap = getTwoLevelExperienceCap(snapshot);
     const expReward = Math.min(twoLevelExpCap, Math.floor(progressBudget * (1 + snapshot.expBonus / 100)));
+    // At the iteration cap the player earns no XP. Keep training the active
+    // companions against the last level's XP budget, ignoring the full XP bar.
+    const trainingExp = snapshot.level >= getRegionWorldSystem().getIterationLevelTarget(snapshot.iterationCount)
+      ? Math.floor(snapshot.expToNext * Math.min(2, progress * (1 + snapshot.expBonus / 100)))
+      : null;
     const battleSeconds = Math.max(constants.MIN_BATTLE_SECONDS, combat.killSeconds + constants.ENCOUNTER_SECONDS);
     const estimatedKills = Math.floor(effectiveHours * 3600 / battleSeconds * efficiency);
-    const goldPerKill = (10 + snapshot.level * 1.2) * snapshot.regionReward * snapshot.realmRewardMultiplier;
-    const goldReward = Math.floor(estimatedKills * goldPerKill * constants.GOLD_RECOVERY_RATE * (1 + snapshot.goldBonus / 100));
+    // The realm bonus only counts when the character can beat the monsters actually met there,
+    // including the last region's growth. The kill estimate itself keeps using the base monster.
+    const met = buildRepresentativeMonster(snapshot);
+    const grown = { ...met, hp: met.hp * snapshot.fieldGrowth.hp, atk: met.atk * snapshot.fieldGrowth.atk, def: met.def * snapshot.fieldGrowth.def };
+    const realmGold = estimateCombat(snapshot, grown).safetyRatio >= constants.MIN_WIN_SAFETY_RATIO ? snapshot.realmRewardMultiplier : 1;
+    const goldPerKill = (10 + snapshot.level * 1.2) * snapshot.regionReward * realmGold;
+    // A full night can represent 7,200 kills even in the starting region.
+    // Kill value and region rewards already scale with progression.
+    // Enhancement and shop prices are fixed, so the budget must stop following kill value past level 60.
+    const growth = (clamp(snapshot.level / 100, 0.05, 0.10) - clamp(snapshot.level - 35, 0, 25) / 1000) * Math.pow(60 / Math.max(60, snapshot.level), 1.8);
+    const standardGold = Math.floor(estimatedKills * goldPerKill * constants.GOLD_RECOVERY_RATE * (1 + snapshot.goldBonus / 100) * growth);
+    const percent = offlineGoldPercent(snapshot.level);
+    const goldReward = Math.floor(standardGold * percent / 100);
     return {
       eligible, effectiveHours, efficiency, combat, estimatedKills,
-      progress, progressBudget, twoLevelExpCap, expReward, goldReward,
+      progress, progressBudget, twoLevelExpCap, expReward, trainingExp, goldReward, standardGold, offlineGoldPercent: percent,
       equipmentChecks: constants.EQUIPMENT_CHECK_HOURS.filter(hour => effectiveHours >= hour).length,
       consumableChecks: Math.min(4, Math.floor(effectiveHours / constants.CONSUMABLE_CHECK_INTERVAL_HOURS)),
       cardChecks: effectiveHours >= constants.CARD_CHECK_HOURS ? 1 : 0,
@@ -202,5 +228,30 @@
     return calculateBudget(input, offlineTimeMs, { forcedEfficiency: 0.25 });
   }
 
-  return Object.freeze({ constants, normalizeSnapshot, buildRepresentativeMonster, classifyEfficiency, estimateCombat, getLevelProgress, getExperienceForProgress, getTwoLevelExperienceCap, calculateBudget, calculateFallbackBudget });
+  function awardBattleGold(state, day, kind, snapshot) {
+    const battle = state.pixelBattle;
+    if (battle?.phase !== 'result' || battle.outcome !== 'victory' || battle.dailyGold !== undefined) return 0;
+    const cost = battle.paidAp;
+    const challenge = battle.challenge;
+    if ((challenge?.kind || 'field') !== kind || !['field','dungeon','timeDungeon','fiveElement'].includes(kind)
+      || !Number.isInteger(cost) || cost < 1 || cost > 100 || cost !== (challenge ? challenge.apCost : 1)) return 0;
+    battle.dailyGold = 0;
+    if (!Number.isInteger(state.player.level) || state.player.level < 1) return 0;
+    let ledger = state.dailyBattleGold;
+    if (ledger && (!Number.isInteger(ledger.day) || day < ledger.day)) return 0;
+    if (!ledger || day > ledger.day) {
+      const base = calculateBudget(snapshot(), constants.MAX_OFFLINE_HOURS * 3600000);
+      ledger = state.dailyBattleGold = { day, budget: base.standardGold - base.goldReward, usedAp: 0 };
+    }
+    if (!Number.isSafeInteger(ledger.budget) || ledger.budget < 0
+      || !Number.isInteger(ledger.usedAp) || ledger.usedAp < 0 || ledger.usedAp >= 100) return 0;
+    // Cumulative rounding keeps one 10-AP win equivalent to ten 1-AP wins.
+    const earned = ap => Math.floor(ledger.budget * ap / 100);
+    const prior = earned(ledger.usedAp);
+    ledger.usedAp = Math.min(100, ledger.usedAp + cost);
+    battle.dailyGold = earned(ledger.usedAp) - prior;
+    return battle.dailyGold;
+  }
+
+  return Object.freeze({ constants, normalizeSnapshot, buildRepresentativeMonster, classifyEfficiency, estimateCombat, getLevelProgress, getExperienceForProgress, getTwoLevelExperienceCap, calculateBudget, calculateFallbackBudget, awardBattleGold });
 });

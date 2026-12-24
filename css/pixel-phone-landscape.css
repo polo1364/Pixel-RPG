@@ -1,0 +1,556 @@
+/* 手機橫式專用介面。
+   只在 html[data-px-phone]（index.html 依裝置判定設定）且橫向、高度不超過 540px 時生效；桌機與手機直向完全不套用。
+   這個檔案必須是第一個載入的樣式：先宣告的 @layer，其 !important 會蓋過後面所有層與未分層的 !important，
+   因此這裡每一條宣告都要加 !important，否則不會生效。 */
+@layer pxphone {
+@media (orientation:landscape) and (max-height:540px) {
+
+/* ---------- 共用量尺 ---------- */
+html[data-px-phone] {
+ --ph-l:max(10px,env(safe-area-inset-left));
+ --ph-r:max(10px,env(safe-area-inset-right));
+ --ph-b:max(8px,env(safe-area-inset-bottom));
+}
+/* 公告高度由地圖面板自己量，所以這個量尺要在面板上算。 */
+html[data-px-phone] #pixel-world {--ph-top:calc(var(--pw-announcement-height,0px) + 6px);}
+
+/* ---------- 地圖：頂部公告 ---------- */
+html[data-px-phone] #pw-curios-announcement {
+ padding:2px calc(var(--ph-r) + 2px) 2px calc(var(--ph-l) + 2px)!important;font-size:12px!important;line-height:1.4!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+
+/* ---------- 地圖：左上一列＝角色狀態、收合鈕、地點；文字一律 14px 以上 ---------- */
+html[data-px-phone] #pixel-world .pw-header {
+ inset:var(--ph-top) auto auto var(--ph-l)!important;width:auto!important;max-width:calc(100vw - var(--ph-l) - var(--ph-r) - 214px)!important;
+ display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:6px!important;
+}
+html[data-px-phone] #pixel-world .pw-header:not(.pw-folded) #pw-status {
+ order:1!important;display:flex!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;height:52px!important;gap:7px!important;padding:3px 12px 3px 3px!important;border-radius:28px 14px 14px 28px!important;
+}
+html[data-px-phone] #pixel-world .pw-header.pw-folded #pw-status {display:none!important;}
+html[data-px-phone] #pixel-world .pw-portrait-frame {flex:0 0 44px!important;height:44px!important;}
+html[data-px-phone] #pixel-world .pw-vitals {display:grid!important;grid-template-columns:repeat(3,max-content)!important;width:max-content!important;max-width:none!important;gap:1px 10px!important;align-content:center!important;flex:0 0 auto!important;}
+html[data-px-phone] #pixel-world #pw-player-name {grid-column:1 / -1!important;font:700 14px/1.3 var(--ui-sans)!important;margin:0!important;width:0!important;min-width:100%!important;max-width:none!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;}
+html[data-px-phone] #pixel-world .pw-meter {display:grid!important;grid-template-columns:max-content!important;gap:2px!important;min-width:0!important;width:auto!important;padding:0!important;}
+/* 三格數值靠顏色條分辨（紅＝氣血、藍＝體力、金＝歷練），標籤文字收起。 */
+html[data-px-phone] #pixel-world .pw-meter > span {display:none!important;font-size:14px!important;}
+html[data-px-phone] #pixel-world .pw-meter b {font:700 14px/1.15 var(--ui-sans)!important;white-space:nowrap!important;max-width:none!important;overflow:visible!important;}
+html[data-px-phone] #pixel-world .pw-meter progress {height:4px!important;width:0!important;min-width:100%!important;}
+/* 收合鈕：獨立一顆圓鈕，接在狀態條右邊。 */
+html[data-px-phone] #pixel-world #pw-compact {
+ order:2!important;position:static!important;flex:0 0 44px!important;display:grid!important;place-items:center!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:4px 0 0!important;padding:0!important;
+ border:1px solid #ddb57c!important;border-radius:50%!important;background:#261d33f7!important;color:#ffe8b4!important;font-size:14px!important;line-height:1!important;
+}
+
+/* ---------- 地圖：地點與任務追蹤（接在收合鈕右邊；數值或地名較長放不下時自動換到下一行） ---------- */
+html[data-px-phone] #pixel-world .pw-header {flex-wrap:wrap!important;justify-content:flex-start!important;align-content:flex-start!important;}
+html[data-px-phone] #pixel-world .pw-header #pw-task-tracker {
+ order:3!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 1 auto!important;min-width:min(230px,100%)!important;max-width:100%!important;margin:0!important;
+}
+html[data-px-phone] #pixel-world .pw-header #pw-task-tracker > summary {min-height:44px!important;padding:4px 12px!important;gap:6px!important;margin-top:4px!important;}
+html[data-px-phone] #pixel-world .pw-location .pw-place {flex-wrap:nowrap!important;min-width:0!important;}
+html[data-px-phone] #pixel-world #pw-title {flex:none!important;font-size:14px!important;white-space:nowrap!important;}
+html[data-px-phone] #pixel-world .pw-location #pw-safety {flex:0 1 auto!important;min-width:0!important;font-size:14px!important;padding:0 5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+/* 下拉清單接在地點列正下方（不論它在第一行或第二行）。 */
+html[data-px-phone] #pixel-world .pw-location-body {
+ position:fixed!important;inset:auto!important;transform:none!important;margin-top:4px!important;width:min(380px,calc(100vw - var(--ph-l) - var(--ph-r) - 20px))!important;
+ max-height:calc(100dvh - var(--ph-top) - 116px)!important;overflow:auto!important;
+}
+
+/* ---------- 地圖：右上四顆圓鈕 ---------- */
+html[data-px-phone] #pixel-world .pw-header nav {
+ position:fixed!important;inset:var(--ph-top) var(--ph-r) auto auto!important;transform:none!important;
+ display:flex!important;gap:6px!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;background:none!important;
+}
+html[data-px-phone] #pixel-world .pw-header nav button,
+html[data-px-phone] #pixel-world .pw-header nav #pw-settings {
+ display:grid!important;place-content:center!important;justify-items:center!important;gap:0!important;
+ width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;border-radius:50%!important;
+ font-size:14px!important;line-height:1.1!important;
+}
+html[data-px-phone] #pixel-world .pw-header nav svg {width:16px!important;height:16px!important;}
+html[data-px-phone] #pixel-world .pw-settings-icon {font-size:17px!important;line-height:16px!important;}
+html[data-px-phone] #pixel-world .pw-header nav kbd {display:none!important;}
+html[data-px-phone] #pixel-world .pw-header nav #pw-menu > span {font-size:0!important;}
+html[data-px-phone] #pixel-world .pw-header nav #pw-menu > span::after {content:"選單";font-size:14px;}
+
+/* ---------- 地圖：小地圖放在圓鈕下方 ---------- */
+html[data-px-phone] #pixel-world #pw-minimap {
+ top:calc(var(--ph-top) - var(--pw-announcement-height,0px) + 56px)!important;right:var(--ph-r)!important;left:auto!important;padding:4px!important;
+}
+html[data-px-phone] #pixel-world #pw-minimap canvas {display:block!important;width:78px!important;height:54px!important;}
+html[data-px-phone] #pixel-world #pw-minimap span#pw-coordinates {font-size:12px!important;padding:2px 0 0!important;}
+
+/* ---------- 地圖：左下搖桿、右下動作鈕 ---------- */
+html[data-px-phone] #pixel-world .pw-controls {inset:auto var(--ph-r) var(--ph-b) var(--ph-l)!important;}
+html[data-px-phone] #pixel-world .pw-controls .pw-stick {display:block!important;--stick:124px!important;--knob:52px!important;}
+/* 動作鈕一律靠右下排成一列：坐騎、查看、互動；互動沒出現時其餘兩顆自動靠右。附近名牌浮在上方。 */
+html[data-px-phone] #pixel-world .pw-controls .pw-action {
+ --coin:50px!important;--seal:82px!important;position:relative!important;display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:flex-end!important;gap:8px!important;
+}
+html[data-px-phone] #pixel-world .pw-controls :is(#pw-mount,#pw-inspect) {
+ display:block!important;width:var(--coin)!important;height:var(--coin)!important;min-width:0!important;min-height:0!important;padding:0 2px!important;border-radius:50%!important;
+ font-size:12px!important;line-height:1.15!important;letter-spacing:0!important;white-space:normal!important;
+}
+html[data-px-phone] #pixel-world .pw-controls :is(#pw-mount,#pw-inspect,#pw-interact)[hidden] {display:none!important;}
+html[data-px-phone] #pixel-world .pw-controls #pw-interact {width:var(--seal)!important;height:var(--seal)!important;font-size:15px!important;}
+html[data-px-phone] #pixel-world .pw-controls #pw-near {
+ position:absolute!important;right:0!important;bottom:calc(100% + 6px)!important;margin:0!important;max-width:200px!important;padding:3px 8px!important;font-size:12px!important;
+}
+
+/* ---------- 地圖：訊息與資訊卡夾在搖桿與動作鈕之間 ---------- */
+html[data-px-phone] #pixel-world #pw-message {
+ left:calc(var(--ph-l) + 136px)!important;right:calc(var(--ph-r) + 214px)!important;bottom:var(--ph-b)!important;transform:none!important;
+ width:auto!important;max-width:none!important;max-height:44px!important;overflow:hidden!important;padding:5px 12px!important;font-size:12px!important;line-height:1.4!important;
+}
+html[data-px-phone] #pixel-world #pw-inspection.is-pinned {
+ left:calc(var(--ph-l) + 136px)!important;right:calc(var(--ph-r) + 214px)!important;bottom:var(--ph-b)!important;transform:none!important;
+ width:auto!important;max-width:none!important;max-height:calc(100dvh - var(--ph-top) - 70px)!important;padding:8px 12px!important;font-size:13px!important;
+}
+
+/* ---------- 共用視窗：橫式一律全螢幕，標題列壓到一行，把高度還給內容 ---------- */
+html[data-px-phone] #pw-dialog[open] {
+ inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;
+ padding:0 var(--ph-r) 0 var(--ph-l)!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;
+}
+html[data-px-phone] :is(.pj-header,.pw-dialog-head,.pl-header,.pxs-header) {padding:2px 8px!important;min-height:48px!important;gap:8px!important;flex:none!important;}
+html[data-px-phone] :is(.pj-header,.pw-dialog-head,.pl-header,.pxs-header) :is(h1,h2,h3) {font-size:16px!important;line-height:1.3!important;margin:0!important;letter-spacing:1px!important;}
+html[data-px-phone] .pw-dialog-head > div > span {display:none!important;}
+html[data-px-phone] #pw-close-dialog {min-height:44px!important;height:44px!important;min-width:76px!important;padding:0 12px!important;font-size:14px!important;}
+html[data-px-phone] #pw-dialog-body {flex:1 1 0!important;min-height:0!important;max-height:none!important;padding:6px 8px!important;overflow:auto!important;}
+
+/* ---------- 行旅選單：左欄搜尋＋分類＋繼續行旅，右欄入口清單 ---------- */
+html[data-px-phone] #pw-dialog.pw-travel-dialog #pw-dialog-body {padding:0!important;overflow:hidden!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-browser {
+ display:grid!important;grid-template-columns:172px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;height:100%!important;gap:0 8px!important;padding:6px 0!important;
+}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-searchbar {grid-column:1!important;grid-row:1!important;display:block!important;padding:0 0 6px!important;border:0!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-searchbar label {display:none!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog #pw-menu-search {width:100%!important;min-height:44px!important;height:44px!important;padding:0 10px!important;font-size:14px!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-layout {display:contents!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-categories {
+ grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:0!important;overflow:auto!important;background:none!important;border:0!important;
+}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-categories button {
+ flex:none!important;display:flex!important;justify-content:space-between!important;align-items:center!important;min-height:44px!important;padding:0 12px!important;font-size:14px!important;text-align:left!important;
+}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-categories button small {display:inline!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog #pw-menu-results {grid-column:2!important;grid-row:1 / 4!important;min-height:0!important;overflow:auto!important;padding:0 4px 0 0!important;gap:10px!important;}
+/* 「繼續行旅」是視窗的直接子層：絕對定位到左欄底部，分類清單下方讓出位置。 */
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-footer {position:absolute!important;inset:auto auto var(--ph-b) calc(var(--ph-l) + 8px)!important;width:172px!important;display:block!important;padding:0 0 6px!important;margin:0!important;border:0!important;background:none!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-categories {margin-bottom:50px!important;}
+html[data-px-phone] #pw-dialog.pw-travel-dialog .pw-menu-footer button {width:100%!important;min-height:44px!important;height:44px!important;padding:0 8px!important;margin:0!important;font-size:14px!important;}
+
+
+/* ---------- 功能頁通用：頁籤由頂部橫列改成左側直欄，內容區拿回整個高度 ---------- */
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) {
+ display:grid!important;grid-template-columns:128px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:4px 8px!important;padding:6px 8px 6px var(--ph-l)!important;
+}
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-tools {
+ grid-column:1!important;grid-row:1 / 3!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:6px!important;overflow:hidden auto!important;align-self:stretch!important;min-height:0!important;
+}
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-tools > :is(nav,div) {
+ display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:6px!important;width:100%!important;height:auto!important;overflow:visible!important;padding:0!important;
+}
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-tools :is(button,select,input) {
+ width:100%!important;max-width:none!important;min-height:44px!important;flex:none!important;white-space:normal!important;font-size:14px!important;line-height:1.25!important;padding:4px 8px!important;
+}
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-frame {grid-column:2!important;grid-row:1!important;}
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-dock {grid-column:2!important;grid-row:2!important;}
+/* 沒有頁籤的頁面只收邊距。 */
+html[data-px-phone] .pvp-dialog .pvp-host {padding:6px 8px!important;gap:4px!important;}
+/* 頁首插圖橫幅在橫式太佔高度：壓成一條標題。 */
+html[data-px-phone] .pvp-flow > header {min-height:0!important;padding:6px 10px!important;margin-block:0 6px!important;}
+html[data-px-phone] .pvp-flow > header :is(h2,h3) {font-size:16px!important;margin:0!important;line-height:1.3!important;}
+html[data-px-phone] .pvp-flow > header p {margin:2px 0 0!important;font-size:13px!important;line-height:1.4!important;}
+
+html[data-px-phone] .pvp-dialog .pvp-host:has(> .pvp-tools) > .pvp-tools label {
+ display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;font-size:12px!important;
+}
+
+/* ---------- 功能頁分組導覽（卡牌冊／旅伴／靈獸…）：原本佔底部一整列，橫式改放進標題列中段 ---------- */
+html[data-px-phone] #pj-panel:not(.pj-preparation) > .pj-nav:not([hidden]) {
+ position:absolute!important;inset:2px 226px auto 124px!important;z-index:3!important;width:auto!important;height:44px!important;min-height:0!important;
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;padding:0!important;margin:0!important;background:none!important;border:0!important;overflow:auto hidden!important;
+}
+html[data-px-phone] #pj-panel:not(.pj-preparation) > .pj-nav:not([hidden]) button {
+ flex:1 0 auto!important;min-width:56px!important;min-height:44px!important;height:44px!important;padding:0 8px!important;margin:0!important;font-size:13px!important;white-space:nowrap!important;
+}
+html[data-px-phone] #pj-panel:not(.pj-preparation) > .pj-nav:not([hidden]) button small {display:none!important;}
+html[data-px-phone] #pj-panel:not(.pj-preparation):has(> .pj-nav:not([hidden])) .pj-header > div:first-child {flex:0 0 112px!important;min-width:0!important;overflow:hidden!important;}
+html[data-px-phone] #pj-panel:not(.pj-preparation):has(> .pj-nav:not([hidden])) #pj-title {white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+html[data-px-phone] #pj-panel .pj-header {padding-left:var(--ph-l)!important;padding-right:var(--ph-r)!important;}
+html[data-px-phone] #pj-panel .pj-page-caption {display:none!important;}
+
+html[data-px-phone] #pj-panel .pj-header .pj-reading {margin-left:auto!important;min-height:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .pj-header .pj-close {min-height:44px!important;height:44px!important;padding:0 12px!important;font-size:14px!important;}
+
+/* 圖鑑：頁籤不在共用頁框內，另外釘到左欄。 */
+html[data-px-phone] #pj-panel .pj-content:has(> .pvp-codex-tools) {position:relative!important;padding:6px 8px 6px calc(var(--ph-l) + 136px)!important;}
+html[data-px-phone] #pj-panel .pj-content > .pvp-codex-tools {
+ position:absolute!important;inset:6px auto 6px var(--ph-l)!important;width:128px!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow:hidden auto!important;
+}
+html[data-px-phone] #pj-panel .pj-content > .pvp-codex-tools > nav {display:flex!important;flex-direction:column!important;gap:6px!important;height:auto!important;overflow:visible!important;width:100%!important;}
+html[data-px-phone] #pj-panel .pj-content > .pvp-codex-tools button {width:100%!important;min-height:44px!important;flex:none!important;font-size:14px!important;padding:4px 8px!important;}
+html[data-px-phone] #pj-panel .px-filters {margin:0 0 4px!important;gap:6px!important;}
+html[data-px-phone] #pj-panel .px-filters :is(select,input) {min-height:44px!important;height:44px!important;font-size:14px!important;}
+
+/* 角色裝備：四格數值壓成單行，把高度讓給裝備欄位。 */
+html[data-px-phone] #pj-panel .pj-prep-metrics {min-height:0!important;height:auto!important;gap:6px!important;margin:0!important;}
+html[data-px-phone] #pj-panel .pj-prep-metrics > div {display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:6px!important;min-height:0!important;height:auto!important;padding:4px 8px!important;}
+html[data-px-phone] #pj-panel .pj-prep-metrics b {font-size:15px!important;line-height:1.3!important;}
+html[data-px-phone] #pj-panel .ped-jump-effects {min-height:36px!important;height:36px!important;margin:0!important;}
+
+
+/* ---------- 遊戲設定、角色名冊、村民互動：全螢幕，去掉外圍留白 ---------- */
+html[data-px-phone] :is(#px-settings,#ps-slots,#pl-dialog,#pl-service)[open] {
+ inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;
+ padding:0 var(--ph-r) 0 var(--ph-l)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+/* 設定：底部「返回遊戲」與右上關閉重複，收掉後內容多一列。 */
+html[data-px-phone] #px-settings .pxs-footer {display:none!important;}
+html[data-px-phone] #px-settings .pxs-header > small {display:none!important;}
+html[data-px-phone] #px-settings #pxs-close {min-height:44px!important;height:44px!important;}
+html[data-px-phone] #px-settings .pxs-layout {flex:1 1 0!important;min-height:0!important;height:auto!important;}
+html[data-px-phone] #px-settings .pxs-tabs {width:128px!important;padding:6px 6px 6px 0!important;gap:6px!important;overflow:hidden auto!important;}
+
+
+/* 角色名冊：頁籤與關閉鈕釘在左欄，右邊整面給九格名冊。 */
+html[data-px-phone] #ps-slots[open] {padding:6px var(--ph-r) 6px calc(var(--ph-l) + 136px)!important;}
+html[data-px-phone] #ps-slots > .pvp-section-tabs {
+ position:absolute!important;inset:6px auto auto var(--ph-l)!important;width:128px!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:0!important;margin:0!important;overflow:visible!important;
+}
+html[data-px-phone] #ps-slots > .pvp-section-tabs button {width:100%!important;min-height:44px!important;margin:0!important;white-space:normal!important;}
+html[data-px-phone] #ps-slots > .pvp-slots-close {position:absolute!important;inset:auto auto 6px var(--ph-l)!important;width:128px!important;min-height:44px!important;height:44px!important;margin:0!important;}
+html[data-px-phone] #ps-slots #ps-status {margin:0 0 4px!important;}
+
+html[data-px-phone] #pl-service .pl-header button {min-height:44px!important;height:44px!important;padding:0 12px!important;font-size:14px!important;}
+html[data-px-phone] #pl-service #pl-body {flex:1 1 0!important;min-height:0!important;}
+
+/* 對話：橫式下方有空間，立繪放大並靠左，文字欄更好讀。 */
+html[data-px-phone] #pl-service .pl-dialogue-scene {grid-template-columns:172px minmax(0,1fr)!important;gap:8px 12px!important;}
+html[data-px-phone] #pl-service .pl-portrait {--pl-portrait-height:228px!important;width:164px!important;max-height:244px!important;}
+
+
+/* ---------- 戰鬥：戰場佔滿指令列以上的整個畫面，狀態與次要操作浮在戰場上（人物腳底落在次要操作列上方） ---------- */
+html[data-px-phone] #pb-screen[open] {inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;}
+html[data-px-phone] #pb-screen > .pb-arena {position:absolute!important;inset:0 0 calc(var(--ph-b) + 52px) 0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;}
+/* 標題列只留回合狀態，置中釘在頂端；標題文字省略。 */
+html[data-px-phone] #pb-screen > .pb-header {position:absolute!important;inset:4px 0 auto 0!important;z-index:6!important;height:0!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important;}
+html[data-px-phone] #pb-screen > .pb-header > div {display:none!important;}
+html[data-px-phone] #pb-screen > .pb-header .pb-status {
+ position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;height:30px!important;min-height:0!important;max-width:calc(100vw - 2 * min(237px,34vw) - 28px)!important;
+ display:flex!important;align-items:center!important;padding:0 10px!important;font-size:13px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;border-radius:15px!important;
+}
+html[data-px-phone] #pb-screen .pb-floating-card {width:min(237px,34vw)!important;top:4px!important;}
+html[data-px-phone] #pb-screen .pb-player-card {left:var(--ph-l)!important;}
+html[data-px-phone] #pb-screen .pb-enemy-card {right:var(--ph-r)!important;}
+/* 次要操作排成指令列上方的一條：左邊目標、狀態、紀錄，右邊認輸、自動。 */
+html[data-px-phone] #pb-screen > .pvp-battle-tools {
+ position:absolute!important;inset:auto auto calc(var(--ph-b) + 54px) var(--ph-l)!important;z-index:6!important;width:auto!important;height:44px!important;display:flex!important;gap:6px!important;padding:0!important;margin:0!important;background:none!important;border:0!important;
+}
+html[data-px-phone] #pb-screen > .pvp-battle-tools select {width:150px!important;height:44px!important;min-height:44px!important;font-size:13px!important;}
+html[data-px-phone] #pb-screen > .pvp-battle-tools button {width:auto!important;height:44px!important;min-height:44px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap!important;flex:none!important;}
+html[data-px-phone] #pb-screen > .pb-header .atb-auto {
+ position:fixed!important;inset:auto var(--ph-r) calc(var(--ph-b) + 54px) auto!important;width:84px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:14px!important;pointer-events:auto!important;
+}
+html[data-px-phone] #pb-screen > .pb-footer {
+ position:absolute!important;inset:auto calc(var(--ph-r) + 90px) calc(var(--ph-b) + 54px) auto!important;z-index:6!important;display:flex!important;width:auto!important;height:44px!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;
+}
+html[data-px-phone] #pb-screen > .pb-footer button {height:44px!important;min-height:44px!important;padding:0 10px!important;font-size:13px!important;white-space:nowrap!important;}
+/* 提示文字移到回合狀態下方，一行。 */
+html[data-px-phone] #pb-screen > .pb-footer > p {
+ position:fixed!important;left:50%!important;top:38px!important;transform:translateX(-50%)!important;max-width:calc(100vw - 2 * min(237px,34vw) - 28px)!important;margin:0!important;padding:2px 10px!important;
+ font-size:12px!important;line-height:1.4!important;text-align:center!important;background:#140e1ecc!important;color:#fff4e1!important;border-radius:10px!important;pointer-events:none!important;
+}
+html[data-px-phone] #pb-screen > .pb-footer > p:empty {display:none!important;}
+html[data-px-phone] #pb-screen > .atb-actions {
+ position:absolute!important;inset:auto var(--ph-r) var(--ph-b) var(--ph-l)!important;z-index:6!important;width:auto!important;height:48px!important;min-height:0!important;padding:0!important;margin:0!important;gap:6px!important;background:none!important;border:0!important;
+}
+html[data-px-phone] #pb-screen > .atb-actions > button {height:48px!important;min-height:48px!important;margin:0!important;}
+
+/* 戰鬥結算：結果佔滿上方，底部一列放紀錄、提示與返回。 */
+html[data-px-phone] #pb-screen[data-phase=result] > .pb-header {display:none!important;}
+html[data-px-phone] #pb-screen[data-phase=result] > .pvp-battle-tools {bottom:calc(var(--ph-b) + 4px)!important;}
+html[data-px-phone] #pb-screen[data-phase=result] > .pvp-battle-tools select {display:none!important;}
+html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer {inset:auto var(--ph-r) calc(var(--ph-b) + 4px) auto!important;align-items:center!important;gap:8px!important;max-width:calc(100vw - var(--ph-l) - var(--ph-r) - 200px)!important;}
+html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer > p {position:static!important;transform:none!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;background:none!important;padding:0!important;text-align:right!important;white-space:normal!important;overflow:hidden!important;font-size:12px!important;line-height:1.3!important;max-height:3.9em!important;}
+html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer > div {display:flex!important;gap:6px!important;flex:none!important;}
+html[data-px-phone] #pb-screen .pb-outcome {height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;}
+html[data-px-phone] #pb-screen .pb-live-status {min-height:26px!important;}
+
+
+/* ---------- 開場影片：影片滿版，播放控制浮在右下，提示浮在頂端 ---------- */
+html[data-px-phone] #pixel-opening[open] {display:block!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;}
+html[data-px-phone] #pixel-opening #po-film-stage {position:absolute!important;inset:0!important;width:auto!important;height:auto!important;}
+html[data-px-phone] #pixel-opening #po-film-video {width:100%!important;height:100%!important;object-fit:contain!important;}
+html[data-px-phone] #pixel-opening #po-film-copy {left:var(--ph-l)!important;right:var(--ph-r)!important;bottom:54px!important;width:auto!important;}
+html[data-px-phone] #pixel-opening #po-film-caption {font-size:18px!important;line-height:1.4!important;}
+html[data-px-phone] #pixel-opening #po-film-status {
+ position:absolute!important;inset:6px auto auto 50%!important;transform:translateX(-50%)!important;z-index:2!important;width:auto!important;max-width:80vw!important;height:auto!important;margin:0!important;padding:3px 12px!important;
+ font-size:12px!important;line-height:1.4!important;white-space:nowrap!important;background:#0a0d14b3!important;border:0!important;border-radius:12px!important;pointer-events:none!important;
+}
+html[data-px-phone] #pixel-opening #po-film-status:empty {display:none!important;}
+html[data-px-phone] #pixel-opening #po-film-controls {
+ position:absolute!important;inset:auto var(--ph-r) var(--ph-b) var(--ph-l)!important;z-index:2!important;width:auto!important;height:44px!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;
+}
+html[data-px-phone] #pixel-opening #po-film-controls button {min-height:44px!important;height:44px!important;}
+html[data-px-phone] #pixel-opening #po-film-clock {padding:2px 8px!important;background:#0a0d14b3!important;border-radius:10px!important;}
+
+
+/* ---------- 如何遊玩：全螢幕，章節頁籤放左欄，關閉鈕收到右上 ---------- */
+html[data-px-phone] #how-to-play-modal {padding:0!important;}
+html[data-px-phone] #how-to-play-modal .modal-content {
+ position:relative!important;display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;grid-template-rows:48px minmax(0,1fr)!important;gap:0 8px!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0 var(--ph-r) 6px var(--ph-l)!important;border:0!important;border-radius:0!important;overflow:hidden!important;
+}
+html[data-px-phone] #how-to-play-modal .modal-header {grid-column:1 / 3!important;grid-row:1!important;min-height:0!important;height:48px!important;margin:0!important;padding:0 130px 0 0!important;display:flex!important;align-items:center!important;border:0!important;}
+html[data-px-phone] #how-to-play-modal .modal-header h2 {font-size:16px!important;margin:0!important;text-align:left!important;line-height:1.3!important;}
+html[data-px-phone] #how-to-play-modal .modal-tabs {
+ grid-column:1!important;grid-row:2!important;position:static!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important;padding:0!important;overflow:hidden auto!important;border:0!important;
+}
+html[data-px-phone] #how-to-play-modal .modal-tabs .modal-tab {flex:none!important;width:100%!important;min-height:44px!important;margin:0!important;padding:0 8px!important;font-size:14px!important;white-space:nowrap!important;text-align:left!important;}
+html[data-px-phone] #how-to-play-modal #how-to-play-content {grid-column:2!important;grid-row:2!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;}
+html[data-px-phone] #how-to-play-modal .modal-close-btn {position:absolute!important;inset:2px var(--ph-r) auto auto!important;width:auto!important;min-width:96px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 12px!important;font-size:14px!important;}
+
+
+/* ---------- 角色裝備／行囊／屬性／出生技能：再窄的橫式也維持左欄導覽（原本 600px 以下會掉到底部一整列） ---------- */
+html[data-px-phone] #pj-panel.pj-preparation[open] {
+ display:grid!important;grid-template-columns:calc(var(--ph-l) + 116px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"header header" "nav content" "nav notice"!important;
+}
+html[data-px-phone] #pj-panel.pj-preparation > .pj-header {grid-area:header!important;}
+html[data-px-phone] #pj-panel.pj-preparation > .pj-nav {
+ grid-area:nav!important;position:static!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:6px!important;width:auto!important;height:auto!important;
+ padding:6px 4px 6px var(--ph-l)!important;overflow:hidden auto!important;border:0!important;
+}
+html[data-px-phone] #pj-panel.pj-preparation > .pj-nav button {flex:none!important;width:100%!important;min-height:44px!important;padding:4px 6px!important;font-size:14px!important;text-align:center!important;}
+html[data-px-phone] #pj-panel.pj-preparation > .pj-nav .pj-nav-hint {display:none!important;}
+html[data-px-phone] #pj-panel.pj-preparation > .pj-content {grid-area:content!important;padding:6px var(--ph-r) 6px 6px!important;gap:6px!important;}
+/* 行囊格子：手指點得到比一屏塞滿 50 格重要，每格至少 46px，超出就上下捲。 */
+html[data-px-phone] #pj-panel .pj-bag-grid:not(.pj-reading-list) .pvp-grid {grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;grid-auto-rows:46px!important;}
+/* 窄螢幕標題列放不下字級選單（設定頁也能調）。 */
+@media (max-width:620px) {
+ html[data-px-phone] #pj-panel .pj-header .pj-reading {display:none!important;}
+ html[data-px-phone] #pj-panel:not(.pj-preparation) > .pj-nav:not([hidden]) {right:118px!important;}
+}
+
+
+/* ---------- 山海全圖、傳送陣：兩個頁籤收進標題列，地圖拿回整個高度 ---------- */
+html[data-px-phone] #pw-dialog:is(.pw-atlas-dialog,.pw-teleport-map-dialog) #pw-dialog-body > .pvp-section-tabs {
+ position:absolute!important;inset:2px calc(var(--ph-r) + 96px) auto calc(var(--ph-l) + 112px)!important;z-index:2!important;display:flex!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;grid-template-columns:none!important;gap:6px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;
+}
+html[data-px-phone] #pw-dialog:is(.pw-atlas-dialog,.pw-teleport-map-dialog) #pw-dialog-body > .pvp-section-tabs button {flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 6px!important;font-size:14px!important;}
+html[data-px-phone] #pw-dialog.pw-atlas-dialog .pw-atlas-layout {height:100%!important;min-height:0!important;margin:0!important;}
+html[data-px-phone] #pw-dialog.pw-atlas-dialog :is(.pw-atlas-chart,.pw-world-detail) {height:100%!important;min-height:0!important;max-height:none!important;}
+html[data-px-phone] #pw-dialog.pw-atlas-dialog .pvp-map-picker {min-height:44px!important;height:44px!important;}
+html[data-px-phone] #pw-dialog.pw-atlas-dialog .pw-atlas-legend {font-size:12px!important;}
+html[data-px-phone] #pw-dialog.pw-atlas-dialog .pw-world-detail small {font-size:12px!important;}
+/* 傳送陣：上方一行費用說明；左欄選單與圖例，右欄地圖。 */
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog #pw-dialog-body {display:flex!important;flex-direction:column!important;gap:4px!important;overflow:hidden!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog #pw-dialog-body > .pw-dialog-note {flex:none!important;margin:0!important;padding:0 2px!important;font-size:14px!important;line-height:1.5!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog .pw-teleport-atlas {flex:1 1 0!important;min-height:0!important;height:auto!important;margin:0!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog .pw-teleport-atlas > div:not(.pw-world-detail):not(.pvp-section-hidden) {
+ display:grid!important;grid-template-columns:200px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:6px 10px!important;height:100%!important;min-height:0!important;
+}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog .pw-teleport-atlas .pvp-map-picker {grid-column:1!important;grid-row:1!important;width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog .pw-teleport-legend {grid-column:1!important;grid-row:2!important;align-self:start!important;margin:0!important;font-size:13px!important;line-height:1.8!important;text-align:left!important;white-space:normal!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog .pw-teleport-map-scroll {grid-column:2!important;grid-row:1 / 3!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;}
+html[data-px-phone] #pw-dialog.pw-teleport-map-dialog :is(.pw-world-detail,.pw-teleport-detail):not(.pvp-section-hidden) {height:100%!important;min-height:0!important;max-height:none!important;}
+/* 傳送詳情：左欄目的地，右欄車資與確認鈕，不必捲動就按得到。 */
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pvp-flow {display:grid!important;grid-template-columns:210px minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;gap:4px 14px!important;align-content:start!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pvp-flow > * {grid-column:1!important;margin:0!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pvp-flow > .pw-teleport-fare {grid-column:2!important;grid-row:1 / 5!important;display:flex!important;flex-direction:column!important;gap:2px!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pw-teleport-fare > * {margin:0!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pw-teleport-fare > strong {padding:4px 0!important;font-size:24px!important;line-height:1.3!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pw-teleport-fare > strong span {font-size:inherit!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pw-teleport-fare > p {font-size:14px!important;line-height:1.5!important;}
+html[data-px-phone] #pw-dialog .pw-teleport-detail .pw-teleport-fare > button {margin-top:6px!important;min-height:44px!important;}
+html[data-px-phone] #pw-dialog.pw-localmap-dialog .pw-localmap-exits b {font-size:12px!important;}
+
+/* ---------- 入口選擇（副本難度、五行樓層…）：已開放項目的標題原本是深綠字配深紫底，手機上看不清 ---------- */
+html[data-px-phone] #pw-dialog .pw-entry:not(.locked) > strong {color:#fff1c7!important;}
+html[data-px-phone] #pw-dialog .pw-hub-back {min-height:44px!important;height:44px!important;padding:0 14px!important;font-size:14px!important;}
+
+/* ---------- 一般副本：左側拆成「副本」「難度」兩直欄，十顆按鈕不必捲動 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons.pvp-host:has(> .pvp-tools) {grid-template-columns:240px minmax(0,1fr)!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons > .pvp-tools {display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:6px!important;align-items:start!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons > .pvp-tools > nav {display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:0!important;min-width:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons .pz-choice {display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;height:50px!important;min-height:50px!important;padding:2px 6px!important;text-align:left!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons .pz-choice .pz-art {flex:0 0 40px!important;width:40px!important;height:40px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons .pz-choice strong {flex:1 1 0!important;min-width:0!important;font-size:14px!important;line-height:1.2!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons .pz-levels button {height:50px!important;min-height:50px!important;padding:2px 4px!important;}
+
+/* ---------- 戰鬥：雙方狀態卡的小字至少 12px ---------- */
+html[data-px-phone] #pb-screen .pb-floating-card :is(h2,.pb-level,.pb-hp-text,.atb-percent) {font-size:12px!important;}
+html[data-px-phone] #pb-screen .pb-outcome .pb-eyebrow {font-size:12px!important;}
+
+/* ---------- 時辰秘境：十二時辰直欄只是時間軸（上方已顯示當前時辰），橫式收起；秘境清單固定在左、詳情在右 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.py-time.pvp-host:has(> .pvp-tools) {grid-template-columns:minmax(0,1fr)!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time > .pvp-tools {display:none!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time > :is(.pvp-frame,.pvp-dock) {grid-column:1!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-clock {padding:4px 12px!important;min-height:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-now {font-size:18px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-layout {display:grid!important;grid-template-columns:200px minmax(0,1fr)!important;gap:8px!important;align-items:start!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-list {position:sticky!important;top:0!important;display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-list > button {min-height:50px!important;height:50px!important;padding:2px 8px!important;gap:8px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-list > button small {display:block!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-list > button strong {font-size:15px!important;line-height:1.3!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-list > button > span:last-child {min-width:0!important;flex:1 1 0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-detail {margin:0!important;min-width:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-guardian {padding:8px 10px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.py-time .py-guardian h3 {font-size:18px!important;margin:2px 0!important;}
+
+/* ---------- 五行秘境：左側拆成「五行」「分頁」兩直欄，八顆按鈕不必捲動 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pe5-realm.pvp-host:has(> .pvp-tools) {grid-template-columns:232px minmax(0,1fr)!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pe5-realm > .pvp-tools {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;gap:6px!important;align-items:start!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pe5-realm > .pvp-tools > nav {display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pe5-realm > .pvp-tools > nav button {padding:0 4px!important;}
+
+/* ---------- 無盡塔：左欄出發與紀錄，右欄登塔路程；四格數據排成一列 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-layout {display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;gap:8px!important;align-items:start!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower :is(.tw-prep,.tw-route) {margin:0!important;padding:8px 10px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower :is(.tw-prep,.tw-route) h4 {margin:0 0 4px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-stats {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:4px 0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-stats > div {padding:4px 6px!important;min-height:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-stats strong {font-size:16px!important;line-height:1.3!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-prep > p {margin:2px 0!important;font-size:14px!important;line-height:1.5!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-step {min-height:0!important;padding:4px 8px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-step strong {font-size:20px!important;line-height:1.3!important;}
+
+/* ---------- 無盡塔結算：三選一增益排成三等分大按鈕；「查看戰利品」加大觸控高度 ---------- */
+html[data-px-phone] #pb-screen .pb-outcome .tw-choices {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:6px 0!important;padding:0!important;}
+html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button {width:auto!important;min-height:96px!important;padding:10px!important;margin:0!important;}
+html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button strong {display:block!important;font-size:17px!important;}
+html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button small {display:block!important;font-size:14px!important;margin-top:6px!important;}
+html[data-px-phone] #pb-screen .pb-outcome details > summary {min-height:44px!important;display:flex!important;align-items:center!important;padding:0 8px!important;}
+html[data-px-phone] #pj-panel .ptr-ledger :is(.ptr-seal,.ptr-eyebrow) {font-size:12px!important;}
+html[data-px-phone] #pj-panel .ptr-ledger .ptr-heading p {font-size:13px!important;line-height:1.5!important;}
+
+/* ---------- 行囊道具詳情：底部操作列原本只有 28px 高，按鈕被切掉 ---------- */
+html[data-px-phone] #pj-panel .pj-detail.pvp-host > .pvp-dock {height:auto!important;min-height:50px!important;max-height:none!important;overflow:visible!important;padding:6px 0 0!important;}
+html[data-px-phone] #pj-panel .pj-detail .pj-item-actions {display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;margin:0!important;}
+html[data-px-phone] #pj-panel .pj-detail .pj-item-actions > button {flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;padding:0 8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;}
+html[data-px-phone] #pj-panel .pj-storage > span {font-size:12px!important;}
+
+/* ---------- 結算收據（禮包、寶箱、獎勵）：獎勵兩欄並排、圖示縮小，一屏看得到更多 ---------- */
+html[data-px-phone] #pj-panel .pj-rewards {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 8px!important;margin:4px 0 0!important;padding:0!important;}
+html[data-px-phone] #pj-panel .pj-rewards > li {display:flex!important;align-items:center!important;gap:8px!important;min-height:52px!important;height:auto!important;margin:0!important;padding:4px 6px!important;}
+html[data-px-phone] #pj-panel .pj-rewards > li > .pj-art {flex:0 0 44px!important;width:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .pj-rewards .pj-reward-copy {flex:1 1 0!important;min-width:0!important;font-size:13px!important;line-height:1.4!important;}
+html[data-px-phone] #pj-panel .pj-receipt-seal {width:40px!important;height:40px!important;font-size:18px!important;}
+html[data-px-phone] #pj-panel .pj-content.pvp-detail-scroll > .pvp-detail-body > h3 {font-size:17px!important;margin:2px 0!important;}
+html[data-px-phone] #pj-panel > .pj-notice {max-height:40px!important;min-height:0!important;padding:3px 10px!important;line-height:1.35!important;overflow:auto!important;}
+
+/* ---------- 出生技能詳情：返回鈕放左欄、說明在右，拿掉佔位的大編號列與頁首說明 ---------- */
+html[data-px-phone] #pj-panel .pj-content:has(.pj-detail.pj-skill) > .pj-skill-heading {display:none!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill.pvp-host {display:grid!important;grid-template-columns:128px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:6px 8px!important;align-items:start!important;padding:8px!important;height:100%!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill > .pvp-return {grid-column:1!important;grid-row:1!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 6px!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill > .pvp-detail-body {grid-column:2!important;grid-row:1!important;align-self:stretch!important;height:auto!important;max-height:none!important;min-height:0!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill .pj-skill-mark {min-height:0!important;height:auto!important;margin:0 0 4px!important;padding:0 0 2px!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill .pj-skill-mark b {font-size:18px!important;line-height:1.2!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill .pj-detail-art {width:56px!important;height:56px!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill h4 {margin:8px 0 4px!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill .pvp-detail-body > button {min-height:48px!important;height:auto!important;margin:0 6px 6px 0!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill > .pvp-dock {grid-column:2!important;grid-row:2!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:visible!important;}
+html[data-px-phone] #pj-panel .pj-detail.pj-skill > .pvp-dock:empty {display:none!important;}
+/* 確認框（重置、出售等）：說明在左、兩顆按鈕在右，排成一列。 */
+html[data-px-phone] #pj-panel .pvp-dock > .pj-confirm {display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:6px 10px!important;}
+html[data-px-phone] #pj-panel .pvp-dock > .pj-confirm > p {flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:14px!important;line-height:1.4!important;}
+html[data-px-phone] #pj-panel .pvp-dock > .pj-confirm > button {flex:none!important;min-width:76px!important;height:44px!important;min-height:44px!important;margin:0!important;}
+/* 確認框出現時，同一列的原操作鈕先收起（取消後會回來），避免被擠成細條。 */
+html[data-px-phone] #pj-panel .pj-item-actions:has(> .pj-confirm) > button {display:none!important;}
+html[data-px-phone] #pj-panel .pj-item-actions > .pj-confirm {flex:1 1 auto!important;width:100%!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:4px 10px!important;}
+html[data-px-phone] #pj-panel .pj-item-actions > .pj-confirm > p {flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:14px!important;line-height:1.4!important;}
+html[data-px-phone] #pj-panel .pj-item-actions > .pj-confirm > button {display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;min-width:76px!important;height:44px!important;min-height:44px!important;margin:0!important;}
+/* 原版在小螢幕會把登塔路程藏起來；橫式放得下右欄，讓它常駐。 */
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-route {display:block!important;}
+
+/* ---------- 零星小字補到 12px ---------- */
+html[data-px-phone] #pj-panel .pe5-realm .px-semantic,
+html[data-px-phone] #pj-panel .ptr-ledger .ptr-location,
+html[data-px-phone] #pj-panel .pj-bag-grid :is(.pj-bag-grade,.pj-stack),
+html[data-px-phone] #pj-panel .pj-prep-metrics .px-semantic {font-size:12px!important;}
+html[data-px-phone] #pj-panel .pj-inventory-tools .pj-bag-search {min-height:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .ped-jump-effects {min-height:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .pj-bag-counts small {font-size:12px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pw-tower details > summary {min-height:44px!important;display:flex!important;align-items:center!important;}
+
+/* ---------- 城內入口視窗：五個選項排一列；下一層的返回鈕與提示併成一列 ---------- */
+html[data-px-phone] #pw-dialog.pw-hub-dialog .pw-hub-options {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;align-items:start!important;align-content:start!important;}
+html[data-px-phone] #pw-dialog.pw-hub-dialog .pw-hub-option {box-sizing:border-box!important;margin:0!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;justify-self:stretch!important;padding:8px!important;}
+html[data-px-phone] #pw-dialog.pw-hub-dialog .pw-hub-option small {font-size:12px!important;line-height:1.35!important;}
+html[data-px-phone] #pw-dialog .pw-hub-back {float:left!important;margin:0 12px 6px 0!important;}
+html[data-px-phone] #pw-dialog .pw-hub-back + .pw-dialog-note {min-height:44px!important;display:flex!important;align-items:center!important;margin:0 0 6px!important;}
+html[data-px-phone] #pw-dialog .pw-hub-back ~ .pw-entry-list {clear:both!important;}
+html[data-px-phone] #pw-dialog .pw-entry small {font-size:12px!important;line-height:1.35!important;}
+html[data-px-phone] #pj-panel .pj-rewards > li:only-child {grid-column:1 / -1!important;}
+/* 敵方詞綴標籤：外觀不變，觸控範圍向外擴到約 44px。 */
+html[data-px-phone] #pb-screen .pb-affix-tag {position:relative!important;font-size:12px!important;}
+html[data-px-phone] #pb-screen .pb-affix-tag::after {content:""!important;position:absolute!important;inset:-12px -6px!important;}
+
+/* ---------- 入場／操作確認區塊：內容很長時原本落在捲動區最底、看不到；橫式固定貼在可視範圍底部 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) {position:sticky!important;bottom:0!important;z-index:6!important;box-shadow:0 -6px 14px rgba(0,0,0,.55)!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) {display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:2px 8px!important;margin:6px 0 0!important;padding:8px 10px!important;background:#2a2136!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) > :is(h3,h4) {grid-column:1!important;grid-row:1!important;margin:0!important;font-size:15px!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) > p {grid-column:1!important;grid-row:auto!important;margin:0!important;font-size:13px!important;line-height:1.4!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) > button {grid-row:1 / span 3!important;align-self:center!important;min-width:88px!important;height:44px!important;min-height:44px!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) > button:nth-last-of-type(2) {grid-column:2!important;}
+html[data-px-phone] .pvp-dialog .pj-content :is(.py-confirm,.pz-confirm,.pe5-confirm,.tw-confirm,.pi-confirm,.pr-confirm,.pk-confirm,.pf-confirm,.pv-confirm) > button:last-of-type {grid-column:3!important;}
+
+/* ---------- 丹房／鍛爐：篩選與次數選單加高到 44px、配方卡小字 12px；確認框浮在底部，不再擠壓版面 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting {position:relative!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-filters {height:auto!important;min-height:44px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-filters :is(label,select,input) {height:44px!important;min-height:44px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-filters :is(select,input) {font-size:14px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-recipes button :is(strong,small,span) {font-size:12px!important;line-height:1.3!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting select {min-height:44px!important;height:44px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting > .pk-confirm {position:absolute!important;inset:auto 7px 7px 7px!important;margin:0!important;}
+/* 右側詳情欄沒有頁籤，原本仍保留 128px 空白直欄，內容被擠到只剩 160px。 */
+@media (min-width:701px) {
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-bench.pvp-host:has(> .pvp-tools > .pk-back:only-child) {grid-template-columns:minmax(0,1fr)!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-bench > .pvp-tools:has(> .pk-back:only-child) {display:none!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-bench.pvp-host:has(> .pvp-tools > .pk-back:only-child) > :is(.pvp-frame,.pvp-dock) {grid-column:1!important;}
+}
+html[data-px-phone] .pvp-dialog .pj-content.pk-crafting .pk-notes > summary {min-height:44px!important;display:flex!important;align-items:center!important;}
+
+/* ---------- 裝備工坊：原本裝備清單與操作台上下相疊（選完要往下捲一千多像素）；橫式改成左清單、右操作台各自捲動 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop > .pvp-frame {overflow:hidden!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop > .pvp-frame > .pvp-flow {display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;gap:6px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-heading {flex:none!important;min-height:0!important;height:40px!important;margin:0!important;padding:0 10px!important;display:flex!important;align-items:center!important;gap:12px!important;overflow:hidden!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-heading small {display:none!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-heading > div {display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-heading :is(h3,p) {margin:0!important;font-size:14px!important;line-height:1.3!important;white-space:nowrap!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-layout {flex:1 1 0!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(0,220px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:8px!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-layout > :is(.pf-rack,.pf-station) {height:100%!important;max-height:none!important;min-height:0!important;overflow:auto!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-rack {display:flex!important;flex-direction:column!important;gap:6px!important;padding:0 4px 0 0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-rack .pf-item {flex:none!important;min-height:52px!important;height:auto!important;margin:0!important;padding:4px 8px!important;gap:8px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-rack .pf-item .pj-art {width:40px!important;height:40px!important;flex:0 0 40px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-rack .pf-item :is(strong,b,span) {font-size:14px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-rack .pf-item small {font-size:12px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station {padding:8px 10px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-main-art {width:56px!important;height:56px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station > button.pj-primary {position:sticky!important;bottom:0!important;z-index:5!important;width:100%!important;min-height:44px!important;box-shadow:0 -6px 12px rgba(0,0,0,.5)!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station details > summary {min-height:44px!important;display:flex!important;align-items:center!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm {background:#2a2136!important;padding:8px 10px!important;}
+
+/* ---------- 法寶閣：左欄配方鈕由直式大卡改成一列一個；「核對煉製」貼在可視範圍底部 ---------- */
+html[data-px-phone] .pvp-dialog .pj-content.pv-artifacts .pv-recipes > button {display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;min-height:52px!important;height:auto!important;padding:4px 6px!important;text-align:left!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pv-artifacts .pv-recipes > button .pj-art {flex:0 0 40px!important;width:40px!important;height:40px!important;margin:0!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pv-artifacts .pv-recipes > button small {font-size:12px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pv-artifacts .pv-workbench button.pj-primary {position:sticky!important;bottom:0!important;z-index:5!important;min-height:44px!important;box-shadow:0 -6px 12px rgba(0,0,0,.5)!important;}
+/* 工坊確認框位於右半欄，寬度不足以三欄並排：文字在上、兩鈕在下各半。 */
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm {grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 8px!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm > :is(h4,p) {grid-column:1 / -1!important;grid-row:auto!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm > button {grid-row:auto!important;min-width:0!important;width:100%!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm > button:nth-last-of-type(2) {grid-column:1!important;}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station .pf-confirm > button:last-of-type {grid-column:2!important;}
+@media (max-width:640px) {
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-layout {grid-template-columns:minmax(0,170px) minmax(0,1fr)!important;}
+}
+html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station select {height:44px!important;min-height:44px!important;font-size:14px!important;}
+
+/* 圖鑑／成就／稱號頁原設計就隱藏分組導覽（頁內已有自己的頁籤），手機橫式不可把它叫回來。 */
+html[data-px-phone] #pj-panel:is([data-screen=codex],[data-screen=achievements],[data-screen=titles]) > .pj-nav.pj-nav.pj-nav {display:none!important;}
+}
+}

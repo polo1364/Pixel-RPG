@@ -50,6 +50,11 @@
         return 1 + getRealmIndex(realmId, realms) * 0.18;
     }
 
+    // Spirit stones grow more slowly than experience so a higher realm is not a free income boost.
+    function getGoldMultiplier(realmId, realms) {
+        return 1 + getRealmIndex(realmId, realms) * 0.06;
+    }
+
     function getDropTier(realmId, realms) {
         const catalog = resolveCatalog(realms);
         const index = getRealmIndex(realmId, catalog);
@@ -75,6 +80,7 @@
         normalizeSelection,
         getMonsterMultiplier,
         getRewardMultiplier,
+        getGoldMultiplier,
         getDropTier,
         formatMonsterName,
     });

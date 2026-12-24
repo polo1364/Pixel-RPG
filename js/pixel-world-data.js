@@ -152,7 +152,8 @@
             if (entry.floor !== 1 && entry.floor !== checkpoint) return no(`目前可用起始層：1、${checkpoint}`);
             return yes;
         }
-        const rule = entry.rule;
+        const rule = entry.kind === 'dungeon' && root.ClassTalentSystems
+            ? root.ClassTalentSystems.dungeon(state, entry.difficulty, entry.rule) : entry.rule;
         if (level < (rule.level || 0)) return no(`需要等級 ${rule.level}`);
         const requiredAp = rule.ap ?? rule.apCost ?? 0;
         if (ap < requiredAp) return no(`體力不足（需要 ${requiredAp} 點）`);

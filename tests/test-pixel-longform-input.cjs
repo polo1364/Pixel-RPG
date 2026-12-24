@@ -11,7 +11,7 @@ const check=(v,label)=>{assert.ok(v,label);checks.push(label);};
   const before=await p.evaluate(()=>PixelWorld.getSnapshot().position),session=mode==='desktop'?null:await context.newCDPSession(p);
   async function hold(direction,ms){
    if(!session){const key=direction==='up'?'ArrowUp':'ArrowLeft';await p.keyboard.down(key);await p.clock.runFor(ms);await p.keyboard.up(key);}
-   else{const box=await p.locator(`.pw-dpad [data-direction="${direction}"]`).boundingBox();await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await p.clock.runFor(ms);await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+   else{const box=await p.locator('.pw-stick').boundingBox(),[dx,dy]={up:[0,-1],left:[-1,0]}[direction];await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width*(.5+dx*.4),y:box.y+box.height*(.5+dy*.4)}]});await p.clock.runFor(ms);await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   }
   // Walk from the real room spawn to the witness. Do not reposition the actor.
   await hold('up',1792);await hold('left',768);await p.clock.runFor(80);

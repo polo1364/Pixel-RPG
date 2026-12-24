@@ -120,22 +120,22 @@
         function skills(){
             const active=player.sharedActiveCombat;
             return (active?.selected||[]).map(id=>{
-                const skill=shared.getScaledSkill(id,player.level);
+                const skill=shared.getScaledSkill(id,player.level,active.focusId===id?active.focusRanks:0);
                 const cd=active.cooldowns[id]||0;
                 const reason=cd?'冷卻 '+cd+' 次':shared.isActiveSkillEligible(id,{player,enemy})?'':conditions[id]||'條件未滿';
                 return {skill,reason};
             });
         }
-        function ultimate(){return player.classCombat&&classes.canCastUltimate(player.classCombat,ultimateContext())}
+        function ultimate(){return !player.classCombat?.bonusAction&&player.classCombat&&classes.canCastUltimate(player.classCombat,ultimateContext())}
         function paint(resolvedMove=false){
             const selecting=phase==='choose';
             const pot=potion();
-            const hints=['普通攻擊',skills().length?'選擇招式':'未配置',ultimate()?'已就緒':(player.classCombat?.ultimateGauge||0)+' / 12','減傷 40%',!pot?'已用完':player.hp>=player.maxHp?'氣血已滿':pot.item.name];
+            const hints=['普通攻擊',skills().length?'選擇招式':'未配置',ultimate()?'已就緒':(player.classCombat?.ultimateGauge||0)+' / '+(player.classCombat?.ultimateLimit||12),'減傷 '+(40+5*(player.classCombat?.talents?.guard||0))+'%',!pot?'已用完':player.hp>=player.maxHp?'氣血已滿':pot.item.name];
             actions.forEach(([id],i)=>{
                 const b=buttons[id];
                 const hint=b.querySelector('small');
                 if(hint.textContent!==hints[i])hint.textContent=hints[i];
-                const disabled=!selecting||clock.auto||id==='ultimate'&&!ultimate()||id==='potion'&&(!pot||player.hp>=player.maxHp)||id==='skill'&&!skills().length;
+                const disabled=!selecting||clock.auto||id==='ultimate'&&!ultimate()||id==='potion'&&(player.classCombat?.bonusAction||!pot||player.hp>=player.maxHp)||id==='skill'&&!skills().length;
                 if(b.disabled!==disabled)b.disabled=disabled;
             });
             if(auto.getAttribute('aria-pressed')!==String(clock.auto)){auto.textContent=clock.auto?'自動　開':'自動　關';auto.setAttribute('aria-pressed',clock.auto);}
@@ -185,19 +185,45 @@
             }
             menu.append(button('返回',()=>menu.close()));menu.showModal();
         }
+        let flame=null,frost=null,vines=null,shieldMark=null,reactive=null,wind=null,focus=null,fracture=null,ward=null;
         function play(command,name,contact,duration){
             lastStep=performance.now();
             visualStep=0;
             root.PixelBattleVfx?.prepare?.(command,enemy.catalogId);
             phase='play';age=0;move={command,name,contact,duration,actor,resolved:false};
+            if(command.kind==='attack'&&contact>=300&&!root.PixelSettings?.reducedMotion()){
+                const basic=root.PixelNormalArt?.route('normal/class/'+classId);
+                if(basic){
+                    move.normalCue=true;
+                    root.playSound?.(basic.sound,{trim:basic.trim,segment:[.56-contact/1000,1]});
+                }
+            }
             if(command.kind==='ultimate'){
-                root.playSound?.('skill_charge');
+                const skillId=classes.catalog[player.class]?.ultimate?.id;
+                const art=root.PixelProfessionArt?.route(skillId);
+                if(art&&root.PixelBattleVfx?.spellArt&&!root.PixelSettings.reducedMotion()&&
+                    root.PixelBattleVfx.emit({kind:'class',skillId,opening:true})){
+                    move.contact=Math.round(art.hit*1000);
+                    move.duration=move.contact+duration-contact;
+                    command.profession=true;
+                }else root.playSound?.('skill_charge');
                 if(!root.PixelSettings.reducedMotion()){
                     reveal=root.PixelClassVfx?.reveal?.(panel,player.class,classId,name,contact);
                     move.cinematic=!!reveal;
                 }
             }
-            if(command.kind==='skill')root.playSound?.('skill_short');
+            if(command.kind==='skill'){
+                // Roll once so the opening, impact sound and damage all use the same element.
+                if(command.skill.id==='wu-xing-lun-zhuan')command.wheelElement=root.SharedSkillSystem.rollWheelElement();
+                if(command.skill.id==='tai-xu-gui-yi')command.unityCount=Array.isArray(player.buffs)?player.buffs.length:0;
+                if(command.skill.id==='qu-san-jue')command.purge=Array.isArray(enemy.buffs)&&enemy.buffs.length>0;
+                const art=root.PixelBattleVfx?.sharedArt?.('shared/'+command.skill.id+'/'+classId,command.wheelElement);
+                if(art&&root.PixelBattleVfx?.spellArt&&!root.PixelSettings.reducedMotion()&&
+                    root.PixelBattleVfx.emit({kind:'shared',skillId:command.skill.id,opening:true})){
+                    move.contact=Math.round(art.hit*1000);
+                    move.duration=move.contact+duration-contact;
+                }else root.playSound?.('skill_short');
+            }
             paint();
         }
         function commit(kind,id){
@@ -213,6 +239,7 @@
                     ||player.class==='靈智真君'&&!ultimateContext().equippedActiveSkillCount;
             }
             if(kind==='potion'){
+                if(player.classCombat?.bonusAction)return;
                 command.potion=potion();
                 if(!command.potion||player.hp>=player.maxHp)return;
             }
@@ -268,8 +295,9 @@
             }
             if(phase==='choose')return;
             if(phase==='fill'){
-                actor=root.CombatTurnRuntime.advanceRound(bars,clock.used,ps,finisher?es*1.2:es,dt);
-                recover(dt);display();
+                actor=player.classCombat?.bonusAction?'player':root.CombatTurnRuntime.advanceRound(bars,clock.used,ps,finisher?es*1.2:es,dt);
+                if(!player.classCombat?.bonusAction)recover(dt);
+                display();
                 if(!actor)return;
                 if(actor==='player'){
                     clock.guard=false;
@@ -295,7 +323,11 @@
             }else age+=dt;
             if(reveal&&!reveal(age))reveal=null;
             if(!move.resolved&&age>=move.contact){
-                clock.ready=false;bars[actor]=0;
+                clock.ready=false;move.extra=!!player.classCombat?.bonusAction;
+                if(!move.extra)bars[actor]=0;
+                if(move.command.kind==='skill'&&move.command.skill.id==='lie-yan-jian-qi'){
+                    move.previousBurns=new Set(enemy.burns||[]);
+                }
                 move.resolved=true;move.before=[player.hp,enemy.hp];
                 return {actor,command:move.command};
             }
@@ -312,6 +344,56 @@
             if(!menu.open)menu.showModal();
         }
         function resolved(){
+            if(move.command.bonusLightning){
+                const art=root.PixelJingleiArt?.route('shared/jing-lei-jue/'+classId);
+                if(art)root.playSound?.(art.echo,{trim:art.trim});
+            }
+            if(move.command.skill?.id==='ji-feng-bu'){
+                const art=root.PixelJifengArt?.route('shared/ji-feng-bu/'+classId);
+                const buff=player.sharedSkillEffects?.dodgeBuff;
+                if(art&&buff)wind={art,buff,started:performance.now(),hitAt:null};
+            }
+            if(move.command.skill?.id==='ning-shen-jue'){
+                const art=root.PixelNingshenArt?.route('shared/ning-shen-jue/'+classId);
+                const buff=player.sharedSkillEffects?.precisionBuff;
+                if(art&&buff)focus={art,buff,started:performance.now(),hitAt:null};
+            }
+            const shieldId=move.command.skill?.id;
+            if(shieldId==='ni-ming-jue'){
+                const art=root.PixelNimingArt?.route('shared/ni-ming-jue/'+classId);
+                const buff=player.sharedSkillEffects?.damageReduction;
+                if(art&&buff)ward={art,buff,started:performance.now(),hitAt:null};
+            }
+            if(shieldId==='xuan-jia-fan-zhen'){
+                const art=root.PixelXuanjiaArt?.route('shared/xuan-jia-fan-zhen/'+classId);
+                const guard=player.sharedSkillEffects?.reactiveGuard;
+                if(art&&guard)reactive={art,guard,started:performance.now(),hitAt:null};
+            }
+            if(shieldId==='hou-tu-zhen-ji'||shieldId==='jin-gang-hu-ti'){
+                const art=root.PixelBattleVfx?.sharedArt?.('shared/'+shieldId+'/'+classId);
+                if(art)shieldMark={art,started:performance.now(),remaining:sharedShield(),hitAt:null};
+            }
+            if(move.command.skill?.id==='qing-mu-chan-shen'){
+                const penalty=player.sharedSkillEffects?.enemyAttackDown;
+                const art=root.PixelQingmuArt?.route('shared/qing-mu-chan-shen/'+classId);
+                if(art&&penalty)vines={art,penalty,started:performance.now()};
+            }
+            if(move.command.skill?.id==='po-jia-zhou'){
+                const penalty=player.sharedSkillEffects?.enemyDefenseDown;
+                const art=root.PixelPojiaArt?.route('shared/po-jia-zhou/'+classId);
+                if(art&&penalty)fracture={art,penalty,started:performance.now()};
+            }
+            if(move.command.skill?.id==='han-shuang-feng-mai'){
+                const penalty=player.sharedSkillEffects?.enemyGaugePenalty;
+                const art=root.PixelHanshuangArt?.route('shared/han-shuang-feng-mai/'+classId);
+                if(art&&penalty)frost={art,penalty,started:performance.now()};
+            }
+            if(move.previousBurns){
+                const burn=enemy.burns?.find(dot=>!move.previousBurns.has(dot));
+                const art=root.PixelLieyanArt?.route('shared/lie-yan-jian-qi/'+classId);
+                const now=performance.now();
+                if(art&&burn)flame={burn,index:art.index,started:now,pulse:now,remaining:burn.duration};
+            }
             move.hurtPlayer=player.hp<move.before[0];move.hurtEnemy=enemy.hp<move.before[1];
             if((move.hurtPlayer||move.hurtEnemy)&&!root.PixelSettings?.reducedMotion()){
                 age=move.contact;
@@ -319,7 +401,8 @@
             }
             move.healed=Math.max(0,Math.floor(player.hp-move.before[0]));
             root.PixelConditionVfx?.impact(move);
-            if(clock.used){clock.used=null;clock.round++}else clock.used=actor;
+            if(move.extra){if(player.classCombat)delete player.classCombat.bonusAction}
+            else if(clock.used){clock.used=null;clock.round++}else clock.used=actor;
             checkPhase();
             if(enemy.skillRuntime?.charging&&actor==='enemy'){
                 const skill=root.MonsterSkillSystem?.getSkill(enemy.skillRuntime.charging.skillId);
@@ -383,7 +466,91 @@
             skip=button('略過  ››',finishIntro);skip.className='pb-intro-skip';
             ui.arena.classList.add('pb-introducing');ui.arena.append(skip);
         }
-        current={tick,resolved,stop,commandKey,clock,attackSound,sample,get intro(){return intro},get awakened(){return !!finisher},get interrupted(){return !!enemy.skillRuntime?.charging?.interrupted},get charging(){return !!enemy.skillRuntime?.charging},get move(){return move},get age(){return age}};
+        function activeFlame(time){
+            if(!flame)return null;
+            if(!enemy.burns?.includes(flame.burn)||flame.burn.duration<=0)return flame=null;
+            if(flame.remaining!==flame.burn.duration){
+                flame.remaining=flame.burn.duration;
+                flame.pulse=time;
+            }
+            return flame;
+        }
+        function activeFrost(){
+            if(frost&&(frost.penalty!==player.sharedSkillEffects?.enemyGaugePenalty||!frost.penalty.actions))frost=null;
+            return frost;
+        }
+        function activeVines(){
+            if(vines&&(vines.penalty!==player.sharedSkillEffects?.enemyAttackDown||!vines.penalty.actions))vines=null;
+            return vines;
+        }
+        // These two skills add to the same pool. Show the latest cast, excluding class-only shields.
+        function sharedShield(){
+            const classTotal=Object.values(player.classShields||{}).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0);
+            return Math.max(0,(Number(player.shield)||0)-classTotal);
+        }
+        function activeShield(){
+            if(!shieldMark)return null;
+            const remaining=sharedShield();
+            if(!remaining){shieldMark=null;return null}
+            if(remaining<shieldMark.remaining)shieldMark.hitAt=performance.now();
+            shieldMark.remaining=remaining;
+            return shieldMark;
+        }
+        function guardHit(guard,damage){
+            if(!reactive||guard!==reactive.guard)return;
+            reactive.hitAt=performance.now();
+            reactive.reflected=damage>0;
+            reactive.lastCounter=guard.hits===0;
+            if(reactive.reflected&&!root.PixelSettings.reducedMotion()){
+                root.playSound?.(reactive.art.responses[reactive.lastCounter?1:0],{trim:reactive.art.trim});
+            }
+        }
+        function activeReactive(){
+            if(!reactive)return null;
+            // The rules delete the guard immediately on its last hit. Finish the outgoing wave.
+            if(reactive.lastCounter?performance.now()-reactive.hitAt>550:
+                reactive.guard!==player.sharedSkillEffects?.reactiveGuard)reactive=null;
+            return reactive;
+        }
+        function windCheck(buff,dodged){
+            if(!wind||wind.buff!==buff||buff.hits>0)return;
+            wind.hitAt=performance.now();
+            wind.dodged=dodged;
+        }
+        function activeWind(){
+            if(!wind)return null;
+            if(wind.hitAt==null?wind.buff!==player.sharedSkillEffects?.dodgeBuff:
+                performance.now()-wind.hitAt>470)wind=null;
+            return wind;
+        }
+        function focusHit(critical){
+            if(!focus||focus.hitAt!=null)return;
+            focus.hitAt=performance.now();
+            focus.critical=critical;
+            if(!root.PixelSettings.reducedMotion())root.playSound?.(focus.art.strike,{trim:focus.art.trim});
+        }
+        function activeFocus(){
+            if(!focus)return null;
+            if(focus.hitAt==null?focus.buff!==player.sharedSkillEffects?.precisionBuff:
+                performance.now()-focus.hitAt>410)focus=null;
+            return focus;
+        }
+        function activeFracture(){
+            if(fracture&&(fracture.penalty!==player.sharedSkillEffects?.enemyDefenseDown||!fracture.penalty.actions))fracture=null;
+            return fracture;
+        }
+        function wardHit(buff){
+            if(!ward||ward.buff!==buff||ward.hitAt!=null)return;
+            ward.hitAt=performance.now();
+            if(!root.PixelSettings.reducedMotion())root.playSound?.(ward.art.ward,{trim:ward.art.trim});
+        }
+        function activeWard(){
+            if(!ward)return null;
+            if(ward.hitAt==null?ward.buff!==player.sharedSkillEffects?.damageReduction:
+                performance.now()-ward.hitAt>530)ward=null;
+            return ward;
+        }
+        current={profession:root.PixelProfessionArt?.track(player),tick,resolved,stop,wardHit,activeWard,activeFracture,focusHit,activeFocus,windCheck,activeWind,guardHit,activeReactive,activeFlame,activeFrost,activeVines,activeShield,commandKey,clock,attackSound,sample,get intro(){return intro},get awakened(){return !!finisher},get interrupted(){return !!enemy.skillRuntime?.charging?.interrupted},get charging(){return !!enemy.skillRuntime?.charging},get move(){return move},get age(){return age}};
         display();paint();return current;
     }
     // Only the presentation clock slows down. Contact has already resolved.

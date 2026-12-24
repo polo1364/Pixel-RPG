@@ -5,6 +5,8 @@
         host.replaceChildren();host.classList.add('psu-supplies');
         const heading=el('header','psu-heading');heading.tabIndex=-1;
         heading.append(el('h3','','隨身生命藥'),el('p','','戰鬥中請在自己的回合選擇「用藥」。自動戰鬥時，先切回手動。'));
+        const bonus=4*(root.ClassTalents?.rank(gameState,'support-06')||0);
+        if(bonus)heading.append(el('p','',`藥理：回復量 +${bonus}%。以下為藥品基礎效果。`));
         const stock=el('section','psu-stock');
         const available=getAvailableHPPotions(),list=el('ul','psu-potions');
         for(const potion of available){const items=gameState.inventory.filter(i=>i.type==='consumable'&&i.name===potion.name&&i.subtype&&(i.subtype.includes('hp_percent')||i.subtype.includes('hp_fixed')||i.subtype==='hp'||i.subtype==='hp_potion'));

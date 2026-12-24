@@ -24,16 +24,16 @@ async function setup(p){
   check(boxes.x>boxes.w*.5&&boxes.x+boxes.ew<=boxes.w&&boxes.y>=0&&boxes.y+boxes.eh<=boxes.h,mode+' enemy inside right half '+JSON.stringify(boxes));
   check(Math.abs(boxes.foot-boxes.h*(boxes.h<345 ? .81 : .68))<2&&boxes.gap>=-1,mode+' enemy anchor and nameplate '+JSON.stringify(boxes));
   await p.evaluate(()=>{
-   const render=SkillVfxDistinctRenderer.draw;
+   const render=PixelSpellArt.draw;
    window.skillFrames=[];
-   SkillVfxDistinctRenderer.draw=(ctx,effect,...args)=>{
-    const result=render(ctx,effect,...args);
-    skillFrames.push([effect.key,ctx.canvas.width,ctx.canvas.height]);
+   PixelSpellArt.draw=(ctx,clip,...args)=>{
+    const result=render(ctx,clip,...args);
+    skillFrames.push([clip.effect.key,ctx.getTransform().a,ctx.getTransform().d]);
     return result;
    };
    emitPremiumCombatActiveVfx('sharedActive','jing-lei-jue');
   });await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/jing-lei-jue/guardian');await p.clock.runFor(620);
-  check(await p.evaluate(()=>skillFrames.some(([key,w,h])=>key==='shared/jing-lei-jue/guardian'&&w===1024&&h===1024)),mode+' live 2x skill frame');
+  check(await p.evaluate(()=>skillFrames.some(([key,w,h])=>key==='shared/jing-lei-jue/guardian'&&w>=2&&h>=2)),mode+' live 2x skill frame');
   check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='enemy'),mode+' active hits enemy');await p.screenshot({path:path.join(out,mode+'-combat.png')});
   await p.evaluate(()=>emitPremiumCombatActiveVfx('sharedActive','hui-chun-shu'));await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/hui-chun-shu/guardian');check(await p.evaluate(()=>PixelBattleVfx.lastEffect.target==='player'),mode+' heal on player');
   if(mode==='desktop'){
@@ -57,10 +57,43 @@ async function setup(p){
    for(let n=0;n<60&&await attack.isDisabled();n++)await p.clock.runFor(150);
    check(await attack.isEnabled(),'player reaches manual command phase');
    await attack.click();await p.clock.runFor(600);check(await p.evaluate(()=>vfxObserved.some(e=>e.kind==='normal')),'real ATB action emits normal effect');
+   await p.evaluate(()=>{window.savedSpellArt=window.PixelSpellArt;window.PixelSpellArt=null;});
    const failureEffect=await p.evaluate(()=>PixelBattleVfx.resolve({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.route('**/'+failureEffect.atlas,r=>r.abort());
    await p.evaluate(()=>PixelBattleVfx.emit({kind:'shared',className:'劍仙真君',skillId:'qing-xin-jue'}));await p.waitForFunction(()=>PixelBattleVfx.snapshot.failures>0);check(await p.evaluate(()=>PixelBattle.phase==='combat'),'failed asset leaves combat running');
-   await p.evaluate(()=>{const source=RegionMonsterCatalog.monsters.find(m=>m.image);window.qaFoes=Object.freeze([Object.freeze({...source}),Object.freeze({...source}),Object.freeze({...source})]);PixelBattleVfx.start(document.querySelector('.pb-arena'),gameState.player,qaFoes,[]);PixelBattleVfx.emit({kind:'shared',skillId:'po-jun-jian-jue',targetIndex:2});});await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.targetIndex===2);check(await p.evaluate(()=>PixelBattleVfx.snapshot.enemyCount===3&&qaFoes.every(foe=>!('loaded' in foe))),'three enemy layout targets third without mutating inputs');
+   await p.evaluate(()=>{window.PixelSpellArt=window.savedSpellArt;const source=RegionMonsterCatalog.monsters.find(m=>m.image);window.qaFoes=Object.freeze([Object.freeze({...source}),Object.freeze({...source}),Object.freeze({...source})]);PixelBattleVfx.start(document.querySelector('.pb-arena'),gameState.player,qaFoes,[]);PixelBattleVfx.emit({kind:'shared',skillId:'po-jun-jian-jue',targetIndex:2});});await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.targetIndex===2);check(await p.evaluate(()=>PixelBattleVfx.snapshot.enemyCount===3&&qaFoes.every(foe=>!('loaded' in foe))),'three enemy layout targets third without mutating inputs');
+   const group=await p.evaluate(()=>{
+    const calls=[],original=window.playSound;
+    window.playSound=(type,...args)=>{calls.push(type);return original(type,...args)};
+    try{
+     PixelBattleVfx.emit({kind:'shared',skillId:'jing-lei-jue',targetIndexes:[0,1,2,2]});
+     return [PixelBattleVfx.snapshot.playing,calls];
+    }finally{window.playSound=original}
+   });
+   check(group[0]===4&&group[1].join()==='spell_lightning','three targets share one lightning sound');
    await p.clock.runFor(100);await p.screenshot({path:path.join(out,'desktop-three-position-fixture.png')});
+   const targets=await p.evaluate(()=>{
+    const cast=(className,skillId,target)=>{
+     PixelBattleVfx.emit({kind:'class',className,skillId,target});
+     return PixelBattleVfx.lastEffect.target;
+    };
+    return [cast('鏈甲真君','chain_array'),cast('雲霄真君','cloud_canopy'),cast('雲霄真君','cloud_canopy','enemy')];
+   });
+   check(targets.join()==='player,player,enemy','counter stance, shield and reflected attack targets');
+   const sentries=await p.evaluate(()=>{
+    const arena=document.querySelector('.pb-arena');
+    const foes=Object.values(TIME_CYCLE_DUNGEONS).map(d=>d.enemy);
+    for(const name of ['劍士','騎士','刺客','法師','狂戰士','第10層守護者']){
+     const foe={name,isBoss:name.startsWith('第')};
+     foe.catalogMonsterName=MonsterSkillSystem.resolveCatalogMonsterName(foe,{source:'endless'});
+     foes.push(foe);
+    }
+    return foes.map(foe=>{
+     PixelBattleVfx.start(arena,gameState.player,foe,[]);
+     MonsterBattleSkillBridge.performEnemyAction(foe,{normalAttack:()=>({completed:true})});
+     return PixelBattleVfx.lastEffect?.key==='normal/monster/'+(foe.catalogMonsterName||foe.name);
+    });
+   });
+   check(sentries.length===11&&sentries.every(Boolean),'five time guardians, tower archetypes and tower boss attack');
   }
   await p.getByRole('button',{name:'認輸回村',exact:true}).click();await p.getByRole('button',{name:'確認認輸',exact:true}).click();await p.waitForFunction(()=>PixelBattle.phase==='result');check(await p.evaluate(()=>!PixelBattleVfx.active&&document.querySelectorAll('.pb-vfx-canvas').length===0),mode+' settlement clears stage');
   await context.close();

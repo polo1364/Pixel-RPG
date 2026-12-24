@@ -19,6 +19,11 @@ IDENTITY = {"app": "Pixel-RPG", "workspace": hashlib.sha256(
 
 
 class ProjectHandler(SimpleHTTPRequestHandler):
+    # Reuse connections: HTTP/1.0 opens one per file, and repeated page loads exhaust Windows' ports.
+    protocol_version = "HTTP/1.1"
+    # Release threads held by idle keep-alive connections.
+    timeout = 120
+
     def do_GET(self):
         if self.path != IDENTITY_PATH:
             return super().do_GET()

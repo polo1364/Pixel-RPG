@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out=path.resolve(__dirname,'../tmp/longform-qa');fs.mkdirSync(out,{recursive:true});const checks=[],errors=[];
 const check=(v,label)=>{assert.ok(v,label);checks.push(label);};
 const openingHandlers=new WeakSet();
-async function fresh(p,name){if(!openingHandlers.has(p)){await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());openingHandlers.add(p);}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','續作驗證');await p.getByRole('button',{name,exact:true}).click();await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));}
+async function fresh(p,name){if(!openingHandlers.has(p)){await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());openingHandlers.add(p);}/* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','續作驗證');await p.getByRole('button',{name,exact:true}).click();await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));}
 // Isolated browser characters are positioned at real NPCs/objects. Every quest
 // event and gate activation below uses the production UI and persistence path.
 async function place(p,mapId,targetId,kind='npc'){
@@ -42,7 +42,7 @@ async function runQuest(p,id,branch='people'){
   }else if(n.type==='battle'){
    await p.getByRole('button',{name:'開始劇情交鋒',exact:true}).click();check(await p.evaluate(()=>PixelBattle.phase==='combat'&&gameState.pixelBattle.challenge.kind==='longform'),'story battle actually starts');
    await p.reload();await p.click('#load-game-btn');await p.waitForFunction(()=>PixelBattle.phase==='combat');check(await p.evaluate(()=>gameState.pixelBattle.challenge.kind==='longform'),'unfinished story battle restores');
-   for(let i=0;i<180;i++){if(await p.evaluate(()=>PixelBattle.phase==='result'))break;await p.clock.runFor(500);}
+   await require('./pixel-encounter-helpers.cjs').settle(p);
    check(await p.evaluate(()=>PixelBattle.phase==='result'&&gameState.pixelBattle.outcome==='victory'),'story battle settles through original combat');
    // The native loader adds null/zero element fields and catalog names (baseName/catalogKey); compare the same normalization on both sides.
    const receipts=await p.evaluate(()=>JSON.stringify(gameState.pixelStory.longform.receipts)),rewards=await p.evaluate(()=>JSON.stringify([gameState.player.gold,gameState.player.exp,gameState.stats.kills,gameState.inventory.map(item=>{const n=EquipmentElementSystem.normalizeElementItem(item);delete n.baseName;delete n.catalogKey;return n;})]));

@@ -146,11 +146,11 @@
         return Math.min(20, Math.max(1, Math.ceil(safeLevel / 5)));
     }
 
-    function getScaledSkill(id, level) {
+    function getScaledSkill(id, level, extraRanks = 0) {
         const definition = catalogById.get(id);
         if (!definition) return null;
 
-        const rank = getRank(level);
+        const rank = getRank(level) + (definition.type === 'active' ? Math.min(2, Math.max(0, Math.trunc(extraRanks) || 0)) : 0);
         const values = { ...scaleById.get(id)(rank) };
         return {
             ...definition,
@@ -225,7 +225,10 @@
         const hpPercent = (Number(player.hp) || 0) / Math.max(1, Number(player.maxHp) || 1) * 100;
         if (id === 'hui-chun-shu') return hpPercent < 65;
         if (id === 'ni-ming-jue') return hpPercent < 25;
-        if (id === 'qing-xin-jue') return Array.isArray(player.debuffs) && player.debuffs.length > 0;
+        if (id === 'qing-xin-jue') return Boolean(player.debuffs?.length ||
+            player.monsterSkillDebuffs?.some(d => d.remainingActions > 0) ||
+            Object.values(player.monsterSkillDots || {}).some(d => d.remainingActions > 0) ||
+            Object.keys(player.elementalEffects || {}).length);
         if (id === 'jie-shi-fan-ji') return (Number(player.lastDamageTaken) || 0) > 0;
         if (id === 'qu-san-jue') return true;
         return (Number(enemy.hp) || 0) > 0;
@@ -234,9 +237,14 @@
     function chooseActiveSkill(state, context) {
         if (!state || !Array.isArray(state.selected)) return null;
         return state.selected
-            .map((id, slot) => ({ skill: getScaledSkill(id, context.level), slot }))
+            .map((id, slot) => ({ skill: getScaledSkill(id, context.level, state.focusId === id ? state.focusRanks : 0), slot }))
             .filter(({ skill }) => skill && skill.type === 'active' && (Number(state.cooldowns[skill.id]) || 0) <= 0 && isActiveSkillEligible(skill.id, context))
             .sort((left, right) => (activePriority[left.skill.id] ?? 4) - (activePriority[right.skill.id] ?? 4) || left.slot - right.slot)[0]?.skill || null;
+    }
+
+    const wheelElements = ['fire', 'ice', 'thunder', 'wood', 'earth'];
+    function rollWheelElement(rng = Math.random) {
+        return wheelElements[Math.min(4, Math.floor(Math.max(0, rng()) * 5))];
     }
 
     function resolveActiveSkill(skill, context) {
@@ -275,8 +283,8 @@
             case 'qing-mu-chan-shen': damage(values.damagePercent); effects.push({ type: 'enemyAttackDown', percent: values.attackReductionPercent, actions: values.durationActions }); break;
             case 'hou-tu-zhen-ji': damage(values.damagePercent); shield(values.shieldMaxHpPercent); break;
             case 'wu-xing-lun-zhuan': {
-                const elements = ['fire', 'ice', 'thunder', 'wood', 'earth'];
-                damage(values.damagePercent, { element: elements[Math.min(4, Math.floor(Math.max(0, rng()) * 5))] });
+                const element = wheelElements.includes(context.wheelElement) ? context.wheelElement : rollWheelElement(rng);
+                damage(values.damagePercent, { element });
                 break;
             }
             case 'hui-chun-shu': heal(values.healMaxHpPercent); break;
@@ -288,7 +296,7 @@
             case 'po-jia-zhou': effects.push({ type: 'enemyDefenseDown', percent: values.defenseReductionPercent, actions: values.durationActions }); break;
             case 'zhen-hun-yin': damage(values.damagePercent); if (rng() * 100 < values.gaugeCutChancePercent) effects.push({ type: 'enemyGaugeCut', percent: values.gaugeCutPercent }); break;
             case 'qu-san-jue':
-                if (Array.isArray(enemy.buffs) && enemy.buffs.length) effects.push({ type: 'dispelEnemy', count: values.enemyBuffsRemoved });
+                if (enemy.buffs?.length || enemy.monsterSkillBuffs?.length) effects.push({ type: 'dispelEnemy', count: values.enemyBuffsRemoved });
                 else damage(values.fallbackDamagePercent);
                 break;
             case 'ni-ming-jue': heal(values.healMaxHpPercent); effects.push({ type: 'damageReduction', hits: values.damageReductionHits, percent: 35 }); break;
@@ -403,6 +411,16 @@
         return runtime;
     }
 
+    function dispelEnemyBuffs(enemy, count) {
+        const removed = enemy.buffs?.splice(0, count).length || 0;
+        if (removed >= count || !enemy.monsterSkillBuffs?.length) return;
+        for (const buff of enemy.monsterSkillBuffs.splice(0, count - removed)) buff.remainingActions = 0;
+        if (!enemy.monsterSkillBuffs.length && Number.isFinite(enemy.monsterSkillBaseAtk)) {
+            enemy.atk = enemy.monsterSkillBaseAtk;
+            delete enemy.monsterSkillBaseAtk;
+        }
+    }
+
     function applyResolvedEffects(state, result) {
         const player = state.player || {};
         const enemy = state.enemy || {};
@@ -430,16 +448,22 @@
                 player.shield = (Number(player.shield) || 0) + amount;
                 shielded += amount;
             } else if (effect.type === 'cleanse') {
-                if (Array.isArray(player.debuffs)) player.debuffs.splice(0, effect.count || 1);
-                if (player.elementalEffects) {
-                    const key = Object.keys(player.elementalEffects)[0];
-                    if (key) delete player.elementalEffects[key];
+                // Let completePlayerAction retire the live effects and release their stack counters.
+                let left = effect.count || 1;
+                if (Array.isArray(player.debuffs)) left -= player.debuffs.splice(0, left).length;
+                for (const status of [...(player.monsterSkillDebuffs || []), ...Object.values(player.monsterSkillDots || {})]) {
+                    if (!left) break;
+                    if (status.remainingActions > 0) {
+                        status.remainingActions = 0;
+                        left--;
+                    }
                 }
-            } else if (effect.type === 'dispelEnemy' && Array.isArray(enemy.buffs)) {
-                enemy.buffs.splice(0, effect.count || 1);
+                for (const key of Object.keys(player.elementalEffects || {}).slice(0, left)) delete player.elementalEffects[key];
+            } else if (effect.type === 'dispelEnemy') {
+                dispelEnemyBuffs(enemy, effect.count || 1);
             } else if (effect.type === 'burn') {
                 if (!enemy.burns) enemy.burns = [];
-                enemy.burns.push({ damage: effect.amount, duration: effect.ticks });
+                enemy.burns.push({ damage: effect.amount, duration: effect.ticks, equipmentElement: false });
             } else if (effect.type === 'enemyAttackDown') {
                 applyEnemyTimedModifier(runtime, enemy, 'enemyAttackDown', 'atk', effect.percent, effect.actions);
             } else if (effect.type === 'enemyDefenseDown') {
@@ -473,7 +497,10 @@
     ]);
 
     function getSelectedPassives(selection, level) {
-        return normalizeSelection(selection)
+        const ids = normalizeSelection(selection);
+        const fourth = selection?.[3];
+        if (catalogById.get(fourth)?.type === 'passive' && !ids.includes(fourth)) ids.push(fourth);
+        return ids
             .map((id) => getScaledSkill(id, level))
             .filter((skill) => skill && skill.type === 'passive');
     }
@@ -564,11 +591,13 @@
             const hpPercent = (Number(player.hp) || 0) / Math.max(1, Number(player.maxHp) || 1) * 100;
             if (has('jue-jing-fan-ji') && hpPercent < values['jue-jing-fan-ji'].hpThresholdPercent) {
                 result.attackMultiplier *= 1 + values['jue-jing-fan-ji'].attackPercent / 100;
+                runtime.desperationStrikes = (runtime.desperationStrikes || 0) + 1;
                 trigger('jue-jing-fan-ji');
             }
             if (has('cheng-sheng-zhui-ji') && safeState.carry.pursuitReady) {
                 result.attackMultiplier *= 1 + values['cheng-sheng-zhui-ji'].nextBattleFirstAttackPercent / 100;
                 safeState.carry.pursuitReady = false;
+                runtime.pursuitUsed = true;
                 trigger('cheng-sheng-zhui-ji');
             }
         }
@@ -582,13 +611,18 @@
                 if (runtime.normalAttackChain >= values['jing-xin-tiao-xi'].normalAttacksRequired) {
                     reduceAllCooldowns(input.activeState, values['jing-xin-tiao-xi'].cooldownActionsReduced);
                     runtime.normalAttackChain = 0;
+                    runtime.breathCount = (runtime.breathCount || 0) + 1;
                     trigger('jing-xin-tiao-xi');
                 }
             }
         }
         if (event === 'beforeActiveSkill') {
             runtime.normalAttackChain = 0;
-            if (has('fa-shu-zhuan-zhu')) { result.activeEffectMultiplier *= 1 + values['fa-shu-zhuan-zhu'].activeEffectPercent / 100; trigger('fa-shu-zhuan-zhu'); }
+            if (has('fa-shu-zhuan-zhu')) {
+                result.activeEffectMultiplier *= 1 + values['fa-shu-zhuan-zhu'].activeEffectPercent / 100;
+                runtime.focusCount = (runtime.focusCount || 0) + 1;
+                trigger('fa-shu-zhuan-zhu');
+            }
             if (has('tian-ming-juan-gu') && random() * 100 < values['tian-ming-juan-gu'].procChancePercent) {
                 result.activeEffectMultiplier *= 1 + values['tian-ming-juan-gu'].effectBonusPercent / 100;
                 trigger('tian-ming-juan-gu');
@@ -598,7 +632,9 @@
             safeState.lastActiveState = input.activeState || null;
             if (random() * 100 < values['ling-li-hui-xiang'].cooldownReductionChancePercent && input.activeState && input.activeState.cooldowns) {
                 const id = input.skillId;
-                input.activeState.cooldowns[id] = Math.max(0, (Number(input.activeState.cooldowns[id]) || 0) - values['ling-li-hui-xiang'].cooldownActionsReduced);
+                const previous = Number(input.activeState.cooldowns[id]) || 0;
+                input.activeState.cooldowns[id] = Math.max(0, previous - values['ling-li-hui-xiang'].cooldownActionsReduced);
+                if (input.activeState.cooldowns[id] < previous) runtime.echoCount = (runtime.echoCount || 0) + 1;
                 trigger('ling-li-hui-xiang');
             }
         }
@@ -613,7 +649,10 @@
                 trigger('qu-ji-bi-xiong');
                 return result;
             }
-            if (has('hu-ti-gang-qi') && result.damage > 0) {
+            if (has('hu-ti-gang-qi') && input.statReductionApplied && result.damage > 0) {
+                // Live combat already included this passive in the capped damage reduction stat.
+                trigger('hu-ti-gang-qi');
+            } else if (has('hu-ti-gang-qi') && result.damage > 0) {
                 result.damage = Math.max(0, Math.floor(result.damage * (1 - values['hu-ti-gang-qi'].damageReductionPercent / 100)));
                 result.damageReduced = result.damage < Math.max(0, Math.floor(Number(input.damage) || 0));
                 if (result.damageReduced) trigger('hu-ti-gang-qi');
@@ -626,7 +665,11 @@
                 trigger('bu-qu-yi-zhi');
             }
         }
-        if (event === 'dodge' && has('qu-ji-bi-xiong')) { result.gaugeGainPercent = values['qu-ji-bi-xiong'].gaugeOnDodgePercent; trigger('qu-ji-bi-xiong'); }
+        if (event === 'dodge' && has('qu-ji-bi-xiong')) {
+            result.gaugeGainPercent = values['qu-ji-bi-xiong'].gaugeOnDodgePercent;
+            runtime.fortuneDodges = (runtime.fortuneDodges || 0) + 1;
+            trigger('qu-ji-bi-xiong');
+        }
         if (event === 'elementalDamage' && has('yuan-su-gong-ming')) { result.elementalDamageMultiplier = 1 + values['yuan-su-gong-ming'].elementalDamagePercent / 100; trigger('yuan-su-gong-ming'); }
         if (event === 'kill' && has('cheng-sheng-zhui-ji')) safeState.carry.pursuitReady = true;
         return result;
@@ -657,7 +700,8 @@
         const config = options || {};
         if (state && state.runtime) state.runtime.dodgeRolls = (state.runtime.dodgeRolls || 0) + 1;
         const result = resolvePassiveEvent(state, 'incomingHit', {
-            player: player || {}, damage, allowDodge: config.allowDodge !== false, onTrigger: config.onTrigger
+            player: player || {}, damage, allowDodge: config.allowDodge !== false, onTrigger: config.onTrigger,
+            statReductionApplied: config.statReductionApplied
         }, config.rng);
         if (result.dodged && config.gauges) {
             const dodge = resolvePassiveEvent(state, 'dodge', { onTrigger: config.onTrigger }, config.rng);
@@ -702,7 +746,7 @@
         '狂戰真君': { mechanic: { id: 'berserker_blood', name: '浴血狂意', description: '氣血越低，造成的傷害越高。' }, ultimate: { id: 'berserker_cleave', name: '破天狂斬', description: '施展無法暴擊的強力單體斬擊。' } },
         '影殺真君': { mechanic: { id: 'assassin_step', name: '追影步', description: '每次行動首次暴擊可推進行動條。' }, ultimate: { id: 'assassin_execution', name: '無影絕殺', description: '連續攻擊 3 次，每段皆可暴擊。' } },
         '道法真君': { mechanic: { id: 'tao_balance', name: '道法自然', description: '攻擊、防禦與速度均衡提升。' }, ultimate: { id: 'tao_unity', name: '萬法歸一', description: '淨化自身並短暫強化攻防與速度。' } },
-        '鐵壁真君': { mechanic: { id: 'bulwark_stillness', name: '不動如山', description: '每次完成行動後回復少量氣血。' }, ultimate: { id: 'bulwark_immortal', name: '金剛不滅', description: '回復氣血、淨化並降低後續受擊傷害。' } },
+        '鐵壁真君': { mechanic: { id: 'bulwark_stillness', name: '不動如山', description: '每次完成行動後回復 2% 最大氣血。' }, ultimate: { id: 'bulwark_immortal', name: '金剛不滅', description: '回復氣血、淨化並降低後續受擊傷害。' } },
         '劍仙真君': { mechanic: { id: 'sword_chain', name: '劍意連環', description: '連續命中疊加劍意，失手時歸零。' }, ultimate: { id: 'sword_heaven', name: '一劍開天', description: '施展高倍率且穿透防禦的劍擊。' } },
         '鏈甲真君': { mechanic: { id: 'chain_guard', name: '鏈式防禦', description: '受擊時有機率將部分傷害化為護盾。' }, ultimate: { id: 'chain_array', name: '鎖天反陣', description: '降低接下來 3 次受擊並高機率反擊。' } },
         '靈智真君': { mechanic: { id: 'sage_deduction', name: '靈智推演', description: '施展主動技時縮短最長的其他冷卻。' }, ultimate: { id: 'sage_revelation', name: '頓悟天機', description: '重置主動技冷卻並強化下一次主動技。' } },
@@ -729,13 +773,14 @@
         if (!runtime) return runtime;
         const input = context || {};
         if (input.usedUltimate) {
-            runtime.ultimateGauge = 0;
+            runtime.ultimateGauge = Math.min(runtime.ultimateLimit || 12, runtime.refund || 0);
+            delete runtime.refund;
             runtime.ultimateReady = false;
             return runtime;
         }
         if (input.completed === false || input.controlled) return runtime;
-        runtime.ultimateGauge = Math.min(12, (Number(runtime.ultimateGauge) || 0) + 1);
-        runtime.ultimateReady = runtime.ultimateGauge >= 12;
+        runtime.ultimateGauge = Math.min(runtime.ultimateLimit || 12, (Number(runtime.ultimateGauge) || 0) + 1);
+        runtime.ultimateReady = runtime.ultimateGauge >= (runtime.ultimateLimit || 12);
         return runtime;
     }
 
@@ -750,11 +795,11 @@
     }
 
     function canCastClassUltimate(runtime, context) {
-        if (!runtime || !runtime.ultimateReady || runtime.ultimateGauge < 12) return false;
+        if (!runtime || !runtime.ultimateReady || runtime.ultimateGauge < (runtime.ultimateLimit || 12)) return false;
         if (runtime.className !== '靈智真君') return true;
         const input = context || {};
         const activeCount = Math.max(0, Number(input.equippedActiveSkillCount) || 0);
-        return activeCount === 0 || (activeCount >= 2 && getCoolingActiveCount(input) >= 2);
+        return activeCount === 0 || (activeCount === 1 && runtime.singleActive && getCoolingActiveCount(input) === 1) || (activeCount >= 2 && getCoolingActiveCount(input) >= 2);
     }
 
     function resolveClassUltimate(runtime, context) {
@@ -833,6 +878,7 @@
         }
 
         if (commands.length === 0) return [];
+        if (runtime.talents) global.ClassTalentCombat.ultimate(runtime, input, commands);
         runtime.ultimateGauge = 0;
         runtime.ultimateReady = false;
         return commands;
@@ -861,45 +907,51 @@
         const mechanicId = classCombatDefinitions[runtime.className].mechanic.id;
         const maxHp = Math.max(0, Number(input.maxHp) || 0);
         const sourceShield = Math.max(0, Number(input.sourceShield) || 0);
+        const t = runtime.talents || {};
 
         if (mechanicId === 'guardian_aegis' && eventName === 'afterAction') {
             if (input.completed === false || input.controlled) return {};
             runtime.guardianActionCount = (Number(runtime.guardianActionCount) || 0) + 1;
-            if (runtime.guardianActionCount < 4) return {};
+            if (runtime.guardianActionCount < (t.db ? 3 : 4)) return {};
             runtime.guardianActionCount = 0;
-            const shieldCap = Math.floor(maxHp * 0.12);
-            const shield = Math.min(Math.floor(maxHp * 0.10), Math.max(0, shieldCap - sourceShield));
-            return shield > 0 ? { shield, shieldSource: 'guardian_aegis', shieldCap } : {};
+            const shieldCap = Math.floor(maxHp * (12 + (t.da || 0) + (t.dc || 0) * 3) / 100);
+            const nominal = Math.floor(maxHp * (10 + (t.da || 0)) / 100 * (t.d5l ? 1.2 : 1));
+            const shield = Math.min(nominal, Math.max(0, shieldCap - sourceShield));
+            // A full shield still counts as the mechanic firing, so talents keyed to it are not lost.
+            return shield > 0 ? { shield, shieldSource: 'guardian_aegis', shieldCap } : runtime.talents ? { mechanicTriggered: true, nominalShield: nominal } : {};
         }
 
         if (mechanicId === 'berserker_blood' && eventName === 'beforeDamage') {
             const hp = Math.max(0, Number(input.hp) || 0);
             const missingRatio = maxHp > 0 ? Math.min(0.75, Math.max(0, (maxHp - hp) / maxHp)) : 0;
-            return { damageMultiplier: 1 + (missingRatio / 0.75) * 0.15 };
+            return { damageMultiplier: 1 + Math.max(missingRatio / 0.75, t.ab ? 1 / 3 : 0) * (15 + (t.aa || 0) * 2 + (t.ac || 0) * 4) / 100 };
         }
 
         if (mechanicId === 'assassin_step') {
             if (eventName === 'crit') {
-                if (runtime.assassinGaugeGranted) return {};
-                runtime.assassinGaugeGranted = true;
-                return { gaugeGain: 8 };
+                if (runtime.assassinGaugeGranted && (!t.sc || !input.multi || runtime.assassinGaugeGranted === 2)) return {};
+                runtime.assassinGaugeGranted = runtime.assassinGaugeGranted ? 2 : true;
+                return { gaugeGain: 8 + (t.aa || 0) + 3 * (t.ac || 0) };
             }
             if (eventName === 'afterAction') runtime.assassinGaugeGranted = false;
             return {};
         }
 
         if (mechanicId === 'tao_balance' && eventName === 'recalculate') {
-            return { atkMultiplier: 1.04, defMultiplier: 1.04, speedMultiplier: 1.04 };
+            return { atkMultiplier: 1.04 + ((t.aa || 0) + (t.ac || 0)) / 100, defMultiplier: 1.04 + ((t.da || 0) + (t.dc || 0)) / 100, speedMultiplier: 1.04 + ((t.sa || 0) + (t.sc || 0)) / 100 };
         }
 
         if (mechanicId === 'bulwark_stillness' && eventName === 'afterAction') {
             if (input.completed === false || input.controlled) return {};
             const hp = Math.max(0, Number(input.hp) || 0);
-            const heal = Math.min(Math.floor(maxHp * 0.012), Math.max(0, maxHp - hp));
+            const amount = Math.floor(maxHp * (20 + (t.da || 0) * 4 + (t.dc || 0) * 2) / 1000 * (1 + (t.db && hp < maxHp * .4 ? 1 : 0) + (runtime.doubleRegen && !input.usedUltimate ? 1 : 0)));
+            // The live healing hook converts overflow to shields for 餘息.
+            const heal = t.sa || t.s5l ? amount : Math.min(amount, Math.max(0, maxHp - hp));
             return heal > 0 ? { heal } : {};
         }
 
         if (mechanicId === 'sword_chain') {
+            if (runtime.talents) return global.ClassTalentCombat.sword(runtime, eventName, input, random);
             if (eventName === 'afterAction' && (input.controlled || input.completed === false)) {
                 runtime.swordStacks = 0;
                 return { swordStacks: 0 };
@@ -915,13 +967,13 @@
         }
 
         if (mechanicId === 'chain_guard' && eventName === 'incomingHit') {
-            if (random() >= 0.2) return {};
-            const shieldCap = Math.floor(maxHp * 0.1);
+            if (random() >= (20 + 3 * (t.da || 0) + (t.dc || 0)) / 100) return {};
+            const shieldCap = Math.floor(maxHp * (t.dc ? .18 : .1));
             const shield = Math.min(
-                Math.floor(Math.max(0, Number(input.damage) || 0) * 0.35),
+                Math.floor(Math.max(0, Number(input.damage) || 0) * (t.db ? .45 : .35)),
                 Math.max(0, shieldCap - sourceShield)
             );
-            return shield > 0 ? { shield, shieldSource: 'chain_guard', shieldCap } : {};
+            return shield > 0 ? { shield, shieldSource: 'chain_guard', shieldCap } : runtime.talents ? { mechanicTriggered: true } : {};
         }
 
         if (mechanicId === 'sage_deduction') {
@@ -936,7 +988,7 @@
             }
             if (eventName === 'activeSkillCast') {
                 if ((Number(runtime.sageCooldownActions) || 0) > 0) return {};
-                runtime.sageCooldownActions = 3;
+                runtime.sageCooldownActions = t.sb ? 2 : 3;
                 runtime.sageJustTriggered = true;
                 const target = selectLongestOtherCooldown(input.cooldowns, input.skillId);
                 const reduceSkillCooldown = {
@@ -955,7 +1007,7 @@
             if (eventName === 'battleStart') {
                 if (runtime.cloudInitialShieldApplied) return {};
                 runtime.cloudInitialShieldApplied = true;
-                const shield = Math.floor(maxHp * 0.12);
+                const shield = Math.floor(maxHp * (12 + (t.da || 0) * 4) / 100);
                 return shield > 0 ? { shield, shieldSource: 'cloud_aegis', shieldCap: shield } : {};
             }
             if (eventName === 'shieldBroken' && input.shieldSource === 'cloud_aegis' && !runtime.cloudShieldRegenerated) {
@@ -966,10 +1018,11 @@
             if (eventName === 'afterAction' && runtime.cloudShieldBroken && !runtime.cloudShieldRegenerated) {
                 if (input.completed === false || input.controlled) return {};
                 runtime.cloudRecoveryActions = (Number(runtime.cloudRecoveryActions) || 0) + 1;
-                if (runtime.cloudRecoveryActions < 6) return {};
-                runtime.cloudShieldRegenerated = true;
+                if (runtime.cloudRecoveryActions < (t.db ? 4 : 6)) return {};
+                runtime.cloudRegens = (runtime.cloudRegens || 0) + 1;
+                runtime.cloudShieldRegenerated = runtime.cloudRegens >= (t.dc ? 2 : 1);
                 runtime.cloudShieldBroken = false;
-                const shield = Math.floor(maxHp * 0.06);
+                const shield = Math.floor(maxHp * (t.db ? .15 : .06));
                 return shield > 0 ? { shield, shieldSource: 'cloud_aegis', shieldCap: shield } : {};
             }
         }
@@ -998,6 +1051,7 @@
         createActiveCombatState,
         isActiveSkillEligible,
         chooseActiveSkill,
+        rollWheelElement,
         resolveActiveSkill,
         markActiveSkillUsed,
         completePlayerAction,
@@ -1006,6 +1060,7 @@
         completeGaugeAction,
         consumePlayerAttackEffects,
         resolvePlayerIncomingHit,
+        dispelEnemyBuffs,
         applyResolvedEffects,
         completeEnemyAction,
         getPassiveBonuses,

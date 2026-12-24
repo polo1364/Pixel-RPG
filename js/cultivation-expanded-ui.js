@@ -272,7 +272,7 @@
     }
     function craftItem(kind,id,options = {}){
         const state = ensureState();
-        const result = system.craft(state,kind,id,{...getProgress(),rng:Math.random});
+        const result = system.craft(state,kind,id,{...getProgress(),rng:Math.random,successBonus:globalThis.ClassTalentSystems?.craft(gameState)});
         if(!result.ok){if(!options.native) alert(failureLabels[result.reason] || '無法製作');return result;}
         applyCraftResult(kind,result,options);
         // Layer breakthroughs award technique points before the crafted snapshot is committed.

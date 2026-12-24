@@ -122,6 +122,10 @@
         return image('assets/battles/skill-preview/sources/'+effect.family+'.webp',true);
     }
     let followers=[];
+    function spiritMove(move){
+        return root.PixelSpiritArt&&player?.id&&foes.length===1&&!reduced()&&move?.actor==='player'&&
+            (move.command.kind==='attack'||move.command.kind==='ultimate'&&move.command.offensive);
+    }
     let ultimate=null;
     function clearUltimate(){
         ultimate?.worker.terminate();
@@ -172,7 +176,7 @@
     let prepared=null;
     // Decode during wind-up without starting playback. emit retries failed loads.
     function prepare(command,monsterId){
-        if(!host||!catalog)return;
+        if(!host||!catalog||spellArt())return;
         let effect;
         if(command.kind==='ultimate'){
             const skill=root.ClassUltimateSystem?.catalog[player.class]?.ultimate;
@@ -190,6 +194,8 @@
             }
             return;
         }
+        if(command.kind==='attack'&&!reduced()&&root.PixelNormalArt?.route('normal/class/'+player?.id))return;
+        if(command.kind==='attack'&&spiritMove({actor:'player',command}))return;
         if(command.kind==='attack')effect=resolve({kind:'normal'});
         if(command.kind==='skill')effect=resolve({kind:'shared',skillId:command.skill.id});
         if(command.kind==='enemy')effect=resolve({kind:'monster',ownerId:monsterId,skillId:'normal'});
@@ -205,19 +211,128 @@
         }
         if(effect&&!images.has(effect.atlas))image(effect.atlas,true).then(img=>img.decode?.()).catch(()=>{});
     }
+    function spellArt(){
+        return host&&root.PixelSpiritArt&&root.PixelSpellArt;
+    }
+    function sharedArt(key,element){
+        return root.PixelPojunArt?.route(key)||root.PixelKaishanArt?.route(key)||root.PixelZhuihunArt?.route(key)||root.PixelSancaiArt?.route(key)||root.PixelZhuxieArt?.route(key)||root.PixelXueshaArt?.route(key)||root.PixelLieyanArt?.route(key)||root.PixelHanshuangArt?.route(key)||root.PixelJingleiArt?.route(key)||root.PixelQingmuArt?.route(key)||root.PixelHoutuArt?.route(key)||root.PixelWuxingArt?.route(key,element)||root.PixelHuichunArt?.route(key)||root.PixelJingangArt?.route(key)||root.PixelQingxinArt?.route(key)||root.PixelXuanjiaArt?.route(key)||root.PixelJifengArt?.route(key)||root.PixelNingshenArt?.route(key)||root.PixelPojiaArt?.route(key)||root.PixelZhenhunArt?.route(key)||root.PixelQusanArt?.route(key)||root.PixelNimingArt?.route(key)||root.PixelJieshiArt?.route(key)||root.PixelTaixuArt?.route(key);
+    }
+    function emitSpell(event,effect,key,persistent,move){
+        const target=spellArt().targetFor(effect,effect.id==='sage_revelation'&&move?.command?.offensive?'enemy':event.target);
+        const targetIndex=Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0));
+        const spell=spellArt().profile(effect,player.element,persistent&&effect.template==='charge',target);
+        const atb=ending||root.PixelATB?.current;
+        if(!reduced()&&event.kind==='shared'&&root.PixelInsightArt?.route(effect.key)?.tracked)return true;
+        const profession=event.kind==='class'&&!reduced()?root.PixelProfessionArt?.route(effect.id,move?.command?.offensive):null;
+        // Timed shields, stack changes and counter stances are drawn from live combat state.
+        if(profession&&(persistent||profession.tracked||[0,2,6,10,12].includes(profession.index)))return true;
+        if(effect.id==='cloud_canopy'&&profession&&!event.opening)return true;
+        const shared=event.kind==='shared'?sharedArt(effect.key,move?.command?.wheelElement):profession;
+        const command=move?.resolved||event.opening?move?.command:null;
+        // The ATB opening already started this single-target skill and its sound.
+        if(shared&&command&&playing.some(p=>p.key===key&&p.command===command))return true;
+        const offset=command?Math.max(0,atb.age-move.contact):0;
+        playing=playing.filter(p=>p.key!==key);
+        if(playing.length>=MAX_PLAYING){
+            const disposable=playing.findIndex(p=>!p.persistent);
+            if(disposable<0)return false;
+            playing.splice(disposable,1);
+        }
+        const basic=!reduced()&&root.PixelNormalArt?.route(effect.key);
+        const dungeon=basic||(event.kind==='monster'?root.PixelDungeonArt?.route(effect.id):shared);
+        const actors=dungeon?.caster?{
+            hero:[root.PixelBattleCharacterArt.get(player.class),root.PixelBattleCharacterArt.sprite(player.class)],
+            foe:[root.PixelMonsterArt.get(figure?.dataset.monsterId),figure?.querySelector('img')]
+        }:null;
+        playing.push({key,effect,target,targetIndex,spell,dungeon,actors,persistent,command,offset,
+            owner:spell.monster?event.ownerId:null,start:performance.now()});
+        lastEffect={key:effect.key,target,name:effect.name,targetIndex};
+        // One cue per cast, even if three target markers are drawn.
+        if(!event.silent&&event.phase!=='loop'&&!effect.economic){
+            // ATB already plays its own wind-up on entry into a charge.
+            if(dungeon&&persistent&&effect.template==='charge')return true;
+            if(basic)root.playSound?.(basic.sound,{trim:basic.trim,segment:basic.segment});
+            else if(dungeon?.impactSound&&command?.purge===false)root.playSound?.(dungeon.impactSound,{trim:dungeon.impactTrim});
+            else if(dungeon)root.playSound?.(dungeon.sound,{trim:dungeon.trim,counterAt:persistent?dungeon.counterAt:0});
+            else if(spell.sound!=='gather'||move?.actor!=='enemy')root.playSound?.('spell_'+spell.sound,{rate:spell.rate});
+        }
+        return true;
+    }
     function emit(event){
         if(!host)return false;
+        if(Array.isArray(event.targetIndexes)){
+            const indices=[...new Set(event.targetIndexes)].filter(i=>Number.isInteger(i)&&foes[i]);
+            return indices.map((targetIndex,i)=>emit({...event,targetIndexes:null,targetIndex,silent:event.silent||i>0})).some(Boolean);
+        }
         if(!catalog){if(pending.length<MAX_PENDING)pending.push({...event});return true;}
-        const effect=resolve(event);if(!effect)return false;
-        const key=event.stableKey||effect.key;
-        if(event.phase==='exit'){playing=playing.filter(p=>p.key!==key);requests.delete(key);return true;}
+        let effect=resolve(event);
+        if(!effect&&spellArt()&&event.kind==='monster'&&event.skillId==='normal'){
+            const foe=foes[event.targetIndex||0];
+            if(foe&&[foe.catalogId,foe.id,foe.name,foe.catalogMonsterName].includes(event.ownerId)){
+                effect=spellArt().normal(foe,event.ownerId);
+            }
+        }
+        if(!effect)return false;
+        const key=(event.stableKey||effect.key)+(event.targetIndex?'@'+event.targetIndex:'');
+        if(event.phase==='exit'){
+            const stance=event.consumed&&playing.find(p=>p.key===key&&p.persistent&&p.dungeon?.counterAt);
+            requests.delete(key);
+            if(stance){
+                const {sound,trim,counterAt}=stance.dungeon;
+                stance.persistent=false;
+                stance.released=true;
+                stance.start=performance.now()-counterAt*1000;
+                root.playSound?.(sound,{trim,counterAt,release:true});
+            }else playing=playing.filter(p=>p.key!==key);
+            return true;
+        }
         const persistent=Boolean(event.persistent||event.phase==='loop'||(event.kind==='monster'&&effect.lifecycle&&event.phase==='enter'));
         // State refreshes keep their animation; each real one-shot trigger may restart.
         if(persistent&&(requests.has(key)||playing.some(p=>p.key===key&&p.persistent)))return true;
         if(requests.size>=MAX_PENDING&&!requests.has(key))return false;
+        const move=root.PixelATB?.current?.move;
+        if(event.kind==='normal'&&move?.command.kind==='attack'&&(spiritMove(move)||(!reduced()&&root.PixelNormalArt?.route(effect.key)))){
+            lastEffect={key:effect.key,target:'enemy',name:effect.name,targetIndex:0};
+            return true;
+        }
         if(event.kind==='pet'||event.kind==='companion'){
             root.PixelFollowers?.action(followers,event);
+            const member=followers.find(m=>m.kind===event.kind&&m.actor.id===event.ownerId);
+            const art=!persistent&&!effect.economic&&!reduced()&&root.PixelSpiritArt?.companionKey(event);
+            if(member&&!persistent&&!reduced()&&root.PixelCompanionArt?.trigger(member,effect.key,event)){
+                root.PixelConditionVfx?.support(event,effect,true);
+                lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex:event.targetIndex||0};
+                return true;
+            }
+            if(member)member.spiritArt=art;
+            if(event.kind==='companion'&&member&&!effect.economic)root.playSound?.('spirit_jade');
+            const petNormal=event.kind==='pet'&&event.skillIndex===undefined&&!persistent&&!reduced()&&root.PixelNormalArt?.route(effect.key);
+            if(petNormal){
+                const targetIndex=Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0));
+                playing=playing.filter(p=>!p.petNormal||p.key!==key);
+                if(playing.length<MAX_PLAYING){
+                    root.PixelConditionVfx?.support(event,effect);
+                    root.playSound?.(petNormal.sound,{trim:petNormal.trim});
+                    playing.push({key,effect,petNormal,target:effect.target,targetIndex,start:performance.now()});
+                    lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex};
+                    return true;
+                }
+            }
+            const petSkill=event.kind==='pet'&&!persistent&&!reduced()&&root.PixelCompanionArt?.petSkill(effect.key);
+            if(member&&(art||petSkill)){
+                playing=playing.filter(p=>p.member!==member);
+                const targetIndex=Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0));
+                if(playing.length<MAX_PLAYING){
+                    root.PixelConditionVfx?.support(event,effect,true);
+                    playing.push({key,effect,member,art,petSkill,target:effect.target,targetIndex,start:performance.now()});
+                    lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex};
+                    return true;
+                }
+            }
             root.PixelConditionVfx?.support(event,effect);
+        }
+        if(spellArt()&&event.kind!=='pet'&&event.kind!=='companion'){
+            return emitSpell(event,effect,key,persistent,move);
         }
         const token=epoch,ticket=++serial;requests.set(key,ticket);
         const texture=material(effect)?.catch(()=>null);
@@ -253,6 +368,8 @@
     function playVictory(done,rewards){
         const scene=ending;
         scene.start=performance.now();
+        const ally=followers.find(m=>m.kind==='companion');
+        if(ally?.actor.id==='sheep'&&!reduced())root.PixelCompanionArt?.trigger(ally,'companion/sheep/1',{});
         let duration=940;
         const finish=()=>{
             if(ending!==scene)return;
@@ -321,7 +438,7 @@
             const template=root.MonsterSkillSystem?.getSkill(payload.skillId)?.template;
             if(template==='damage'||template==='charge')bossStrike=move;
         }
-        const event={kind:'monster',ownerId:payload.monsterId,skillId:payload.skillId,phase:payload.phase,stableKey:payload.stableKey,persistent:payload.persistent,target:payload.target,targetIndex:payload.targetIndex};
+        const event={kind:'monster',ownerId:payload.monsterId,skillId:payload.skillId,phase:payload.phase,consumed:payload.consumed,stableKey:payload.stableKey,persistent:payload.persistent,target:payload.target,targetIndex:payload.targetIndex,targetIndexes:payload.targetIndexes};
         const effect=resolve(event);
         if(effect?.template==='charge'&&['enter','loop'].includes(payload.phase))event.target='enemy';
         if(payload.persistent===undefined&&effect?.lifecycle&&['enter','loop'].includes(payload.phase))event.persistent=true;
@@ -329,7 +446,19 @@
     }
     function companion(owner,message){
         if(!host||!owner||/效果結束|戰後/.test(String(message)))return;
+        // Poison and critical poison already arrive through emitCompanionEffectVfx.
+        if(owner.id==='snake'&&/毒素攻擊|毒素加倍/.test(message))return;
         owner.skills?.forEach((skill,skillIndex)=>{const event={kind:'companion',ownerId:owner.id,skillIndex};if(!resolve(event)?.economic&&String(message).includes(skill.name))emit(event);});
+    }
+    function zodiacGear(art){
+        const member=followers.find(m=>m.kind==='companion');
+        if(!host||!member||!root.PixelSpiritArt?.zodiac[art])return;
+        root.playSound?.('spirit_jade');
+        if(reduced())return;
+        const target=art==='tigerSoul'||art==='oxTotem'?'enemy':'player';
+        const key='gear/'+art;
+        playing=playing.filter(p=>p.key!==key);
+        if(playing.length<MAX_PLAYING)playing.push({key,member,art,target,targetIndex:0,effect:{duration:.86},start:performance.now()});
     }
     // Art pivots use original sheet pixels. All positions remain relative to arena feet.
     const atlas=[
@@ -348,7 +477,7 @@
             sheets[key]=root.PixelBattleMotion.texture('poses-'+sheet);
         }
         const img=sheets[key];
-        if(!img.naturalWidth)return false;
+        if(!img.naturalWidth||img.complete===false)return false;
         const {xs,ys,feet,scale}=atlas[sheet],row=Math.floor(frame/3),col=frame%3;
         const sx=xs[col],sy=ys[row],sw=xs[col+1]-sx,sh=ys[row+1]-sy,k=height/scale;
         const [cx,cy]=feet[frame],d=img.naturalWidth/xs[3];
@@ -449,7 +578,7 @@
         for(let i=playing.length-1;i>=0;i--){
             const p=playing[i];
             if(p.persistent)continue;
-            const t=(time-p.start)/(1000*p.effect.duration),impact=p.effect.design?.timing?.impact??.55;
+            const t=(time-p.start)/(1000*p.effect.duration),impact=p.petNormal?p.petNormal.hit/p.effect.duration:(p.effect.design?.timing?.impact??.55);
             if(p.owner===id&&p.target==='player'&&t<impact+.22)return t<impact-.14?1:2;
             if(p.target==='enemy'&&!p.owner&&p.targetIndex===index&&Math.abs(t-impact)<.12)return 3;
         }
@@ -583,7 +712,8 @@
             ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(9,0);ctx.lineTo(0,5);ctx.fill();
         }
     }
-    function drawActors(w,h,height,pos,time,visualAge){
+    function drawActors(w,h,height,anchors,time,visualAge){
+        const pos=anchors[0];
         const atb=ending||root.PixelATB?.current,move=atb?.move,command=move?.command;
         const kind=command?.kind,age=move?visualAge-move.contact:-9999;
         const idle=period=>!reduced()?[0,1,2,1][Math.floor(time/period)%4]:0;
@@ -598,7 +728,8 @@
         const travel=reduced()?0:smooth((age+235)/235)*(1-smooth((age-125)/360));
         const range=Math.max(0,(pos.x-.23)*w-height*.94);
         const reach=['guardian','iron','chain'].includes(id)?height*.33:0;
-        const follow=!reduced()&&move?.hurtEnemy&&melee&&(kind!=='ultimate'||id==='shadow')
+        const basic=kind==='attack'&&!reduced()&&root.PixelNormalArt?.route('normal/class/'+id);
+        const follow=!basic&&!reduced()&&move?.hurtEnemy&&melee&&(kind!=='ultimate'||id==='shadow')
             ?root.PixelClassVfx?.followUp(id,age):null;
         const retreat=follow?1-smooth((age-follow.last)/300):travel;
         const a=follow?retreat*(1-.08*follow.pull):travel*(melee?1:dash ? .45 : 0);
@@ -624,7 +755,7 @@
         const airborne=root.PixelMonsterIdle?.floats(foe)??hover;
         const lift=reduced()?0:height*(airborne ? (.065+.038*Math.sin(time/drift))*(1-b):leap*b*(1-b)*4);
         const push=reduced()?0:height*.11*smooth(age/65)*(1-smooth((age-110)/230));
-        let px=.23*w+Math.max(0,range-reach)*a-(move?.hurtPlayer?push:0),py=h*(.88+(pos.y-.88)*a);
+        let px=.23*w+(basic?Math.min(range+height*.17,basic.reach*height/102):Math.max(0,range-reach))*a-(move?.hurtPlayer?push:0),py=h*(.88+(pos.y-.88)*a);
         let ex=pos.x*w-b*range+windup*height*.08+(move?.hurtEnemy?Math.min(push,w*.04):0),ey=h*(pos.y+(.88-pos.y)*b);
         const intro=atb?.intro&&!reduced()?root.PixelBossVfx.entrance(ctx,atb.intro,visualAge,w,h):null;
         if(intro){
@@ -650,6 +781,13 @@
             const pull=smooth((age+460)/190)*(1-smooth((age+270)/210));
             px+=height*((melee?0:cast[0]*travel)-cast[2]*pull);
         }
+        const attack=!ending&&!intro&&!reduced()&&playing.findLast(p=>p.dungeon?.heroPose&&(!move||p.command===move.command));
+        const activePose=attack&&attack.dungeon.heroPose(attack.dungeon.index,(time-attack.start)/1000,
+            ex-.23*w,Math.min(height/102,w/350,(ey-lift)/178,(Math.min(ex,w-ex)-5)/94));
+        if(activePose){
+            px=.23*w+activePose.dx;
+            hero=activePose.sword;
+        }
         ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';
         for(const [side,x,y] of [['player',px,py],['enemy',ex,ey]]){
             if(ending&&side==='enemy')ctx.globalAlpha=1-smooth((age-125)/420);
@@ -658,7 +796,11 @@
             if(host.dataset.actor===side){ctx.strokeStyle='#fff1a3';ctx.lineWidth=2;ctx.stroke()}
             ctx.globalAlpha=1;
         }
-        const jump=reduced()?0:height*(dash ? .2 : cast?cast[1]:magic ? .09 : 0)*travel;
+        const wind=!intro&&!ending&&!reduced()&&atb?.activeWind?.();
+        const windAge=wind?.dodged?(time-wind.hitAt)/1000:-1;
+        const evade=windAge<0?0:smooth(windAge/.065)*(1-smooth((windAge-.1)/.31));
+        if(evade)px-=Math.min(.12*w,height*.53)*evade;
+        const jump=evade?height*.01*[7,4,13,12,0,6,12,15,21][wind.art.index]*evade:activePose?activePose.lift:reduced()?0:height*(dash ? .2 : cast?cast[1]:magic ? .09 : 0)*travel;
         let frame=idle(240)===1?1:0;
         if(!reduced()){
             if(atb?.clock.guard||kind==='guard')frame=4;
@@ -668,17 +810,68 @@
             if(kind==='potion')frame=age<-330?4:age<225?6:age<430?4:0;
             if(move?.hurtPlayer&&!atb.clock.guard&&age>=0&&age<290)frame=7;
         }
+        if(activePose)frame=activePose.frame;
+        // Draw the apparition behind the actors and the striking edge in front.
+        const flame=!intro&&!ending&&!reduced()&&atb?.activeFlame?.(time);
+        // The status and opening share a painter. Each modifier expires independently.
+        const marks=!intro&&!ending&&!reduced()?[atb?.activeFrost?.(),atb?.activeVines?.(),atb?.activeShield?.(),atb?.activeReactive?.(),wind,atb?.activeFocus?.(),atb?.activeFracture?.(),atb?.activeWard?.()]:[];
+        let stride;
+        function drawMarks(front){
+            if(!intro&&!ending&&!reduced())stride=atb?.profession?.draw(ctx,front,time,px,py-jump,ex,ey-lift,height,w,h,playing);
+            for(const mark of marks){
+                if(!mark||playing.some(p=>p.dungeon===mark.art&&time-p.start<(mark.art.hit+.9)*1000))continue;
+                const clip={dungeon:mark.art,persistent:true,mark,recoil:mark.hitAt==null?0:Math.exp(-Math.abs(time-mark.hitAt)*.018),start:mark.started-mark.art.hit*1000};
+                root.PixelDungeonArt.draw(ctx,clip,front,time,{x:.23*w,y:.88*h},{x:ex,y:ey-lift},height,w,h,false,{x:px,y:py-jump});
+            }
+        }
+        drawMarks(false);
+        if(flame)root.PixelLieyanArt.drawBurn(ctx,flame,ex,ey-lift,height,time,false);
+        for(const clip of playing){
+            if(!clip.dungeon)continue;
+            const anchor=anchors[clip.targetIndex];
+            const source=clip.targetIndex?{x:anchor.x*w,y:anchor.y*h}:{x:ex,y:ey-lift};
+            const target=clip.target==='player'&&!clip.dungeon.aim?{x:px,y:py-jump}:source;
+            const origin=clip.dungeon.heroPose?{x:.23*w,y:.88*h}:clip.dungeon.profession?{x:px,y:py-jump}:source;
+            root.PixelDungeonArt.draw(ctx,clip,false,time,origin,target,height,w,h,reduced(),{x:px,y:py-jump});
+        }
+        const spirit=!basic&&!command?.profession&&spiritMove(move)&&(age<0||move.hurtEnemy);
+        if(spirit)root.PixelSpiritArt.heroLayer(ctx,'back',id,player.element,age,px,py-jump,ex,ey,height,kind==='attack');
+        if(spellArt()&&move?.actor==='player'&&kind==='ultimate'&&!command.profession&&!command.offensive&&!reduced()){
+            root.PixelSpiritArt.heroLayer(ctx,'back',id,player.element,age,px,py-jump,px,py-jump,height);
+        }
         if(followers.length)root.PixelFollowers.battle(ctx,followers,w,h,time,intro);
-        const resting=atb&&!move&&!atb.clock.guard&&!reduced();
+        // Only the sprite moves. Attack, dodge and hit anchors stay authoritative.
+        const stepping=stride&&!move&&!activePose&&!evade&&!atb.clock.guard;
+        if(stride){
+            const echo=(dx,dy,opacity)=>{
+                ctx.save();ctx.globalAlpha*=opacity;
+                if(id==='sword')pose(0,4,px+dx,py-jump-dy,height*.94);
+                else motion?.sprite(ctx,id,stride.frame,px+dx,py-jump-dy,height*.94);
+                ctx.restore();
+            };
+            if(stride.echoes)for(const trail of stride.echoes)echo(...trail);
+            if(!stepping){if(!stride.passivePose)echo(stride.dx,stride.lift,.42*stride.opacity)}
+            else{
+                ctx.save();ctx.translate(stride.dx,-stride.lift);ctx.globalAlpha*=stride.opacity;
+                frame=stride.frame;
+                if(id==='sword')hero=stride.dt<-.46||stride.dt>.31?0:stride.dt<-.09?4:stride.dt<.12?5:6;
+            }
+        }
+        const resting=atb&&!move&&!atb.clock.guard&&!reduced()&&!stepping;
         // At full zoom the player and both followers are entirely off stage.
         // Avoid forcing a wardrobe sheet decode during the first boss paint.
         const outside=intro&&(intro.weight===1||px+height*1.8<0);
+        if(activePose?.flip===-1){ctx.save();ctx.translate(2*px,0);ctx.scale(-1,1)}
+        if(activePose?.hidden){ctx.save();ctx.globalAlpha*=.24}
         const dressed=!outside&&atb&&root.PixelWardrobe?.battle(ctx,player.class,id==='sword'?hero:frame,px,py-jump,height*.94,
             resting?time:null,resting?drawBaseIdle:null);
         const drew=outside||dressed||atb&&(id==='sword'?pose(hero>=9?2:0,hero%9,px,py-jump,height*.94)
             :motion?.sprite(ctx,id,frame,px,py-jump,height*.94));
         if(!drew&&!root.PixelBattleCharacterArt?.draw(ctx,player.class,px,py-jump,height))
             root.PixelCharacterArt?.draw(ctx,player.class,px,py-jump,'right',0,false,height/48);
+        if(stepping)ctx.restore();
+        if(activePose?.hidden)ctx.restore();
+        if(activePose?.flip===-1)ctx.restore();
         if((!drew||dressed&&id!=='sword')&&kind==='potion'&&age>-580&&age<460){
             if(!potionIcon){
                 potionIcon=new Image();
@@ -750,27 +943,54 @@
                 figure.style.opacity=String(1-fade);
             }
             const idleTime=!ending&&!reduced()&&(monsterFrame===1||!move&&monsterFrame===0)?time:null;
+            const moving=!ending&&!intro&&!reduced()&&playing.findLast(p=>p.dungeon?.caster&&p.unit&&!p.targetIndex);
+            if(moving){
+                ctx.save();
+                const elapsed=(time-moving.start)/1000;
+                if(moving.dungeon.attackFrame&&elapsed<moving.dungeon.hit+.37&&monsterFrame!==3){
+                    monsterFrame=moving.dungeon.attackFrame(moving.dungeon.index,elapsed);
+                    if(foe==='azure-iron-wolf')wolf=[0,3,4,7][monsterFrame];
+                }
+                moving.dungeon.caster(ctx,moving.dungeon.index,elapsed,ex-px,my-py+jump,moving.unit,ex,my,moving.persistent);
+            }
             const shattered=ending?.style&&age>125&&root.PixelBossVfx.dissolve(ctx,ending,foe,ex,my,bossSize,age);
             const transformed=shattered||atb?.awakened&&motion?.sprite(ctx,foe+'-awakened',monsterFrame,ex,my,bossSize,idleTime);
-            const animated=transformed||(foe==='azure-iron-wolf'?pose(1,wolf,ex,my-height*.17*b*(1-b)*4,height)
+            let animated=transformed||(foe==='azure-iron-wolf'?pose(1,wolf,ex,my-height*.17*b*(1-b)*4,height)
                 :motion?.sprite(ctx,foe,monsterFrame,ex,my,bossSize,idleTime));
-            if(ending)ctx.restore();
+            if(animated&&!transformed&&moving?.dungeon?.finishCaster){
+                moving.dungeon.finishCaster(ctx,(time-moving.start)/1000,ex,my,bossSize,
+                    ()=>motion.sprite(ctx,foe,monsterFrame,ex,my,bossSize,idleTime));
+            }
+            // The DOM fallback lies below the arena canvas. Keep the caster above
+            // the backdrop while the animated monster sheet is still decoding.
+            if(!animated&&playing.some(p=>p.dungeon)){
+                const art=root.PixelMonsterArt?.get(foe),img=figure.querySelector('img');
+                if(art&&img?.complete&&img.naturalWidth){
+                    const b=art.bounds,k=bossSize/b.height;
+                    ctx.drawImage(img,b.left,b.top,b.width,b.height,
+                        ex-(art.foot.x-b.left)*k,my-(art.foot.y-b.top)*k,b.width*k,bossSize);
+                    animated=true;
+                }
+            }
+            if(ending||moving)ctx.restore();
             if(!ending&&!intro)root.PixelConditionVfx?.draw(ctx,1,ex,my,bossSize,time);
             figure.classList.toggle('atb-animated',!!animated);
             figure.style.translate=atb&&!animated&&!intro?(ex-pos.x*w)+'px '+(my-pos.y*h)+'px':'';
             const lean=family==='heavy'?5:family==='beast'?12:9;
             figure.style.rotate=atb&&!animated&&!reduced()?((monsterFrame===3?1:monsterFrame===1 ? .6:-b)*lean)+'deg':'';
         }
+        if(basic&&(age<0||move.hurtEnemy))root.PixelNormalArt.drawPlayer(ctx,basic,age,ex,ey-lift,height,w);
+        if(spirit)root.PixelSpiritArt.heroLayer(ctx,'front',id,player.element,age,px,py-jump,ex,ey-lift,height,kind==='attack');
         if(!intro)root.PixelConditionVfx?.draw(ctx,0,px,py-jump,height*.94,time);
         if(intro&&!atb.intro.zoom)atb.intro.backdrop.style.transform='scale('+intro.zoom.toFixed(4)+')';
         if(boss&&move&&bossStrike===move)root.PixelBossVfx.impact(ctx,boss,px,py,Math.min(height,w*.265),age);
-        if(move&&!reduced())motion?.spell(ctx,id,command,age,px,py,ex,ey-lift,height);
+        if(move&&!reduced()&&(!spellArt()||age<0))motion?.spell(ctx,id,command,age,px,py,ex,ey-lift,height);
         if(atb&&!reduced()&&motion?.threat&&!atb.interrupted&&!move?.interrupted){
             const warning=atb.charging||move?.preparing||move?.previouslyCharging;
             if(warning&&(!move||kind!=='enemy'||age<0||atb.charging)){
                 motion.threat(ctx,px,py,Math.min(height,w*.27),.5+.5*Math.cos(time/160),!!boss);
             }
-            if(kind==='enemy'&&move.hurtPlayer&&age>=0&&age<430){
+            if(kind==='enemy'&&move.hurtPlayer&&age>=0&&age<430&&!playing.some(p=>p.command===command&&p.dungeon?.segment&&p.effect.category==='normal')){
                 const key=boss?'jing-lei-jue':ranged?'zhen-hun-yin':family==='heavy'?'hou-tu-zhen-ji':'xue-sha-zhan';
                 motion.burst(ctx,key,age,px,py,Math.min(height,w*.27));
             }
@@ -785,6 +1005,8 @@
             ctx.strokeText('+'+move.healed,px,y);ctx.fillText('+'+move.healed,px,y);
         }
         ctx.restore();
+        drawMarks(true);
+        if(flame)root.PixelLieyanArt.drawBurn(ctx,flame,ex,ey-lift,height,time,true);
         return {player:{x:px,y:py-jump},enemy:{x:ex,y:ey-lift}};
     }
     // The modal now has its final dimensions. Paint the opening pose immediately
@@ -834,7 +1056,11 @@
             if(dx||dy){
                 host.style.backgroundPosition='calc(50% + '+dx*.55+'px) calc(50% + '+dy*.55+'px)';
             }else if(host.style?.backgroundPosition)host.style.backgroundPosition='';
-            const actors=drawActors(w,h,height,anchors[0],time,visualAge);
+            const actors=drawActors(w,h,height,anchors,time,visualAge);
+            if(!atb?.intro&&!reduced()){
+                const ally=followers.find(m=>m.kind==='companion');
+                if(ally)root.PixelCompanionArt?.draw(ctx,ally,time,actors,height,w,h,anchors,!!ending);
+            }
             if(figure&&(dx||dy)&&!figure.classList.contains('atb-animated')){
                 const anchor=anchors[0];
                 figure.style.translate=(actors.enemy.x-anchor.x*w+dx)+'px '+(actors.enemy.y-anchor.y*h+dy)+'px';
@@ -860,12 +1086,42 @@
             });
             const elapsedFor=p=>hit&&!p.persistent&&p.command===move.command
                 ?Math.max(0,visualAge-move.contact-p.offset):Math.max(0,time-p.start);
-            playing=playing.filter(p=>p.persistent||elapsedFor(p)<p.effect.duration*1000);
+            // Keep the visual tail on the sample clock, without extending ATB recovery.
+            playing=playing.filter(p=>p.persistent||(p.dungeon
+                ?time-p.start<(p.dungeon.hit+.9)*1000:elapsedFor(p)<(p.petNormal?1.02:p.effect.duration)*1000));
             for(const p of playing){
                 const elapsed=elapsedFor(p),duration=p.effect.duration*1000;
-                const frame=reduced()?9:Math.min(15,Math.floor((p.persistent?elapsed%duration:elapsed)/duration*16)),cell=p.atlas.width/4;
                 const anchor=anchors[p.targetIndex];
-                const pos=p.target==='player'?actors.player:p.targetIndex?{x:anchor.x*w,y:anchor.y*h}:actors.enemy;
+                const pos=p.target==='player'&&!p.dungeon?.aim?actors.player:p.targetIndex?{x:anchor.x*w,y:anchor.y*h}:actors.enemy;
+                if(p.spell){
+                    const source=p.spell.monster?(p.targetIndex?{x:anchor.x*w,y:anchor.y*h}:actors.enemy):actors.player;
+                    if(p.dungeon){
+                        const origin=p.dungeon.heroPose?{x:.23*w,y:.88*h}:source;
+                        root.PixelDungeonArt.draw(ctx,p,true,time,origin,pos,height,w,h,reduced(),actors.player);
+                        continue;
+                    }
+                    const from=p.spell.monster===(p.target==='player')?source:null;
+                    const progress=(p.persistent?elapsed%duration:elapsed)/duration;
+                    root.PixelSpellArt.draw(ctx,p,progress,pos,from,height,reduced(),foes.length>1);
+                    continue;
+                }
+                if(p.petNormal){
+                    const unit=Math.min(height/102,w/350,h/240);
+                    if(unit>0&&!reduced()){
+                        ctx.save();ctx.scale(unit,unit);
+                        p.petNormal.paint(ctx,p.petNormal.index,elapsed/1000,true,{tx:pos.x/unit,ty:pos.y/unit});
+                        ctx.restore();
+                    }
+                    continue;
+                }
+                if(p.member){
+                    if(!reduced()){
+                        if(p.petSkill)root.PixelCompanionArt.drawPet(ctx,p,elapsed/1000,pos,height,w,h);
+                        else root.PixelSpiritArt.follower(ctx,p.member,p.art,elapsed/duration,pos,height);
+                    }
+                    continue;
+                }
+                const frame=reduced()?9:Math.min(15,Math.floor((p.persistent?elapsed%duration:elapsed)/duration*16)),cell=p.atlas.width/4;
                 const size=Math.min(w*.64,h*.82,p.effect.category==='normal'?230:335);
                 if(p.effect.category==="monster"&&!reduced())monsterGlyph(ctx,p.effect,(elapsed%duration)/duration,pos.x,pos.y-height*.48,size);
                 else if(!p.persistent&&p===playing[playing.length-1])filigree(ctx,p.effect,Math.min(1,elapsed/duration),pos.x,pos.y-height*.48,size);
@@ -878,7 +1134,7 @@
                 const {kind,skill,offensive}=move.command,id=player.id;
                 const age=visualAge-move.contact;
                 const color=(kind==='attack'&&root.PixelRegalia?.accent(player.weapon))||root.PixelBattleMotion?.colors[id];
-                if(color&&kind==='attack'){
+                if(color&&kind==='attack'&&!spiritMove(move)){
                     root.PixelClassVfx.weaponTrail?.(ctx,id,color,move,age,actors.player,actors.enemy,height,player.weapon);
                 }
                 if(color&&kind==='ultimate'&&!move.cinematic&&age<0){
@@ -886,14 +1142,14 @@
                     root.PixelClassVfx.cutin(ctx,root.PixelWardrobe?.cutin(player.class)||player.portrait,color,player.class,move.name,age,w,h,top);
                 }
                 const self=kind==='ultimate'&&!offensive;
-                if(kind==='skill'&&skill){
+                if(!spellArt()&&kind==='skill'&&skill){
                     const support=root.PixelBattleMotion.support.has(skill.id);
                     const at=support?actors.player:actors.enemy;
                     if(support||move.hurtEnemy||skill.id==='po-jia-zhou'){
                         root.PixelBattleMotion.burst(ctx,skill.id,age,at.x,at.y,Math.min(height,w*.27));
                     }
                 }
-                if(color&&(kind==='attack'||kind==='ultimate'||kind==='skill'&&!root.PixelBattleMotion.support.has(skill?.id))){
+                if(color&&!spellArt()&&!spiritMove(move)&&(kind==='attack'||kind==='ultimate'||kind==='skill'&&!root.PixelBattleMotion.support.has(skill?.id))){
                     const target=self?actors.player:actors.enemy;
                     root.PixelClassVfx.combo(ctx,id,color,move,age,target.x,target.y,height,self);
                 }
@@ -927,6 +1183,7 @@
         figure=host.querySelector('.pb-figure');if(figure){const pos=positions(foes.length)[0];figure.style.left=(pos.x-.12)*100+'%';figure.style.top=(pos.y-.40)*100+'%';}
         canvas=document.createElement('canvas');canvas.className='pb-vfx-canvas';canvas.setAttribute('aria-hidden','true');ctx=canvas.getContext('2d');host.prepend(canvas);
         const actor=player;
+        actor.element=value.elementLoadout?.weapon?.element||value.spiritRoot;
         actor.id=root.PixelBattleCharacterArt?.get(actor.class)?.id;
         const tint=root.PixelRegalia?.accent(actor.weapon)||root.PixelBattleMotion?.colors?.[actor.id];
         if(tint&&!reduced())root.PixelClassVfx?.prepareWeapon?.(actor.id,tint,actor.weapon);
@@ -1133,6 +1390,6 @@
         warming=queue.length;
         warm();
     });
-    root.PixelBattleVfx={start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,resolve,positions,ready,
-        get busy(){return requests.size>0||playing.some(p=>!p.persistent);},get active(){return !!host;},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
+    root.PixelBattleVfx={sharedArt,spiritMove,start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,zodiacGear,resolve,positions,ready,
+        get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||performance.now()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
 })(window);

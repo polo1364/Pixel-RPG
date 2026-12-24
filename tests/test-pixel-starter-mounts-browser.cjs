@@ -8,12 +8,12 @@ const results=[],errors=[],http=[];
 const check=(value,label)=>{assert.ok(value,label);results.push(label);};
 async function diffState(p,key,file){fs.writeFileSync(path.join(out,file),JSON.stringify(await p.evaluate(key=>{const changes=[];function diff(a,b,k){if(JSON.stringify(a)===JSON.stringify(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object'){for(const child of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[child],b[child],k+'.'+child);}else changes.push({key:k,before:a,after:b});}diff(JSON.parse(window[key]),gameState,'baseline');diff(JSON.parse(packActionBefore),gameState,'action');return changes;},key),null,2));}
 async function load(p){
-    await p.goto('http://127.0.0.1:8322');
+    /* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');
     if(await p.locator('#pixel-opening[open]').count())await p.click('#po-film-skip');
     await p.click('#new-game-btn');await p.fill('#character-name','新手限時坐騎');
     await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');
     await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
-    await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+    await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
 }
 async function openPack(p){
     const id=await p.evaluate(()=>gameState.inventory.find(i=>i.subtype==='starter_pack').id);
@@ -79,7 +79,7 @@ async function shorten(p,remaining){
             await p.locator('[data-mount="'+id+'"] [data-mount-action=select]').click();
             check(await p.locator('[data-mount-action=toggle]').count()===0,'indoor trial selection does not mount '+mode);
             await p.evaluate(id=>PixelMountArt.ready(id,gameState.player.class),id);
-            await p.screenshot({path:path.join(out,mode+'-stable.png')});await close(p);await field(p,'village');await p.click('#pw-mount');await p.clock.runFor(32);
+            await p.screenshot({path:path.join(out,mode+'-stable.png')});await close(p);await field(p,'village');await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);
             const speed=await p.evaluate(id=>125*PixelMounts.getMount(id).multiplier,id);
             check(await p.evaluate(({id,speed})=>PixelWorld.getSnapshot().mountId===id&&PixelWorld.getSnapshot().moveSpeed===speed,{id,speed}),'trial riding speed '+mode);
             // Cross the deadline while holding real keyboard/touch movement.
@@ -101,7 +101,7 @@ async function shorten(p,remaining){
             check(await p.locator('[data-mount="'+id+'"] [data-mount-action=select]').isDisabled(),'open stable disables expired controls '+mode);
             await p.screenshot({path:path.join(out,mode+'-expired.png')});
             await p.evaluate(()=>{gameState.player.level=10;gameState.pixelMounts.quests={...gameState.pixelMounts.quests,horse:{accepted:true,progress:3}};PixelJourney.refresh();});
-            await p.locator('[data-mount=horse] [data-mount-action=claim]').click();await p.locator('[data-mount=horse] [data-mount-action=select]').click();await close(p);await field(p,'village');await p.click('#pw-mount');await p.clock.runFor(32);
+            await p.locator('[data-mount=horse] [data-mount-action=claim]').click();await p.locator('[data-mount=horse] [data-mount-action=select]').click();await close(p);await field(p,'village');await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);
             check(await p.evaluate(()=>PixelWorld.getSnapshot().moveSpeed===175&&gameState.pixelMounts.starterTrial.claimed),'permanent horse usable beside expired trial '+mode);
             // A subsequent pack never rolls or renews the mount reward.
             const expired=await p.evaluate(()=>JSON.stringify(gameState.pixelMounts.starterTrial));

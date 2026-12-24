@@ -22,6 +22,9 @@ player.monsterSkillDots={毒:{stacks:2,remainingActions:3,amount:10}};check(effe
 player.sharedSkillEffects.reactiveGuard={hits:2};check(effect('player','shared:reactiveGuard').unit==='hit','reactive guard counts hits not rounds');player.sharedSkillEffects.reactiveGuard.hits=0;check(!effect('player','shared:reactiveGuard'),'zero-hit effects not shown');
 player.sharedSkillEffects.enemyDefenseDown={actions:2};check(effect('enemy','shared:enemyDefenseDown').remaining===2,'shared enemy modifier attached to enemy');check(!effect('player','shared:enemyDefenseDown'),'shared enemy modifier not shown on caster');
 player.shield=37;check(effect('player','shield').label==='吸收 37'&&effect('player','shield').remaining===null,'shield displays capacity not fabricated turns');
+player.classShields={shield_generator:30};player.petShieldTurns=2;
+check(effect('player','petShield').amount===30&&effect('player','petShield').remaining===2&&effect('player','shield').amount===7,'pet shield shows its own timer and is excluded from ordinary shield capacity');
+delete player.classShields;delete player.petShieldTurns;
 player.elementCombatBuffs={nextBurnDamage:{remainingTriggers:1,duration:8}};check(effect('player','equipment:nextBurnDamage').unit==='trigger'&&effect('player','equipment:nextBurnDamage').remaining===1,'element trigger consumption wins over configured duration');
 player.debuffs=[{type:'atk_down',duration:3}];check(effect('player','debuff:atk_down').remaining===null,'un-ticked player legacy array does not invent countdown');
 enemy.frozen={duration:2};check(effect('enemy','frozen').unit==='enemy','freeze uses affected own action attempts');

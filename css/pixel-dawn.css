@@ -174,7 +174,9 @@
  #pj-panel .pj-bag-overview :is(.pj-bag-traveler,.pj-bag-counts,.pj-bag-guide){background:none!important;padding:10px!important}
  #pj-panel .pj-bag-guide summary{cursor:pointer;text-align:center;color:#ffdaa8;line-height:44px}
  @media(min-width:1001px) and (min-height:561px){
-  #pj-panel.pvp-dialog[open]:has(>.pj-nav:not([hidden])){
+  /* 圖鑑／成就／稱號頁內已有自己的頁籤，側欄導覽在這三頁不顯示（與 pixel-pages.css 的既有規則一致；本層的 !important 會蓋過它，所以要在這裡再排除一次）。 */
+  html body #pj-panel.pvp-dialog:is([data-screen=codex],[data-screen=achievements],[data-screen=titles])>.pj-nav.pj-nav{display:none!important}
+  #pj-panel.pvp-dialog[open]:not([data-screen=codex],[data-screen=achievements],[data-screen=titles]):has(>.pj-nav:not([hidden])){
    display:grid!important;grid-template-columns:clamp(150px,14vw,212px) minmax(0,1fr)!important;
    grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"rail head" "rail content" "rail note"!important
   }

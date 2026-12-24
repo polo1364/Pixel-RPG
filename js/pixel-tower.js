@@ -29,6 +29,20 @@
         if(!['reward','ready'].includes(result.stage))return;
         atomic(before=>{mode().currentFloor++;mode().lastRewardedFloor=null;const enemy=startEndlessFloor({native:true});gameState.player.hp=Math.floor(Number(mode().currentPlayerHp)||gameState.player.hp||gameState.player.maxHp);if(!root.PixelBattle.nextTower(enemy,context(),before))throw Error('存檔失敗，尚未進入下一層；本層獎勵仍已保存。');},false);root.PixelBattle.refreshTower();
     }
+    function canReroll(){
+        const r=gameState.pixelBattle;
+        return r?.challenge?.kind==='tower' && r.phase==='result' && r.outcome==='victory'
+            && r.challengeResult?.stage==='buff' && !r.challengeResult.exited && !r.challengeResult.rerolled
+            && mode().pendingBuffs?.length && root.ClassTalents?.rank(gameState,'support-14')>0;
+    }
+    function reroll(){
+        if(!canReroll())return;
+        atomic(()=>{
+            showEndlessBuffSelection({native:true,reroll:true});
+            gameState.pixelBattle.challengeResult.rerolled=true;
+        });
+        root.PixelBattle.refreshTower();
+    }
     function choose(index){if(gameState.pixelBattle?.challengeResult?.stage!=='buff')return;atomic(()=>{if(!selectEndlessBuff(index,{native:true}))throw Error('增益選項已變更。');gameState.pixelBattle.challengeResult.stage='ready';});root.PixelBattle.refreshTower();}
     function exit(){const r=gameState.pixelBattle;if(r?.challenge?.kind!=='tower'||r.phase!=='result')return;if(!r.challengeResult.exited&&!atomic(()=>{closeEndlessChallengeModal();recalculateStats();gameState.player.hp=gameState.player.maxHp;gameState.pixelBattle.challengeResult.exited=true;})){root.PixelBattle.refreshTower();return;}root.PixelBattle.completeTower();}
     function migrateLegacy(){
@@ -52,7 +66,7 @@
         if(r.outcome!=='victory')ui.outcome.append(el('p','','已恢復滿血並保留既有檢查點。本次挑戰結束，不退還入場體力；明日可再次入塔。'));
         ui.actions.replaceChildren();if(!controls.saved){ui.note.textContent='結算尚未保存，請重試；保存前不能繼續或退出。';ui.actions.append(button('重試保存',controls.retry,'pb-primary'));return;}
         ui.note.textContent=lastError||'本層結算已保存。重新整理後可續戰，不重扣費或重發獎。';
-        if(s.stage==='buff'&&!s.exited){const choices=el('div','tw-choices');for(const[b,i]of (mode().pendingBuffs||[]).map((b,i)=>[b,i])){const option=button('',()=>choose(i));option.dataset.towerBuff=i;option.append(el('strong','',b.name),el('small','',b.desc));choices.append(option);}const receipt=el('details','tw-receipt');receipt.append(el('summary','','查看本層戰利品'));for(const child of [...ui.outcome.children].slice(2))receipt.append(child);ui.outcome.querySelector('h2').textContent='選擇登塔增益';ui.outcome.append(choices,receipt);}
+        if(s.stage==='buff'&&!s.exited){const choices=el('div','tw-choices');for(const[b,i]of (mode().pendingBuffs||[]).map((b,i)=>[b,i])){const option=button('',()=>choose(i));option.dataset.towerBuff=i;option.append(el('strong','',b.name),el('small','',b.desc));choices.append(option);}if(canReroll())choices.append(button('天機 · 重抽一次',reroll));const receipt=el('details','tw-receipt');receipt.append(el('summary','','查看本層戰利品'));for(const child of [...ui.outcome.children].slice(2))receipt.append(child);ui.outcome.querySelector('h2').textContent='選擇登塔增益';ui.outcome.append(choices,receipt);}
         else if(r.outcome==='victory'&&!s.exited){const b=button(s.stage==='reward'&&c.floor%50===0?'查看特殊獎勵':s.stage==='reward'&&c.floor%20===0?'選擇登塔增益':'繼續下一層',next,'pb-primary');b.dataset.towerNext='true';ui.actions.append(b);}
         ui.actions.append(button(s.exited?'返回塔前':'退出並保存',()=>{if(s.exited)exit();else{ui.note.textContent='確認結束本次登塔？今日不能再次進入；未選增益與未查看的里程獎勵將不再取得。';ui.actions.replaceChildren(button('確認離塔',exit),button('繼續登塔',controls.refresh));}}));
     }

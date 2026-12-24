@@ -76,6 +76,15 @@
         order.push('classMechanic');
         stats = applyTalentStage(stats,input.talents);
         order.push('talents');
+        if(input.classTalents){
+            const {speedPercent,...bonuses}=input.classTalents;
+            stats=applyTalentStage(stats,bonuses);
+            if(speedPercent)stats.speed=Math.min(300,Math.floor(stats.speed*(100+speedPercent)/100));
+            stats.comboRate=Math.min(35,stats.comboRate??0);
+            stats.blockChance=Math.min(45,stats.blockChance??0);
+            stats.goldBonus=Math.min(200,stats.goldBonus??0);
+            order.push('classTalents');
+        }
         stats = applyTitleStage(stats,input.titles,input.pureBase);
         order.push('titles');
         stats = applySpiritRootStage(stats,input.spiritRoot);

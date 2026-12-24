@@ -190,18 +190,20 @@
     return names.map(function (name, index) {
       const id = prefix + '-' + String(index + 1).padStart(2, '0');
       const tags = classifyTags(name);
+      // Shield strength is a share of max HP, not the attack coefficient.
+      const elementShield = prefix.startsWith('element-') && tags.includes('defense') && !skillEffectOverrides[id];
       addSkill(Object.assign({
         id: id,
         name: name,
         description: name + '：怪物專屬技能效果。',
         icon: iconForTemplate((skillEffectOverrides[id] || {}).template || tags[0]),
         template: tags[0],
-        power: tags.includes('healing') ? 10 : 100,
+        power: elementShield ? 8 : tags.includes('healing') ? 10 : 100,
         cooldown: 3,
         weight: 1,
         tags: tags,
         conditions: [],
-        maxUsesPerBattle: tags.includes('healing') ? (prefix.startsWith('special-') ? 2 : 1) : null
+        maxUsesPerBattle: elementShield ? 2 : tags.includes('healing') ? (prefix.startsWith('special-') ? 2 : 1) : null
       }, skillEffectOverrides[id] || {}));
       return id;
     });
@@ -793,7 +795,7 @@
     else if (template === 'enemyShield') addCommand('enemyShield', { amount: amount });
     else if (template === 'playerDebuff') addCommand('playerDebuff', { amount: amount, stat: resolveDebuffStat(skill), hardControl: isHardControl(skill) });
     else if (template === 'enemyBuff') addCommand('enemyBuff', { amount: amount });
-    else if (template === 'gaugeModifier') addCommand('gaugeModifier', { target: 'player', amount: amount });
+    else if (template === 'gaugeModifier') addCommand('gaugeModifier', { target: 'player', amount: effect.gaugeAmount || amount });
     else if (template === 'dispelPlayer') addCommand('dispelPlayer');
     else if (template === 'cleanseEnemy') addCommand('cleanseEnemy');
     else if (template === 'dotPlayer') {

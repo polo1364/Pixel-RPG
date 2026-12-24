@@ -12,7 +12,7 @@ async function main(){const browser=await chromium.launch();try{
   await fresh(p,'雲霄真君');check(await p.locator('#pw-tutorial').isHidden(),mode+' guidance begins inside collapsed tracker');await p.locator('#pw-task-tracker > summary').click();check(await p.locator('#pw-tutorial').isVisible(),mode+' expanded tracker exposes new-character guidance');
   check(await p.evaluate(()=>{const m=PixelQuestMarkers.forMap(gameState,PixelNPCData.location('innkeeper','village')).innkeeper;return m.length===2&&m[0].kind==='main'&&m[1].kind==='side'&&m.every(x=>x.symbol==='!');}),mode+' same NPC main and side offers');
   await p.click('#pw-tutorial');check(await p.evaluate(()=>!PixelJourney.active),mode+' remote tutorial points to commission NPC');await visitService(p,'story');check(await p.locator('[data-tutorial=move]').count()===1,mode+' one current tutorial');
-  check((await p.locator('.pst-tutorial').innerText()).includes(mode==='desktop'?'WASD':'長按方向鍵'),mode+' correct input guidance');
+  check((await p.locator('.pst-tutorial').innerText()).includes(mode==='desktop'?'WASD':'左下搖桿'),mode+' correct input guidance');
   check(await p.locator('.pst-reward').innerText().then(t=>t.includes('靈石 100')&&t.includes('小回血丹 × 5')),mode+' reward preview');
   check(await p.locator('.pst-journal').evaluate(n=>n.scrollWidth<=n.clientWidth+1),mode+' no horizontal overflow');
   await p.screenshot({path:path.join(out,mode+'-tutorial.png')});

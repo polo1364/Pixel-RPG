@@ -6,8 +6,9 @@
         ice:'#90edff',thunder:'#b9afff',poison:'#b3fa57',wind:'#5dffd8',light:'#fff5ad',dark:'#c285ff',
         frost:'#81ccff',bleed:'#ff405e',stun:'#ffce4c',slow:'#8b9cff',bind:'#ff9fc5',stone:'#c4b39a',
         attackDown:'#ff8661',defenseDown:'#ffa74d',critDown:'#f494c5',weaken:'#c791ff',
-        curse:'#ed61cd',expose:'#ff545e',shield:'#66ddff',heal:'#69ffc0',buff:'#ffd782',debuff:'#f689ff',
-        counter:'#fff3a4',revive:'#f1ff9d',evade:'#66ffeb',resist:'#8cabff'
+        curse:'#ed61cd',expose:'#ff545e',shield:'#66ddff',heal:'#69ffc0',attackUp:'#ffe578',buff:'#ffd782',debuff:'#f689ff',
+        counter:'#fff3a4',revive:'#f1ff9d',evade:'#66ffeb',resist:'#8cabff',
+        dragonMight:'#ffe497',companionBuff:'#ffbb53'
     };
     const strands={
         metal:'M0 -47 L4 -23 0 -14 -4 -23Z M-8 -22 H8 L0 -19Z',
@@ -19,6 +20,8 @@
     const families={nature:'wood',impact:'earth',lightning:'thunder',void:'dark',soul:'dark',circle:'water'};
     const aliases={burn:'fire',freeze:'ice',lightning:'thunder',blood:'bleed',petrify:'stone',venom:'poison'};
     const tau=2*Math.PI,art=new Map();
+    const branches={rat:'子',ox:'丑',tiger:'寅',rabbit:'卯',dragon:'辰',snake:'巳',
+        horse:'午',sheep:'未',monkey:'申',rooster:'酉',dog:'戌',pig:'亥'};
     function element(key){
         if(Object.hasOwn(strands,key)||['ice','thunder','wind','poison','light','dark'].includes(key))return key;
         return Object.hasOwn(aliases,key)?aliases[key]:null;
@@ -28,6 +31,7 @@
         if(row.visual)return row.visual;
         // An empowered next hit must not look like a burn or poison on the caster.
         if(row.kind==='buff'){
+            if(/^zodiac:/.test(row.id)&&row.name==='龍威')return 'dragonMight';
             if(/反擊|反震|以守為攻/.test(id))return 'counter';
             if(/復生|復活/.test(id))return 'revive';
             if(/療|再生|回復/.test(id))return 'heal';
@@ -35,6 +39,8 @@
             if(/閃避|迅捷/.test(id))return 'evade';
             if(/抵抗|抗性/.test(id))return 'resist';
             if(/雷擊/.test(id))return 'thunder';
+            if(/^(zodiac|companion):/.test(row.id))return 'companionBuff';
+            if(/攻擊力?提升|攻擊加成/.test(id))return 'attackUp';
             return 'buff';
         }
         if(/curse_critical|暴擊易傷/.test(id))return 'expose';
@@ -86,7 +92,7 @@
         const star='M0 -29 L6 -7 25 0 6 6 0 29 -6 6 -25 0 -6 -7 Z';
         if(strand){
             radial(strand==='water'?2:strand==='wood'?3:6,()=>path(strands[strand],ink,.65));
-        }else switch(key){
+        }else switch(Object.hasOwn(branches,key)?'branch':key){
         case 'halo':
             ring(43,'#e6ffffb0',.7);ring(39,'#81ccff99',1);
             radial(8,()=>path('M-3 -40 L0 -46 3 -40 0 -37Z','#e6ffff',.5));break;
@@ -136,7 +142,22 @@
         case 'heal':path('M-8 -26 H8 V-8 H26 V8 H8 V26 H-8 V8 H-26 V-8 H-8Z');break;
         case 'counter':radial(2,()=>path('M-20 0 Q-14 -28 12 -17 L13 -28 28 -7 4 -4 10 -12 Q-9 -21 -20 0Z'));break;
         case 'revive':radial(3,()=>path('M0 -35 Q18 -10 0 0 Q-18 -10 0 -35Z'));break;
-        case 'buff':path('M-25 4 L0 -22 25 4 0 -7Z M-25 25 L0 0 25 25 0 15Z');break;
+        case 'attackUp':case 'buff':path('M-25 4 L0 -22 25 4 0 -7Z M-25 25 L0 0 25 25 0 15Z');break;
+        case 'dragonMight':case 'companionBuff':case 'branch':
+            path('M0 -37 L35 0 0 37 -35 0Z','#351937',1.5);
+            c.font='bold 34px serif';c.textAlign='center';c.fillStyle=color;
+            c.fillText(branches[key]||(key==='dragonMight'?'威':'令'),0,12);break;
+        case 'dragonAura':case 'companionAura':
+            c.clearRect(-50,-50,100,100);
+            c.strokeStyle=key==='dragonAura'?'#ffe497':'#ffbc58';c.lineWidth=1.3;
+            for(const side of [-1,1]){
+                c.save();c.scale(side,1);
+                c.stroke(new Path2D(key==='dragonAura'
+                    ?'M0 40 Q46 23 35 -9 Q31 -22 18 -26 Q42 -26 39 -46 M29 -24 Q44 -19 48 -30'
+                    :'M28 26 Q50 -4 23 -34 M23 -27 L23 -34 30 -34'));
+                c.restore();
+            }
+            c.beginPath();c.ellipse(0,37,34,6,0,0,tau);c.stroke();break;
         default:path(star);
         }
         art.set(key,cv);
@@ -166,12 +187,17 @@
         models.forEach((model,i)=>{
             const a=actors.get(i);
             if(!a)return;
-            const rows=[];
+            const rows=[],counts=new Map();
             for(const row of model.statuses){
                 const key=style(row);
-                if(!rows.includes(key))rows.push(key);
+                // Different sources may share a glyph. Only the status model can
+                // combine layers; never infer a stack from a matching color.
+                if(counts.has(key)){counts.set(key,0);continue;}
+                rows.push(key);
+                counts.set(key,row.stacks);
             }
             a.rows=rows;
+            a.counts=counts;
         });
     }
     function pulse(id,key){
@@ -184,13 +210,14 @@
             actors.get(target===0?1:0)?.key;
         return palette[key]||(target===0?'#ff9588':'#fff1c9');
     }
-    function support(event,effect){
+    function support(event,effect,sourceOnly=false){
         if(effect.economic)return;
         const a=actors.get(event.kind);
         if(!a||a.owner!==event.ownerId)return;
         const key=element(effect.family)||families[effect.family]||a.key;
         a.cast=key;
         pulse(event.kind,key);
+        if(sourceOnly)return;
         if(effect.target==='player')pulse(0,key);
         if(effect.target==='enemy')pulse(1,key);
     }
@@ -198,7 +225,7 @@
         const src=move.actor==='player'?0:1;
         if(src===0?move.hurtEnemy:move.hurtPlayer){
             const key=actors.get(src)?.key;
-            if(key){pulse(src,key);pulse(1-src,key);}
+            if(key&&!root.PixelBattleVfx?.spiritMove?.(move)){pulse(src,key);pulse(1-src,key);}
         }
         if(move.healed>0)pulse(0,'heal');
     }
@@ -249,17 +276,37 @@
             stamp(c,'halo',0,-2,r,r*.25,.48);
             stamp(c,a.key,0,-4,z,z,.88);
         }
+        if(id==='companion'&&branches[a.owner]){
+            const size=Math.max(27,z*1.35);
+            stamp(c,a.owner,0,-s*1.06-size*.36,size,size,.92);
+        }
         const n=a.rows.length;
         for(let i=0;i<n;i++){
             const key=a.rows[i],angle=clock*2.1+i*2.4;
             const side=i%2?1:-1;
-            const dx=side*(s*.39+Math.sin(angle)*3);
+            const dx=side*(s*.56+Math.sin(angle)*3);
             const dy=-s*.56+(Math.floor(i/2)%4-1)*z*.69+Math.cos(angle)*2;
             const head=key==='stun'||key==='bind';
             const fall=key==='bleed',rise=key==='fire'||key==='poison'||key==='heal';
             const px=dx+side*Math.floor(i/8)*z*.78;
             stamp(c,key,px,dy,z,z,1);
+            const stacks=a.counts.get(key);
+            if(stacks>1){
+                c.save();
+                c.font='bold '+Math.max(11,Math.round(z*.47))+'px system-ui';
+                c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;
+                c.strokeStyle='#160f27';c.fillStyle='#fff5c9';
+                const label='×'+stacks;
+                c.strokeText(label,px,dy+z*.34);c.fillText(label,px,dy+z*.34);
+                c.restore();
+            }
+            if(key==='dragonMight'||key==='companionBuff'){
+                stamp(c,key==='dragonMight'?'dragonAura':'companionAura',0,-s*.45,s*1.17,s*1.17,
+                    still ? .7 : .73+.1*Math.cos(angle));
+                continue;
+            }
             if(still)continue;
+            if(root.PixelSettings?.getSnapshot?.().quality!=='eco'&&root.PixelSpiritArt?.status(c,key,i,n,s,clock))continue;
             if(head){
                 for(let j=0;j<3;j++){
                     const u=angle+j*tau/3;

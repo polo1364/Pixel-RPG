@@ -11,5 +11,7 @@ other:[
                 {name:'背包擴充券',desc:'[永久] 永久增加背包 +5 格(最多10次)',price:500,type:'bag_expand',value:5,maxPurchase:10,icon:'🎒'},{name:'回氣丹',desc:'[立即] 立即回復 10 點體力',price:240,type:'ap_potion',value:10,icon:'⚡'},{name:'重置石',desc:'[每日1次] 重置所有每日任務',price:1000,type:'reset_daily',maxPurchase:1,resetDaily:true,icon:'🔄'},{name:'生命結晶',desc:'[永久] 永久增加最大HP +50',price:500,type:'hp_crystal',value:50,icon:'💖'},{name:'護身符',desc:'[一次性] 受到致命傷時保留1HP',price:500,type:'guardian_charm',value:1,icon:'🛡️'},{name:'祝福靈丹',desc:'[持續5戰] 所有屬性+8%',price:350,type:'blessing_potion',duration:5,icon:'✨'}
             ]
     };
-    root.PixelJourneyData={shop(tab){const items=catalog[tab] || [];return tab==='other'?items.concat(Object.values(root.GeneralShopItems?.catalog || {})):items.slice();}};
+    root.PixelJourneyData={shop(tab){const items=catalog[tab] || [];const list=tab==='other'?items.concat(Object.values(root.GeneralShopItems?.catalog || {})):items.slice();
+        // 生命結晶 shows its live price and is bought one at a time, because the price climbs.
+        return list.map(item=>item.type==='hp_crystal'&&typeof root.getHpCrystalPrice==='function'?{...item,price:root.getHpCrystalPrice(item.price),single:true,desc:item.desc+'；每 10 級可用原價買 1 顆，超出後越買越貴'}:item);}};
 })(window);

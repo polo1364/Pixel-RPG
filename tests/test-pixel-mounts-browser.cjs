@@ -7,11 +7,11 @@ const out=path.resolve(__dirname,'../tmp/full-simulation/mounts/riding');fs.mkdi
 const results=[],errors=[],http=[];
 function check(value,label){assert.ok(value,label);results.push(label);}
 async function setup(p){
- await p.goto('http://127.0.0.1:8322');
+ /* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');
  if(await p.locator('#pixel-opening[open]').count())await p.click('#po-film-skip');
  await p.click('#new-game-btn');await p.fill('#character-name','坐騎驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');
  await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
- await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+ await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
 }
 async function close(p){await p.locator('#pj-panel .pj-close').click();await p.clock.runFor(32);}
 async function showAtSpawn(p){await p.evaluate(()=>{PixelWorld.leave();delete gameState.pixelWorld;PixelWorld.enter();});await p.clock.runFor(32);}
@@ -36,15 +36,17 @@ async function defeat(p){await p.getByRole('button',{name:'認輸回村',exact:t
   await p.screenshot({path:path.join(out,mode+'-stable.png')});
   check(await p.locator('.pmount-stable').evaluate(n=>n.scrollWidth<=n.clientWidth+1),mode+' stable fits viewport');
   check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&innerWidth===visualViewport.width),mode+' no legacy viewport scaling');
-  await close(p);await field(p,'village');await p.click('#pw-mount');await p.clock.runFor(32);check(await p.evaluate(()=>PixelWorld.getSnapshot().mountId==='horse'&&PixelWorld.getSnapshot().moveSpeed===175),mode+' horse active');
-  const controlBoxes=await p.evaluate(()=>['pw-mount'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};}));
+  await close(p);await field(p,'village');await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);check(await p.evaluate(()=>PixelWorld.getSnapshot().mountId==='horse'&&PixelWorld.getSnapshot().moveSpeed===175),mode+' horse active');
+  // Desktop rides with R and moves with the keyboard; touch layouts keep the buttons.
+  if(mode==='desktop')check(await p.locator('#pw-mount').isHidden()&&await p.locator('.pw-dpad').isHidden(),mode+' mount button and dpad hidden');
+  else{const controlBoxes=await p.evaluate(()=>['pw-mount'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};}));
   for(const r of controlBoxes)check(r.x>=0&&r.y>=0&&r.x+r.w<=width+1&&r.y+r.h<=height+1&&r.h>=44,mode+' usable control inside viewport '+JSON.stringify(r));
-  check(await p.evaluate(()=>{const a=document.getElementById('pw-mount').getBoundingClientRect(),b=document.querySelector('.pw-dpad').getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;}),mode+' mount button does not overlap dpad');
+  check(await p.evaluate(()=>{const a=document.getElementById('pw-mount').getBoundingClientRect(),b=document.querySelector('.pw-stick').getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;}),mode+' mount button does not overlap stick');}
   await field(p,'village');const before=await p.evaluate(()=>PixelWorld.getSnapshot().position);await step(p,'right',mode!=='desktop',128);
   const moved=await p.evaluate(pos=>Math.hypot(PixelWorld.getSnapshot().position.x-pos.x,PixelWorld.getSnapshot().position.y-pos.y),before);check(moved>15&&moved<=175*.145,mode+' real mounted movement');
   await showAtSpawn(p);await p.screenshot({path:path.join(out,mode+'-horse.png')});
-  await p.click('#pw-mount');await p.clock.runFor(32);check(await p.evaluate(()=>!gameState.pixelMounts.riding&&gameState.pixelMounts.selectedId==='horse'&&PixelWorld.getSnapshot().moveSpeed===125),mode+' HUD dismount');
-  await p.click('#pw-mount');await p.clock.runFor(32);check(await p.evaluate(()=>PixelWorld.getSnapshot().moveSpeed===175),mode+' HUD mounts again');
+  await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);check(await p.evaluate(()=>!gameState.pixelMounts.riding&&gameState.pixelMounts.selectedId==='horse'&&PixelWorld.getSnapshot().moveSpeed===125),mode+' HUD dismount');
+  await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);check(await p.evaluate(()=>PixelWorld.getSnapshot().moveSpeed===175),mode+' HUD mounts again');
   for(const[id,speed]of[['beast',212.5],['sword',250]]){
    await p.evaluate(id=>{PixelMounts.perform('select',id);},id);await p.clock.runFor(32);check(await p.evaluate(speed=>PixelWorld.getSnapshot().moveSpeed===speed,speed),mode+' '+id+' correct speed');
    await showAtSpawn(p);
@@ -58,13 +60,13 @@ async function defeat(p){await p.getByRole('button',{name:'認輸回村',exact:t
   check(await p.locator('#pw-mount').isHidden(),mode+' interior hides mount button');
   check(await p.evaluate(()=>!PixelMounts.perform('ride').ok),mode+' interior rejects mounting');
   await field(p,'village');check(await p.evaluate(()=>PixelWorld.getSnapshot().mountId===null),mode+' outdoors remains walking');
-  await p.click('#pw-mount');await p.clock.runFor(32);
+  await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);
   await p.evaluate(()=>{gameState.player.level=999;});const dungeon=await p.evaluate(()=>PixelWorldData.createCatalog(PixelWorldBridge.sources()).entries.find(e=>e.kind==='dungeon').id);
   await field(p,dungeon);check(await p.evaluate(()=>gameState.pixelMounts.riding&&PixelWorld.getSnapshot().moveSpeed===125),mode+' dungeon suspends');
   await p.evaluate(target=>{PixelWorld.leave();const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),m=D.makeMap(c.get('village'),c),door=m.portals.find(v=>v.target===target);gameState.pixelWorld={version:1,mapId:'village',position:{x:(door.x+.5)*32,y:(door.y+.5)*32+32},facing:'up',spawnId:'village'};PixelWorld.enter();},interior);
   await step(p,'up',mode!=='desktop',300);check(await p.evaluate(target=>PixelWorld.getSnapshot().mapId===target&&PixelWorld.getSnapshot().mountId===null&&!gameState.pixelMounts.riding,interior),mode+' actual mounted door contact enters and dismounts');
   await step(p,'down',mode!=='desktop',1000);check(await p.evaluate(()=>PixelWorld.getSnapshot().mapId==='village'&&PixelWorld.getSnapshot().mountId===null),mode+' actual doorway return walks without bouncing');
-  await p.click('#pw-mount');await p.clock.runFor(32);
+  await (mode==='desktop'?p.keyboard.press('r'):p.click('#pw-mount'));await p.clock.runFor(32);
   const road=await p.evaluate(()=>{PixelWorld.leave();const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),m=D.makeMap(c.get('village'),c),road=m.portals.find(v=>v.road),[dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[road.edge];gameState.pixelWorld={version:1,mapId:'village',position:{x:(road.x+.5)*32-dx*64,y:(road.y+.5)*32-dy*64},facing:road.edge,spawnId:'village'};PixelWorld.enter();return {direction:road.edge,target:road.target};});
   await step(p,road.direction,mode!=='desktop',600);check(await p.evaluate(target=>PixelWorld.getSnapshot().mapId===target&&PixelWorld.getSnapshot().moveSpeed===250,road.target),mode+' actual full-speed road contact crosses once');
   await field(p);await p.evaluate(()=>{const random=Math.random;try{Math.random=()=>0;PixelWorld.resetEncounters();}finally{Math.random=random;}});

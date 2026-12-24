@@ -33,7 +33,7 @@
         },
         earth: {
             name: '厚土', icon: '🌍', color: '#A1887F',
-            effects: { weapon: '削減敵人防禦', armor: '固定減傷與減益抵抗', shield: '格擋率與格擋減傷', accessory: '護盾效果與減益抵抗' }
+            effects: { weapon: '削減敵人防禦', armor: '減益抵抗，常駐減傷取數值的 1/3，受擊再減 1/4（最高 8%）', shield: '格擋率與格擋減傷', accessory: '護盾效果與減益抵抗' }
         },
         wind: {
             name: '疾風', icon: '🌪️', color: '#80CBC4',
@@ -166,7 +166,7 @@
             : `${right}+${left}`;
     }
 
-    function resolveLoadout(equipment) {
+    function resolveLoadout(equipment, state) {
         const source = equipment || {};
         const weapon = toContribution(source.weapon, 'weapon');
         const ring = toContribution(source.ring, 'ring');
@@ -186,6 +186,17 @@
             .concat(accessorySelection.suppressed
                 .filter(entry => getCategory(entry.item.type || '') === 'accessory')
                 .map(entry => ({ ...entry, group: 'accessories' })));
+
+        // Contributions are fresh records: leave item rolls and suppressed sources intact.
+        if (state && globalThis.ClassTalents) {
+            const weaponRank = globalThis.ClassTalents.rank(state, 'attack-15');
+            const armorRank = globalThis.ClassTalents.rank(state, 'defense-15');
+            if (weapon && weaponRank) weapon.value *= 1 + weaponRank / 10;
+            if (armorRank) {
+                for (const entry of Object.values(armor)) entry.value *= 1 + armorRank / 10;
+                if (shield) shield.value *= 1 + armorRank / 10;
+            }
+        }
 
         const compositeKey = weapon && ring
             && getCategory(weapon.item.type || weapon.slot) === 'weapon'
@@ -408,8 +419,12 @@
         return state ? canTrigger(state, key, event.turn, cooldown) : false;
     }
 
-    function targetHasDebuff(target) {
+    function targetHasDebuff(target, actor) {
         if (!target) return false;
+        const effects = actor?.sharedSkillEffects;
+        if (effects?.enemyDefenseDown?.actions > 0 || effects?.enemyAttackDown?.actions > 0 ||
+            effects?.enemyGaugePenalty?.actions > 0 || target.equipmentAffixDefenseBreak?.duration > 0 ||
+            target.frozen?.duration > 0 || targetHasDot(target, 'burn') || targetHasDot(target, 'poison')) return true;
         if (Array.isArray(target.debuffs)) return target.debuffs.length > 0;
         return Boolean(target.debuffs && typeof target.debuffs === 'object' && Object.keys(target.debuffs).length);
     }
@@ -424,7 +439,7 @@
         if (!target) return 0;
         const collection = dotType === 'burn' ? target.burns : target.poisons;
         return Array.isArray(collection)
-            ? collection.filter(dot => Number(dot && dot.duration) > 0).length
+            ? collection.filter(dot => dot?.equipmentElement !== false && Number(dot?.duration) > 0).length
             : 0;
     }
 
@@ -482,7 +497,7 @@
             commands.push({ type: 'armorBreak', value: Math.min(0.15, value * 0.50), duration: 3, element });
         } else if (element === 'wind' && eventRolls(event, Math.min(0.30, 0.10 + value * 0.40))) {
             commands.push({ type: 'buff', stat: 'followUpChance', value: Math.min(0.30, value), duration: 1, element });
-        } else if (element === 'light' && targetHasDebuff(target)) {
+        } else if (element === 'light' && targetHasDebuff(target, actor)) {
             commands.push({ type: 'damage', amount: Math.max(1, Math.floor(damage * Math.min(value, 0.10))), element });
         } else if (element === 'dark' && targetHealthRatio(target) <= 0.35) {
             commands.push({ type: 'executeBonus', value: Math.min(value, 0.12), threshold: 0.35, element });
@@ -674,7 +689,7 @@
             }
             break;
         case 'debuff_fire_cleanse':
-            if (event.type === 'attack' && targetHasDebuff(target)) {
+            if (event.type === 'attack' && targetHasDebuff(target, actor)) {
                 commands.push({ type: 'damage', amount: Math.max(1, Math.floor(damage * scales.extraDamage)), element: 'fire' });
                 commands.push({ type: 'cleanse', mode: 'shorten', amount: 1, element: 'light' });
             }
@@ -731,7 +746,7 @@
             }
             break;
         case 'debuff_crit_healing':
-            if (event.type === 'attack' && event.isCrit && targetHasDebuff(target)) {
+            if (event.type === 'attack' && event.isCrit && targetHasDebuff(target, actor)) {
                 commands.push({ type: 'damage', amount: Math.max(1, Math.floor(damage * scales.extraDamage)), element: 'light' });
                 commands.push({ type: 'heal', amount: Math.max(1, Math.floor((Number(actor.maxHp) || 1) * scales.healing)), element: 'light' });
             }

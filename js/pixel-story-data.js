@@ -73,7 +73,7 @@
     // Guidance is attached to existing chapters; saved step indices stay unchanged.
     const tip=(id,phase,title,text,screen=null,mobileText=null)=>({id,phase,title,text,screen,mobileText});
     const guidance=[
-        [tip('move','start','從村裡開始','方向鍵或 WASD 移動，靠近人物按 E 交談。金色 ! 是主線，藍色 ! 是支線；目標完成後會變成 ?，回報成功便消失。','story','長按方向鍵移動，靠近人物按「交談／互動」。金色 ! 是主線，藍色 ! 是支線；目標完成後會變成 ?，回報成功便消失。'),
+        [tip('move','start','從村裡開始','方向鍵或 WASD 移動，靠近人物按 E 交談。金色 ! 是主線，藍色 ! 是支線；目標完成後會變成 ?，回報成功便消失。','story','按住左下搖桿拖往要走的方向，靠近人物按「交談／互動」。金色 ! 是主線，藍色 ! 是支線；目標完成後會變成 ?，回報成功便消失。'),
          tip('bag','investigate','整理行囊','行囊可以查看物品與藥品；裝備頁比較穿戴，出生技能頁查看自己的招式。先了解效果，無須購買或消耗。','bag'),
          tip('gear','investigate','查看裝備與招式','打開角色裝備看十個部位，再從出生技能頁了解三式配置；本教學不要求重置技能。','character'),
          tip('skills','investigate','了解出生技能','戰鬥沿用已選招式與職業機制，自動進行；查看技能效果即可，無須花費重置。','skills'),

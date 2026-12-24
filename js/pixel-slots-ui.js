@@ -58,6 +58,7 @@
         document.getElementById('ps-creation-error')?.remove();
         root.PixelWorld?.leave(); close();
         gameState = JSON.parse(freshState);
+        root.ClassTalents?.ensure(gameState);
         const now = Date.now(); gameState.apRegenTime = now; gameState.hpRegenTime = now;
         gameState.stats.startTime = now; gameState.offline.lastOnlineTime = now;
         selectedClass = null;

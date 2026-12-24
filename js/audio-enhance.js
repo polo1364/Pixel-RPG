@@ -283,12 +283,138 @@
     });
     ['crit_accent','skill_charge','skill_short','boss_phase'].forEach(function (id) { combatSamples[id] = id; });
 
+    ['metal','nature','water','fire','earth','lightning','soul','void','ice','light','circle','impact','status','heal','ward','seal','gather'].forEach(function (id) {
+        combatSamples['spell_' + id] = id;
+    });
+    var dungeonSamples = ['claw','ember','blood','moon','rain','tide','stamp','armor','coin','talon','lance','sun','fan','fracture','mirror','verdict','bane','domain','swords','palm','thunder','whip','venom','sap',
+        'briar','reflux','rafflesia','maw','banyan','firefly','roots','hart','canopy','dart','rime','bubble','breaker','tortoise','spring',
+        'leviathan','carp','abyss','rake','furnace','lantern','inferno','saber','rush','deity','meteor','eclipse','basalt','strata','ram',
+        'rift','rebound','summit','fault','citadel','veins','pennant','sage','sundering',
+        'spiritrush','intrusion','phase','blight','entangle','undertow','wrathfist','seethe','onslaught','terror','shriek','nightmare','descent','unravel','lament',
+        'barrage','gilding','gnash','platinum','ricochet','devour','cyclone','rampart','prism','vault','radiance','renewal','knuckle','patina','tremor',
+        'fireseal','wardrunes','wither','uppercut','colossus','bastion','judgment','sanctuary','riposte','genesis','reform','cataclysm','cinders','brand','firestep',
+        'torrent','soak','curtain','gale','dash','draft','bedrock','shale','verdure','cycle','aether','union','shadecut','vanish','umbra',
+        'herbkick','mossfall','quickbite','anklebind','pathcut','cloudshaft','ironrend','vitriol','cragdrop','cliffward','nightflash','galesweep','pinecoil','ambersap',
+        'kingroar','wolfraid',
+        'chiefrush','blackrain','warcall','horndrive','ridgeveil','stonehail','pulseheal','ironback','silkbind','emberbarb','oreshell','echopulse','pitchsplash','runedart','faultsweep','seamplate','lodestone','polepull','writbolt','stonecell','gatehorn','glassreturn','stratawall','leyhowl','crystalburst','prismail','fluxfield','pearlheart',
+        'foxfire','thorncoil','dawnshaft','bloodsilk','ashdive','saprot','bloomdust','furnacemouth','pyrestrike','rootbind','maplefall','coalhide','venomshaft','toxicbrand',
+        'cloudquill','plumevortex','flockcry','skyblaze','sundrop','undyingwing','cinderban','rebirthsong','wispflight','rotcleaver','riverbeak','ghostfeast','chaintear','yinfork','gravepincer',
+        'earthsplit','soulhook','hushseal','dustarrow','ossuary','judgehammer','lawscroll','specterlance','hookstorm','warwrit','darkedict','nightsovereign','veilgate','kingsdoom','soulreturn',
+        'jadejet','ratdash','echomaze','hexstone','roughchop','mistarch','gildedrend','shellroll','ironpulse','galeclaws','duskstep','firegather','cragmantle','bonedusk','shieldbash',
+        'fogthorn','nightpack','eclipseedge','hexrelic','marrowtide','pincerlock','breachbolt','cragquake','ghostwick','hellmaw','specterfall','bonerise','magmafist','voltwhip','prismfan',
+        'inkblight','frostprison','soulcircuit','jadebastion','blazecleave','starpuncture','zephyrwheel','emberkin','veilriposte','mountainseal','riftverdict','skydecree','starkoi','moonhunt','infernosiege',
+        'stormcell','mortbrand','permafrost','hoofquake','antlerrush','peakward','earthbellow','shardvolley','ridgeecho','springwell','wardenweight',
+        'vaultstrike','irisray','edictchains','sanctumseal','fivefoldarc','faultsight','veinsiphon','hexrebound',
+        'astralfall','elixirshock','meridianbind','unweave','cinnabarblight','siderealveil','realmshift','elixircascade',
+        'abyssreaver','wraithrush','dreadgaze','souldevour','ghostbind','abyssplate','fiendflare','doomcurrent',
+        'pyregauntlet','infernalcombo','bloodnova','thirstfang','wrathbellow','hellcoil','soulcrush','brutalstamp','cinderbulwark','bloodmend','lastfrenzy','ruinseed',
+        'riftlance','blinkrift','verdigris','wispflask','mistphase','planeslip','hourbreak','astralprison','ghostchime','phantomtwin','starimplosion','formlessgate',
+        'aeonknuckle','quartztrio','geodepike','jadecitadel','mirrorturn','mossrenewal','tideshell','crystaledict','gravitaswell','shardgale','everheart','monolithfall',
+        'undyingedge','dirgeflurry','spiritrend','mawritual','ashwing','astraldominion','fataliris','ironram','soulstitch','chronohunt','eclipsecourt','twinfinale',
+        'reaper','miasma','soulchain','wingfall','plumage','apostasy','ruinfist','riftwave','doomspark','finality','nullrealm','starfall',
+        'jadephalanx','emberbreaker','nightpin','dualscript','bastionedge','swordcascade','chaintalon','dipperpoint','cloudcrescent',
+        'jadebreach','magmarift','silentfault','edictpeak','bedrocklift','skydivide','chainravine','starquarry','mistcrest',
+        'jadewarden','cinderhorn','ghoststep','vermilionpin','ironpike','moonthread','barbedspirit','astralneedle','cranestrike',
+        'trijade','furnacewaltz','shadetrace','sancaiscript','bronzegear','threeimmortals','sickleorbit','eclipsetriad','fantrilogy',
+        'vajrabreak','solarclaw','crimsonsever','banishseal','templeknell','dawnbrand','wardlock','demonmirror','lotusascend',
+        'garnetwheel','fiendcleaver','butterflyveil','cinnabarstroke','ironbloodgate','eclipsescar','sanguinehook','dipperpulse','phoenixplume',
+        'cinnabarguard','riftflame','violetwick','litanyfire','forgefront','wyrmedge','coilblaze','fallinghelios','sunwing',
+        'frosttrigram','glacialfault','silverneedles','winteredict','rimeclamp','snowplum','polarlinks','winterstars','snowsilk',
+        'jadepeal-single','jadepeal-echo','thunderheel-single','thunderheel-echo','flashstep-single','flashstep-echo','skywarrant-single','skywarrant-echo','stormanvil-single','stormanvil-echo','voltblade-single','voltblade-echo','coilstrike-single','coilstrike-echo','astralpeal-single','astralpeal-echo','cloudsplit-single','cloudsplit-echo',
+        'jaderingvine','wildbriar','ivywire','springedict','bamboocuff','orchidbind','woodenlinks','lotusnode','willowgale',
+        'tortoisefault','terragauntlet','shalesplit','kunpillar','citadelrise','peakresonance','boulderflail','orbitcollapse','sandfall',
+        'sealwheel-fire','sealwheel-ice','sealwheel-thunder','sealwheel-wood','sealwheel-earth',
+        'axlecleave-fire','axlecleave-ice','axlecleave-thunder','axlecleave-wood','axlecleave-earth',
+        'phantomfan-fire','phantomfan-ice','phantomfan-thunder','phantomfan-wood','phantomfan-earth',
+        'heavenedict-fire','heavenedict-ice','heavenedict-thunder','heavenedict-wood','heavenedict-earth',
+        'bastionwheel-fire','bastionwheel-ice','bastionwheel-thunder','bastionwheel-wood','bastionwheel-earth',
+        'rainbowsword-fire','rainbowsword-ice','rainbowsword-thunder','rainbowsword-wood','rainbowsword-earth',
+        'mantrabeads-fire','mantrabeads-ice','mantrabeads-thunder','mantrabeads-wood','mantrabeads-earth',
+        'lotusorrery-fire','lotusorrery-ice','lotusorrery-thunder','lotusorrery-wood','lotusorrery-earth',
+        'skyplumes-fire','skyplumes-ice','skyplumes-thunder','skyplumes-wood','skyplumes-earth',
+        'dewcarapace','emberpeony','mothreturn','springvase','bamboorenew','plumblossom','jadepulse','dawnlotus','swallowrain',
+        'brahmabell','lionvambrace','moonguards','trigramedict','gildedgates','swordcanopy','vajramail','sunmudra','garudamantle',
+        'mirrorabsolution','torrentpurge','cicadashed','inkwashseal','boulderbrook','stillwaterslice','unboundknot','mindpearl','cranemist',
+        'basaltreturn-cast','basaltreturn-first','basaltreturn-last',
+        'hornback-cast','hornback-first','hornback-last',
+        'obsidianquills-cast','obsidianquills-first','obsidianquills-last',
+        'thunderdrum-cast','thunderdrum-first','thunderdrum-last',
+        'ramplate-cast','ramplate-first','ramplate-last',
+        'scabbardecho-cast','scabbardecho-first','scabbardecho-last',
+        'reboundcoil-cast','reboundcoil-first','reboundcoil-last',
+        'prismrecoil-cast','prismrecoil-first','prismrecoil-last',
+        'squallscale-cast','squallscale-first','squallscale-last',
+        'windsealstep','galecharge','nightflicker','talismansail','rampartstride','swordskate','gustswing','astralpace','cloudtread',
+        'heartcompass-cast','heartcompass-strike',
+        'tigerbreath-cast','tigerbreath-strike',
+        'eclipsesight-cast','eclipsesight-strike',
+        'celestalscript-cast','celestalscript-strike',
+        'silentpeak-cast','silentpeak-strike',
+        'swordmind-cast','swordmind-strike',
+        'beadfocus-cast','beadfocus-strike',
+        'stardipper-cast','stardipper-strike',
+        'stillplume-cast','stillplume-strike',
+        'shatterstamp','rendingmaul','voidpins','cinnabarfracture','siegebreak','sunderline','hooktear','resonantfault','cycloneshear',
+        'goldenknell','oniguard','mothbind','taoedict','soulspire','triadsword','hellpadlock','lotusprison','cranewrit',
+        'sunmirror','sunmirror-hit','lionedict','lionedict-hit','nightthief','nightthief-hit','silkwhisk','silkwhisk-hit','runechisel','runechisel-hit','crosscut','crosscut-hit','jadecastnet','jadecastnet-hit','voidgourd','voidgourd-hit','skysweeper','skysweeper-hit',
+        'shellreturn-cast','shellreturn-ward','emberrebirth-cast','emberrebirth-ward','reversesand-cast','reversesand-ward','rewritefate-cast','rewritefate-ward','lifeforge-cast','lifeforge-ward','swordrenewal-cast','swordrenewal-ward','linkrenewal-cast','linkrenewal-ward','starlifeline-cast','starlifeline-ward','springroot-cast','springroot-ward',
+        'aegisrebound','axereversal','ricochetshade','yieldingpalm','recoilknuckle','ripostemoon','pendulumstar','astralbow','galeunwind',
+        'sixfoldvault','eclipsecleaver','voidfeathers','scrollcosmos','heavenfold','myriadone','cosmicshackle','singularstar','cloudconflux',
+        'jadepanels','tortoisegate','tortoisegate-1','tortoisegate-2','bloodpulse','skybreaker','shadowrush','silenttriad','seasonwheel','trinityscript','trinityscript-1','trinityscript-2','trinityscript-3','mountainstill','vajrasanctum','vajrasanctum-1','vajrasanctum-2','vajrasanctum-3','swordorbit-1','swordorbit-2','swordorbit-3','swordorbit-4','swordorbit-5','heavensplit','linkmantle','skylockarray','skylockarray-1','skylockarray-2','skylockarray-3',
+        'oraclebeads','heavenscript','mistweave','ninefirmaments','jadeheart','bloodtemper','moonslit','inksword','crystalore','clearmind','ringsight','prismheart','featheredge','celestiallance','heavenscript-release','mistweave-break','mistweave-tick','mistweave-regen','ninefirmaments-counter',
+        'carapacekeel','marrowforge','batstruts','bamboojoints','mountainbrace','foldedspine','ratchetbones','astralmarrow','craneribs',
+        'lotuspulse','warblooddrum','veinflight','breathcenser','rootvigor','circulatingqi','lifewheel','meridianchime','mistcarp',
+        'lotusskip','emberstride','mothphase','paperfoldstep','basaltvault','windboard','grappleswing','orbitshift','swallowdrift',
+        'jadeaugury','tigergaze','crescenttell','hexagramread','stoneecho','edgeglint','plumbwatch','gambitstone','skyfalcon',
+        'omenshiver','fangedimpulse','silkenomen','scarletstroke','faultwhisper','sheathwhistle','scorpionpoise','fatelot','stormpremonition',
+        'vajrapress','cinderaxes','riftcrescent','polarconflux','mountainknuckle','unitededges','meteorflail','facetflare','vermilionplume',
+        'triorbit','hatchetrush','quintshade','triadtalisman','terracascade','returningsteel','segmentedlash','qinripples','gooseprocession',
+        'sunderingweft','tuskrush','scaleweaver','cinnabarcinder','wedgequake','tripleward','barbedreel','astralauger','raindropgold',
+        'lotusmantle','ribpyre','ravenfold','trigramward','cliffbulwark','bamboosteel','mailknot','dipperveil','mistparasol',
+        'nectarchalice','wolffangdraught','batbanquet','vermilionflask','cruciblepulse','garnetedgerecall','siphonlinks','dreammoth','rougecarp',
+        'bodhireturn','emberplumage','nightbloom','seasonscroll','jadeaquifer','bamboorenewal','evergreenknot','seedglass','cranedew',
+        'dawngong','blazestandard','riftstride','edictbolt','musterdrum','firstglint','hookvault','openingstone','swifttail',
+        'pagodafervor','tigerwarcrest','nightquills','truesamadhifire','warforge','strokesofvalor','cometspines','triadstarbow','galeascent',
+        'countermirror','crosscleaver','crescentfeint','wardedscript','bastionram','sheathriposte','snareflail','prismreversal','fanbackdraft',
+        'vajrasplinter','bloodmoonrend','lastshadowlotus','bloodscriptstorm','rivenearthfist','brokenstarblade','shacklerupture','eclipsenova','crimsonplunge',
+        'undyingwick','lastwarhorn','cicadaveil','sevenlifelights','steadfaststele','swordspineroot','lifeknotlock','soulastrolabe','whiteplumecocoon',
+        'lionpursuit','bullrushvictory','ravenrelay','edictsprint','rollingbastion','ridingdawn','harpoonchase','cometcompass','tiderider',
+        'templeaftertone','doublehide','mothreflection','taijireflux','bronzeresonator','qinreprise','pendantrelay','spiralconch','lotusrainfall',
+        'vajrafocus','emberbreath','violetgaze','vermillionstroke','foldedbastion','focusededges','tautknot','astralprism','cranepinion',
+        'malabreath','ashencalm','quietbamboo','mistfallrest','stillhourglass','moonlitrest','pendulumrest','dippermeditation','cloudsailrest',
+        'sunglasshymn','phoenixkindle','venomchord','thundertwins','earthchancel','rimeblades','umbralfetters','twilightfugue','galepinwheel',
+        'luckycashstep','vermillionescape','papereffigy','auspiciouslot','tortoisesign','swallowfeint','fortuneweave','luckybearing','carpvault',
+        'celestialdiadem','mandatetiger','plumtidings','royalwrit','heaventripod','gateswordboon','agelesslock','wishflame','auspiciousstag',
+        'jadehammerjab','cinderhew','silkfangcross','inkdartjab','brassknucklejab','starpointthrust','rivetspear','irispearl','cirrusedge','herbhindkick','mossknock','coinfangnip','budvinewhip','scoutbackcut','reedshaft',
+        'maneclamp','veinroll','cliffdrop','galeslice','pineneedles','chiefchop','hornlift','carapacepinch','geodesilk','shellsting','shaleclaw','orepunch','echowing','tarfling','runepalm',
+        'shalespad','lodestonepull','wardenspear','kingram','veinridge','foxbrush','thornfang','dawnwick','stripevenom','emberpinion','rootmaw','petalwheel','lavascute','pyrelash','mapleknock',
+        'venomcenser','marquisquill','sunbirdtalon','wispfingers','ossifiedjab','styxfan','hungrymaw','houndshackle','yakshaspur','tombburrow','corpsepauldron','ferrymanlamp','bonegrasp','inkverdict','warghostguard',
+        'wraithbrazier','cloudwhorl','voltstoop','miststep','galesickle','thunderbridge','cloudbuckler','whalespout','astralspindle','elderpleats','stormperch','patrolhalberd','forkedvolley','skyplumes','cinderheart',
+        'sandknuckles','brokenstele','shardrelay','sunderedjade','ashstomp','palesleeve','voltmace','kalpabraid','ruinstamp','exileflash','moltenbroad','venerablesun','stardustbrush','voidmolting','orbitlance',
+        'milkyfluke','comethound','riftseam','cosmicpiston','raveneclipse','gatepike','raiderhooks','dipperantler','ferryoar','sunmaw','frayedlunge','waywardsword','jadestairs','cloudpavise','treasurebi',
+        'cloudcourtfoil','lawstaffseal','relicsalver','vaultbreaker','pillmisfire','edictredline','boundarybars','imperialtassel','nimbusjab','drakespark','axiomprism','tortoiseridge','verdictbolt','pinionguard','mistwyrm',
+        'runemallet','lawbalance','gildedsabre','punishbrand','guardianquoit','yingrain','cubpounce','outergaze','godshards','abysscurl','blankveil','miasmaspiral','riftbarb','fossilcage','scioncrown',
+        'tidefork','relicauger','tombwick','chaoswing','silkfilament','jadesling','cavefold','wildwisp','banditpommel','loftarrows','wolfsnap','ironstilts','obsidianscutum','phantompelt','umbraflip',
+        'wickflick','cairnram','ribshiv','pauldrush','fogfletch','galepaw','gloamshear','ossuaryspark','abyssshriek','cragclamp','rackbolt','clodheave','spectralbow','hellbrand','wraithstiletto',
+        'gravegrasp','calderafall','voltlick','miragefletch','eclipsemote','rimebloom','seekarc','jadeward','cinderfalchion','asterfoil','galepleat','regalspear','inkretinue','bastionslab','riftcleaver',
+        'verdictscale','orbitrune','duskprong','brimring','stormauger','palesickle','frosttrine','peakantler','cavernkey','pearlpass','trenchmaw','wrathrake','phasepounce','aeonshard','deathlesspair',
+        'lanternsoul','grudgefetter','ireknuckle','dreadveil','mournpetal','mimiclick','regalmint','platinumtusk','prismvault','seraphplume','mossroll','runespindle','titanmaul','sanctlance','genesisdawn',
+        'hearthlotus','torrentkoi','cycloneeye','thronepeak','aetherbraid','shadefeint','knellsweep','fallenpinion','ruinmorning','lastmeridian','quillplate','tigerlash','gildedhew','wardriposte','briarhart',
+        'rootbraid','orchidwand','cedargrain','foamkit','tidalwhisker','tridentlift','ebbaxe','cinderfangs','roarcrest','slagcrescent','sunspark','furrowtusk','bearstrike','stratamallet','megalithgate',
+        'drakelingpuff','wyvernscull','azurecoiling','regentorb','sentryiris','jadebracer','keepbell','cosmicloom','voidpupil','stalkerstep','abyssretinue','eventfold',
+        'ratfocus','ratslip','oxbastion','oxvital','hareleap','haredew','ramregen','ramrest','hawkmark','hawkneedle','jadehoard','pathscroll','tigerforce','tigerfury','tigersunder',
+        'fangvenom','moultslip','twinmiasma','voltshoe','stormcleave','firstgallop','simianfocus','giltpillar','lotdraw','houndguard','lastember','thornreturn','softward',
+        'prismcoil','wyrmscale','pierceheart','jadeclutch','cindersnap','wyrmjet','roarbreak','lavabreak','talonpress','solarshower','regalbind','zenithvoid','petirisray','pettrijade','dualsalvo',
+        'petfortressmortar','petfortresswall','petgenesisorbit','petgenesislotus','petgenesisdawn','petvoidpupil','petstalkambush','petstalksiphon','petabyssundertow','petabyssfetters','petchaosripples','petchaosprism','petchaosimplosion'].map(function (id) { return 'dungeon_' + id; });
+    var spiritSamples = ['spirit_dragon','spirit_mecha','spirit_void','spirit_jade'];
     function sourcesFor(type, npc) {
+        if (dungeonSamples.includes(type)) return ['assets/audio/dungeon/' + type.slice(8) + '.mp3'];
+        if (spiritSamples.includes(type)) return ['assets/audio/spirit/' + type.slice(7) + '.mp3'];
         if (studySamples.includes(type)) return ['assets/audio/study/' + type.slice(6) + '.mp3'];
         if (kilnSamples.includes(type)) return ['assets/audio/crafting/' + type.slice(5) + '.mp3'];
         if (tradeSamples.includes(type)) return ['assets/audio/trades/' + type.slice(6) + '.mp3'];
         if (drawSamples.includes(type)) return ['assets/audio/curios-draw/' + type.slice(5) + '.mp3'];
-        if (combatSamples[type]) return ['assets/audio/combat-v3/' + combatSamples[type] + '.mp3'];
+        if (combatSamples[type]) return ['assets/audio/cultivation/' + combatSamples[type] + '.mp3'];
         var greetings = window.PixelNPCGreetings;
         if (type === 'npc_open' && greetings) {
             var profile = greetings.profiles[greetings.profileFor(npc)];
@@ -355,7 +481,7 @@
         if (!hasGesture || !audioCtx || !window.fetch) return Promise.resolve();
         var manifest = window.PixelAudioManifest;
         var types = manifest && manifest.sounds ? Object.keys(manifest.sounds) : [];
-        if (window.PixelATB) types = types.concat(Object.keys(combatSamples));
+        if (window.PixelATB) types = types.concat(Object.keys(combatSamples), spiritSamples, dungeonSamples);
         var jobs = [];
         fixedSamples = new Set();
         sceneSamples = new Set();
@@ -423,11 +549,34 @@
             while (activeSamples.size >= SAMPLE_CAP) stopNode(activeSamples.values().next().value);
             source = audioCtx.createBufferSource();
             source.buffer = touchSample(src).buffer;
-            source.connect(master);
-            trackNode(source, [], true);
+            if (resolved.startsWith('spell_') && source.playbackRate) {
+                source.playbackRate.value = Math.max(.72, Math.min(1.3, Number(npc && npc.rate) || 1));
+            }
+            if (dungeonSamples.includes(resolved)) {
+                var trim = audioCtx.createGain();
+                trim.gain.value = Math.max(0, Math.min(1, npc?.trim ?? 1));
+                source.connect(trim);
+                trim.connect(master);
+                trackNode(source, [trim], true);
+            } else {
+                source.connect(master);
+                trackNode(source, [], true);
+            }
             if (drawSamples.includes(resolved)) drawNodes.add(source);
             if (resolved === 'npc_open') activeGreeting = source;
-            source.start(audioCtx.currentTime + (delay || 0));
+            var when = audioCtx.currentTime + (delay || 0);
+            if (trim && npc?.segment) {
+                var [from, to] = npc.segment;
+                var volume = trim.gain.value;
+                trim.gain.setValueAtTime(0, when);
+                trim.gain.linearRampToValueAtTime(volume, when + .009);
+                trim.gain.setValueAtTime(volume, when + to - from - .055);
+                trim.gain.linearRampToValueAtTime(0, when + to - from);
+                source.start(when, from, to - from);
+            } else if (resolved.startsWith('dungeon_') && npc?.counterAt) {
+                if (npc.release) source.start(when, npc.counterAt);
+                else source.start(when, 0, npc.counterAt);
+            } else source.start(when);
             counters.sample++;
             lastSource = { type: type, mode: 'sample', source: src };
             return true;
@@ -668,6 +817,7 @@
     drawSamples.forEach(function (key) {
         soundMap[key] = key === 'draw_charge' ? skillSound : key === 'draw_break' ? hitSound : rewardSound;
     });
+    spiritSamples.concat(dungeonSamples).forEach(function (id) { soundMap[id] = skillSound; });
     Object.keys(combatSamples).forEach(function (key) {
         soundMap[key] = key === 'boss_phase' ? bossSound : key === 'crit_accent' ? critSound :
             key.startsWith('attack_') ? attackSound : skillSound;

@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="仙途行旅">
     <link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/pwa/icon-192.png">
+    <!-- 手機橫式專用層：必須排在所有樣式之前，層內 !important 才能蓋過後面的版面；桌機不會套用。 -->
+    <link rel="stylesheet" href="css/pixel-phone-landscape.css?v=phone1">
     <link rel="stylesheet" href="css/pixel-pwa.css?v=release-20261106a">
     <script>
       // 手機/平板：以固定設計寬度讓整個桌機版面「等比縮小」到螢幕（仿放置天堂做法）
@@ -30,6 +32,8 @@
           return m.getAttribute('content');
         }
         window.__mobileScaling = { DESIGN_W: DESIGN_W, isMobileDevice: isMobileDevice, apply: applyViewport };
+        // 手機橫式專用介面的開關：實體手機／平板自動啟用；網址加 ?phone=1 可在電腦上預覽。
+        if (isMobileDevice() || /[?&]phone=1\b/.test(location.search)) document.documentElement.setAttribute('data-px-phone', '');
         // 首頁從第一幀使用原生尺寸；舊介面仍可透過 helper 恢復縮放。
       })();
     </script>
@@ -57,7 +61,7 @@
       .equipment-composite-effect.is-inactive { cursor:default;opacity:.78; }
       @media (max-width:640px), (pointer:coarse) { .equipment-composite-effect { min-height:44px; } .equipment-composite-detail { position:static;max-width:100%; } }
     </style>
-    <link rel="stylesheet" href="css/pixel-world.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-world.css?v=pad1">
     <link rel="stylesheet" href="css/pixel-onboarding.css?v=release-20261106a">
     <style>
         .starter-pack-reward-panel{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
@@ -222,6 +226,7 @@
     <link rel="stylesheet" href="css/pixel-dawn.css?v=fit50">
     <link rel="stylesheet" href="css/pixel-screen-layout.css?v=jade2">
     <link rel="stylesheet" href="css/pixel-interface.css?v=cardfx1">
+    <link rel="stylesheet" href="css/pixel-class-talents.css?v=talents1">
     <link rel="stylesheet" href="css/pixel-atb.css?v=boss60">
 </head>
 <body class="pixel-onboarding h-screen w-screen flex items-center justify-center p-2">
@@ -3017,23 +3022,27 @@
     <script src="js/equipment-rarity-system.js?v=realm-rarity-20260728a"></script>
     <script src="js/companion-pet-card-rarity.js?v=companion-pet-card-rarity-20260802a"></script>
     <script src="js/heart-demon-ui.js?v=builds-20260929a"></script>
-    <script src="js/monster-skills.js?v=monster-skill-reveal-20260718a"></script>
+    <script src="js/monster-skills.js?v=monster-skill-reveal-20260718b"></script>
     <script src="js/save-enhance.js"></script>
-    <script src="js/game2.js?v=difficulty-20261004a"></script>
+    <script src="js/game2.js?v=talent-cycle-20261222a"></script>
     <script src="js/game3.js?v=game-settings-20261002a"></script>
-    <script src="js/skill-system.js?v=vfx-timing-20261005a"></script>
+    <script src="js/skill-system.js?v=wheel9"></script>
+    <script src="js/class-talent-data.js"></script>
+    <script src="js/class-talents.js"></script>
+    <script src="js/class-talent-systems.js"></script>
+    <script src="js/class-talent-combat.js"></script>
     <script src="js/skill-reset-system.js"></script>
-    <script src="js/equipment-element-system.js?v=equipment-elements-20260801a"></script>
+    <script src="js/equipment-element-system.js?v=talent-cycle-20261222a"></script>
     <script src="js/pixel-game-difficulty.js?v=release-20261106a"></script>
     <script src="js/combat-balance.js?v=difficulty-20261004a"></script>
     <script src="js/player-stat-calculator.js?v=combat-balance-runtime-20260802d"></script>
     <script src="js/combat-action-resolver.js?v=combat-balance-runtime-20260802c"></script>
     <script src="js/combat-turn-runtime.js?v=combat-balance-runtime-20260802c"></script>
-    <script src="js/offline-reward-model.js?v=offline-reward-20260802a"></script>
+    <script src="js/offline-reward-model.js?v=talent-cycle-20261222a"></script>
     <script src="js/general-shop-items.js?v=general-shop-items-20260809b"></script>
     <script src="js/pixel-save-slots.js?v=pace1"></script>
     <script src="js/pixel-birth-skill-art.js?v=spell2"></script>
-    <script src="js/game.js?v=boss60h"></script>
+    <script src="js/game.js?v=talent-cycle-20261222a"></script>
     <script src="js/cultivation-expanded-ui.js?v=builds-20260929a"></script>
     <script src="js/pixel-audio-manifest.js?v=release-20261106a"></script>
     <script src="js/pixel-npc-roster.js?v=art-v2"></script>
@@ -3041,7 +3050,7 @@
     <script src="js/pixel-npc-greetings.js?v=release-20261106a"></script>
     <script src="js/pixel-weather.js?v=weather-v3"></script>
     <script src="js/pixel-weather-fx.js?v=flash2"></script>
-    <script src="js/audio-enhance.js?v=boss60h"></script>
+    <script src="js/audio-enhance.js?v=dungeon97"></script>
     <script src="js/pixel-music.js?v=regions-v25-ambience"></script>
     <script src="js/combat-vfx-router.js?v=premium-combat-vfx-20260813-final-four"></script>
     <script src="js/monster-combat-vfx-router.js?v=first-two-region-monster-vfx-20260825"></script>
@@ -3077,11 +3086,11 @@
     <script src="js/pixel-world-bridge.js?v=release-20261106a"></script>
 <script src="js/pixel-prop-frames.js?v=art-v2"></script>
 <script src="js/pixel-world-art.js?v=art-a2"></script>
-    <script src="js/pixel-followers.js?v=conditions1"></script>
+    <script src="js/pixel-followers.js?v=spirit1"></script>
     <script src="js/pixel-world-renderer.js?v=boss60h"></script>
     <script src="js/pixel-world-inspect.js?v=release-20261106a"></script>
-    <script src="js/pixel-settings.js?v=manual2"></script>
-    <script src="js/pixel-world-view.js?v=pace4"></script>
+    <script src="js/pixel-settings.js?v=pad1"></script>
+    <script src="js/pixel-world-view.js?v=pad1"></script>
     <script src="js/pixel-onboarding.js?v=jade1"></script>
     <script src="js/pixel-difficulty-ui.js?v=spell2"></script>
     <script src="js/pixel-pwa.js?v=release-20261106a"></script>
@@ -3113,7 +3122,7 @@
     <script src="js/pixel-story-court.js?v=release-20261106a"></script>
     <script src="js/pixel-story-heavens.js?v=release-20261106a"></script>
     <script src="js/pixel-story-chaos.js?v=release-20261106a"></script>
-    <script src="js/pixel-story-data.js?v=manual2"></script>
+    <script src="js/pixel-story-data.js?v=pad1"></script>
     <script src="js/pixel-treasure-system.js?v=release-20261106a"></script>
     <script src="js/pixel-treasure.js?v=release-20261106a"></script>
     <script src="js/pixel-sidequest-system.js?v=release-20261106a"></script>
@@ -3136,10 +3145,11 @@
     <script src="js/pixel-quest-markers.js?v=release-20261106a"></script>
     <script src="js/pixel-iteration.js?v=release-20261106a"></script>
     <script src="js/pixel-tower.js?v=release-20261106a"></script>
-    <script src="js/pixel-elements.js?v=release-20261106a"></script>
+    <script src="js/pixel-elements.js?v=talent-cycle-20261222a"></script>
     <script src="js/pixel-time-dungeons.js?v=release-20261106a"></script>
     <script src="js/pixel-dungeons.js?v=release-20261106a"></script>
-    <script src="js/pixel-builds.js?v=release-20261106a"></script>
+    <script src="js/pixel-class-talents.js"></script>
+    <script src="js/pixel-builds.js?v=talents1"></script>
     <script src="js/pixel-heart.js?v=release-20261106a"></script>
     <script src="js/pixel-artifacts.js?v=release-20261106a"></script>
     <script src="js/pixel-enlightenment.js?v=study1"></script>
@@ -3162,12 +3172,70 @@
     <script src="js/pixel-boss-vfx.js?v=pace6"></script>
     <script src="js/pixel-class-vfx.js?v=boss60d"></script>
     <script src="js/skill-vfx-distinct-renderer.js?v=battle2x"></script>
-    <script src="js/pixel-condition-vfx.js?v=cardfx1"></script>
-    <script src="js/pixel-battle-vfx.js?v=boss60l"></script>
+    <script src="js/pixel-condition-vfx.js?v=spirit1"></script>
+    <script src="js/pixel-spirit-art.js?v=2"></script>
+    <script src="js/pixel-spell-art.js?v=1"></script>
+    <script src="js/pixel-metal-art.js?v=1"></script>
+    <script src="js/pixel-wood-water-art.js?v=1"></script>
+    <script src="js/pixel-tide-flame-art.js?v=1"></script>
+    <script src="js/pixel-earth-art.js?v=1"></script>
+    <script src="js/pixel-phantom-art.js?v=1"></script>
+    <script src="js/pixel-treasure-art.js?v=1"></script>
+    <script src="js/pixel-rune-art.js?v=1"></script>
+    <script src="js/pixel-elemental-art.js?v=1"></script>
+    <script src="js/pixel-azure-art.js?v=1"></script>
+    <script src="js/pixel-mountain-art.js?v=1"></script>
+    <script src="js/pixel-cavern-art.js?v=1"></script>
+    <script src="js/pixel-scarlet-art.js?v=1"></script>
+    <script src="js/pixel-vermilion-art.js?v=1"></script>
+    <script src="js/pixel-nether-art.js?v=1"></script>
+    <script src="js/pixel-wild-art.js?v=1"></script>
+    <script src="js/pixel-shadow-art.js?v=1"></script>
+    <script src="js/pixel-astral-art.js?v=1"></script>
+    <script src="js/pixel-ridge-art.js?v=1"></script>
+    <script src="js/pixel-sanctum-art.js?v=1"></script>
+    <script src="js/pixel-realm-art.js?v=1"></script>
+    <script src="js/pixel-abyss-art.js?v=1"></script>
+    <script src="js/pixel-rage-art.js?v=1"></script>
+    <script src="js/pixel-void-art.js?v=1"></script>
+    <script src="js/pixel-eternal-art.js?v=1"></script>
+    <script src="js/pixel-immortal-art.js?v=1"></script>
+    <script src="js/pixel-finality-art.js?v=1"></script>
+    <script src="js/pixel-pojun-art.js?v=1"></script>
+    <script src="js/pixel-kaishan-art.js?v=1"></script>
+    <script src="js/pixel-zhuihun-art.js?v=1"></script>
+    <script src="js/pixel-sancai-art.js?v=1"></script>
+    <script src="js/pixel-zhuxie-art.js?v=1"></script>
+    <script src="js/pixel-xuesha-art.js?v=1"></script>
+    <script src="js/pixel-lieyan-art.js?v=1"></script>
+    <script src="js/pixel-hanshuang-art.js?v=1"></script>
+    <script src="js/pixel-jinglei-art.js?v=1"></script>
+    <script src="js/pixel-qingmu-art.js?v=1"></script>
+    <script src="js/pixel-houtu-art.js?v=1"></script>
+    <script src="js/pixel-wuxing-art.js?v=1"></script>
+    <script src="js/pixel-huichun-art.js?v=1"></script>
+    <script src="js/pixel-jingang-art.js?v=1"></script>
+    <script src="js/pixel-qingxin-art.js?v=1"></script>
+    <script src="js/pixel-xuanjia-art.js?v=1"></script>
+    <script src="js/pixel-jifeng-art.js?v=1"></script>
+    <script src="js/pixel-ningshen-art.js?v=1"></script>
+    <script src="js/pixel-pojia-art.js?v=1"></script>
+    <script src="js/pixel-zhenhun-art.js?v=1"></script>
+    <script src="js/pixel-qusan-art.js?v=1"></script>
+    <script src="js/pixel-niming-art.js?v=1"></script>
+    <script src="js/pixel-jieshi-art.js?v=1"></script>
+    <script src="js/pixel-taixu-art.js?v=1"></script>
+    <script src="js/pixel-insight-art.js?v=24"></script>
+    <script src="js/pixel-profession-art.js?v=3"></script>
+    <script src="js/pixel-dungeon-art.js?v=37"></script>
+    <script src="js/pixel-refined-art.js?v=2"></script>
+    <script src="js/pixel-normal-art.js?v=17"></script>
+    <script src="js/pixel-companion-art.js?v=4"></script>
+    <script src="js/pixel-battle-vfx.js?v=dungeon46"></script>
     <script src="js/pixel-battle-backgrounds.js?v=release-20261106a"></script>
-    <script src="js/pixel-battle-status.js?v=cardfx1"></script>
+    <script src="js/pixel-battle-status.js?v=cardfx2"></script>
     <script src="js/pixel-battle-status-ui.js?v=pace1"></script>
-    <script src="js/pixel-atb.js?v=boss60h"></script>
+    <script src="js/pixel-atb.js?v=boss61"></script>
     <script src="js/pixel-battle.js?v=boss60h"></script>
     <script src="js/pixel-opening.js?v=dawn1"></script>
 </body>

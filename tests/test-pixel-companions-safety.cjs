@@ -1,12 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {field,walk}=require('./pixel-encounter-helpers.cjs');
+const {field,walk,settle}=require('./pixel-encounter-helpers.cjs');
 const out=path.resolve(__dirname,'../tmp/companions-qa');fs.mkdirSync(out,{recursive:true});
 const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
 (async()=>{const browser=await chromium.launch();try{
  const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
- if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','旅伴隔離');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
+ if(!p.__openingSkip){p.__openingSkip=true;await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());}/* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','旅伴隔離');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
  const bundle=await p.evaluate(()=>{const b=PixelSlotsUI.slots(),base=getSaveSnapshot();b.slots={};PixelSaveSlots.ids.forEach((id,i)=>{const s=JSON.parse(JSON.stringify(base));s.player.class=PixelSaveSlots.names[i];s.player.name='旅伴隔離'+i;s.companions={owned:[{id:'rat',level:i+1,exp:i,expToNext:1000}],active:'rat',equipment:{rat:{weapon:'rat_glasses',armor:null,accessory:null}},zodiacEquipment:{rat_glasses:{id:'rat_glasses',level:i+1}},ownedEquipment:[{id:'rat_glasses',level:i+1}],shards:100+i,cooldowns:{},migrated:true};b.slots[id]=s;});return b;});
  await p.click('#pw-menu');await p.getByRole('button',{name:/九職業角色名冊/}).click();let nav=p.waitForEvent('load');await p.locator('#ps-import').setInputFiles({name:'companion-nine.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});await nav;await require('./pixel-service-test-helpers.cjs').worldReady(p);
  const ids=Object.keys(bundle.slots);
@@ -20,7 +20,7 @@ const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
  await p.click('#pw-menu');await p.getByRole('button',{name:/九職業角色名冊/}).click();const downloadPromise=p.waitForEvent('download');await p.getByRole('button',{name:'備份與恢復',exact:true}).click();await p.getByRole('button',{name:'匯出九角色',exact:true}).click();const download=await downloadPromise;await download.saveAs(path.join(out,'isolated-nine-export.json'));
  const exported=JSON.parse(fs.readFileSync(path.join(out,'isolated-nine-export.json'),'utf8'));check(ids.every((id,i)=>exported.slots[id].companions.owned[0].level===i+1),'export includes nine independent companion progress records');
  nav=p.waitForEvent('load');await p.locator('#ps-import').setInputFiles(path.join(out,'isolated-nine-export.json'));await nav;await require('./pixel-service-test-helpers.cjs').worldReady(p);check(await p.evaluate(()=>PixelSlotsUI.slots().activeId==='cloud'&&gameState.companions.owned[0].level===9),'reimport restores current companion progress');
- await p.clock.install();await p.evaluate(()=>{gameState.companions.owned.push({id:'ox',level:1,exp:0,expToNext:100});saveGame();});
+ await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));await p.evaluate(()=>{gameState.companions.owned.push({id:'ox',level:1,exp:0,expToNext:100});saveGame();});
  await p.evaluate(()=>{PixelJourney.close();PixelServiceAccess.withContinuation('companions',()=>PixelJourney.open('companions'));});await p.locator('.pt-tabs').getByRole('button',{name:'旅伴名冊',exact:true}).click();await p.locator('[data-companion=ox]').click();
  await p.evaluate(()=>{window.beforeSalvage=JSON.stringify(gameState.companions);window.put=storage.setItem;storage.setItem=()=>{throw Error('QA companion salvage write failure');};});
  await p.getByRole('button',{name:'解除靈契 · 50 碎片',exact:true}).click();await p.locator('.pt-confirm').getByRole('button',{name:'確認執行',exact:true}).dblclick();check(await p.evaluate(()=>JSON.stringify(gameState.companions)===beforeSalvage),'failed companion salvage restores ownership growth and shards');
@@ -29,7 +29,7 @@ const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
  await p.evaluate(()=>{const c=gameState.companions.owned[0];c.level=1;c.exp=99;c.expToNext=100;gameState.player.equipment.weapon={id:'qa-victory',name:'隔離驗收武器',type:'weapon',rarity:'common',level:1,atk:1000000,hp:1000000,speed:100};recalculateStats();gameState.player.hp=gameState.player.maxHp;saveGame();});
  check(await p.evaluate(()=>applyCompanionPassiveSkills().crit>0&&getCompanionEquipmentCombo().crit>0),'active companion and equipment feed original bonus calculations');
  await field(p);await walk(p);check(await p.evaluate(()=>PixelServiceAccess.withContinuation('companions',()=>PixelJourney.open('companions'))===false&&!PixelJourney.active),'battle blocks native companion management');
- for(let i=0;i<80&&!await p.evaluate(()=>PixelBattle.phase==='result');i++)await p.clock.runFor(250);
+ await settle(p);
  check(await p.evaluate(()=>gameState.pixelBattle.outcome==='victory'&&gameState.companions.owned[0].level>1),'original victory reward advances companion experience and level');
  const afterBattle=await p.evaluate(()=>JSON.stringify(gameState.companions.owned[0]));await p.getByRole('button',{name:'返回原地',exact:true}).click();await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);
  check(await p.evaluate(x=>JSON.stringify(gameState.companions.owned[0])===x,afterBattle),'reload after battle does not repeat companion experience');

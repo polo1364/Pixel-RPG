@@ -1,15 +1,15 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {field,walk}=require('./pixel-encounter-helpers.cjs');
+const {field,walk,settle}=require('./pixel-encounter-helpers.cjs');
 const {place}=require('./test-pixel-longform-browser.cjs');
 const {visitService}=require('./pixel-service-test-helpers.cjs');
 const out=path.resolve(__dirname,'../tmp/full-simulation/mounts/quests');fs.mkdirSync(out,{recursive:true});
 const results=[],errors=[],http=[];const check=(v,label)=>{assert.ok(v,label);results.push(label);};
 async function setup(p){
  await p.addLocatorHandler(p.locator('#pixel-opening[open]'),()=>p.locator('#po-film-skip').click());
- await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','坐騎委託驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
- await p.clock.install();await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
+ /* 時鐘須先於頁面載入安裝，否則遊戲的 1 秒與 10 秒計時器仍照真實時間跑，會在存底與比對之間改動狀態。 */await p.clock.install();await p.goto('http://127.0.0.1:8322');await p.click('#new-game-btn');await p.fill('#character-name','坐騎委託驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);
+ await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now()+1000)));
 }
 async function close(p){await p.locator('#pj-panel .pj-close').click();await p.clock.runFor(32);}
 async function failStorage(p){await p.evaluate(()=>{window.questBefore=JSON.stringify(gameState.pixelMounts);window.questDisk=localStorage.getItem('pixel_rpg_game_save');window.questStorageSet=storage.setItem;storage.setItem=()=>{throw Error('QA storage failure');};});}
@@ -18,8 +18,9 @@ async function encounter(p,regionId,failResult=false){
  await field(p,regionId);
  await p.evaluate(()=>{gameState.player.hp=gameState.player.maxHp;gameState.player.ap=gameState.player.maxAp;const original=Math.random;try{Math.random=()=>0;PixelWorld.resetEncounters();}finally{Math.random=original;}});
  await walk(p);
- if(failResult)await failStorage(p);
- await p.clock.runFor(5000);await p.waitForFunction(()=>PixelBattle.phase==='result');
+ // Every round is saved now, so only the settlement write may fail here.
+ if(failResult)await p.evaluate(()=>{window.questStorageSet=storage.setItem;const write=storage.setItem.bind(storage);storage.setItem=(...args)=>{if(PixelBattle.phase!=='result')return write(...args);throw Error('QA storage failure');};});
+ await settle(p);
  check(await p.evaluate(()=>gameState.pixelBattle.outcome==='victory'),'actual battle victory '+regionId);
  if(failResult){
   const progress=await p.evaluate(()=>gameState.pixelMounts.quests.horse.progress);
