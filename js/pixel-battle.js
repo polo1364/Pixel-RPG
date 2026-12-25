@@ -301,11 +301,12 @@
         }else renderResult();
         return true;
     }
+    function rewardArt(reward){if(reward.item)return PixelUIArt.itemPath(reward.item);const name=reward.name||'';return name==='歷練'?'assets/ui-icons/cultivation.png':PixelUIArt.resourcePath(name==='靈石'?'gold':name==='裝備碎片'?'shards':name.endsWith('卡牌碎片')?'cardShard':'');}
     function renderResult(){
         root.PixelMusic?.refresh();
         const r=record();if(r.challenge){if(r.challenge.kind==='tower')renderTowerResult();else if(r.challenge.kind==='fiveElement')renderElementResult();else if(r.challenge.kind==='timeDungeon')renderTimeResult();else if(r.challenge.kind==='dungeon')renderDungeonResult();else renderChallengeResult();return;}phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'此戰告捷':'重整旗鼓';ui.status.textContent='交戰結束';
         ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',r.outcome==='victory'?'山路又向前了一步。':'先活下來，再走下一程。'));
-        const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=node('div','pb-reward');if(reward.item)card.append(PixelUIArt.icon(PixelUIArt.itemPath(reward.item),'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.rarityLabel)card.append(node('small','',reward.rarityLabel));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
+        const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=PixelUIArt.rewardTone(node('div','pb-reward'),reward.name,reward.rarity||reward.item?.rarity?(reward.type==='card'?getCardRarityColor:getEquipmentRarityColor)(reward.rarity||reward.item.rarity):'');const art=rewardArt(reward);if(art)card.append(PixelUIArt.icon(art,'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.rarityLabel)card.append(node('small','',reward.rarityLabel));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
         if(r.outcome!=='victory')ui.outcome.append(node('p','','已依原戰敗規則恢復少量氣血，區域戰鬥進度歸零。返回青禾村後，可到藥鋪補給。'));
         ui.note.textContent=saved?'結算已保存；返回地圖不會再次發獎。':'結算尚未寫入存檔。請重試保存，成功前不會離開此頁。';
         ui.actions.replaceChildren(button(saved?(r.outcome==='victory'?'返回原地':'返回青禾村'):'重試保存',()=>{if(!saved){saveResult();renderResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
@@ -315,7 +316,7 @@
         ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=result.title;ui.status.textContent=r.challenge.kind==='longform'?'交鋒結束':'試煉結束';
         ui.outcome.replaceChildren(node('small','pb-eyebrow',r.enemyName),node('h2','',result.title),node('p','',result.message));
         if(r.challenge.kind==='longform'){
-            const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=node('div','pb-reward');if(reward.item)card.append(PixelUIArt.icon(PixelUIArt.itemPath(reward.item),'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
+            const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=PixelUIArt.rewardTone(node('div','pb-reward'),reward.name,reward.rarity||reward.item?.rarity?(reward.type==='card'?getCardRarityColor:getEquipmentRarityColor)(reward.rarity||reward.item.rarity):'');const art=rewardArt(reward);if(art)card.append(PixelUIArt.icon(art,'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
         }
         ui.note.textContent=saved?(r.challenge.kind==='longform'?'結算已保存；返回續作不會再次推進。':'結算已保存；確認後返回修行頁，不會再次結算。'):'結算尚未寫入存檔，請重試保存；保存前不可離開。';
         ui.actions.replaceChildren(button(saved?(r.challenge.kind==='longform'?'返回續作記事':'返回修行頁'):'重試保存',()=>{if(!saved){saveResult();renderChallengeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);

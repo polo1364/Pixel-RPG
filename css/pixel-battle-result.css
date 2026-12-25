@@ -1,0 +1,85 @@
+/* 戰鬥結算：外框隨內容伸縮，獎勵一格一列，圖左文右；放不下時在框內捲動。電腦與手機共用。 */
+@layer pxresult {
+#pb-screen[data-phase=result] .pb-arena {display:flex!important;align-items:center!important;justify-content:center!important;}
+html body #pb-screen[data-phase=result] .pb-outcome:not([hidden]) {
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ width:min(860px,100%)!important;height:auto!important;min-height:0!important;max-height:100%!important;margin:auto!important;padding:14px 18px!important;
+ overflow:hidden!important;text-align:left!important;
+ background:linear-gradient(#251831e6,#241b30f2),var(--lake) center/cover!important;border:1px solid #9d996f!important;border-image:none!important;border-radius:14px!important;
+}
+#pb-screen[data-phase=result] .pb-outcome > .pvp-frame {flex:0 1 auto!important;height:auto!important;min-height:0!important;overflow:hidden auto!important;overscroll-behavior:contain!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:8px 12px!important;height:auto!important;padding:0!important;margin:0!important;background:none!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > * {flex:1 1 100%!important;min-width:0!important;max-width:none!important;margin:0!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > :is(h2,.pb-eyebrow) {flex:0 1 auto!important;background:none!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > h2 {font-size:24px!important;line-height:1.3!important;order:-1!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > .pb-eyebrow {font-size:14px!important;letter-spacing:0!important;order:-1!important;}
+#pb-screen[data-phase=result] .pb-outcome p {padding:0!important;font-size:14px!important;line-height:1.5!important;background:none!important;}
+
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-rewards,.pz-rewards,.py-rewards,.pe5-receipt) {display:grid!important;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))!important;gap:6px!important;padding:0!important;background:none!important;border:0!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-reward,.pz-rewards > div,.py-reward,.pe5-receipt > div) {
+ box-sizing:border-box!important;min-width:0!important;max-width:none!important;min-height:52px!important;margin:0!important;padding:5px 10px!important;
+ background:#30243bef!important;border:1px solid #9d996f80!important;border-radius:10px!important;font-size:14px!important;
+}
+/* 一般戰鬥與無盡塔：名稱在上、品階或說明在下。 */
+#pb-screen[data-phase=result] .pb-outcome .pb-reward {display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:center!important;align-items:center!important;gap:0 8px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward:has(> .pj-art) {grid-template-columns:40px minmax(0,1fr)!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > .pj-art {grid-row:1/span 2!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > :is(strong,small) {display:block!important;line-height:1.3!important;overflow-wrap:anywhere!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > strong {font-size:15px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > strong:last-child {grid-row:1/span 2!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > small {font-size:12px!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-reward,.pz-rewards > div,.py-reward,.pe5-receipt > div) > :is(.pj-art,.pe5-art) {flex:none!important;width:40px!important;height:40px!important;margin:0!important;}
+/* 副本、秘境、五行：名稱在左、數量在右。 */
+#pb-screen[data-phase=result] .pb-outcome :is(.pz-rewards > div,.py-reward,.pe5-receipt > div) {display:flex!important;align-items:center!important;gap:8px!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pz-rewards > div,.py-reward,.pe5-receipt > div) > span:not(.pj-art,.pe5-art) {flex:1 1 0!important;min-width:0!important;line-height:1.3!important;overflow-wrap:anywhere!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pz-rewards > div,.py-reward,.pe5-receipt > div) > strong {flex:none!important;margin:0!important;white-space:nowrap!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials {
+ grid-column:1/-1!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 16px!important;min-height:0!important;margin:0!important;padding:4px 10px!important;
+ background:#30243bef!important;border:1px solid #9d996f80!important;border-radius:10px!important;font-size:14px!important;
+}
+#pb-screen[data-phase=result] .pb-outcome .py-materials > h4 {margin:0!important;font-size:14px!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials > div {display:flex!important;align-items:center!important;gap:5px!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials .pj-art {flex:none!important;width:28px!important;min-width:0!important;height:28px!important;margin:0!important;padding:0!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials strong {margin:0!important;}
+/* 無盡塔增益 */
+#pb-screen[data-phase=result] .pb-outcome .tw-choices {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;padding:0!important;background:none!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-choices > button {width:auto!important;margin:0!important;min-height:64px!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-choices > button > :is(strong,small) {display:block!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-receipt > * + * {margin-top:6px!important;}
+
+/* 顏色：勝利金、戰敗紅；裝備照品階，靈石金、歷練藍、碎片紫、材料綠；說明文字退成淡色。 */
+#pb-screen[data-phase=result] .pb-outcome.pb-outcome .pvp-flow .pr-tone.pr-tone {--tone:color-mix(in srgb,var(--reward-tone) 62%,#fff)!important;border-color:color-mix(in srgb,var(--reward-tone) 75%,transparent)!important;border-left-width:4px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone[data-tone=gold] {--reward-tone:#ffc53d!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone[data-tone=exp] {--reward-tone:#3db8ff!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone[data-tone=shard] {--reward-tone:#a678ff!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone[data-tone=material] {--reward-tone:#3fd19a!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone > strong, #pb-screen[data-phase=result] .pb-outcome .pr-tone[data-tone=rarity] > :is(small,span:not(.pj-art)) {color:var(--tone)!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone > :is(strong,small,span) :is(span,strong,b,mark) {color:inherit!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone:not([data-tone=rarity]) > small {color:#cfc6d8!important;}
+#pb-screen[data-phase=result] .pb-outcome .pr-tone > .pj-art {border-color:var(--reward-tone)!important;}
+#pb-screen[data-phase=result] .pb-outcome h2 {color:#ffd66b!important;}
+#pb-screen[data-phase=result][data-outcome=defeat] .pb-outcome h2 {color:#ff9d94!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-eyebrow {color:#a9dcc8!important;}
+#pb-screen[data-phase=result] .pb-outcome p {color:#dcd3e4!important;}
+#pb-screen[data-phase=result] .pb-outcome p.tw-special {color:#ffd66b!important;}
+#pb-screen[data-phase=result] .pb-outcome p :is(strong,b,mark,[class^=px-]) {color:#ffe39a!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials > h4 {color:#8fe6c2!important;}
+#pb-screen[data-phase=result] .pb-outcome .py-materials strong {color:#ffe39a!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-choices > button > strong {color:#ffd66b!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-choices > button > small {color:#a5e8cd!important;}
+
+/* 橫式手機高度有限，再收緊一點。 */
+@media (max-height:540px) {
+#pb-screen[data-phase=result] .pb-arena {padding:4px!important;}
+html body #pb-screen[data-phase=result] .pb-outcome:not([hidden]) {width:100%!important;padding:8px 12px!important;border-radius:12px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow {gap:5px 10px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > h2 {font-size:19px!important;line-height:1.25!important;}
+#pb-screen[data-phase=result] .pb-outcome .pvp-flow > .pb-eyebrow {font-size:13px!important;}
+#pb-screen[data-phase=result] .pb-outcome p {font-size:13px!important;line-height:1.4!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-rewards,.pz-rewards,.py-rewards,.pe5-receipt) {grid-template-columns:repeat(auto-fill,minmax(158px,1fr))!important;gap:5px!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-reward,.pz-rewards > div,.py-reward,.pe5-receipt > div) {min-height:40px!important;padding:3px 8px!important;}
+#pb-screen[data-phase=result] .pb-outcome :is(.pb-reward,.pz-rewards > div,.py-reward,.pe5-receipt > div) > :is(.pj-art,.pe5-art) {width:32px!important;height:32px!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward:has(> .pj-art) {grid-template-columns:32px minmax(0,1fr)!important;}
+#pb-screen[data-phase=result] .pb-outcome .pb-reward > strong {font-size:14px!important;}
+}
+}

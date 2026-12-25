@@ -310,7 +310,6 @@ html[data-px-phone] #pb-screen[data-phase=result] > .pvp-battle-tools select {di
 html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer {inset:auto var(--ph-r) calc(var(--ph-b) + 4px) auto!important;align-items:center!important;gap:8px!important;max-width:calc(100vw - var(--ph-l) - var(--ph-r) - 200px)!important;}
 html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer > p {position:static!important;transform:none!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;background:none!important;padding:0!important;text-align:right!important;white-space:normal!important;overflow:hidden!important;font-size:12px!important;line-height:1.3!important;max-height:3.9em!important;}
 html[data-px-phone] #pb-screen[data-phase=result] > .pb-footer > div {display:flex!important;gap:6px!important;flex:none!important;}
-html[data-px-phone] #pb-screen .pb-outcome {height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;}
 html[data-px-phone] #pb-screen .pb-live-status {min-height:26px!important;}
 
 
@@ -416,7 +415,6 @@ html[data-px-phone] .pvp-dialog .pj-content.pz-dungeons .pz-levels button {heigh
 
 /* ---------- 戰鬥：雙方狀態卡的小字至少 12px ---------- */
 html[data-px-phone] #pb-screen .pb-floating-card :is(h2,.pb-level,.pb-hp-text,.atb-percent) {font-size:12px!important;}
-html[data-px-phone] #pb-screen .pb-outcome .pb-eyebrow {font-size:12px!important;}
 
 /* ---------- 時辰秘境：十二時辰直欄只是時間軸（上方已顯示當前時辰），橫式收起；秘境清單固定在左、詳情在右 ---------- */
 html[data-px-phone] .pvp-dialog .pj-content.py-time.pvp-host:has(> .pvp-tools) {grid-template-columns:minmax(0,1fr)!important;}
@@ -453,7 +451,7 @@ html[data-px-phone] .pvp-dialog .pj-content.pw-tower .tw-step strong {font-size:
 
 /* ---------- 無盡塔結算：三選一增益排成三等分大按鈕；「查看戰利品」加大觸控高度 ---------- */
 html[data-px-phone] #pb-screen .pb-outcome .tw-choices {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:6px 0!important;padding:0!important;}
-html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button {width:auto!important;min-height:96px!important;padding:10px!important;margin:0!important;}
+html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button {width:auto!important;min-height:72px!important;padding:10px!important;margin:0!important;}
 html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button strong {display:block!important;font-size:17px!important;}
 html[data-px-phone] #pb-screen .pb-outcome .tw-choices > button small {display:block!important;font-size:14px!important;margin-top:6px!important;}
 html[data-px-phone] #pb-screen .pb-outcome details > summary {min-height:44px!important;display:flex!important;align-items:center!important;padding:0 8px!important;}
