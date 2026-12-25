@@ -201,5 +201,12 @@ html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-l
 html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels > button {width:auto!important;min-width:0!important;padding-inline:1px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels small {font-size:12px!important;letter-spacing:-.3px!important;white-space:normal!important;}
 }
+/* 戰鬥中的小視窗（當前狀態、交戰紀錄等）：隨內容大小置中，不佔滿畫面；內容太長才在框內捲動。 */
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] {display:flex!important;flex-direction:column!important;inset:0!important;width:min(480px,calc(100vw - 32px))!important;min-width:0!important;height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;margin:auto!important;padding:10px 14px!important;box-sizing:border-box!important;gap:6px!important;border-radius:14px!important;overflow:hidden!important;}
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] > h2 {margin:0!important;font-size:17px!important;line-height:1.4!important;}
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] > #pvp-info-body {flex:0 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden auto!important;}
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] .pvp-flow :is(p,button) {margin:0 0 6px!important;font-size:14px!important;line-height:1.5!important;}
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] .pvp-flow button {height:auto!important;min-height:44px!important;padding:6px 10px!important;white-space:normal!important;}
+html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] > button {align-self:center!important;width:auto!important;min-width:120px!important;height:44px!important;margin:0!important;}
 }
 }

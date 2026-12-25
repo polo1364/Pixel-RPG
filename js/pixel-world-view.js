@@ -651,7 +651,7 @@
             const browser=document.createElement('div');browser.className='pw-menu-browser';
             const toolbar=document.createElement('div');toolbar.className='pw-menu-searchbar';
             const label=document.createElement('label');label.htmlFor='pw-menu-search';label.textContent='搜尋功能';
-            const search=document.createElement('input');search.id='pw-menu-search';search.type='search';search.placeholder='搜尋隨身整備、自動規則或系統設定';search.autocomplete='off';
+            const search=document.createElement('input');search.id='pw-menu-search';search.type='search';search.placeholder='搜尋功能或設定';search.autocomplete='off';
             const clear=document.createElement('button');clear.textContent='清除';clear.setAttribute('aria-label','清除搜尋');clear.hidden=true;
             const status=document.createElement('p');status.className='pw-menu-status';status.setAttribute('role','status');
             toolbar.append(label,search,clear);

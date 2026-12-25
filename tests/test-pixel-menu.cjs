@@ -56,7 +56,8 @@ async function fits(p,selector,width,height){
   await p.locator('#pw-menu-search').fill('<img src=x onerror=alert(1)>');check(await p.locator('.pw-menu-empty').isVisible()&&await p.locator('.pw-menu-sections img').count()===0,mode+' search input stays literal');
   await p.locator('#pw-menu-search').fill('ase');await p.keyboard.press('ArrowDown');
   check(await p.evaluate(position=>JSON.stringify(PixelWorld.getSnapshot().position)===JSON.stringify(position)&&PixelWorld.getSnapshot().inputCount===0,before.position),mode+' typing and arrows do not move map');
-  {const clocks=s=>String(s).replace(/"(lastSaveTime|apRegenTime|hpRegenTime)":\d+/g,'');check(clocks(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')))===clocks(before.save),mode+' browsing and searching preserve save');}
+  // 遊戲每 10 秒自動存檔，會更新時間、版本號並補上空的計時欄位；其餘內容必須不變。
+  {const clocks=s=>String(s).replace(/"(lastSaveTime|apRegenTime|hpRegenTime|revision)":\d+/g,'').replace(/,?"passiveTimers":\{\}/g,'');check(clocks(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')))===clocks(before.save),mode+' browsing and searching preserve save');}
   await p.keyboard.press('Escape');check(!await p.locator('#pw-dialog').isVisible(),mode+' Escape closes menu');
   check(await p.locator('#pw-menu').evaluate(n=>n===document.activeElement),mode+' close restores trigger focus');
   if(mode==='desktop'){
