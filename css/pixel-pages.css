@@ -714,9 +714,10 @@ html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-live-st
 #pb-screen .pb-hp-track progress{display:block;width:100%}
 #pb-screen .pb-hp-loss{position:absolute;inset-block:0;pointer-events:none;min-width:2px}
 #pb-screen .pb-arena>.pb-damage{
-    left:75%;top:47%;white-space:nowrap;line-height:1.1;
-    text-shadow:0 2px 3px #100a18,1px 0 #100a18,-1px 0 #100a18,0 -1px #100a18
+    left:75%;top:47%;white-space:nowrap;line-height:1;font-size:38px;font-weight:900;letter-spacing:.01em;
+    text-shadow:2px 0 #100a18,-2px 0 #100a18,0 2px #100a18,0 -2px #100a18,2px 2px #100a18,-2px 2px #100a18,2px -2px #100a18,-2px -2px #100a18,0 4px 6px #100a18
 }
+#pb-screen .pb-arena>.pb-damage[data-heavy]{font-size:52px}
 #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:23%;top:58%}
 @media(max-width:700px),(max-height:500px){
     html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-live-status:not([hidden]){
@@ -737,7 +738,8 @@ html body #pb-screen.pvp-battle[data-phase=combat] .pb-affixes button.pb-affix-s
     #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:42%;top:65%}
 }
 @media(max-height:500px){
-    #pb-screen .pb-arena>.pb-damage[data-target]{left:58%;top:54%;font-size:16px}
-    #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:42%;top:54%}
+    #pb-screen .pb-arena>.pb-damage[data-target]{left:66%;top:42%;font-size:28px}
+    #pb-screen .pb-arena>.pb-damage[data-heavy]{font-size:36px}
+    #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:34%;top:52%}
 }
 

@@ -1,16 +1,16 @@
 (function(root){
     'use strict';
     const KEY='pixel_rpg_settings';
-    const defaults=Object.freeze({version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'});
+    const defaults=Object.freeze({version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,autoBattle:false,autoPotion:40,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'});
     const volumeKeys=['masterVolume','musicVolume','sfxVolume','openingVolume'];
-    const choices={quality:['eco','standard','clear'],textSize:['standard','large','largest'],motion:['system','reduce','full'],nextGameDifficulty:['easy','normal','hard','hell']};
+    const choices={quality:['eco','standard','clear'],textSize:['standard','large','largest'],motion:['system','reduce','full'],autoPotion:[0,30,40,50,70],nextGameDifficulty:['easy','normal','hard','hell']};
     const media=root.matchMedia('(prefers-reduced-motion: reduce)');
     let settings={...defaults},temporary=false,dialog,content,status,returnFocus,tab='display',confirmation=null,busy=false;
     function normalize(value){
         const next={...defaults};
         if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==1)return next;
         for(const key of Object.keys(choices))if(choices[key].includes(value[key]))next[key]=value[key];
-        if(typeof value.landmarks==='boolean')next.landmarks=value.landmarks;
+        for(const key of ['landmarks','autoBattle'])if(typeof value[key]==='boolean')next[key]=value[key];
         for(const key of volumeKeys)if(Number.isFinite(value[key]))next[key]=Math.max(0,Math.min(1,value[key]));
         return next;
     }

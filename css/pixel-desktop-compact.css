@@ -31,6 +31,14 @@ html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-heading .pa-mod
 html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-heading p {order:0!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-rules {margin-top:0!important;gap:10px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-rule {margin:0!important;padding:8px 14px!important;}
+/* 補給：回血門檻排成一行，選中的標金色；藥品列收緊。 */
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-choices {display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:auto!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-choices button {flex:none!important;width:auto!important;min-width:0!important;min-height:40px!important;padding:4px 10px!important;text-align:center!important;justify-content:center!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-choices button[aria-pressed=true] {background:#ffe2ac!important;color:#351f2d!important;border-color:#ffe2ac!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-auto {padding:6px 8px!important;margin:0 0 6px!important;gap:4px 12px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-potions {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-potions li {padding:6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psu-supplies .psu-stock {padding:4px 8px!important;}
 /* 篩選名稱與選單同一行。 */
 html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-filter, html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-filter {flex-direction:row!important;align-items:center!important;gap:8px!important;white-space:nowrap!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-filter > :is(select,input), html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-filter > :is(select,input) {flex:1 1 0!important;width:auto!important;min-width:0!important;}

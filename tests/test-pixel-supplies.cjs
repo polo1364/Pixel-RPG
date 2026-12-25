@@ -43,18 +43,25 @@ async function main(){
    check(await p.locator('.psu-supplies').evaluate(n=>n.scrollWidth<=n.clientWidth+1),mode+' no horizontal overflow');
    await p.screenshot({path:path.join(out,mode+'-supplies.png')});
    if(mode!=='desktop'){await p.locator('.psu-links').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-stock.png')});}
-   check(await p.locator('.psu-toggle,[data-threshold],#auto-potion-threshold').count()===0,mode+' no automatic controls');
+   check(await p.locator('.psu-toggle,[data-threshold],#auto-potion-threshold').count()===0,mode+' no legacy automatic controls');
+   check(await p.locator('[data-heal-at="40"]').getAttribute('aria-pressed')==='true',mode+' heals below 40% by default');
+   await p.locator('[data-heal-at="0"]').click();check(await p.locator('[data-heal-at="0"]').getAttribute('aria-pressed')==='true',mode+' automatic potions can be turned off');
    await p.keyboard.press('Escape');await p.evaluate(()=>{gameState.player.hp=1;gameState.player.hpRegen=0;saveGame()});
    await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);await menu(p);
    check(await p.evaluate(()=>gameState.autoPotionConfig?.extra==='保留'),mode+' old save intact');
    await p.keyboard.press('Escape');await p.evaluate(()=>{gameState.player.hp=1;checkAndRecoverResources()});await p.clock.runFor(2500);
    const stock=()=>p.evaluate(()=>gameState.inventory.filter(i=>String(i.id).startsWith('supplies-')).reduce((n,i)=>n+i.quantity,0));
    check(await stock()===12,mode+' no map consumption after reload');
-   await field(p);await p.evaluate(()=>{gameState.player.speed=600;gameState.player.hp=1;gameState.autoPotionConfig={enabled:true,threshold:100};PixelBattle.encounter()});
+   await field(p);await p.evaluate(()=>{gameState.player.speed=600;gameState.player.hp=1;gameState.autoPotionConfig={enabled:true,threshold:100};const make=generateEnemy;generateEnemy=(...a)=>{generateEnemy=make;return Object.assign(make(...a),{hp:4000,maxHp:4000,atk:1});};PixelBattle.encounter()});
    await p.locator('.atb-auto[aria-pressed=false]').click();
    await p.evaluate(()=>{const atb=PixelATB.current;for(let i=0;i<60&&!atb.move;i++)atb.tick(100,600,1)});
-   check(await p.evaluate(()=>['attack','skill','ultimate'].includes(PixelATB.current?.move?.command.kind)),mode+' auto chose an attack on low HP');
-   await p.clock.fastForward(800);check(await stock()===12,mode+' auto combat preserves stock');
+   {const kind=await p.evaluate(()=>PixelATB.current?.move?.command.kind);check(['attack','skill','ultimate','guard'].includes(kind),mode+' auto acts without drinking when turned off '+kind);}
+   await p.clock.fastForward(800);check(await stock()===12,mode+' auto combat preserves stock when turned off');
+   await p.evaluate(()=>{PixelSettings.update({autoPotion:40});gameState.player.skills=[];gameState.player.sharedActiveCombat.selected=[];gameState.player.monsterSkillDebuffs=[];window.oldMove=PixelATB.current.move;});
+   // 用遊戲自己的時鐘推進，敵我出手才會真的結算。
+   for(let i=0;i<150&&await p.evaluate(()=>{const m=PixelATB.current.move;if(m&&m!==oldMove&&m.command.kind!=='enemy')return false;gameState.player.hp=Math.ceil(gameState.player.maxHp*.3);return true;});i++)await p.clock.runFor(50);
+   check(await p.evaluate(()=>PixelATB.current?.move?.command.kind)==='potion',mode+' auto drinks below the chosen health');
+   await p.clock.runFor(1500);check(await stock()===11,mode+' one potion is used at a time');
    await context.close();
   }
   check(errors.length===0,'no browser page errors');fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks:results.length,results,http,errors},null,2));

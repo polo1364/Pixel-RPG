@@ -62,7 +62,8 @@ const fs=require('node:fs');
         await click('skill');await p.locator('.atb-menu button').last().click();
         assert.equal((await data()).cd,0);
         await click('skill');await p.locator('.atb-menu button').filter({hasText:'開山斬'}).first().click();
-        await p.clock.runFor(650);
+        // 等到這一招真正出手，不綁死動畫長度。
+        for(let i=0;i<60&&(await data()).cd!==5;i++)await p.clock.runFor(50);
         assert.equal((await data()).cd,5);
         await choose();
         const saved=await data();
@@ -93,7 +94,7 @@ const fs=require('node:fs');
         await choose();
         assert.equal(await p.evaluate(()=>gameState.player.classCombat.ultimateReady),true);
         await click('ultimate');
-        await p.clock.runFor(1000);
+        for(let i=0;i<80&&await p.evaluate(()=>gameState.player.classCombat.ultimateReady);i++)await p.clock.runFor(50);
         assert.equal(await p.evaluate(()=>gameState.player.classCombat.ultimateReady),false);
         await p.screenshot({path:'tmp/atb-live/ultimate.png'});
         assert.deepEqual(errors,[]);console.log('PASS manual ATB, four layouts, pause, potion, skill, reload, guard, retry, auto, basic attack and ultimate');

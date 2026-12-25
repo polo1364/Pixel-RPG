@@ -24,6 +24,8 @@ await p.evaluate(()=>{
  Math.random=()=>rand;
  // Drive the actual ATB interval to contact. Keep the production controller, events and settlement.
  const start=PixelATB.start,interval=setInterval,emit=PixelBattleVfx.emit,sound=playSound,ready=buildBridge.getReadyPetSkills.bind(buildBridge);
+ // 這裡驗證每一招的效果，不驗證選招：有絕招就放，其次放準備好的技能。
+ PixelATB.chooseTactic=({player,enemy,ultimate})=>{const s=ultimate?null:SharedSkillSystem.chooseActiveSkill(player.sharedActiveCombat,{level:player.level,player,enemy});return ultimate?{kind:'ultimate'}:s?{kind:'skill',id:s.id}:{kind:'attack'}};
  PixelATB.start=o=>{bars=o.bars;const c=start(o);c.clock.auto=true;return c};
  window.setInterval=(f,ms,...a)=>{if(ms===50&&String(f).includes('actingSide')){tick=f;return 0}return interval(f,ms,...a)};
  PixelBattleVfx.emit=e=>{trace.fx.push([e.kind,e.skillId,e.ownerId,e.skillIndex,e.phase]);return emit(e)};

@@ -31,6 +31,8 @@ await p.evaluate(()=>{
  Math.random=()=>rand;
  const start=PixelATB.start,interval=setInterval,log=addLog,ready=buildBridge.getReadyPetSkills.bind(buildBridge);
  window.setInterval=(fn,ms,...args)=>{if(ms===50&&String(fn).includes('actingSide')){tick=fn;return 0}return interval(fn,ms,...args)};
+ // 這裡驗證每一招的效果，不驗證選招：有絕招就放，其次放準備好的技能。
+ PixelATB.chooseTactic=({player,enemy,ultimate})=>{const s=ultimate?null:SharedSkillSystem.chooseActiveSkill(player.sharedActiveCombat,{level:player.level,player,enemy});return ultimate?{kind:'ultimate'}:s?{kind:'skill',id:s.id}:{kind:'attack'}};
  PixelATB.start=o=>{bars=o.bars;const c=start(o);c.clock.auto=true;return c};
  addLog=(k,v,...a)=>{trace?.logs.push(String(v));if(!window.matrixBatch)return log(k,v,...a)};
  let petIndex=-1;

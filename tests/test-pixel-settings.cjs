@@ -86,7 +86,7 @@ async function edges(browser){
   const c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await c.addInitScript(value=>localStorage.setItem('pixel_rpg_settings',value),raw);
   const page=await start(c);await page.click('#home-settings-btn');
-  equal(await page.evaluate(()=>PixelSettings.getSnapshot()),{version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'},label+' falls back to complete defaults');
+  equal(await page.evaluate(()=>PixelSettings.getSnapshot()),{version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,autoBattle:false,autoPotion:40,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'},label+' falls back to complete defaults');
   check(await preference(page,'quality','standard').getAttribute('aria-pressed')==='true'&&await preference(page,'textSize','standard').getAttribute('aria-pressed')==='true',label+' default state is reflected in controls');
   await preference(page,'quality','eco').click();
   check(await page.evaluate(()=>{const saved=JSON.parse(localStorage.getItem('pixel_rpg_settings'));return saved.version===1&&saved.quality==='eco';}),label+' can be replaced by a fresh valid preference');
@@ -191,7 +191,7 @@ async function edges(browser){
    await p.click('#home-settings-btn');await category(p,'system').click();
    const beforeReset=await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save'));
    await p.getByRole('button',{name:'恢復預設設定',exact:true}).click();await p.click('#pxs-confirm-accept');
-   equal(await p.evaluate(()=>PixelSettings.getSnapshot()),{version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'},mode+' reset restores defaults');
+   equal(await p.evaluate(()=>PixelSettings.getSnapshot()),{version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,autoBattle:false,autoPotion:40,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'},mode+' reset restores defaults');
    equal(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')),beforeReset,mode+' reset leaves role save bytes unchanged');
    check(await p.locator('#pxs-reset').evaluate(n=>n===document.activeElement),mode+' reset confirmation restores reset focus');
    await p.click('#pxs-reset');await p.locator('.pxs-confirm').getByRole('button',{name:'取消',exact:true}).click();

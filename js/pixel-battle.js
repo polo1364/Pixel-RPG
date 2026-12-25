@@ -61,7 +61,7 @@
             ensure();root.PixelPages?.prepareBattle?.();
             // Resolve the damage number's minus sign and heavy font before first contact.
             const sample=node('span','pb-damage','−1');
-            sample.style.cssText='position:fixed;visibility:hidden;font:800 30px/1.1 var(--ui-sans)';
+            sample.style.cssText='position:fixed;visibility:hidden;font:900 40px/1 var(--ui-sans)';
             sample.setAttribute('aria-hidden','true');
             // Tailwind rebuilds its sheet whenever it sees an unknown class name, even one
             // it has no rule for. Show it the battle's own names now, not on the first frame.
@@ -218,6 +218,8 @@
         bar.parentNode.append(segment);
         const number=node('span','pb-damage','−'+(previous-hp).toLocaleString('en-US'));
         number.dataset.target=target;number.style.color=color;
+        // 一次打掉兩成以上氣血的重擊再放大一級。
+        if((previous-hp)/max>=.2)number.dataset.heavy='true';
         const active=ui.arena.querySelectorAll('.pb-damage[data-target="'+target+'"]');
         if(active.length>=3)active[0].remove();
         const lane=Number(bar.dataset.lane||0);
@@ -230,8 +232,10 @@
         };
         fade(segment,[{opacity:1,offset:.35},{opacity:0}],650);
         const shift=still?0:root.innerHeight<=500?12:32;
-        fade(number,[{opacity:1,transform:'translate(-50%,0)'},{opacity:1,offset:.55},
-            {opacity:0,transform:'translate(-50%,-'+shift+'px)'}],900);
+        // 先放大彈出，再停留、上飄淡出；減少動態時只停留後淡出。
+        const at=(y,scale)=>'translate(-50%,'+y+'px) scale('+(still?1:scale)+')';
+        fade(number,[{opacity:1,transform:at(0,1.45)},{opacity:1,transform:at(0,1),offset:.13},{opacity:1,transform:at(-shift*.3,1),offset:.7},
+            {opacity:0,transform:at(-shift,1)}],1200);
     }
     function updateEnemy(hp,max,animate=true,source){
         if(!panel||phase!=='combat')return;const previous=Number(ui.enemyHP.dataset.hp);hp=Math.max(0,Math.floor(hp));max=Math.max(1,Math.floor(max));

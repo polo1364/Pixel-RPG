@@ -33,6 +33,100 @@
     root.requestIdleCallback?.(()=>{
         for(const [,,src] of actions)if(src)commandIcon(iconPath(src));
     });
+    // 自動出招：估算每一招的實際傷害與保命價值，挑當下最划算的。只決策，不改任何狀態。
+    // healAt：氣血低於這個百分比就回血，先用招式，沒有才喝藥；0 表示不喝藥。potion：目前最好的藥能補多少。
+    // 分數單位：一次普通攻擊的傷害 = 100。
+    const offensiveClasses=['狂戰真君','影殺真君','劍仙真君'];
+    function chooseTactic({player,enemy,skills=[],ultimate=false,lastKind=null,potion=0,healAt=0}){
+        const num=v=>Number.isFinite(Number(v))?Number(v):0;
+        const atk=Math.max(1,num(player.atk)),maxHp=Math.max(1,num(player.maxHp)),hp=Math.max(0,num(player.hp));
+        const enemyHp=Math.max(1,num(enemy.hp)),enemyRate=enemyHp/Math.max(1,num(enemy.maxHp)||enemyHp);
+        const strike=(power,pen=0,def=enemy.def)=>root.CombatBalance.calculateDamage(Math.max(1,atk*power/100),num(def),num(player.armorPen)+pen,1);
+        const unit=Math.max(1,strike(100)),score=damage=>damage/unit*100;
+        const shield=num(player.shield)+Object.values(player.classShields||{}).reduce((n,v)=>n+Math.max(0,num(v)),0);
+        const charge=enemy.skillRuntime?.charging,charging=!!charge&&!charge.interrupted;
+        // 敵人下一次出手大約會打掉多少；蓄力招以兩倍估計。
+        const usual=Math.max(root.CombatBalance.calculateDamage(Math.max(1,num(enemy.atk)),num(player.def),num(enemy.armorPen),1),Math.min(num(player.lastDamageTaken),maxHp*.5));
+        const threat=usual*(charging?2:1),danger=threat>=hp+shield,missing=(maxHp-hp)/maxHp*100;
+        // 打得贏時少花回合補血，快撐不住時保命優先。
+        const turnsToWin=enemyHp/(unit*1.6),turnsToLose=(hp+shield)/Math.max(1,usual);
+        const care=turnsToLose<turnsToWin?9:turnsToLose<turnsToWin*2?5:1.5;
+        const threatRate=Math.min(100,usual/maxHp*100);
+        const effects=player.sharedSkillEffects||{};
+        const rate=({skill})=>{
+            const v=skill.values||{},id=skill.id;
+            let damage=0,worth=0,heal=0,guard=0;
+            if(v.damagePercent)damage=strike(v.damagePercent,num(v.armorPenPercent));
+            switch(id){
+                case 'kai-shan-zhan':worth=-25;break;
+                case 'san-cai-lian-zhan':damage=strike(v.damagePerHitPercent)*v.hits;break;
+                case 'zhu-xie-yi-ji':if(enemyRate<v.executeThresholdPercent/100)damage=strike(v.damagePercent*(1+v.executeBonusPercent/100));break;
+                case 'xue-sha-zhan':heal=damage*v.lifestealPercent/maxHp;break;
+                case 'lie-yan-jian-qi':worth=enemyHp>damage?18*v.burnTicks:0;break;
+                case 'han-shuang-feng-mai':worth=v.enemyGaugeGainPenaltyPercent/100*threatRate*care;break;
+                case 'jing-lei-jue':worth=v.bonusChancePercent*v.bonusDamagePercent/100;break;
+                case 'qing-mu-chan-shen':worth=effects.enemyAttackDown?0:v.attackReductionPercent/100*v.durationActions*threatRate*care;break;
+                case 'hou-tu-zhen-ji':guard=v.shieldMaxHpPercent;break;
+                case 'wu-xing-lun-zhuan':worth=10;break;
+                case 'zhen-hun-yin':worth=v.gaugeCutChancePercent/100*v.gaugeCutPercent/100*threatRate*care;break;
+                case 'tai-xu-gui-yi':damage=strike(v.damagePercent*(1+Math.min(v.maxBuffBonusPercent,(player.buffs?.length||0)*v.bonusPerBuffPercent)/100));break;
+                case 'jie-shi-fan-ji':damage=Math.min(num(player.lastDamageTaken)*v.recentDamagePercent/100,atk*4);break;
+                case 'qu-san-jue':
+                    if(enemy.buffs?.length||enemy.monsterSkillBuffs?.length)worth=170;
+                    else damage=strike(v.fallbackDamagePercent);
+                    break;
+                case 'hui-chun-shu':heal=v.healMaxHpPercent;break;
+                case 'ni-ming-jue':heal=v.healMaxHpPercent;worth=60+.35*threatRate*care;break;
+                case 'qing-xin-jue':heal=v.healMaxHpPercent;worth=70;break;
+                case 'jin-gang-hu-ti':guard=shield>=maxHp*.2?0:v.shieldMaxHpPercent;break;
+                case 'xuan-jia-fan-zhen':worth=effects.reactiveGuard?0:v.incomingHits*threatRate*v.damageReductionPercent/100*care+score(usual*v.incomingHits*v.reflectPercent/100);break;
+                case 'ji-feng-bu':worth=v.gaugeGainPercent*1.6+.25*threatRate*care;break;
+                case 'ning-shen-jue':worth=effects.precisionBuff||turnsToWin<2?0:200*(.1+v.critChancePercent/100*Math.max(0,num(player.critDmg)/100-1));break;
+                case 'po-jia-zhou':worth=effects.enemyDefenseDown||turnsToWin<2.5?0:v.durationActions*190*(strike(100,0,num(enemy.def)*(1-v.defenseReductionPercent/100))/unit-1);break;
+            }
+            // 補血與護盾只算真正用得到的部分。
+            const saved=Math.min(heal,missing)+Math.min(guard,threatRate*2);
+            return {id,skill,damage,heal,saved,value:score(damage)+worth+saved*care};
+        };
+        const rows=skills.map(rate).sort((a,b)=>b.value-a.value);
+        const attacker=ultimate&&offensiveClasses.includes(player.class);
+        const hits=rows.filter(r=>r.damage>0),act=row=>({kind:'skill',id:row.id});
+        // 能打斷就用最痛的一招打斷。
+        if(charging&&charge.interruptible){
+            if(attacker)return {kind:'ultimate'};
+            return hits[0]?.damage>unit?act(hits[0]):{kind:'attack'};
+        }
+        // 能收尾就用代價最小的方式，留下絕招和技能給下一場硬仗。
+        const barrier=enemyHp+Math.max(0,num(enemy.monsterSkillShield));
+        if(unit*.9>=barrier)return {kind:'attack'};
+        const finish=hits.filter(r=>r.damage*.9>=barrier).sort((a,b)=>(a.skill.cooldown||0)-(b.skill.cooldown||0))[0];
+        if(finish)return act(finish);
+        // 低於設定的氣血就回血：補血招式、補血絕招，最後才喝藥。
+        const low=healAt>0&&hp/maxHp*100<healAt;
+        if(low){
+            const mend=rows.filter(r=>r.heal>=10).sort((a,b)=>b.heal-a.heal)[0];
+            if(mend)return act(mend);
+            if(ultimate&&player.class==='鐵壁真君')return {kind:'ultimate'};
+            // 補的量連一下都撐不住時不浪費藥。
+            if(potion>usual*.5&&(!danger||hp+shield+potion>threat))return {kind:'potion'};
+        }
+        // 下一擊可能倒下：先補血、上盾，再考慮防禦。
+        if(danger){
+            const rescue=rows.filter(r=>r.saved>0&&hp+shield+r.saved/100*maxHp>threat).sort((a,b)=>b.saved-a.saved)[0];
+            if(ultimate&&!attacker&&player.class!=='靈智真君')return {kind:'ultimate'};
+            if(rescue)return act(rescue);
+        }
+        // 擋不斷的蓄力大招：會很痛才防禦，而且不連續防禦，避免拖成僵局。
+        if((charging&&threat>=(hp+shield)*.35||danger&&threat*.6<hp+shield&&turnsToWin>1.5)&&lastKind!=='guard')return {kind:'guard'};
+        // 敵人太痛、喝了也未必撐得住：剛防禦過就喝藥拚一回合，不要帶著藥倒下。
+        if(low&&danger&&potion>0)return {kind:'potion'};
+        if(ultimate){
+            // 金剛不滅以補血為主，氣血將滿時先留著。
+            const hold=player.class==='鐵壁真君'&&missing<15&&!(player.debuffs?.length||player.monsterSkillDebuffs?.length);
+            if(!hold)return {kind:'ultimate'};
+        }
+        return rows[0]?.value>105?act(rows[0]):{kind:'attack'};
+    }
     function start({clock,bars,enemy,player,potion,ultimateContext,save,regen,resuming}){
         const ui=root.PixelBattle.controls,panel=ui.arena.closest('dialog');
         const shared=root.SharedSkillSystem,classes=root.ClassUltimateSystem;
@@ -47,6 +141,7 @@
         const auto=button('',()=>{
             if(ui.actions.childElementCount!==1)return;
             clock.auto=!clock.auto;paint();
+            root.PixelSettings?.update({autoBattle:clock.auto});
             if(clock.auto&&phase==='choose')chooseAuto();
             retrySave();
         });
@@ -79,6 +174,9 @@
                 command.click();
             }
         }
+        // 新的一場沿用上次的自動開關；讀檔接續的戰鬥保留當時的狀態。
+        if(!resuming)clock.auto=root.PixelSettings?.getSnapshot().autoBattle===true;
+        let lastAuto=null;
         let phase='fill',actor=null,move=null,age=0,paused=false,reveal=null;
         let lastStep=0,visualStep=0;
         let intro=null,skip;
@@ -249,10 +347,9 @@
             play(command,names[kind],...timings[kind]);
         }
         function chooseAuto(){
-            if(finisher&&enemy.skillRuntime.charging?.interruptible&&!enemy.skillRuntime.charging.interrupted)return commit('attack');
-            if(ultimate())return commit('ultimate');
-            const skill=shared.chooseActiveSkill(player.sharedActiveCombat,{level:player.level,player,enemy});
-            commit(skill?'skill':'attack',skill?.id);
+            const pick=root.PixelATB.chooseTactic({player,enemy,skills:skills().filter(row=>!row.reason),ultimate:!!ultimate(),lastKind:lastAuto,
+                potion:player.classCombat?.bonusAction?0:Number(potion()?.amount)||0,healAt:root.PixelSettings?.getSnapshot().autoPotion??0});
+            lastAuto=pick.kind;commit(pick.kind,pick.id);
         }
         function display(){
             root.PixelBattle.gauges(bars.player,bars.enemy);
@@ -559,5 +656,5 @@
         const elapsed=Math.max(0,ms-110);
         return Math.min(elapsed,320)*.4+Math.max(0,elapsed-320);
     }
-    root.PixelATB={start,normalize,impactAge,get active(){return !!current},get current(){return current}};
+    root.PixelATB={start,normalize,chooseTactic,impactAge,get active(){return !!current},get current(){return current}};
 })(window);

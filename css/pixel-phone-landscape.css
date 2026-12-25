@@ -777,6 +777,14 @@ html[data-px-phone] #pj-panel .pj-content.pmount-stable .pmount-card > h4 {margi
 html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-empty {margin:4px 0!important;padding:8px 12px!important;}
 html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-stock-note {margin-top:4px!important;}
 html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-links {margin-top:4px!important;padding-top:4px!important;}
+/* 補給：回血門檻排成一行，選中的標金色；藥品列收緊。 */
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-choices {display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:auto!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-choices button {flex:none!important;width:auto!important;min-width:0!important;min-height:44px!important;padding:4px 10px!important;text-align:center!important;justify-content:center!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-choices button[aria-pressed=true] {background:#ffe2ac!important;color:#351f2d!important;border-color:#ffe2ac!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-auto {padding:6px 8px!important;margin:0 0 6px!important;gap:4px 12px!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-potions {margin:0!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-potions li {padding:4px 0!important;}
+html[data-px-phone] #pj-panel .pj-content.psu-supplies .psu-stock {padding:4px 8px!important;}
 /* 每日委託 */
 html[data-px-phone] #pj-panel .pj-content.pq-board .pq-ledger {margin-top:0!important;}
 html[data-px-phone] #pj-panel .pj-content.pq-board .pq-notice {padding:4px 8px!important;}

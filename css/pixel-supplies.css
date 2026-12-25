@@ -9,3 +9,10 @@
 #pj-panel .psu-empty{margin:18px 0;padding:20px;border:1px dashed var(--px-line-strong);background:var(--px-paper)}#pj-panel .psu-stock-note{font-size:12px;margin-top:16px}
 .psu-links{display:grid;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--px-inset)}.psu-links p{font-size:12px}
 @media(max-width:700px){#pj-panel .psu-supplies{padding:16px 14px}.psu-stock{padding:16px}#pj-panel .psu-heading h3{font-size:22px}}
+/* 自動戰鬥回血門檻：標題與選項同一行，選中的標金色。 */
+#pj-panel .psu-auto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;padding:8px 14px;background:var(--px-chalk);border:1px solid var(--px-line);border-radius:4px}
+#pj-panel .psu-auto h4{margin:0;font-size:16px;font-weight:700;color:var(--px-panel)}
+#pj-panel .psu-auto p{flex:1 0 100%;margin:0;font-size:13px;line-height:1.5;color:var(--px-ink)}
+#pj-panel .psu-choices{display:flex;flex-wrap:wrap;gap:6px}
+#pj-panel .psu-choices button{min-width:0;min-height:44px;margin:0;padding:4px 12px;font-size:14px;white-space:nowrap}
+#pj-panel .psu-choices button[aria-pressed=true]{background:#ffe2ac;color:#351f2d;border-color:#ffe2ac;font-weight:700}
