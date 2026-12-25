@@ -1,5 +1,5 @@
 'use strict';
-// 建立角色、出生技能、離線收益、寶箱物品詳情：手機橫式放得下、看得清楚。
+// 建立角色、出生技能、離線收益、自動整備、寶箱物品詳情：手機橫式放得下、看得清楚。
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {fresh}=require('./test-pixel-story.cjs'),{visitService}=require('./pixel-service-test-helpers.cjs'),{setup}=require('./test-pixel-treasure-browser.cjs'),{pickClass,showDifficulty}=require('./pixel-pager-helpers.cjs');
@@ -22,6 +22,8 @@ const GOLD='rgb(255, 226, 172)';
   await visitService(page,'offline');const text=await page.locator('#pj-panel .pj-rewards').innerText();
   check(/靈石\s*\+1,284,560/.test(text)&&/離線\s*7\s*小時\s*30\s*分鐘/.test(text)&&!/NaN|undefined/.test(text),at+'offline totals read clearly '+text.slice(0,60));
   check((await page.locator('#pj-panel .pj-content').evaluate(n=>n.scrollHeight-n.clientHeight))<=2,at+'offline page fits without scrolling');
+  await visitService(page,'autoGearSettings');const rules=await page.locator('#pj-panel .pa-rule').evaluateAll(ns=>ns.map(n=>({row:Math.round(n.getBoundingClientRect().height),copy:Math.round(n.querySelector('.pa-rule-copy').getBoundingClientRect().width),toggle:Math.round(n.querySelector('.pa-toggle').getBoundingClientRect().width)})));
+  check(rules.length===4&&rules.every(r=>r.copy>r.toggle&&r.toggle<=140&&r.row<=130),at+'auto gear rules keep text wide and switches small '+JSON.stringify(rules));
   await page.evaluate(()=>PixelJourney.close());await setup(page,'reward',null,'village',true);await page.keyboard.press('e');await page.getByRole('button',{name:'開啟寶箱',exact:true}).click();await page.clock.runFor(4000);
   await page.locator('.pcs-stage:not(.is-playing) .pcs-card').first().click();
   check(await page.locator('.pcs-sheet .ptr-inspection').evaluate(n=>n.scrollHeight-n.clientHeight<=2),at+'chest item details fit without scrolling');

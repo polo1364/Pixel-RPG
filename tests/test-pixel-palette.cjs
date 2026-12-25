@@ -17,7 +17,9 @@ function check(value, label) { assert.ok(value, label); checks.push(label); }
 function contrastAudit() {
     const rgb = s => {
         const n = s.match(/[\d.]+/g);
-        return n ? n.slice(0,4).map(Number) : [0,0,0,0];
+        // color-mix() results read back as color(srgb r g b) with 0-1 channels.
+        const unit = s.startsWith('color(srgb') ? 255 : 1;
+        return n ? n.slice(0,4).map((v,i) => v * (i < 3 ? unit : 1)) : [0,0,0,0];
     };
     const luminance = c => c.slice(0,3).map(x => {
         x /= 255;
@@ -50,6 +52,8 @@ function contrastAudit() {
     return failures;
 }
 async function contrast(page, label) {
+    // 按鈕換底色有短暫淡入，等它結束再量，避免量到半途的顏色。
+    await page.waitForFunction(() => !document.getAnimations().some(a => a instanceof CSSTransition && a.playState === 'running'));
     const failures = await page.evaluate(contrastAudit);
     check(!failures.length, label + ' readable text: ' + JSON.stringify(failures));
 }
@@ -68,7 +72,7 @@ async function shot(page, name) {
     fs.mkdirSync(output,{recursive:true});
     const browser = await chromium.launch();
     try {
-        for (const [mode,width,height] of [['desktop',1440,900],['portrait',390,844],['landscape',844,390]]) {
+        await Promise.all([['desktop',1440,900],['portrait',390,844],['landscape',844,390]].map(async ([mode,width,height]) => {
             const context = await browser.newContext({viewport:{width,height},
                 isMobile:mode !== 'desktop',hasTouch:mode !== 'desktop'});
             const page = await context.newPage();
@@ -88,8 +92,8 @@ async function shot(page, name) {
             await page.waitForFunction(() => window.PixelWorld?.active);
             await page.evaluate(async () => Promise.all([PixelWorldRenderer.terrain,PixelWorldRenderer.atlas].map(i => i.decode())));
             await contrast(page,mode+' map'); await shot(page,mode+'-map');
-            // The ink-jade HUD paints its dark panel on the header frame around the traveller block.
-            check(await page.locator('.pw-header').evaluate(n => { const c = getComputedStyle(n).backgroundColor.match(/[\d.]+/g).map(Number); return c.length >= 3 && Math.max(c[0], c[1], c[2]) < 60 && (c[3] ?? 1) >= .85; }),mode+' HUD uses smoky ink');
+            // The dark panel sits on the traveller card itself, as a colour or a gradient.
+            check(await page.locator('#pw-status').evaluate(n => { const s = getComputedStyle(n), colors = (s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage).match(/rgba?\([^)]*\)/g).map(c => c.match(/[\d.]+/g).map(Number)); return colors.every(c => Math.max(c[0], c[1], c[2]) < 60 && (c[3] ?? 1) >= .85); }),mode+' HUD uses smoky ink');
             await page.click('#pw-bag');
             check(await page.locator('#pj-panel').evaluate(n => { const s = getComputedStyle(n); return s.backgroundImage !== 'none' || s.borderImageSource !== 'none' || (s.backgroundColor.match(/[\d.]+/g).map(Number)[3] ?? 1) >= .85; }),mode+' journal uses warm chalk');
             check(await page.locator('.pj-nav [aria-current=page]').evaluate(n => { const other = n.parentElement.querySelector('button:not([aria-current=page])'), a = getComputedStyle(n), b = other && getComputedStyle(other); return !b || a.backgroundColor + a.borderImageSource + a.color !== b.backgroundColor + b.borderImageSource + b.color; }),mode+' selection uses weathered blue');
@@ -126,7 +130,7 @@ async function shot(page, name) {
                 await page.keyboard.press('Escape');
             }
             await context.close(); console.log(mode+' palette pages passed');
-        }
+        }));
         check(errors.length === 0,'no browser runtime errors');
         check(http.length === 0,'no local missing resources');
         fs.writeFileSync(path.join(output,'results.json'),JSON.stringify({checks:checks.length,results:checks,errors,http},null,2));

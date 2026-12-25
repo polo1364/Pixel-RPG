@@ -2,6 +2,8 @@
     'use strict';
     const captureSound=fn=>root.PixelAudio?root.PixelAudio.capture(fn):{value:fn(),sounds:[]};
     const grades=['common','uncommon','fine','rare','epic','legendary','mythic','eternal','world','primordial','set'];
+    // 套裝不分品階，另給一個和十種品階都不同的顏色。
+    const gradeColor=grade=>grade==='set'?'#5fe0a0':root.EquipmentRaritySystem.getGrade(grade).color;
     const defaults=()=>({enabled:false,autoSalvage:false,salvageQuality:['common'],protectSet:true,considerSet:false,stats:{autoEquipped:0,autoSalvaged:0,materialsGained:0}});
     const state=()=>gameState.autoEquipment||defaults(),clone=v=>JSON.parse(JSON.stringify(v));
     let host,notify,draft=null,pending=null,receipt=null,busy=false,fresh=true,settingsOnly=false;
@@ -26,7 +28,7 @@
         const workspace=el('div','pa-workspace'),protections=el('section','pa-protections');protections.append(el('small','pa-section-label','保留與評分'),el('h4','','裝備保護'));
         toggle(protections,'protectSet','保護套裝與生肖','這些裝備不會被自動分解。','assets/ui-icons/equipment.png');toggle(protections,'considerSet','評分考慮套裝','換裝評分加入套裝加分與件數門檻。','assets/ui-icons/attributes.png');protections.append(el('p','pa-protection-note','穿戴中的裝備一律保留。更改這兩項只保存規則，不會立即換裝或分解。'));
         const filters=el('section','pa-filters');filters.append(el('small','pa-section-label','回收範圍'),el('h4','','分解哪些品階？'),el('p','','勾選要分解的品階，再按「套用品階」。全不選就不分解。'));
-        const grid=el('div','pa-grades');for(const grade of [...new Set([...grades,...draft])]){const label=el('label','pa-grade'),input=el('input');label.onclick=strayClick;input.type='checkbox';input.value=grade;input.checked=draft.includes(grade);input.onchange=()=>{draft=input.checked?[...draft,grade]:draft.filter(g=>g!==grade);render();host.querySelectorAll('.pa-grade input').forEach(n=>{if(n.value===grade)n.focus({preventScroll:true});});};label.append(input,el('span','',grade==='set'?'所有套裝':getEquipmentRarityLabel(grade)));grid.append(label);}filters.append(grid);
+        const grid=el('div','pa-grades');for(const grade of [...new Set([...grades,...draft])]){const label=el('label','pa-grade'),input=el('input');label.dataset.grade=grade;label.style.setProperty('--item-rarity',gradeColor(grade));label.onclick=strayClick;input.type='checkbox';input.value=grade;input.checked=draft.includes(grade);input.onchange=()=>{draft=input.checked?[...draft,grade]:draft.filter(g=>g!==grade);render();host.querySelectorAll('.pa-grade input').forEach(n=>{if(n.value===grade)n.focus({preventScroll:true});});};label.append(input,el('span','',grade==='set'?'所有套裝':getEquipmentRarityLabel(grade)));grid.append(label);}filters.append(grid);
         const actions=el('div','pa-actions'),apply=button('套用品階',()=>prepare('quality',[...draft]),'pj-primary');apply.disabled=!changed();actions.append(apply,el('small','',changed()?'尚未保存 · 離開會捨棄勾選':`已保存 ${qualities().length} 種條件`));filters.append(actions,el('p','pa-salvage-status',state().autoSalvage?(qualities().length?'自動分解已開啟，依已保存的品階處理。':'尚未選擇品階，目前不會自動分解。'):'自動分解目前關閉；可先選好品階。'));workspace.append(filters,protections);host.append(workspace);
         if(!settingsOnly){
         const list=candidates(draft),preview=el('section','pa-preview');preview.append(el('h4','',`符合勾選品階且未受保護 · ${list.length} 件`),el('p','','自動分解不保留「同部位最佳」；已勾選且未受保護的裝備都可能分解。若要先換上更好的裝備，先開啟自動裝備。'));

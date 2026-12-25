@@ -542,6 +542,23 @@
         return true;
     }
 
+    function resumeContext() {
+        if (!audioCtx || audioCtx.state === 'running' || !audioCtx.resume) return;
+        resumePending = true;
+        Promise.resolve(audioCtx.resume()).then(syncAmbience).catch(function () {
+            counters.errors++;
+        }).finally(function () { resumePending = false; });
+    }
+
+    // iPhone only accepts a finished tap. A resume tried on touch-down can stay pending forever,
+    // so a release always tries again instead of waiting for it.
+    function unlockOnRelease(event) {
+        if (!event || !event.isTrusted || inBackground()) return;
+        if (!hasGesture) return unlock(event);
+        if (audioCtx.state === 'running') return;
+        try { resumeContext(); } catch (_) { resumePending = false; counters.errors++; }
+    }
+
     function unlock(event) {
         if (!event || !event.isTrusted || inBackground()) return;
         try {
@@ -549,12 +566,7 @@
             if (!ctx) return;
             hasGesture = true;
             applyVolume();
-            if (ctx.state !== 'running' && ctx.resume && !resumePending) {
-                resumePending = true;
-                Promise.resolve(ctx.resume()).then(syncAmbience).catch(function () {
-                    counters.errors++;
-                }).finally(function () { resumePending = false; });
-            }
+            if (!resumePending) resumeContext();
             syncAmbience();
             preload();
         } catch (_) {
@@ -1000,6 +1012,9 @@
     };
     document.addEventListener('pointerdown', unlock, true);
     document.addEventListener('keydown', unlock, true);
+    ['pointerup', 'touchend', 'click'].forEach(function (type) {
+        document.addEventListener(type, unlockOnRelease, true);
+    });
     document.addEventListener('visibilitychange', backgroundChanged);
     window.addEventListener('blur', function () { blurred = true; backgroundChanged(); });
     window.addEventListener('focus', function () { blurred = false; backgroundChanged(); });

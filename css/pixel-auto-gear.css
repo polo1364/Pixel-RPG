@@ -30,6 +30,11 @@
 .pa-grade{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px;border:1px solid var(--px-line);border-radius:3px;background:var(--px-chalk);cursor:pointer;font-size:13px}
 .pa-grade:has(:checked){background:var(--px-paper);border-color:var(--px-clay);box-shadow:inset 3px 0 var(--px-clay);font-weight:700}
 #pj-panel .pa-grade input[type=checkbox]{appearance:auto;display:inline-block;width:17px;min-width:17px;max-width:17px;height:17px;min-height:17px;padding:0;margin:0;flex:0 0 17px;accent-color:var(--px-clay)}
+/* 回收選項用和背包相同的品階顏色：未勾細框，勾選後整格上色。 */
+#pj-panel .pa-grades .pa-grade[data-grade]{border:1px solid color-mix(in srgb,var(--item-rarity) 60%,transparent);color:color-mix(in srgb,var(--item-rarity) 60%,#fff);font-weight:700}
+#pj-panel .pa-grades .pa-grade[data-grade]>span{color:inherit}
+#pj-panel .pa-grades .pa-grade[data-grade]:has(:checked){background:color-mix(in srgb,var(--item-rarity) 24%,#1b1524);border-color:var(--item-rarity);box-shadow:inset 0 0 0 1px var(--item-rarity)}
+#pj-panel .pa-grades .pa-grade[data-grade] input[type=checkbox]{accent-color:var(--item-rarity)}
 .pa-grade>span{min-width:0;overflow-wrap:anywhere}.pa-grade:focus-within{outline:2px solid var(--px-focus);outline-offset:2px}
 .pa-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #pj-panel .pa-salvage-status{margin-top:12px;padding-top:12px;border-top:1px solid var(--px-inset);color:var(--px-ink);font-size:12px}

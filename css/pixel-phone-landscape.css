@@ -671,8 +671,23 @@ html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-heading .pa-mode {ord
 html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-heading p {order:2!important;flex:1 0 100%!important;}
 html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-rules {margin-top:0!important;gap:8px!important;}
 html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-rule {margin:0!important;padding:6px 8px!important;grid-template-columns:36px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;}
+/* 裝備保護這兩列沒有圖示，只要說明和開關兩欄。 */
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-protections .pa-rule {grid-template-columns:minmax(0,1fr) auto!important;}
 html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-toggle {margin:0!important;grid-column:auto!important;}
-html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-grades {margin-top:4px!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-grades {margin:0!important;flex:1 0 100%!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-rule > .pj-art {width:36px!important;height:36px!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-toggle {flex-direction:row!important;gap:6px!important;min-height:44px!important;min-width:0!important;padding:4px 8px!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-rules .pa-toggle {flex-direction:column!important;gap:3px!important;}
+/* 區塊標題和說明同一行，兩個保護開關並排。 */
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear :is(.pa-filters,.pa-protections) {display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;padding:6px 8px!important;margin:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear :is(.pa-filters,.pa-protections) > :is(small,h4,p) {margin:0!important;padding:0!important;border:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-filters > h4 + p {flex:1 1 0!important;min-width:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-filters > .pa-actions {margin:0!important;padding:0!important;border:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-filters > .pa-salvage-status {flex:1 1 0!important;min-width:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-protections > h4 {flex:1 1 60%!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-protections > .pa-rule {flex:1 1 calc(50% - 10px)!important;padding:2px 0!important;border:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-protections > .pa-protection-note {flex:1 0 100%!important;}
+html[data-px-phone] #pj-panel .pj-content.pa-auto-gear .pa-workspace {gap:8px!important;margin-top:8px!important;}
 /* 成就與稱號：篩選名稱與選單同一行。 */
 html[data-px-phone] #pj-panel .pj-content.ph-honors .ph-filter {flex-direction:row!important;align-items:center!important;gap:6px!important;white-space:nowrap!important;}
 html[data-px-phone] #pj-panel .pj-content.ph-honors .ph-filter > :is(select,input) {flex:1 1 0!important;min-width:0!important;}
