@@ -1,0 +1,205 @@
+/* 電腦版緊湊排版：收間距、把單欄長條改成並排，不縮小內文字級。
+   只在非手機裝置、視窗寬 1000px 以上時生效；手機橫式見 pixel-phone-landscape.css。
+   這個檔案必須排在其他樣式之前：先宣告的 @layer，其 !important 會蓋過後面所有樣式。 */
+@layer pxdesk {
+@media (min-width:1000px) and (min-height:541px) {
+/* 標題列與頁面外框。 */
+html:not([data-px-phone]) #pj-panel .pj-header {min-height:0!important;padding-block:7px!important;}
+html:not([data-px-phone]) #pj-panel .pj-header > div:first-child {display:flex!important;align-items:baseline!important;gap:12px!important;}
+html:not([data-px-phone]) #pj-panel .pj-header h2 {margin:0!important;order:-1!important;flex:none!important;width:auto!important;}
+html:not([data-px-phone]) #pj-panel .pj-header .pj-page-caption {margin:0!important;flex:0 1 auto!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content {padding:10px 20px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content > .pvp-tools {margin-bottom:8px!important;}
+/* 通用：區塊間距與行高；行高用倍數，放大字體時不會截字。 */
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow p:not(.px-copy) {line-height:1.45!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow section {margin-block:6px!important;padding:10px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow section :is(h3,h4,h5) {margin-block:3px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > :first-child {margin-top:0!important;}
+/* 頁首：小標、標題、說明排成同一段，不各占一行。 */
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header {margin:0 0 6px!important;padding:6px 12px!important;min-height:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header:has(> small + h3), html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header > div:has(> small + h3) {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header :is(h3,p,small) {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header p {padding-block:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow > header h3 {font-size:22px!important;line-height:1.35!important;}
+/* 角色裝備與商店。 */
+html:not([data-px-phone]) #pj-panel .pj-shop-sign {min-height:0!important;padding:8px 18px!important;margin-bottom:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-shop-sign > div {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-shop-sign :is(small,h3,p) {margin:0!important;}
+/* 自動整備 */
+html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-heading {display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-heading .pa-mode {order:1!important;margin-left:auto!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-heading p {order:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-rules {margin-top:0!important;gap:10px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pa-auto-gear .pa-rule {margin:0!important;padding:8px 14px!important;}
+/* 篩選名稱與選單同一行。 */
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-filter, html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-filter {flex-direction:row!important;align-items:center!important;gap:8px!important;white-space:nowrap!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-filter > :is(select,input), html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-filter > :is(select,input) {flex:1 1 0!important;width:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-filters, html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-filters {margin:4px 0!important;padding:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors :is(.ph-note,.ph-count), html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-note {margin:0!important;padding:3px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors :is(.ph-legacy,.ph-bonuses) {margin:0 0 4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-rack {margin:0 0 6px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ph-honors .ph-rack .ph-slot {padding:8px 12px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.px-journal .px-progress {margin-block:0 4px!important;padding-block:6px!important;}
+/* 境界：圖示在左，進度在右；十八境排成六欄。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-current {display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;column-gap:16px!important;align-items:center!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-current > * {grid-column:1/-1!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-current-heading {display:contents!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-realm-art {grid-column:1!important;grid-row:1/4!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-current-heading h3, html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-current > :is(.pr-exp,.pr-progress) {grid-column:2!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-progress {width:100%!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pr-cultivation .pr-timing {margin:6px 0!important;padding:6px 0!important;}
+/* 靈根與命格：徽記在左，名稱與數值在右；天時與命格並排。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny .pd-sky-layout {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny .pd-sky-layout > * {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) {display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:18px!important;align-items:center!important;align-content:start!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > * {grid-column:2!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > .pd-art {grid-column:1!important;grid-row:1/span 4!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > :is(h3,p) {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > .pd-bonuses {margin:6px 0!important;grid-template-columns:auto 1fr auto 1fr!important;gap:4px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > :is(.pd-timing,.pd-cost) {padding:3px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-sky,.pd-fate,.pd-root-shrine) {text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > button {text-align:center!important;justify-self:start!important;min-width:220px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny .pd-quality {padding:6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny .pd-calendar {margin-top:6px!important;padding-top:4px!important;}
+/* 一般副本：副本與難度按鈕壓低，圖在左。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice {flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:64px!important;min-height:64px!important;padding:4px 6px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice > .pz-art {flex:0 0 46px!important;width:46px!important;height:46px!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice > strong {flex:0 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;min-height:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-levels > button {height:64px!important;min-height:64px!important;justify-content:center!important;padding:4px 6px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-record {padding:4px 0!important;}
+/* 五行：十五層在左，守護者與獎勵在右。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-expedition {display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:10px!important;align-items:start!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-expedition > * {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-route {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-route > section {margin:0!important;padding:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms {flex:1.9 1 0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms > button {width:auto!important;min-width:0!important;padding-inline:6px!important;column-gap:6px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-tabs {flex:1 1 0!important;}
+/* 時辰秘境：秘境清單在左，內容在右。 */
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .pvp-flow > header.py-clock {padding:6px 14px!important;min-height:0!important;margin:0 0 8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-layout {display:grid!important;grid-template-columns:300px minmax(0,1fr)!important;gap:10px!important;align-items:start!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-list {position:sticky!important;top:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-list > button {width:100%!important;margin:0!important;padding:6px 10px!important;min-height:64px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-detail {margin:0!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-guardian {padding:8px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.py-time .py-counts {padding:8px 0!important;}
+/* 無盡塔：準備在左，路程在右。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-hero {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 14px!important;min-height:0!important;margin:0 0 6px!important;padding:10px 16px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-hero > * {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-layout {display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important;gap:10px!important;align-items:start!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-layout > section {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-stats {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-step {padding-block:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pw-tower .tw-gate {margin-top:6px!important;}
+/* 心境：五心按鈕圖在左、名稱在右。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart .pm-five > button {display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;align-items:center!important;justify-items:start!important;gap:0 8px!important;height:auto!important;min-height:60px!important;padding:4px 8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart .pm-five > button > .pj-art {grid-row:1/3!important;width:44px!important;height:44px!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart .pm-five > button > meter {grid-column:1/-1!important;width:100%!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart .pm-layout {margin-top:0!important;}
+/* 流派 */
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-heading .pu-atlas {zoom:.6!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-thresholds {margin-block:6px!important;clear:both!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-thresholds li {padding:8px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-points {margin:0 0 6px!important;padding:6px 12px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-points > div {flex-direction:row!important;align-items:baseline!important;gap:12px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-points strong {margin:0!important;line-height:1.2!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pn-builds .pn-heading .pu-hero {zoom:.55!important;}
+/* 悟道 */
+html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment .pe-warning {margin:3px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment .pe-stars {margin:4px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment .pe-layer {margin-block:4px!important;}
+/* 迭代：圖在左，十境五欄，所得並排。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pu-hero {zoom:.45!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-columns {margin-top:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-gate > .pu-atlas {float:left!important;margin:0 16px 6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-regions {clear:both!important;margin:6px 0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0 16px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-regions li {padding:6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-gains {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pi-iteration .pi-gains > div {padding:8px 12px!important;}
+/* 支線：人物在左；線索並排。 */
+html:not([data-px-phone]) #pj-panel .pj-content.psq-notebook .psq-sheet {display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:4px 16px!important;align-content:center!important;align-items:center!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psq-notebook .psq-sheet > :not(figure) {grid-column:2!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psq-notebook .psq-sheet > figure {margin:0!important;grid-row:1/span 3!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psq-notebook .psq-evidence {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))!important;gap:10px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.psq-notebook .psq-evidence article {margin:0!important;}
+/* 功法 */
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-top {margin:0!important;padding:6px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-scroll {padding:8px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-scroll > * {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-primary {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:center!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-primary > button {width:100%!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:2px 10px!important;min-height:64px!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-primary > button > * {width:auto!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-filters {margin:6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-library {margin-top:0!important;}
+/* 日誌 */
+html:not([data-px-phone]) #pj-panel .pj-content.pjl-journal .pjl-toolbar {padding:2px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pjl-journal .pjl-entries li {padding-block:7px!important;}
+/* 每日委託 */
+html:not([data-px-phone]) #pj-panel .pj-content.pq-board .pq-ledger {margin-top:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pq-board .pq-notice {padding:8px 12px!important;}
+/* 卡牌 */
+html:not([data-px-phone]) #pj-panel .pj-content.pc-book .pc-page {margin-top:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pc-book .pc-help {padding:0 0 4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pc-book .pc-slot {margin:5px!important;}
+/* 故事 */
+html:not([data-px-phone]) #pj-panel .pj-content.pst-journal .pst-spread {margin-top:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pst-journal .pst-ledger > .pst-seal {float:left!important;margin:0 12px 6px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pst-journal .pst-ledger > h4 {line-height:44px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pst-journal .pst-current {clear:both!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pst-journal .pst-steps li {padding:5px 0!important;}
+/* 套裝收藏 */
+html:not([data-px-phone]) #pj-panel .pj-content.pcu-curios .pcu-collection-count {margin:0!important;padding-block:6px!important;}
+/* 工坊、鍛造、煉丹：橫幅收成一行，配方圖在左。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pf-workshop .pvp-flow > header.pf-heading {align-items:center!important;padding-block:10px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-heading {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 14px!important;min-height:0!important;margin-bottom:8px!important;padding:10px 18px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-heading > * {margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-filters {grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:end!important;gap:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-filters > input {grid-column:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-count {margin:2px 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-recipes .pvp-grid {grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;grid-auto-rows:minmax(76px,auto)!important;gap:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-recipes button {display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;align-content:center!important;align-items:center!important;justify-items:start!important;gap:0 10px!important;height:auto!important;min-height:76px!important;padding:6px 10px!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-recipes button > .pj-art {grid-column:1!important;grid-row:1/span 3!important;margin:0!important;}
+/* 境界、靈根、稱號、套裝的卡片：圖在左、文字在右。 */
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow :is(.pr-realms,.ph-seals,.pcu-cabinet,.pd-root-grid) {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow :is(.pr-realms,.ph-seals,.pcu-cabinet,.pd-root-grid) > .pvp-tile {display:grid!important;width:auto!important;min-height:0!important;margin:0!important;padding:8px 12px!important;grid-template-columns:auto minmax(0,1fr)!important;gap:0 12px!important;align-content:center!important;align-items:center!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow :is(.pr-realms,.ph-seals,.pcu-cabinet,.pd-root-grid) > .pvp-tile > * {grid-column:2!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow :is(.pr-realms,.ph-seals,.pcu-cabinet,.pd-root-grid) > .pvp-tile > :first-child {grid-column:1!important;grid-row:1/span 2!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow .ph-seals > .pvp-tile > .pu-atlas {zoom:.7!important;}
+@media (min-width:1300px) {
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow :is(.pr-realms,.pd-root-grid) {grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow .ph-seals {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+html:not([data-px-phone]) #pj-panel .pj-content .pvp-flow .pq-notices > .pvp-tile {width:calc(33.333% - 12px)!important;}
+/* 行囊：寬螢幕固定 10 × 5，五十格一頁剛好排滿。 */
+html:not([data-px-phone]) #pj-panel .pj-bag-grid:not(.pj-reading-list) .pvp-grid {--pack-cols:10!important;--pack-rows:5!important;}
+}
+/* 功法書卷：圖示與名稱靠左對齊。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-books > .pvp-tile {padding:8px 14px!important;text-align:left!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-books > .pvp-tile > .pj-art {flex:none!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pg-techniques .pg-books > .pvp-tile > strong {flex:0 0 auto!important;margin:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pk-crafting .pk-filters > input {font-size:14px!important;padding-inline:8px!important;}
+/* 分頁列：全部按鈕一次看得到，不必左右捲。 */
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-choices {flex:1.3 1 0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-choices > .pz-choice {width:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels {flex:1 1 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart > .pvp-tools > .pm-five {flex:2 1 0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart > .pvp-tools > .pm-five > button {width:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment > .pvp-tools > .pe-schools {flex:1.4 1 0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment > .pvp-tools > .pe-schools > button {width:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pm-heart > .pvp-tools > nav:not(.pm-five), html:not([data-px-phone]) #pj-panel .pj-content.pe-enlightenment > .pvp-tools > nav:not(.pe-schools) {flex:1 1 0!important;width:auto!important;min-width:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.ps-market .ps-resource > button {white-space:nowrap!important;width:auto!important;min-width:56px!important;padding-inline:8px!important;}
+html:not([data-px-phone]) #pj-panel .pj-bag-grid:not(.pj-reading-list) .pj-bag-cell strong {font-size:13px!important;}
+@media (max-width:1299px) {
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice {gap:4px!important;padding-inline:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice > .pz-art {flex-basis:28px!important;width:28px!important;height:36px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons .pz-choice > strong {font-size:14px!important;letter-spacing:0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms > button {grid-template-columns:30px minmax(0,1fr)!important;column-gap:4px!important;padding-inline:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms > button > .pe5-art {width:30px!important;height:30px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms > button > :is(strong,small) {letter-spacing:0!important;white-space:nowrap!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-realms > button > strong {font-size:14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm > .pvp-tools > .pe5-tabs > button {padding-inline:4px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;flex:1.1 1 0!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels > button {width:auto!important;min-width:0!important;padding-inline:1px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pz-dungeons > .pvp-tools > .pz-levels small {font-size:12px!important;letter-spacing:-.3px!important;white-space:normal!important;}
+}
+}
+}

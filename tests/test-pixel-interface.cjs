@@ -52,12 +52,14 @@ require('fs').mkdirSync(out,{recursive:true});
  await p.keyboard.press('Escape');
  for(const feature of ['bag','character','techniques','enlightenment','shop']){
    await visitService(p,feature);await shot(feature);
+   // iPhone opens a focused dropdown by itself, so phone pages must never focus one on entry.
+   if(mode!=='desk')assert.notEqual(await p.evaluate(()=>document.activeElement.tagName),'SELECT',feature+' opens without a dropdown');
+   assert.equal(await p.locator('#pj-panel .pj-reading').isVisible(),false,feature+' text size lives in Settings');
    if(feature==='bag'){
      assert.equal(await p.locator('.pj-bag-empty:visible,.pj-bag-cell:visible').count(),await p.evaluate(()=>gameState.maxInventory||50));
      assert(await p.locator('.pj-storage progress').evaluate(n=>n.value===gameState.inventory.length&&n.max===(gameState.maxInventory||50)));
-     // Text size barely affects the pack, so phones drop the selector there; Settings still changes it.
-     assert.equal(await p.locator('#pj-panel .pj-reading').isVisible(),mode==='desk');
-     const resize=size=>mode==='desk'?p.selectOption('.pj-reading',size):p.evaluate(v=>PixelSettings.update({textSize:v}),size);
+
+     const resize=size=>p.evaluate(v=>PixelSettings.update({textSize:v}),size);
      // The chosen filter must look different from its neighbours on phones.
      if(mode!=='desk')assert.deepEqual(await p.locator('.pj-filters button').evaluateAll(ns=>{for(const x of document.getAnimations())if(x instanceof CSSTransition)x.finish();return ns.filter(b=>getComputedStyle(b).backgroundColor==='rgb(255, 226, 172)').map(b=>b.getAttribute('aria-pressed'));}),['true']);
      // No browser menu over the game; text fields keep theirs for pasting.
