@@ -4,14 +4,14 @@
     const S=root.PixelTreasureSystem,D=root.PixelWorldData;
     const names={herb:'靈草',iron:'玄鐵',rare_herb:'珍草',rare_metal:'精金'},stats={hp:'氣血',ap:'體力',gold:'靈石'};
     const art=new Image();art.src='assets/pixel-world/treasure-chests.png';
-    let busy=false,selected=null,lastState=null,lastMap=null,lastCheck=0,lastError='',host,notify,receiptId=null,inspected=-1;
+    let busy=false,selected=null,lastState=null,lastMap=null,lastCheck=0,lastError='',host,notify,receiptId=null,inspected=-1,revealing=false;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     const button=(text,fn)=>{const b=el('button','',text);b.type='button';b.onclick=e=>{if(!busy&&e.detail<2)fn();};return b;};
     const blocked=()=>!!(root.PixelBattle?.active||isBattleInProgress||isExploreEncounterPending||battleEndCallback||gameState.endlessMode?.active||root.PixelIteration?.deferring||root.PixelSlotsUI?.suspended);
     const save=()=>persistGameSnapshot({recordOfflineTime:false,silent:true,treasureCommit:true});
     const clone=value=>JSON.parse(JSON.stringify(value));
     function refreshHUD(){recalculateStats();updateUI();updateEquipmentSlots();root.PixelBattle?.updateMapHUD();}
-    function label(s=gameState.pixelTreasure){return s?'下次刷新 '+new Date(S.nextReset(s.epoch)).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+'（台灣時間）':'';}
+    function label(s=gameState.pixelTreasure){return s?root.PixelCountdown.until(S.nextReset(s.epoch))+'出現新寶箱':'';}
     function sync(map,paused=false){
         const now=Date.now();if(paused||busy||blocked())return;
         if(lastState===gameState.pixelTreasure&&lastMap===map.id&&now-lastCheck>=0&&now-lastCheck<1000)return;
@@ -46,7 +46,7 @@
         if(s.opened[selected.id])return;
         // The displayed epoch remains valid until its dialogue has finished.
         if(selected.epoch!==s.epoch){notify('寶箱已刷新，請回地圖查看。');return;}
-        try{if(!s.pending)s.pending=generate(selected);if(!save())throw Error('結果尚未保存，未發獎或扣款。請重試同一個寶箱。');lastError='';settle();}
+        try{if(!s.pending)s.pending=generate(selected);if(!save())throw Error('結果尚未保存，未發獎或扣款。請重試同一個寶箱。');lastError='';revealing=settle();}
         catch(e){lastError=e.message;}
         render(host,notify);
     }
@@ -108,10 +108,10 @@
         const paths={herb:'assets/items/elixir-herb.webp',rare_herb:'assets/items/elixir-herb.webp',iron:'assets/items/rare-metal.webp',rare_metal:'assets/items/rare-metal.webp'};
         return root.PixelUIArt.icon(paths[reward.material],'材');
     }
-    function inspectReward(reward){
+    function inspectReward(reward,dismissed){
         const box=el('section','ptr-inspection');box.tabIndex=-1;box.setAttribute('aria-label','獎勵物品說明');
         const title=el('header'),copy=el('div');copy.append(el('strong','',reward.kind==='item'?reward.item.name:names[reward.material]||'材料'));
-        const dismiss=button('收起',()=>{const previous=inspected;inspected=-1;render(host,notify);host.querySelector(`[data-reward-index="${previous}"]`)?.focus({preventScroll:true});});
+        const dismiss=button('收起',dismissed||(()=>{const previous=inspected;inspected=-1;render(host,notify);host.querySelector(`[data-reward-index="${previous}"]`)?.focus({preventScroll:true});}));
         title.append(rewardArt(reward),copy,dismiss);box.append(title);
         if(reward.kind==='item'){
             const item=reward.item,detail=root.PixelEquipmentDetails?.render(item);
@@ -125,59 +125,72 @@
         }else box.append(el('p','',`${names[reward.material]||'材料'} ×${reward.quantity}`),el('p','',['herb','rare_herb'].includes(reward.material)?'加入煉丹材料庫，可於百草丹房使用，不占行囊格子。':'加入煉器材料庫，可於百煉鍛爐使用，不占行囊格子。'));
         return box;
     }
-    function renderBook(s,focus,record){
-        const book=el('section','ptr-book'),discovery=el('aside','ptr-discovery'),picture=el('div','ptr-chest-art'),page=el('div','ptr-page');
-        const pending=!!s.pending,opened=!!record&&!focus;
-        book.dataset.receipt=(focus||record).id;book.dataset.state=pending?'pending':opened?'opened':'discovered';
-        picture.classList.toggle('is-open',opened);picture.setAttribute('role','img');picture.setAttribute('aria-label',opened?'已開啟的木寶箱':'尚未開啟的木寶箱');
-        discovery.append(el('small','ptr-location',(focus||record).mapName||'山道遺物'),picture,el('h4','','古舊木箱'),el('p','','沿路拾得的箱匣，\n記下這一回的收穫。'),el('span','ptr-seal',pending?'等待保存':opened?'結果已保存':'尚未開啟'));
-        const titles={reward:'箱中有所得',empty:'這次是個空箱',penalty:'機關觸發！'};
-        page.append(el('small','ptr-eyebrow',focus?'未啟之匣':'尋寶所得'),el('h3','',pending?'寶箱結算待保存':focus?'發現一只古舊木箱':titles[record.type]||'開箱紀錄'));
+    // 地圖上的開箱：舞台演出，直接點寶箱開啟、點空白處返回。
+    function renderStage(s,focus,record,play){
+        const leave=()=>root.PixelJourney.close();
         if(focus){
-            page.append(el('p','ptr-subtitle',pending?'先前結果保留中，請重試保存與結算。':'可能有物資，也可能藏有陷阱。'));
-            const odds=el('div','ptr-odds');for(const text of ['獎勵 50%','空箱 25%','陷阱 25%'])odds.append(el('span','',text));
-            page.append(odds,el('p','ptr-footnote','開箱結果會保存，關閉後不會重新抽取。'));
-            const actions=el('nav','ptr-actions');actions.append(button(pending?'重試保存與結算':'開啟寶箱',()=>{if(s.pending){settle();render(host,notify);}else confirm();}));actions.firstChild.classList.add('ptr-primary');
-            if(!pending)actions.append(button('暫不開啟',()=>{selected=null;root.PixelJourney.close();}));page.append(actions);
-        }else{
-            page.append(el('p','ptr-subtitle',record.type==='reward'?`本次尋得 ${record.rewards.length} 項物資`:'本次開箱已結算，不會再次扣除或發放。'));
-            if(record.type==='reward'){
-                const list=el('div','ptr-reward-list');
-                record.rewards.forEach((reward,index)=>{
-                    const item=reward.item,equipment=item&&isPlayerEquipment(item),grade=equipment?root.EquipmentRaritySystem.getGrade(item.rarity):null;
-                    const held=item&&s.held.some(entry=>String(entry.id)===String(item.id)),copy=el('span','ptr-reward-copy');
-                    copy.append(el('strong','',item?item.name:names[reward.material]||'材料'),el('small','',`${grade?grade.label:item?'補給道具':'製作材料'} · ${held?'待領取':item?'已結算':'已入材料庫'}`));
-                    const row=button('',()=>{inspected=index;render(host,notify);host.querySelector('.ptr-inspection')?.focus({preventScroll:true});host.querySelector('.ptr-inspection')?.scrollIntoView({block:'nearest'});});row.className='ptr-reward';row.dataset.rewardIndex=String(index);row.style.setProperty('--reward-color',grade?.color||'#889b74');row.setAttribute('aria-pressed',String(inspected===index));
-                    row.append(rewardArt(reward),copy,el('b','ptr-quantity',`×${item?item.quantity||1:reward.quantity}`),el('span','ptr-chevron','›'));list.append(row);
-                });page.append(list);
-                if(record.rewards[inspected])page.append(inspectReward(record.rewards[inspected]));
-                page.append(el('p','ptr-footnote','點選物品查看效果。裝備與道具依自動整備規則處理，未能收納的物品保留待領。'));
-            }else{
-                const outcome=el('div','ptr-outcome');outcome.dataset.result=record.type;
-                if(record.type==='penalty')outcome.append(el('b','',`−${record.penalty.actual??record.penalty.amount}`),el('strong','',`${stats[record.penalty.stat]}損失`),el('p','',describe(record)));
-                else outcome.append(el('b','','—'),el('strong','','沒有獲得物品'),el('p','','箱裡空空如也，沒有任何損失。'));page.append(outcome);
-            }
-            const actions=el('nav','ptr-actions');actions.append(button('整理行囊',()=>root.PixelJourney.open('bag')),button('繼續探索',()=>root.PixelJourney.close()));actions.lastChild.classList.add('ptr-primary');page.append(actions);
+            const pending=!!s.pending;
+            root.PixelChestStage.mount(host,{state:pending?'pending':'discovered',receipt:focus.id,place:focus.mapName||'山道遺物',title:pending?'寶箱結算待保存':'發現寶箱',
+                hint:pending?'結果已保留，點寶箱重試保存':'點擊寶箱開啟',odds:pending?null:['獎勵 50%','空箱 25%','陷阱 25%'],leave,
+                action:{label:pending?'重試保存與結算':'開啟寶箱',run:()=>{if(s.pending){revealing=settle();render(host,notify);}else confirm();}}});
+            return;
         }
-        // Keep the original controls available while reward details are paged.
-        const actions=page.querySelector('.ptr-actions');
-        book.append(discovery,page);host.append(book,actions);
+        let best=-1,color='';
+        const cards=record.rewards.map(reward=>{
+            const item=reward.item,grade=item&&isPlayerEquipment(item)?root.EquipmentRaritySystem.getGrade(item.rarity):null;
+            if(grade){const rank=Number(grade.budgetMultiplier)||0;if(rank>best){best=rank;color=grade.color;}}
+            return {art:rewardArt(reward),name:item?item.name:names[reward.material]||'材料',quantity:item?item.quantity||1:reward.quantity,color:grade?.color,
+                note:grade?grade.label:item?'補給道具':'製作材料',held:!!item&&s.held.some(entry=>String(entry.id)===String(item.id))};
+        });
+        const held=cards.some(c=>c.held),loss=record.penalty;
+        root.PixelChestStage.mount(host,{state:'opened',result:record.type,receipt:record.id,place:record.mapName||'山道遺物',play,cards,color,leave,
+            title:{reward:'獲得獎勵',empty:'空寶箱',penalty:'觸發陷阱！'}[record.type]||'開箱紀錄',
+            outcome:record.type==='penalty'?{value:`−${loss.actual??loss.amount}`,label:`${stats[loss.stat]}損失`}:{label:'箱裡空空如也，沒有任何損失。'},
+            hint:held?'行囊已滿，待領取的物品可到山海書院領取 · 點空白處返回':'點空白處返回地圖',
+            detail:record.type==='reward'?(index,hide)=>inspectReward(record.rewards[index],hide):null});
+    }
+    function renderBook(s,record){
+        const book=el('section','ptr-book'),discovery=el('aside','ptr-discovery'),picture=el('div','ptr-chest-art'),page=el('div','ptr-page');
+        book.dataset.receipt=record.id;book.dataset.state='opened';
+        picture.classList.add('is-open');picture.setAttribute('role','img');picture.setAttribute('aria-label','已開啟的木寶箱');
+        discovery.append(el('small','ptr-location',record.mapName||'山道遺物'),picture,el('h4','','古舊木箱'),el('p','','沿路拾得的箱匣，\n記下這一回的收穫。'),el('span','ptr-seal','結果已保存'));
+        page.append(el('small','ptr-eyebrow','尋寶所得'),el('h3','',{reward:'箱中有所得',empty:'這次是個空箱',penalty:'機關觸發！'}[record.type]||'開箱紀錄'));
+        page.append(el('p','ptr-subtitle',record.type==='reward'?`本次尋得 ${record.rewards.length} 項物資`:'本次開箱已結算，不會再次扣除或發放。'));
+        if(record.type==='reward'){
+            const list=el('div','ptr-reward-list');
+            record.rewards.forEach((reward,index)=>{
+                const item=reward.item,equipment=item&&isPlayerEquipment(item),grade=equipment?root.EquipmentRaritySystem.getGrade(item.rarity):null;
+                const held=item&&s.held.some(entry=>String(entry.id)===String(item.id)),copy=el('span','ptr-reward-copy');
+                copy.append(el('strong','',item?item.name:names[reward.material]||'材料'),el('small','',`${grade?grade.label:item?'補給道具':'製作材料'} · ${held?'待領取':item?'已結算':'已入材料庫'}`));
+                const row=button('',()=>{inspected=index;render(host,notify);host.querySelector('.ptr-inspection')?.focus({preventScroll:true});host.querySelector('.ptr-inspection')?.scrollIntoView({block:'nearest'});});row.className='ptr-reward';row.dataset.rewardIndex=String(index);row.style.setProperty('--reward-color',grade?.color||'#889b74');row.setAttribute('aria-pressed',String(inspected===index));
+                row.append(rewardArt(reward),copy,el('b','ptr-quantity',`×${item?item.quantity||1:reward.quantity}`),el('span','ptr-chevron','›'));list.append(row);
+            });page.append(list);
+            if(record.rewards[inspected])page.append(inspectReward(record.rewards[inspected]));
+            page.append(el('p','ptr-footnote','點選物品查看效果。裝備與道具依自動整備規則處理，未能收納的物品保留待領。'));
+        }else{
+            const outcome=el('div','ptr-outcome');outcome.dataset.result=record.type;
+            if(record.type==='penalty')outcome.append(el('b','',`−${record.penalty.actual??record.penalty.amount}`),el('strong','',`${stats[record.penalty.stat]}損失`),el('p','',describe(record)));
+            else outcome.append(el('b','','—'),el('strong','','沒有獲得物品'),el('p','','箱裡空空如也，沒有任何損失。'));page.append(outcome);
+        }
+        book.append(discovery,page);host.append(book);
     }
     function render(container,feedback){
         host=container;notify=feedback;const s=gameState.pixelTreasure;host.replaceChildren();host.classList.add('ptr-ledger');
+        // 開箱演出只播一次；之後重繪同一筆結果直接顯示完成畫面。
+        const play=revealing;revealing=false;
+        const focus=s&&(s.pending||selected&&!s.opened[selected.id]&&selected),record=s&&(s.history.find(r=>r.id===receiptId)||(!focus?s.history[0]:null));
+        if(focus||record&&receiptId&&!root.PixelServiceAccess?.hasService('treasure')){renderStage(s,focus,record,play);notify(lastError);return;}
         const head=el('header','ptr-heading');head.tabIndex=-1;head.append(el('h3','','尋寶鑑定冊'),el('p','',label(s)));host.append(head);
         if(!s){host.append(el('p','','請先回到地圖開始尋寶。'));return;}
-        const focus=s.pending||selected&&!s.opened[selected.id]&&selected;
-        const record=s.history.find(r=>r.id===receiptId)||(!focus?s.history[0]:null);
-        if(focus||record)renderBook(s,focus,record);
+        if(record)renderBook(s,record);
         const held=el('section','ptr-held');held.append(el('h4','',`待領取 · ${s.held.length} 項`),el('p','','待領物品持續保留，於山海書院辦理領取；領取時依自動整備設定處理。'));
         for(const r of s.held){const row=el('article','ptr-item');row.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(r.item),'物'),el('span','',r.item.name+' ×'+(r.item.quantity||1)),button('領取',()=>claim(r.id)));row.lastChild.disabled=!!s.pending||!root.PixelServiceAccess?.hasService('treasure');held.append(row);}host.append(held);
-        if(!focus&&root.PixelServiceAccess?.hasService('treasure')){
+        if(root.PixelServiceAccess?.hasService('treasure')){
             const log=el('section','ptr-history');log.append(el('h4','','最近開箱'));if(!s.history.length)log.append(el('p','','尚無開箱紀錄。'));
-            for(const r of s.history){const card=el('article','ptr-record');card.dataset.result=r.type;card.append(el('strong','',r.mapName+' · '+({reward:'尋得物資',empty:'空箱',penalty:'陷阱'}[r.type])),el('small','',new Date(r.createdAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+' · 開箱等級 '+r.level),el('p','',describe(r)));const view=button('查看紀錄',()=>{receiptId=r.id;inspected=-1;render(host,notify);host.scrollTop=0;});card.append(view);log.append(card);}host.append(log);
+            for(const r of s.history){const card=el('article','ptr-record');card.dataset.result=r.type;card.append(el('strong','',r.mapName+' · '+({reward:'尋得物資',empty:'空箱',penalty:'陷阱'}[r.type])),el('small','',root.PixelCountdown.ago(r.createdAt)+' · 開箱等級 '+r.level),el('p','',describe(r)));const view=button('查看紀錄',()=>{receiptId=r.id;inspected=-1;render(host,notify);host.scrollTop=0;});card.append(view);log.append(card);}host.append(log);
         }
-        if(!record&&!focus){const actions=el('nav','ptr-actions');actions.append(button('整理行囊',()=>root.PixelJourney.open('bag')),button('返回地圖',()=>{selected=null;root.PixelJourney.close();}));host.append(actions);}notify(lastError);head.focus({preventScroll:true});
+        notify(lastError);head.focus({preventScroll:true});
     }
-    function handleKey(e){const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!step||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.pvp-pager'))return;const actions=[...host.querySelectorAll('.ptr-actions button:enabled')],buttons=[...actions,...[...host.querySelectorAll('button:enabled')].filter(n=>!n.closest('.ptr-actions,.pvp-pager'))],index=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(Math.max(-1,index)+step+buttons.length)%buttons.length]?.focus();}
+    function handleKey(e){if(root.PixelChestStage.handleKey(e,host))return;const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!step||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.pvp-pager'))return;const buttons=[...(host.querySelector('.pcs-sheet')||host).querySelectorAll('button:enabled')].filter(n=>!n.closest('.pvp-pager')),index=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(Math.max(-1,index)+step+buttons.length)%buttons.length]?.focus();}
     root.PixelTreasure={sync,boxes,open,draw,render,handleKey,label,settle,dismiss(){selected=null;receiptId=null;inspected=-1;},get interacting(){return !!gameState.pixelTreasure?.pending||!!selected&&near(selected);},get pending(){return !!gameState.pixelTreasure?.pending;},get deferring(){return busy;}};
 })(window);

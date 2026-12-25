@@ -367,9 +367,15 @@
         });
         if(!ids.length)detail.append(el('p','','尚未選擇出生技能。'));
     }
-    function rewards(title,lines){pending={title,lines};screen='reward';render();}
+    function rewards(title,lines,options={}){pending={title,lines,chest:!!options.chest,play:!!options.chest};screen='reward';render();}
     function starterRewards(r){rewards('出生禮包已開啟',[...r.equipment.map(i=>({text:`${itemName(i)}\n${plain(formatItemStats(i,null))}`,path:root.PixelUIArt.itemPath(i)})),...r.companionIds.map(id=>({text:`隨從：${ZODIAC_COMPANIONS[id].name}`,path:`assets/companions/${ZODIAC_COMPANIONS[id].id}.webp`})),...r.cardIds.map(id=>({text:`卡牌：${root.CultivationCardSystem.getCardTemplate(id)?.name || id}`,path:root.PixelUIArt.cardPath(id)})),getStarterPackSupplyText(r.supply),{text:`${r.skillResetScroll.name} ×2`,path:root.PixelUIArt.itemPath(r.skillResetScroll)},...(r.starterTrial ? [getStarterPackMountText(r.starterTrial)+'。請前往靈獸苑選擇坐騎，離開室內後使用地圖「上坐騎」。'] : [])]);}
+    function renderChest(){
+        const play=pending.play;pending.play=false;
+        const cards=pending.lines.map(line=>{const text=plain(line.text).replace(/^[^\p{L}\p{N}]+/u,'').trim(),match=text.match(/^(.*?)\s*×\s*(\d+)$/u);return {name:match?match[1]:text,quantity:match?match[2]:1,art:root.PixelUIArt.icon(line.path,'物')};});
+        root.PixelChestStage.mount(content,{state:'opened',result:'reward',title:'獲得獎勵',place:pending.title,cards,play,hint:'點空白處返回地圖',leave:close});
+    }
     function renderRewards(){
+        if(pending?.chest){renderChest();return;}
         content.append(el('div','pj-receipt-seal','收'),el('small','pj-kicker',offlineReceipt?'客舍保管 / 待領收益':pending?.ack?'行旅紀錄':'結算紀錄'),el('h3','',pending?.title||'已完成'));
         const list=el('ul','pj-rewards');for(const line of pending?.lines||[]){const row=el('li'),copy=el('div','pj-reward-copy');root.PixelReadability.statsInto(copy,plain(String(typeof line==='string'?line:line.text)));if(line.path)row.append(root.PixelUIArt.icon(line.path,'物'));row.append(copy);list.append(row);}content.append(list);
         if(offlineReceipt){
@@ -405,6 +411,7 @@
         if(screen==='character')root.PixelEquipmentDetails.handleKey(event);
         if(['talents','builds'].includes(screen))root.PixelBuilds.handleKey(event);
         if(screen==='treasure')root.PixelTreasure.handleKey(event);
+        if(screen==='reward')root.PixelChestStage.handleKey(event,content);
         if(screen==='journal')root.PixelJournal.handleKey(event);
         if(screen==='longform')root.PixelLongform.handleKey(event);
         if(screen==='story')root.PixelStory.handleKey(event);

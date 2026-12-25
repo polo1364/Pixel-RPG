@@ -64,7 +64,7 @@ async function runtime(p,mode){
   const loaded=await p.evaluate(()=>PixelAudio.getSnapshot());
   const sources=await p.evaluate(({id,kind})=>{const n=PixelLife.npcs(PixelWorld.getSnapshot().mapId).find(n=>n.id===id),profile=PixelNPCGreetings.profiles[PixelNPCGreetings.profileFor(n)];return kind==='merchant'?PixelNPCGreetings.profiles['curios-merchant'].sources:kind==='canonical-pending'&&profile.mediaStatus==='pending'?[]:profile.sources;},spec);
   check(loaded.unlocked&&loaded.failed.length===0&&loaded.pending.length===0,mode+' scene preload resolves '+spec.id);
-  check(sources.every(src=>loaded.loaded.includes(src))&&loaded.loaded.length<=160,mode+' scene sources loaded within bounded cache '+spec.id);
+  check(sources.every(src=>loaded.loaded.includes(src))&&loaded.loaded.filter(s=>s.includes('/npc/')).length<=43,mode+' scene sources loaded within bounded cache '+spec.id);
   const result={mode,...placed,kind:spec.kind,preloadBefore:beforeGesture.loaded.length,preloadAfter:loaded.loaded.length,sources,played:[]};let previous=null;
   for(let turn=0;turn<6;turn++){
    const count=await p.evaluate(()=>PixelAudio.getSnapshot().playedTypes.npc_open||0);

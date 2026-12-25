@@ -152,6 +152,9 @@ async function check(browser,width,height){
     const {lastSource,playedTypes}=PixelAudio.getSnapshot();
     return {source:lastSource,last:PixelBattleVfx.lastEffect,count:playedTypes[lastSource.type]};
    },{...effect,castName:wildCast[effect.id]});
+   // 開戰同一瞬間就出招時，音效會邊載入邊補播；等原音到位再核對。
+   await page.waitForFunction(id=>PixelAudio.getSnapshot().lastSource?.type===PixelDungeonArt.route(id).sound,effect.id,{timeout:5000});
+   Object.assign(result,await page.evaluate(()=>{const {lastSource,playedTypes}=PixelAudio.getSnapshot();return {source:lastSource,count:playedTypes[lastSource.type]};}));
    assert.equal(result.last.key,effect.key);
    assert.equal(result.last.target,effect.target);
    assert.equal(result.source.mode,'sample');

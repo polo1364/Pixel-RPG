@@ -810,5 +810,5 @@ function paint(c,id,t,slot,stat,sx=-180,sy=0){
 }
 
 
-root.PixelCompanionArt={trigger,draw,drawPet,petSkill:key=>petSkills.get(key)};
+root.PixelCompanionArt={route:key=>routes.get(key),trigger,draw,drawPet,petSkill:key=>petSkills.get(key)};
 })(window);

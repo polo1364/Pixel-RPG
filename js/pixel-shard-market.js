@@ -91,7 +91,7 @@
         root.PixelAudio?.preloadTrades?.();
         if(page==='vault'){
             const hero=el('header','ps-vault');
-            hero.append(el('small','','青雲商集 ／ 神秘商店'),el('h3','','月下秘藏'),el('p','','台灣時間每日零時換貨'));
+            hero.append(el('small','','青雲商集 ／ 神秘商店'),el('h3','','月下秘藏'),el('p','',`${root.PixelCountdown.until(root.PixelCountdown.nextDay())}換上新貨`));
             host.append(hero);
         }else{
             const header=el('header','ps-heading');header.append(root.PixelUIArt.icon('assets/ui-icons/exchange.png','兌'),el('div'));header.lastChild.append(el('small','','青雲商集 / 碎片交易'),el('h3','','碎玉成珍'),el('p','','分清來處，按類兌換。各種碎片獨立記帳。'));host.append(header);

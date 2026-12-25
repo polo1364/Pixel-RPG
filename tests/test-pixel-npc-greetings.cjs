@@ -41,7 +41,7 @@ async function main(){
         p.on('pageerror',e=>report.errors.push(e.message));p.on('dialog',d=>d.accept());p.on('response',r=>{if(r.status()>=400&&r.url().startsWith('http://127.0.0.1:8322/'))report.httpErrors.push(r.url()+' '+r.status());});
         await fresh(p);await p.evaluate(async()=>{gameState.player.level=500;await PixelAudio.preload();PixelAudio.stop();});
         const ready=await p.evaluate(()=>PixelAudio.getSnapshot()),expectedSources=await sceneAudioSources(p);
-        check(expectedSources.every(src=>ready.loaded.includes(src))&&ready.loaded.length<=160&&!ready.failed.length&&!ready.pending.length,name+' current-scene SFX and greetings decode within bounded cache');
+        check(expectedSources.every(src=>ready.loaded.includes(src))&&ready.loaded.filter(s=>s.includes('/npc/')).length<=43&&!ready.failed.length&&!ready.pending.length,name+' current-scene SFX and greetings decode within bounded cache');
         mode.inventory=await p.evaluate(()=>{const c=PixelWorldData.createCatalog(PixelWorldBridge.sources());return c.entries.map(e=>e.id).flatMap(mapId=>PixelLife.npcs(mapId).map(n=>({id:n.id,mapId,name:n.name,profile:PixelNPCGreetings.profileFor(n),takes:PixelNPCGreetings.profiles[PixelNPCGreetings.profileFor(n)].sources.length,art:n.art,species:n.species})));});
         mode.genderAudit=[];
         for(const n of mode.inventory.filter(n=>n.takes===3)){

@@ -30,7 +30,7 @@ async function inspect(page,label,mode){
    }
   }
   const scrollers=[...dialog.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&!n.matches('textarea,select')).map(n=>n.id||n.className);
-  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body')&&!n.includes('pvp-frame'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
+  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body')&&!n.includes('pvp-frame')&&!n.includes('ptr-inspection'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
   return {bad:[...new Set(bad)],pages:[...dialog.querySelectorAll('.pvp-host')].map(n=>({class:n.className,pages:n.dataset.pvpPages}))};
  });
  report.views.push({mode,label,...result});

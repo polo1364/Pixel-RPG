@@ -17,7 +17,7 @@
     function blocked(){const away=root.PixelLife.curiosAccess();if(away)return away;if(gamblerRollInProgress)return '目前仍有抽取在結算';if(gameState.inventory.length>=gameState.maxInventory)return '行囊已滿，請先整理';const q=getGamblerQuote();return gameState.player.shards<q.price?'裝備碎片不足':'';}
     function whereabouts(){
         const visit=root.PixelLife.curiosVisit(),heading=el('header','pcu-set-heading');
-        caption(heading,'雲遊行蹤 / 今日公告',`奇物商人在${visit.name}`,'每日台灣時間 00:00 重新抽選一般地圖；同一天重新登入不會換位置。');
+        caption(heading,'雲遊行蹤 / 今日公告',`奇物商人在${visit.name}`,`${root.PixelCountdown.until(root.PixelCountdown.nextDay())}啟程，前往另一處地圖；在那之前都會留在此地。`);
         const note=el('section','pcu-order');note.append(el('p','','請前往公告地圖並走到商人身邊，交談後可從武器、防具、飾品三類抽取。尚未解鎖的區域仍須符合原本進入條件。'),button('返回地圖',()=>root.PixelJourney.close(),'pj-primary'));host.append(heading,note);
     }
     function counter(group){
@@ -55,7 +55,7 @@
     function gamble(){
         root.PixelAudio?.preloadDraw?.();
         const hero=el('header','pcu-hero');caption(hero,root.PixelLife.curiosVisit().name+' / 奇物商人','問玉齋','選定種類，開封鑑寶。');host.append(hero);
-        const q=getGamblerQuote(),wallet=el('div','pcu-wallet');wallet.append(symbol(10),el('strong','',`裝備碎片 ${gameState.player.shards}`),el('span','',q.isFree?'免費機會可用':`下次免費：${new Date(Date.now()+q.remaining).toLocaleString('zh-TW',{hour12:false})}`));host.append(wallet);
+        const q=getGamblerQuote(),wallet=el('div','pcu-wallet');wallet.append(symbol(10),el('strong','',`裝備碎片 ${gameState.player.shards}`),el('span','',q.isFree?'免費機會可用':`${root.PixelCountdown.until(Date.now()+q.remaining)}可免費一次`));host.append(wallet);
         const group=Object.keys(pools).find(key=>pools[key].includes(type));
         const picks=el('div','pcu-types');picks.setAttribute('aria-label','選擇抽取類型');for(const id of Object.keys(pools)){const n=button(types[id],()=>{type=id;render();focus('[data-curio-type="'+id+'"]');});n.dataset.curioType=id;n.setAttribute('aria-pressed',String(group===id));n.prepend(symbol({weapon:0,armor:1,accessory:2}[id]));picks.append(n);}host.append(picks);
         counter(group);

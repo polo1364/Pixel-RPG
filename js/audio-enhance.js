@@ -15,7 +15,11 @@
     var sampleChoices = Object.create(null);
     var fixedSamples = new Set();
     var sceneSamples = new Set();
+    var battleSamples = new Set();
     var SAMPLE_CACHE_CAP = 160;
+    // Fixed effects alone can exceed the cap; voices and menu cues always keep this much room.
+    var SAMPLE_CACHE_ROOM = 40;
+    var LATE_LIMIT = 0.45;
     var activeSamples = new Set();
     var activeGreeting = null;
     var activeNodes = new Map();
@@ -219,6 +223,7 @@
 
     function stopAll() {
         clearAmbience(false);
+        lateToken++;
         delayed.forEach(function (id) { clearTimeout(id); });
         delayed.clear();
         Array.from(activeNodes.keys()).forEach(stopNode);
@@ -441,13 +446,14 @@
     }
 
     function trimSamples() {
-        while (sampleRecords.size > SAMPLE_CACHE_CAP) {
+        var cap = Math.max(SAMPLE_CACHE_CAP, fixedSamples.size + battleSamples.size + SAMPLE_CACHE_ROOM);
+        while (sampleRecords.size > cap) {
             var oldest = Array.from(sampleRecords.keys()).find(function (src) {
-                return !fixedSamples.has(src) && !sceneSamples.has(src);
+                return !fixedSamples.has(src) && !sceneSamples.has(src) && !battleSamples.has(src);
             });
             // Even an unusually large scene stays bounded; fixed battle effects retain priority.
             if (oldest === undefined) oldest = Array.from(sampleRecords.keys()).find(function (src) {
-                return !fixedSamples.has(src);
+                return !fixedSamples.has(src) && !battleSamples.has(src);
             });
             if (oldest === undefined) break;
             sampleRecords.delete(oldest);
@@ -481,7 +487,7 @@
         if (!hasGesture || !audioCtx || !window.fetch) return Promise.resolve();
         var manifest = window.PixelAudioManifest;
         var types = manifest && manifest.sounds ? Object.keys(manifest.sounds) : [];
-        if (window.PixelATB) types = types.concat(Object.keys(combatSamples), spiritSamples, dungeonSamples);
+        if (window.PixelATB) types = types.concat(Object.keys(combatSamples), spiritSamples);
         var jobs = [];
         fixedSamples = new Set();
         sceneSamples = new Set();
@@ -497,8 +503,42 @@
         }
         fixedSamples.forEach(function (src) { jobs.push(loadSample(src)); });
         sceneSamples.forEach(function (src) { jobs.push(loadSample(src)); });
+        battleSamples.forEach(function (src) { jobs.push(loadSample(src)); });
         trimSamples();
         return Promise.all(jobs).then(function () {});
+    }
+
+    // The authored battle cues number over a thousand; keep only the current encounter's.
+    function preloadBattle(types) {
+        battleSamples = new Set();
+        types.forEach(function (type) {
+            // Split recordings share a base name, such as "-cast" and "-strike".
+            dungeonSamples.forEach(function (id) {
+                if (id === type || id.startsWith(type + '-')) battleSamples.add(sourcesFor(id)[0]);
+            });
+        });
+        if (!hasGesture || !audioCtx || !window.fetch) return Promise.resolve();
+        return Promise.all(Array.from(battleSamples, retrySample)).then(function () {});
+    }
+
+    function retrySample(src) {
+        if (sampleRecords.get(src)?.status === 'failed') sampleRecords.delete(src);
+        return loadSample(src);
+    }
+
+    // A cue outside the preloaded set still plays, joined at the point its animation has reached.
+    var lateToken = 0;
+    function lateSample(type, npc) {
+        var started = performance.now(), token = lateToken, src = sourcesFor(type)[0];
+        retrySample(src).then(function () {
+            var elapsed = (performance.now() - started) / 1000;
+            if (token !== lateToken || elapsed > LATE_LIMIT || !playable()) return;
+            if (sampleSound(type, 0, npc, elapsed)) return;
+            soundMap[type]();
+            counters.synth++;
+            lastSource = { type: type, mode: 'synth', source: null };
+        }).catch(function () { counters.errors++; });
+        return true;
     }
 
     function unlock(event) {
@@ -528,7 +568,7 @@
         syncAmbience();
     }
 
-    function sampleSound(type, delay, npc) {
+    function sampleSound(type, delay, npc, elapsed) {
         var resolved = sampleAliases[type] || type;
         var ready = sourcesFor(resolved, npc).filter(function (src) {
             return sampleRecords.has(src) && sampleRecords.get(src).status === 'loaded';
@@ -565,8 +605,10 @@
             if (drawSamples.includes(resolved)) drawNodes.add(source);
             if (resolved === 'npc_open') activeGreeting = source;
             var when = audioCtx.currentTime + (delay || 0);
+            var skip = elapsed || 0;
             if (trim && npc?.segment) {
                 var [from, to] = npc.segment;
+                from = Math.min(from + skip, to - 0.07);
                 var volume = trim.gain.value;
                 trim.gain.setValueAtTime(0, when);
                 trim.gain.linearRampToValueAtTime(volume, when + .009);
@@ -574,9 +616,10 @@
                 trim.gain.linearRampToValueAtTime(0, when + to - from);
                 source.start(when, from, to - from);
             } else if (resolved.startsWith('dungeon_') && npc?.counterAt) {
-                if (npc.release) source.start(when, npc.counterAt);
-                else source.start(when, 0, npc.counterAt);
-            } else source.start(when);
+                if (npc.release) source.start(when, npc.counterAt + skip);
+                else source.start(when, skip, Math.max(0.01, npc.counterAt - skip));
+            } else if (skip) source.start(when, skip);
+            else source.start(when);
             counters.sample++;
             lastSource = { type: type, mode: 'sample', source: src };
             return true;
@@ -826,6 +869,7 @@
     function playOne(type, npc) {
         if (!playable()) return false;
         if (sampleSound(type, 0, npc)) return true;
+        if (dungeonSamples.includes(type) && window.fetch && sampleRecords.get(sourcesFor(type)[0])?.status !== 'failed') return lateSample(type, npc);
         if (type === 'npc_open' && activeGreeting) stopNode(activeGreeting);
         try {
             soundMap[type]();
@@ -946,7 +990,7 @@
     }
 
     window.playSound = playSound;
-    window.PixelAudio = { play: playSound, preloadDraw: preloadDraw, preloadTrades: preloadTrades, preloadKiln: preloadKiln, preloadStudy: preloadStudy, stopDraw: stopDraw, capture: capture, release: release, discard: discard,
+    window.PixelAudio = { play: playSound, preloadBattle: preloadBattle, preloadDraw: preloadDraw, preloadTrades: preloadTrades, preloadKiln: preloadKiln, preloadStudy: preloadStudy, stopDraw: stopDraw, capture: capture, release: release, discard: discard,
         weatherClock: weatherClock, setAmbience: setAmbience, setVolumes: setVolumes, getSnapshot: getSnapshot, preload: preload, stop: stopAll,
         stopGreeting: function () { if (activeGreeting) stopNode(activeGreeting); } };
     window.__premiumBattleAudio = {

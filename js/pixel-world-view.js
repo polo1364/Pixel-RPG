@@ -207,7 +207,7 @@
             if(!force&&announcedCuriosDay===visit.day)return;
             announcedCuriosDay=visit.day;
             const text=`奇物商人今日駐留：${visit.name}`;
-            el('pw-curios-announcement').textContent=text+' · 每日 00:00 重新抽選（台灣時間）';
+            el('pw-curios-announcement').textContent=text+' · 每日更換去處';
             message(text+'，可向藏珍閣詢問行蹤。');
             root.addLog?.('系統',text+'。');
             if(document.querySelector('#pj-panel[open][data-screen=curios]'))root.PixelJourney.refresh();

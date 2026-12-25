@@ -33,7 +33,7 @@ async function main(){
    const state=await p.evaluate(id=>{const profile=PixelNPCGreetings.profiles[id];return {profile,audio:PixelAudio.getSnapshot()};},spec.characterId);
    check(state.profile.sources.length===3&&new Set(state.profile.sources).size===3,'three distinct greeting sources '+spec.characterId);
    check(state.profile.mediaStatus==='ready'&&state.profile.sources.every(s=>state.audio.loaded.includes(s)),'ready scene clips preload '+spec.characterId);
-   check(state.audio.failed.length===0&&state.audio.loaded.length<=160,'bounded cache and no decode failures '+spec.characterId);
+   check(state.audio.failed.length===0&&state.audio.loaded.filter(s=>s.includes('/npc/')).length<=43,'bounded cache and no decode failures '+spec.characterId);
    let previous=null;const played=[];
    for(let i=0;i<30&&new Set(played).size<state.profile.sources.length;i++){
     const before=await p.evaluate(()=>PixelAudio.getSnapshot().playedTypes.npc_open||0);

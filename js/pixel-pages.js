@@ -211,6 +211,8 @@
     function enhance(host){
         const dialog=host.closest('dialog,.screen-overlay,#how-to-play-modal');if(!dialog||(dialog.tagName==='DIALOG'?!dialog.open:!visible(dialog)))return;
         if(!dialog.classList.contains('pvp-dialog'))dialog.classList.add('pvp-dialog');
+        // The chest stage lays itself out on one screen.
+        if(host.querySelector(':scope>.pcs-stage'))return;
         // The talent graph uses its own scrolling pane with fixed controls.
         if(host.querySelector(':scope > .ct-scroll'))return;
         const screen=dialog.dataset.screen,base=keyFor(host,activeFilter(host));
@@ -282,7 +284,7 @@
             detailScroll(host,'button');
         }else if(host.matches('.ptr-ledger')){
             const book=host.querySelector('.ptr-book');
-            flow(host,base+':'+(book?.dataset.receipt||'ledger')+':'+(book?.dataset.state||''),'尋寶內容',{pin:'.ptr-heading',dock:'.ptr-actions'});
+            flow(host,base+':'+(book?.dataset.receipt||'ledger')+':'+(book?.dataset.state||''),'尋寶內容',{pin:'.ptr-heading'});
         }else flow(host,base,'內容',{pin:'nav',dock:screen==='reward'?'button':'button.pj-primary'});
     }
     function teardown(host){

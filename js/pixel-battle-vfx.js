@@ -1174,6 +1174,35 @@
         followers=[];clearUltimate();clearNormal();prepared=null;epoch++;cancelAnimationFrame(raf);raf=0;playing=[];pending=[];requests.clear();lastEffect=null;
         if(canvas){canvas.remove();canvas=null;ctx=null;}if(figure){figure.classList.remove('atb-animated');figure.style.rotate='';figure.style.translate='';for(const key of ['left','top','width','height'])figure.style[key]='';figure=null;}host?.querySelectorAll?.('.pb-extra-hud').forEach(card=>card.remove());hud=[];layoutKey='';host=null;player=null;foes=[];
     }
+    // Every authored cue this encounter can use, so only those files are decoded.
+    function battleSounds(value,enemies,party){
+        if(!catalog)return [];
+        const role=root.PixelBattleCharacterArt?.get(value.class)?.id,found=new Set(),effects=new Set();
+        const add=key=>{const effect=byKey.get(key);if(effect)effects.add(effect);};
+        const under=prefix=>catalog.effects.forEach(e=>{if(e.key.startsWith(prefix))effects.add(e);});
+        add('normal/class/'+role);under('class/'+role+'/');
+        (value.skills||[]).forEach(skill=>add('shared/'+(skill?.id||skill)+'/'+role));
+        party.forEach(({kind,actor})=>{
+            for(const id of new Set([actor.id,actor.baseId])){if(!id)continue;under(kind+'/'+id+'/');if(kind==='pet')add('normal/pet/'+id);}
+        });
+        enemies.forEach(foe=>{
+            for(const id of new Set([foe.catalogId,foe.id,foe.name,foe.catalogMonsterName])){
+                if(!id)continue;add('normal/monster/'+id);
+                if(!foe.skillRuntime?.skillIds?.length)under('monster/'+id+'/');
+            }
+            (foe.skillRuntime?.skillIds||[]).forEach(id=>{if(bySkill.has(id))effects.add(bySkill.get(id));});
+        });
+        const collect=cue=>{if(Array.isArray(cue))cue.forEach(collect);else if(typeof cue==='string'&&cue.startsWith('dungeon_'))found.add(cue);};
+        for(const {key,id} of effects){
+            const routes=[root.PixelNormalArt?.route(key),root.PixelCompanionArt?.route(key),root.PixelCompanionArt?.petSkill(key)];
+            if(key.startsWith('shared/'))for(const element of ['wood','fire','ice','earth','thunder'])routes.push(sharedArt(key,element));
+            if(key.startsWith('shared/'))routes.push(root.PixelInsightArt?.route(key));
+            if(key.startsWith('class/'))routes.push(root.PixelProfessionArt?.route(id,false),root.PixelProfessionArt?.route(id,true));
+            if(key.startsWith('monster/'))routes.push(root.PixelDungeonArt?.route(id));
+            routes.forEach(route=>{if(route)Object.values(route).forEach(collect);});
+        }
+        return [...found];
+    }
     function start(arena,value,enemies,initial){
         stop();host=arena;player={class:value.class,weapon:value.equipment?.weapon};foes=(Array.isArray(enemies)?enemies:[enemies]).filter(Boolean).slice(0,3).map(foe=>({...foe}));
         followers=root.PixelFollowers?.party(root.PixelWorldBridge?.state?.())||[];
@@ -1190,6 +1219,7 @@
         const boss=root.PixelBossVfx?.styles[figure?.dataset.monsterId];
         ready.then(()=>{
             if(actor!==player)return;
+            root.PixelAudio?.preloadBattle?.(battleSounds(value,foes,followers));
             if(!boss||!root.PixelATB?.current?.intro||reduced())return prepare({kind:'attack'});
             // No attack is possible in the entrance. Leave its first frames for the boss.
             setTimeout(()=>{
@@ -1390,6 +1420,6 @@
         warming=queue.length;
         warm();
     });
-    root.PixelBattleVfx={sharedArt,spiritMove,start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,zodiacGear,resolve,positions,ready,
+    root.PixelBattleVfx={sharedArt,battleSounds,spiritMove,start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,zodiacGear,resolve,positions,ready,
         get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||performance.now()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
 })(window);

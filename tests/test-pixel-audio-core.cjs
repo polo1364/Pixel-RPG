@@ -207,6 +207,17 @@ async function main(){
     check(cache.requests.length===previousRequests+1&&cache.snapshot().loaded.includes('voice-0.wav'),'returning to an evicted resident reloads exactly once');
     cache.advance(100);check(cache.play('npc_open',{id:current})&&cache.snapshot().lastSource.source==='voice-0.wav','returning resident plays its correct reloaded voice');
 
+    // 常駐音效本身就超過上限時，場景語音仍須留得住，舊場景仍須清掉。
+    const crowded=environment({sources:{attack:Array.from({length:300},(_,i)=>'fixed-'+i+'.wav')}});let guest='guest-0';
+    crowded.window.PixelNPCGreetings={profiles:{pending:{mediaStatus:'pending',sources:[]},...Object.fromEntries(Array.from({length:60},(_,i)=>['guest-'+i,{sources:['guest-'+i+'.wav']}]))},profileFor:npc=>npc?npc.id:'pending'};
+    crowded.window.PixelWorld={getSnapshot:()=>({active:true,mapId:guest})};crowded.window.PixelLife={npcs:()=>[{id:guest}]};
+    crowded.gesture();await crowded.ready();
+    for(let i=1;i<60;i++){guest='guest-'+i;await crowded.audio.preload();}
+    const full=crowded.snapshot().loaded;
+    check(full.filter(s=>s.startsWith('fixed-')).length===300&&full.includes('guest-59.wav'),'scene voice survives a fixed set larger than the cap');
+    check(full.length===340&&!full.includes('guest-0.wav'),'voices beyond the reserved room are still evicted');
+    crowded.advance(100);check(crowded.play('npc_open',{id:guest})&&crowded.snapshot().lastSource.source==='guest-59.wav','current resident speaks with its own recording');
+
     const canonical=environment({greetings:true,identities:true});
     const merchant={id:'town-curios'},elder={id:'elder'};
     canonical.window.PixelLife.npcs=()=>[merchant,elder];canonical.gesture();await canonical.ready();

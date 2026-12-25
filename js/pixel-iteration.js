@@ -51,7 +51,7 @@
         catch(e){gameState=JSON.parse(before);recalculateStats();updateUI();updateEquipmentSlots();error=e.message;}
         finally{busy=false;}
         if(error){root.PixelJourney.refresh();document.getElementById('pj-notice').textContent=error;return;}
-        root.PixelJourney.rewards('迭代寶箱已保存',rewards.map(text=>({text,path:text.includes('輪迴碎片')?'assets/items/reincarnation-shard.webp':text.includes('出生禮包')?'assets/shops/items/forging-material-chest.webp':''})));
+        root.PixelJourney.rewards('迭代寶箱',rewards.map(text=>({text,path:text.includes('輪迴碎片')?'assets/items/reincarnation-shard.webp':text.includes('出生禮包')?'assets/shops/items/forging-material-chest.webp':''})),{chest:true});
     }
     root.PixelIteration={reset,render,handleKey,openChest,get deferring(){return busy;}};
 })(window);
