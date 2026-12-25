@@ -404,6 +404,8 @@
  @container pack (aspect-ratio < 4/5){.pvp-grid{--pack-cols:6;--pack-rows:9}}
  @container pack (aspect-ratio < 3/5){.pvp-grid{--pack-cols:5;--pack-rows:10}}
  @container pack (aspect-ratio > 5/2){.pvp-grid{--pack-cols:13;--pack-rows:4}}
+ /* 極窄螢幕：格子至少 44px 才點得準，超出就捲動。 */
+ @container pack (max-width:340px){#pj-panel .pj-bag-grid:not(.pj-reading-list) .pvp-grid.pvp-grid{--pack-cols:6;grid-auto-rows:46px!important}}
  #pj-panel .pj-bag-grid:not(.pj-reading-list) :is(.pj-bag-empty,.pj-bag-cell):not([hidden]){
   position:relative!important;min-height:0!important;min-width:0!important;border-radius:8px!important;
   align-self:stretch!important;box-sizing:border-box!important;padding:0!important;container:slot / size;

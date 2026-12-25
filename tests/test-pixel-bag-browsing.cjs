@@ -49,9 +49,9 @@ async function swipe(p,selector){
    check(await p.locator('.pj-detail').isVisible(),mode+' detail sheet opens on selection');check(await p.locator('.pvp-return:visible').count()===1,mode+' sheet offers return to list');
    await p.locator('.pvp-return:visible').first().click();check(await p.locator('.pj-bag-grid').isVisible(),mode+' return shows the grid again');
   }
-  // The grid pages instead of scrolling; item 25 lives beyond the first page.
+  // The grid either shows every slot at once or scrolls inside its own frame; no slot may be cut off.
   const scroll=await require('./pixel-pager-helpers.cjs').currentPage(p,'.pj-bag-grid');
-  check(await p.locator('.pj-bag-grid>.pvp-frame').evaluate(n=>n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)),mode+' long inventory scrolls independently');
+  check(await p.locator('.pj-bag-grid>.pvp-frame').evaluate(n=>{const r=n.getBoundingClientRect();return n.scrollHeight>n.clientHeight+2?/auto|scroll/.test(getComputedStyle(n).overflowY):[...n.querySelectorAll('.pj-bag-cell,.pj-bag-empty')].every(c=>{const b=c.getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+1;});}),mode+' long inventory fits or scrolls independently');
   await pick(p,'bag-qa-26');
   check(await p.locator('.pj-detail h3').innerText()==='行囊驗收道具 26',mode+' consecutive selection updates detail');
   check(await require('./pixel-pager-helpers.cjs').currentPage(p,'.pj-bag-grid')===scroll,mode+' selection preserves grid scroll');
@@ -97,9 +97,13 @@ async function swipe(p,selector){
    await show(p,'bag-grade-'+grade.id);check(await frame(),mode+' full grade frame '+grade.id);await cell.hover();check(await frame(),mode+' hover preserves grade frame '+grade.id);await pick(p,'bag-grade-'+grade.id);
    // Selection re-renders the grid; read the actual color independently of the test-only property.
    check(await p.locator(`[data-item-id="bag-grade-${grade.id}"]`).evaluate(n=>{const g=n.querySelector('.pj-bag-grade');return n.getAttribute('aria-pressed')==='true'&&!!g&&n.style.getPropertyValue('--item-rarity')!=='';}),mode+' selected frame preserves grade '+grade.id);
+   const compared=mode==='landscape'; // phone landscape shows the two-column comparison instead of the badge sheet
+   if(compared)check(await p.locator('.ped-vs-head[data-side=next]').evaluate((n,g)=>n.innerText.includes(g.label)&&n.style.getPropertyValue('--item-rarity')===g.color&&getComputedStyle(n).borderTopColor===(()=>{const x=document.createElement('i');x.style.color=g.color;n.append(x);const c=getComputedStyle(x).color;x.remove();return c;})(),grade),mode+' comparison explains and frames grade '+grade.id);
+   else{
    check(await p.locator('.pj-detail .px-rarity').innerText()===grade.label,mode+' detail still explains grade '+grade.id);
    check(await p.locator('.pj-detail').evaluate(n=>{const cell=document.querySelector('.pj-bag-cell[aria-pressed=true]');return !!cell&&n.dataset.rarity===cell.dataset.rarity&&n.style.getPropertyValue('--item-rarity')===cell.style.getPropertyValue('--item-rarity')&&!!n.querySelector('.pj-detail-art');}),mode+' detail and icon frames match selected grade '+grade.id);
    check(await p.locator('.pj-detail .px-rarity').evaluate(n=>{const s=getComputedStyle(n);const rgb=v=>v.match(/[\d.]+/g).slice(0,3).map(Number),lum=c=>c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0),f=lum(rgb(s.color)),g=lum(rgb(s.backgroundColor));return parseFloat(s.fontSize)>=16&&Number(s.fontWeight)>=700&&(Math.max(f,g)+.05)/(Math.min(f,g)+.05)>=4.5&&s.textShadow==='none';}),mode+' grade label is large bold and high contrast '+grade.id);
+   }
    if(mode!=='desktop'){const back=p.locator('.pvp-return:visible').first();if(await back.count())await back.click();}
   }
   await p.locator('.pj-bag-grid').evaluate(n=>{n.scrollTop=0;});await p.screenshot({path:path.join(out,mode+'-rarity-frames.png')});

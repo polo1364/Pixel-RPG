@@ -15,15 +15,21 @@ async function herbalist(p){await p.evaluate(()=>{
  await p.evaluate(()=>{gameState.inventory=EquipmentRaritySystem.grades.map(g=>({id:g.id,type:'head',name:'護法道冠',rarity:g.id,def:1}));gameState.inventory.push({id:'expand-scroll',type:'consumable',subType:'bag_expand',name:'背包擴充卷',quantity:2});gameState.maxInventory=50;gameState.player.gold=10000;gameState.player.shopPurchases={};PixelJourney.open('bag');});
  check(await p.locator('.pj-storage progress').evaluate(n=>n.max===50&&n.value===gameState.inventory.length),mode+' 50 real slots');
  check(await p.locator('.pj-bag-empty:visible,.pj-bag-cell:visible').count()===50,mode+' capacity includes empty slots');
- check(await p.locator('.pj-bag-grid .pvp-grid').evaluate(grid=>{
+ // Tiny screens keep finger-sized slots and scroll; larger ones show all fifty at once.
+ check(await p.locator('.pj-bag-grid .pvp-grid').evaluate((grid,scrolls)=>{
    const frame=grid.getBoundingClientRect();
    const slots=grid.querySelectorAll('.pj-bag-cell,.pj-bag-empty');
+   if(scrolls){
+     const sized=[...slots].every(slot=>{const r=slot.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=frame.left&&r.right<=frame.right+1;});
+     grid.scrollTop=grid.scrollHeight;const last=slots[slots.length-1].getBoundingClientRect(),reached=last.top>=frame.top&&last.bottom<=frame.bottom+1;grid.scrollTop=0;
+     return sized&&reached&&/auto|scroll/.test(getComputedStyle(grid).overflowY)&&grid.scrollWidth<=grid.clientWidth+1;
+   }
    return grid.scrollHeight<=grid.clientHeight+1&&grid.scrollWidth<=grid.clientWidth+1&&[...slots].every(slot=>{
      const r=slot.getBoundingClientRect(),art=slot.querySelector('.pj-art');
      return r.width>=32&&r.height>=32&&r.top>=frame.top&&r.bottom<=frame.bottom+1&&r.left>=frame.left&&r.right<=frame.right+1&&
        (!art||art.clientWidth>=22&&art.clientHeight>=22);
    });
- }),mode+' all fifty slots and item artwork fit without scrolling');
+ },mode==='narrow'),mode+' all fifty slots fit, or stay finger-sized and scroll into reach');
  check(await p.locator('.pj-bag-grade').first().evaluate(n=>n.getBoundingClientRect().height<=30),mode+' grade badge compact');
  await p.screenshot({path:path.join(out,mode+'-bag.png')});
  await p.getByRole('searchbox').fill('護法');check(await p.locator('.pj-bag-empty:visible').count()===0,mode+' filters hide free slots');await p.getByRole('searchbox').fill('');

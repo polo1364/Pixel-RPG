@@ -28,10 +28,11 @@ async function visibleInScroll(page, selector, label) {
       await page.click('#pw-bag'); await page.locator('.pj-item').filter({hasText:'出生禮包'}).click();
       await page.getByRole('button',{name:'使用物品',exact:true}).click();
       await page.waitForFunction(() => [...document.querySelectorAll('.pj-rewards img')].length === 7 && [...document.querySelectorAll('.pj-rewards img')].every(i => i.complete && i.naturalWidth > 0));
+      // Artwork must stay sharp on 3x phone screens; phone landscape shows two compact reward columns.
       const images = await page.locator('.pj-rewards img').evaluateAll(ns => ns.map(i => ({
         width: i.naturalWidth, height: i.naturalHeight, rendered: i.getBoundingClientRect().width, sampling: getComputedStyle(i).imageRendering
       })));
-      check(images.every(i => Math.max(i.width,i.height) >= 512 && i.rendered >= (width <= 700 ? 48 : 60) && i.sampling === 'auto'), mode + ' all seven rewards use large, filtered high-resolution artwork');
+      check(images.every(i => Math.max(i.width,i.height) >= i.rendered * 3 && i.rendered >= (mode === 'landscape' ? 40 : width <= 700 ? 48 : 60) && i.sampling === 'auto'), mode + ' all seven rewards use large, filtered high-resolution artwork');
       check(await page.locator('#pj-panel .pvp-pager').count() === 0, mode + ' reward information also shares one continuous sheet');
       check(await page.locator('#pj-panel').evaluate(n => n.scrollWidth <= n.clientWidth + 1), mode + ' rewards have no horizontal overflow');
       await page.screenshot({path:path.join(out,mode+'-rewards.png')});
@@ -44,13 +45,22 @@ async function visibleInScroll(page, selector, label) {
       });
       await page.locator('[data-item-id="presentation-sword"]').click();
       check(await page.locator('.pj-detail .pvp-pager').count() === 0, mode + ' item details have no pagination');
+      const compared = mode === 'landscape'; // Phone landscape replaces the sheet with a two-column comparison.
+      if (compared) {
+        check(await page.locator('.ped-vs-stat[data-side=next]').count() === 4 && await page.locator('.ped-vs-stat[data-side=worn]').count() === 4, mode + ' comparison pairs all four stat rows');
+        check(await page.locator('.ped-versus').innerText().then(t=>t.includes('目前主手') && t.includes('這件裝備') && t.includes('烈焰') && t.includes('元素')), mode + ' comparison names both sides, affix and element');
+      } else {
       check(await page.locator('.pvp-detail-body .ped-section h4').allTextContents().then(t=>t.join('|') === '基礎屬性|附加屬性|效果詞綴|元素效果'), mode + ' all four equipment information groups share one sheet');
       check(await page.locator('.pvp-detail-body').innerText().then(t=>t.includes('裝備比較') && t.includes('目前主手')), mode + ' comparison shares the attributes sheet');
       check(await page.locator('.ped-stat').count() === 4, mode + ' all four stat rows retained');
+      }
       const before = await page.evaluate(() => JSON.stringify(gameState.inventory));
       await page.screenshot({path:path.join(out,mode+'-details.png')});
+      if (compared) await visibleInScroll(page,'.ped-vs-effects[data-side=next]',mode+' effects reachable by scrolling');
+      else {
       await visibleInScroll(page,'.ped-description:last-child >> nth=0',mode+' affix explanation reachable by scrolling');
       await visibleInScroll(page,'.pvp-detail-body>.pj-stat-grid',mode+' comparison reachable without changing page');
+      }
       check(await page.locator('.pvp-detail-body').evaluate(n => n.scrollWidth <= n.clientWidth + 1), mode + ' details have no horizontal overflow');
       check(await page.evaluate(() => JSON.stringify(gameState.inventory)) === before, mode + ' browsing preserves item data');
       check(await page.getByRole('button',{name:'裝備到主手',exact:true}).evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}), mode+' equip action stays inside viewport');

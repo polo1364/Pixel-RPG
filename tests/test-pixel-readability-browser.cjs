@@ -10,9 +10,10 @@ async function inspect(p,mode,surface){
     const rows=await p.evaluate(()=>{
         const rgb=value=>(value.match(/[\d.]+/g)||[]).map(Number).slice(0,3);
         const light=color=>rgb(color).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
-        return [...document.querySelectorAll('#pj-panel[open] :is(.px-stat,.px-speaker,.px-rarity,.px-key,.px-copy,.pj-positive,.pj-negative,.pf-stats th,.pf-stats td,.pv-stats dt,.pv-stats dd,button:enabled),#pl-service[open] :is(.px-copy,.px-speaker,.px-key,button:enabled)')].filter(n=>n.getBoundingClientRect().width&&n.getBoundingClientRect().height).map(n=>{
-            let parent=n,background='rgb(236, 231, 223)';while(parent){const bg=getComputedStyle(parent).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){background=bg;break;}parent=parent.parentElement;}
-            const style=getComputedStyle(n),a=light(style.color),b=light(background);return {class:n.className,text:n.textContent,color:style.color,background,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+        return [...document.querySelectorAll('#pj-panel[open] :is(.ped-vs-cell,.ped-vs-cell *,.px-stat,.px-speaker,.px-rarity,.px-key,.px-copy,.pj-positive,.pj-negative,.pf-stats th,.pf-stats td,.pv-stats dt,.pv-stats dd,button:enabled),#pl-service[open] :is(.px-copy,.px-speaker,.px-key,button:enabled)')].filter(n=>n.getBoundingClientRect().width&&n.getBoundingClientRect().height).map(n=>{
+            let parent=n,background='rgb(236, 231, 223)',stops=null;while(parent){const s=getComputedStyle(parent),bg=s.backgroundColor,found=s.backgroundImage.includes('gradient(')?s.backgroundImage.match(/rgba?\([^)]*\)/g):null;if(found&&found.every(c=>c.startsWith('rgb('))){stops=found;break;}if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){background=bg;break;}parent=parent.parentElement;}
+            const style=getComputedStyle(n),a=light(style.color),ratio=c=>{const b=light(c);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};if(stops)background=stops.reduce((x,y)=>ratio(y)<ratio(x)?y:x); // opaque gradients: judge the least readable stop
+            return {class:n.className,text:n.textContent,color:style.color,background,contrast:ratio(background)};
         });
     });check(rows.length>0,mode+' '+surface+' semantic text exists');
     for(const row of rows)check(row.contrast>=4.5,mode+' '+surface+' '+row.class+' contrast '+row.contrast.toFixed(2));colors.push({mode,surface,rows});
@@ -29,11 +30,18 @@ async function main(){const browser=await chromium.launch();try{
             const candidate=gameState.inventory.find(i=>getPlayerEquipmentSlot(i)==='weapon');Object.assign(candidate,{enhance:3,atk:60,def:30,hp:100,crit:5,speed:3,hpRegen:2,expBonus:4,goldBonus:5,element:'fire',rarity:'legendary',description:'字面描述 <img src=x onerror=alert(1)>',equipmentAffix:{type:'special',data:{description:'命中+4%，持續 5 戰 <b>原樣</b>',rarity:'rare',color:'#8067C7'}}});
             gameState.player.equipment.weapon={...candidate,id:'equipped-readability-fixture',atk:90,def:10,hp:50,enhance:0};PixelJourney.refresh();return {id:candidate.id};
         });await p.locator(`[data-item-id="${item.id}"]`).click();
+        if(mode==='landscape'){ // phone landscape shows the two-column comparison instead of the itemised sheet
+        check(await p.evaluate(()=>{const d=document.querySelector('.ped-versus');return d.querySelectorAll('.ped-vs-stat[data-side=next]').length>=6&&d.innerText.includes('<b>原樣</b>')&&!d.querySelector('img[src=x]');}),mode+' comparison keeps affix markup literal');
+        check(await p.locator('.ped-vs-head[data-side=next]').innerText().then(t=>t.includes('通玄 +3')),mode+' comparison shows rarity and enhancement');
+        check(await p.locator('.ped-vs-delta[data-trend=up]').count()>0&&await p.locator('.ped-vs-delta[data-trend=down]').count()>0,mode+' signed gains and losses');
+        await inspect(p,mode,'bag-compare');
+        }else{
         check(await p.evaluate(()=>{const d=document.querySelector('.pj-detail');return d.querySelectorAll('.ped-stat').length>=6&&d.innerText.includes('基礎 60 ＋ 強化')&&!d.querySelector('img[src=x],b');}),mode+' itemised equipment stats stay literal');
         check(await p.locator('.pj-detail img[src="x"]').count()===0,mode+' description markup remains text');
         check(await p.locator('.pj-detail .px-rarity').innerText()==='通玄',mode+' visible rarity text');check(await p.locator('.pj-detail .px-enhancement').innerText()==='強化 +3',mode+' explicit enhancement');
         check(await p.locator('.pj-detail .pj-positive').count()>0&&await p.locator('.pj-detail .pj-negative').count()>0,mode+' signed gains and losses');
         await inspect(p,mode,'bag-compare');await p.locator('.pj-detail .ped-stat').nth(3).scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-stat-rows.png')});await p.locator('.pj-stat-grid').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-signed-comparison.png')});
+        }
         await p.evaluate(()=>{for(const grade of EquipmentRaritySystem.grades||[]){const badge=PixelReadability.rarity(grade.label,grade.id);document.querySelector('.pj-detail').append(badge);}});
         await inspect(p,mode,'rarity-badges');await p.evaluate(()=>PixelJourney.open('character'));await (await require('./pixel-pager-helpers.cjs').reveal(p,'[data-equipment-slot=weapon]')).click();await inspect(p,mode,'equipment');await p.keyboard.press('Escape');
         check(!await p.locator('#pj-panel').isVisible(),mode+' equipment Escape closes');

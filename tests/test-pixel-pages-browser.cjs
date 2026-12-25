@@ -30,7 +30,10 @@ async function inspect(page,label,mode){
    }
   }
   const scrollers=[...dialog.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&!n.matches('textarea,select')).map(n=>n.id||n.className);
-  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body')&&!n.includes('pvp-frame')&&!n.includes('ptr-inspection'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
+  // Phone landscape puts long tab lists in a left column that scrolls on its own; every tab must stay reachable.
+  for(const n of dialog.querySelectorAll('.pvp-tools'))if(scrollers.includes(n.className)){n.scrollTop=n.scrollHeight;const r=n.getBoundingClientRect(),last=[...n.querySelectorAll('button')].filter(b=>b.checkVisibility()).at(-1)?.getBoundingClientRect();if(last&&(last.bottom>r.bottom+1||last.right>r.right+1))bad.push('last tab unreachable');n.scrollTop=0;}
+  const sidebar=innerWidth>innerHeight&&innerHeight<=540&&document.documentElement.hasAttribute('data-px-phone');
+  const unexpected=scrollers.filter(n=>!n.includes('pvp-detail-body')&&!n.includes('pvp-frame')&&!n.includes('ptr-inspection')&&!(sidebar&&n==='pvp-tools'));if(unexpected.length)bad.push('manual scroll: '+unexpected.join(', '));
   return {bad:[...new Set(bad)],pages:[...dialog.querySelectorAll('.pvp-host')].map(n=>({class:n.className,pages:n.dataset.pvpPages}))};
  });
  report.views.push({mode,label,...result});

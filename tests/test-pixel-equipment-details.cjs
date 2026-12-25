@@ -21,7 +21,7 @@ function check(ok,label){assert.ok(ok,label);checks.push(label);}
   await p.screenshot({path:path.join(out,mode+'-before.png'),timeout:5000}).catch(()=>{});
   await p.evaluate(()=>{PixelEquipmentDetails.render=window.qaRenderer;delete window.qaRenderer;PixelJourney.refresh();});
   if(!await p.locator('.pj-detail').isVisible())await (await require('./pixel-pager-helpers.cjs').reveal(p,'[data-item-id="affix-preview-sword"]')).click(); // phones reopen the item sheet after the forced refresh
-  if(mode==='landscape'){await p.locator('[data-item-id="affix-preview-sword"]').click(); // the forced refresh returns phones to the list
+  if(mode==='landscape'){
    // Phone landscape compares two columns; every total must match the shared helper and nothing may clip.
    const versus=await p.evaluate(()=>{const item=gameState.inventory[0],box=document.querySelector('.ped-versus'),body=box.closest('.pvp-detail-body');return {
     rows:[...box.querySelectorAll('.ped-vs-stat[data-side=next]')].map(n=>[n.querySelector('.ped-value').textContent,getEquipmentModalStatTotal(item,n.dataset.stat).total]),

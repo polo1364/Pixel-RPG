@@ -337,7 +337,7 @@
         if(event.altKey||event.ctrlKey||event.metaKey||event.target.matches('input,select,textarea'))return;
         for(const rec of records.values())if(rec.kind==='grid'&&rec.frame.contains(event.target)){
             const body=rec.frame.classList.contains('pvp-body-slots'),items=body?bodySlotOrder.map(slot=>rec.items.find(n=>n.dataset.equipmentSlot===slot)):rec.items;
-            const current=items.findIndex(n=>n===event.target||n?.contains(event.target)),columns=Number(rec.frame.style.getPropertyValue('--pvp-cols'))||1;
+            const current=items.findIndex(n=>n===event.target||n?.contains(event.target)),layout=getComputedStyle(rec.frame),columns=layout.display==='grid'&&layout.gridTemplateColumns.split(' ').length||Number(rec.frame.style.getPropertyValue('--pvp-cols'))||1; // styles may override the planned column count
             const steps=body?{ArrowLeft:current%2?-1:0,ArrowRight:current%2?0:1,ArrowUp:current>=2?-2:0,ArrowDown:current<8?2:0}:{ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
             const step={...steps,PageUp:-(rec.pageStep||rec.size),PageDown:rec.pageStep||rec.size}[event.key];
             if(current<0||step===undefined)return;let index=Math.max(0,Math.min(items.length-1,current+step));

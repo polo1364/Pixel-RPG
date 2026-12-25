@@ -6,6 +6,7 @@ const checks=[],errors=[];
 function check(value,label){assert.ok(value,label);checks.push(label);}
 async function fits(p,selector,label){check(await p.locator(selector).evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1;}),label+' fits viewport');}
 async function styles(p){await p.mouse.move(0,0);return p.evaluate(()=>{
+ for(const a of document.getAnimations())if(a instanceof CSSTransition)a.finish(); // compare settled colours, not mid-transition ones
  const read=selector=>{const n=document.querySelector(selector),s=getComputedStyle(n);return [s.backgroundColor,s.color,s.borderColor];};
  return {panel:read('#pj-panel'),header:read('.pj-header'),nav:read('.pj-nav'),active:read('.pj-nav [aria-current=page]'),inactive:read('.pj-nav button:not([aria-current])'),button:read('.pj-close')};
 });}
@@ -14,7 +15,7 @@ async function styles(p){await p.mouse.move(0,0);return p.evaluate(()=>{
   const c=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:8322');await p.click('#po-film-skip');await p.click('#new-game-btn');await p.fill('#character-name','四頁整備驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'靈智真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();await p.click('#pw-bag');
   const before=await p.evaluate(()=>({inventory:JSON.stringify(gameState.inventory),gold:gameState.player.gold,position:PixelWorld.getSnapshot().position}));
-  const baseline=await styles(p);check(baseline.panel[0]==='rgb(22, 29, 26)',mode+' preparation uses ink-jade dark panel (got '+baseline.panel[0]+')');
+  const baseline=await styles(p);check(baseline.panel[0]==='rgb(36, 30, 48)',mode+' preparation uses the dusk dark panel (got '+baseline.panel[0]+')');
   // Birth skills moved to the skill-service NPC (PixelServiceAccess); test-pixel-journey covers that page.
   for(const screen of ['character','bag','stats']){
    await p.locator(`.pj-nav [data-page="${screen}"]`).click();
@@ -24,7 +25,7 @@ async function styles(p){await p.mouse.move(0,0);return p.evaluate(()=>{
    check(await p.locator('.pj-nav button:visible').count()===3,mode+' all three carry tabs visible '+screen);
    if(['character','bag','stats'].includes(screen)){
     const selector=screen==='stats'?'.pj-identity-art img':'.pj-hero img';
-    check(await p.locator(selector).evaluate(async img=>{await img.decode();return img.getAttribute('src').endsWith('spirit-creation.png')&&img.naturalWidth===477&&img.naturalHeight===548&&getComputedStyle(img).imageRendering==='auto';}),mode+' full-resolution spirit portrait '+screen);
+    check(await p.locator(selector).evaluate(async img=>{await img.decode();return img.getAttribute('src').endsWith('spirit-creation.png')&&img.naturalWidth===619&&img.naturalHeight===867&&getComputedStyle(img).imageRendering==='auto';}),mode+' full-resolution spirit portrait '+screen);
    }
    if(screen==='character'){
     check(await p.locator('[data-equipment-slot]').count()===10,mode+' equipment keeps ten slots');

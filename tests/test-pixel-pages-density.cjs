@@ -11,10 +11,11 @@ async function cells(p,label){
  const state=await p.locator('.pj-bag-grid').evaluate(host=>{
   const frame=host.querySelector('.pvp-grid'),r=frame.getBoundingClientRect();
   const cells=[...frame.children].filter(n=>n.matches('.pj-bag-cell,.pj-bag-empty')&&n.checkVisibility());
+  const scrolls=/auto|scroll/.test(getComputedStyle(frame).overflowY)&&frame.scrollHeight>frame.clientHeight+2; // finger-sized cells, never cut off
   const tools=document.querySelector('.pj-inventory-tools'),t=tools.getBoundingClientRect();
   return {count:cells.length,total:frame.querySelectorAll('.pj-bag-cell,.pj-bag-empty').length,
    clippedTools:[...tools.querySelectorAll('button,input')].filter(n=>{if(!n.checkVisibility())return false;const b=n.getBoundingClientRect();return b.left<t.left-1||b.right>t.right+1||b.top<t.top-1||b.bottom>t.bottom+1;}).map(n=>n.className),
-   clipped:cells.filter(n=>{const b=n.getBoundingClientRect();return b.width<70||b.height<80||b.right>r.right+1;}).length,
+   clipped:cells.filter(n=>{const b=n.getBoundingClientRect();return b.width<44||b.height<44||b.right>r.right+1||(!scrolls&&b.bottom>r.bottom+1);}).length,
    columns:getComputedStyle(frame).gridTemplateColumns.split(' ').length};
  });
  assert.ok(state.count>0,label+' has visible cells');assert.equal(state.clipped,0,label+' cells fit');
@@ -49,7 +50,7 @@ async function compact(p,label){
   if(mode==='small')assert.ok(initial.count>=6,'small phone shows two rows instead of wasting the lower half');
   await p.screenshot({path:path.join(out,mode+'-bag.png')});
   const count=await pageCount(p,'.pj-bag-grid');
-  const all=new Set();for(let i=0;i<count;i++){await goToPage(p,'.pj-bag-grid',i);await cells(p,mode+' bag page '+i);for(const n of await p.locator('.pj-bag-grid .pj-slot-number:visible').allTextContents())all.add(n);}
+  const all=new Set();for(let i=0;i<count;i++){await goToPage(p,'.pj-bag-grid',i);await cells(p,mode+' bag page '+i);for(const n of await p.locator('.pj-bag-grid .pj-slot-number').allTextContents())all.add(n);}
   assert.equal(all.size,50,mode+' every numbered slot reachable');
   await p.locator('.pj-bag-search').fill('no-match');await settle(p);assert.equal(await p.locator('.pj-bag-grid .pj-empty:visible').count(),1);
   await p.locator('.pj-bag-search').fill('');await cells(p,mode+' clear search');

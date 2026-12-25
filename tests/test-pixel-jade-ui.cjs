@@ -42,8 +42,9 @@ async function fits(p,label){check(await p.locator('#pj-panel').evaluate(n=>{con
   check(await p.locator('.ps-grid button[aria-current=true]').count()===1&&await p.locator('.ps-slot-empty').count()===8,mode+' roster distinguishes active and uncreated characters');
   await p.keyboard.press('Escape');await require('./pixel-service-test-helpers.cjs').visitService(p,'atlas');await loaded(p,'.pw-world-art>img');await shot(p,mode+'-atlas');await p.keyboard.press('Escape');
   await p.clock.install();await field(p);await walk(p);await loaded(p,'.pb-figure img');
-  await p.evaluate(async()=>{const img=new Image();img.src='assets/pixel-ui/jade-battle-stage.png';await img.decode();});await shot(p,mode+'-battle');
-  check(await p.locator('#pb-screen').evaluate(n=>getComputedStyle(n).backgroundImage.includes('jade-battle-stage.png')),mode+' generated scene integrated into playable combat');
+  // Each region now supplies its own battle scene on the arena.
+  const scene=await p.evaluate(async()=>{const arena=document.querySelector('#pb-screen [data-background]');if(!arena)return null;const url=getComputedStyle(arena).backgroundImage.match(/url\("([^"]+)"\)/)?.[1],img=new Image();img.src=url||'';await img.decode();return {id:arena.dataset.background,url,width:img.naturalWidth};});await shot(p,mode+'-battle');
+  check(scene&&scene.url.endsWith('/battles/backgrounds/'+scene.id+'.webp')&&scene.width>=1024,mode+' generated scene integrated into playable combat');
   await c.close();console.log(mode+' jade UI passed');
  }
  check(errors.length===0,'no browser runtime errors');fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks:checks.length,results:checks,errors},null,2));console.log('PASS jade UI '+checks.length);
