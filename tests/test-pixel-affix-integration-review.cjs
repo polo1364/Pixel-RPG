@@ -145,17 +145,40 @@ record('venomous-three-actions-expiry-without-reapplication', () => {
 
 record('void-refresh-no-compounding-and-expiry-restores-defense', () => {
     const f = fixture(['void']), e = enemy(f), originalDefense = e.def;
-    f.api.applyPlayerSpecialEffects(100, false, e);
-    assert.equal(e.def, originalDefense / 2);
-    f.api.applyPlayerSpecialEffects(100, false, e);
-    assert.equal(e.def, originalDefense / 2, 'refresh must not halve defense a second time');
-    f.s.player.equipment.weapon = null;
-    const battle = runBattle(f, {seconds: 8, enemyInstance: e});
-    assert.ok(battle.hp.some(row => row.enemyDef === originalDefense / 2), 'debuff persists through battle stat refresh');
+    // Opening stats are the baseline of a fresh battle, so break armor during the fight as real hits do.
+    const breakArmor = ({now}) => {
+        if (now !== 50) return;
+        f.api.applyPlayerSpecialEffects(100, false, e);
+        assert.equal(e.def, originalDefense / 2);
+        f.api.applyPlayerSpecialEffects(100, false, e);
+        assert.equal(e.def, originalDefense / 2, 'refresh must not halve defense a second time');
+        f.s.player.equipment.weapon = null;
+    };
+    const battle = runBattle(f, {seconds: 8, enemyInstance: e, beforeTick: breakArmor});
+    assert.ok(battle.hp.filter(row => row.enemyDef === originalDefense / 2).length > 1, 'debuff persists through battle stat refresh');
     assert.equal(battle.enemy.equipmentAffixDefenseBreak, undefined);
     assert.equal(battle.enemy.def, originalDefense, 'expiry restores exactly original defense');
     assert.ok(battle.hp.every(row => row.enemyDef <= originalDefense), 'expiry must not overshoot base defense');
-    return {originalDefense, finalDefense: battle.enemy.def};
+    return {defense: [originalDefense, originalDefense / 2, battle.enemy.def]};
+});
+
+record('void-break-survives-resume-and-still-expires-to-original-defense', () => {
+    const f = fixture(['void']), e = enemy(f), originalDefense = e.def;
+    e.skillLoadout = {monsterName: e.name, skillIds: ['spirit-slime-spit']};
+    e.skillRuntime = f.h.context.MonsterSkillSystem.createRuntime(e.skillLoadout);
+    let snapshot;
+    runBattle(f, {seconds: 1, enemyInstance: e, beforeTick: ({now}) => {
+        if (now === 50) {f.api.applyPlayerSpecialEffects(100, false, e); f.s.player.equipment.weapon = null;}
+        if (now === 100) snapshot = copy(f.h.context.audit.createActiveEncounterSnapshot(e, {player: 17, enemy: 23}));
+    }});
+    assert.equal(snapshot.enemySnapshot.def, originalDefense / 2, 'saved in the middle of the break');
+    const resumedEnemy = copy(snapshot.enemySnapshot);
+    resumedEnemy.skillRuntime = f.h.context.MonsterSkillSystem.createRuntime({monsterName: e.name, skillIds: []});
+    const battle = runBattle(f, {seconds: 10, resume: true, enemyInstance: resumedEnemy});
+    assert.equal(battle.hp[0].enemyDef, originalDefense / 2, 'break is neither lost nor applied twice on resume');
+    assert.equal(battle.enemy.equipmentAffixDefenseBreak, undefined);
+    assert.equal(battle.enemy.def, originalDefense, 'resumed break expires to the original defense');
+    return {defense: [originalDefense, battle.hp[0].enemyDef, battle.enemy.def]};
 });
 
 record('shadow-additional-atb-action', () => {
@@ -264,10 +287,10 @@ record('holylight-new-battle-refresh', () => {
 
 record('new-battle-shield-reset-versus-snapshot-resume', () => {
     const f = fixture(['venomous', 'magicshield']);
-    runBattle(f, {seconds: 0.05});
-    const firstShield = f.s.player.shield;
-    runBattle(f, {seconds: 0.05});
-    assert.equal(f.s.player.shield, firstShield, 'fresh encounters must not accumulate initial shields');
+    // Leaving a battle clears its shield, so read the shield while the battle is running.
+    const firstShield = runBattle(f, {seconds: 0.05}).hp.at(-1).shield;
+    assert.equal(f.s.player.shield, 0, 'shield does not leak out of a finished battle');
+    assert.equal(runBattle(f, {seconds: 0.05}).hp.at(-1).shield, firstShield, 'fresh encounters must not accumulate initial shields');
     assert.ok(firstShield > 0);
     f.s.player.shield = Math.floor(firstShield / 2);
     const e = enemy(f);
@@ -290,13 +313,14 @@ record('new-battle-shield-reset-versus-snapshot-resume', () => {
     f.h.api.recalculateStats();
     const resumedEnemy = copy(stored.activeEncounter.enemySnapshot);
     resumedEnemy.skillRuntime = f.h.context.MonsterSkillSystem.createRuntime(e.skillLoadout);
-    const resumed = runBattle(f, {seconds: 0.05, resume: true, enemyInstance: resumedEnemy});
-    assert.equal(f.s.player.shield, playerSnapshot.shield, 'resume neither clears nor grants initial shield');
-    assert.equal(f.s.player.cooldowns.autoHeal_chest, true, 'once-per-battle flag survives resume');
-    assert.equal(f.s.player.cooldowns.lethal_chest, playerSnapshot.cooldowns.lethal_chest, 'timed cooldown survives resume');
+    let live;
+    const resumed = runBattle(f, {seconds: 0.05, resume: true, enemyInstance: resumedEnemy, stop: ({s}) => {live = copy(s.player); return false;}});
+    assert.equal(resumed.hp.at(-1).shield, playerSnapshot.shield, 'resume neither clears nor grants initial shield');
+    assert.equal(live.cooldowns.autoHeal_chest, true, 'once-per-battle flag survives resume');
+    assert.equal(live.cooldowns.lethal_chest, playerSnapshot.cooldowns.lethal_chest, 'timed cooldown survives resume');
     assert.deepEqual(resumed.enemy.equipmentAffixPoison, snapshot.enemySnapshot.equipmentAffixPoison, 'poison survives resume before next action');
     assert.equal(f.api.applyPlayerSpecialEffects(100, false, resumedEnemy).extraDamage, 50, 'queued next-attack bonus survives resume');
-    return {freshShield: firstShield, resumedShield: f.s.player.shield, poison: resumed.enemy.equipmentAffixPoison};
+    return {freshShield: firstShield, resumedShield: resumed.hp.at(-1).shield, poison: resumed.enemy.equipmentAffixPoison};
 });
 
 for (const cls of ['護法真君', '雲霄真君']) record('initial-class-and-equipment-shields-' + cls, () => {
