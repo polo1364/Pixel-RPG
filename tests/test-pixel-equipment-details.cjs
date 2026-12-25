@@ -21,6 +21,18 @@ function check(ok,label){assert.ok(ok,label);checks.push(label);}
   await p.screenshot({path:path.join(out,mode+'-before.png'),timeout:5000}).catch(()=>{});
   await p.evaluate(()=>{PixelEquipmentDetails.render=window.qaRenderer;delete window.qaRenderer;PixelJourney.refresh();});
   if(!await p.locator('.pj-detail').isVisible())await (await require('./pixel-pager-helpers.cjs').reveal(p,'[data-item-id="affix-preview-sword"]')).click(); // phones reopen the item sheet after the forced refresh
+  if(mode==='landscape'){await p.locator('[data-item-id="affix-preview-sword"]').click(); // the forced refresh returns phones to the list
+   // Phone landscape compares two columns; every total must match the shared helper and nothing may clip.
+   const versus=await p.evaluate(()=>{const item=gameState.inventory[0],box=document.querySelector('.ped-versus'),body=box.closest('.pvp-detail-body');return {
+    rows:[...box.querySelectorAll('.ped-vs-stat[data-side=next]')].map(n=>[n.querySelector('.ped-value').textContent,getEquipmentModalStatTotal(item,n.dataset.stat).total]),
+    paired:box.querySelectorAll('[data-side=worn]').length===box.querySelectorAll('[data-side=next]').length,
+    fits:body.scrollHeight<=body.clientHeight+1&&[...box.querySelectorAll('*')].every(n=>!n.clientWidth||n.scrollWidth<=n.clientWidth+1)};});
+   check(versus.rows.length===4&&versus.rows.every(([text,total])=>Math.abs(parseFloat(text)-total)<=.5),mode+' comparison totals match enhancement helper');
+   check(versus.paired&&versus.fits,mode+' comparison pairs both columns without scrolling or clipping');
+   await p.screenshot({path:path.join(out,mode+'-versus.png')});
+   await p.setViewportSize({width:844,height:560}); // taller than the phone layout: the full sheet returns
+   await p.locator('.ped-section').first().waitFor({state:'attached'});
+  }
   check(await p.locator('.ped-section h4').allTextContents().then(t=>t.join('|')==='基礎屬性|附加屬性|效果詞綴|元素效果'),mode+' groups are separate');
   check(await p.locator('.ped-stat').count()===4,mode+' all numeric rows retained');
   const facts=await p.evaluate(()=>{
@@ -43,6 +55,7 @@ function check(ok,label){assert.ok(ok,label);checks.push(label);}
   await p.locator('.ped-section').nth(1).scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-numeric-rows.png')});
   await p.locator('.ped-effect').first().scrollIntoViewIfNeeded();await p.screenshot({path:path.join(out,mode+'-affixes.png')});
   // Real equip and both inventory/character inspection paths must use the same complete view.
+  if(mode==='landscape'){await p.setViewportSize({width,height});await p.locator('.ped-versus').waitFor();}
   await p.getByRole('button',{name:'裝備到主手',exact:true}).click();await p.getByRole('button',{name:'已穿戴裝備',exact:true}).click();await (await require('./pixel-pager-helpers.cjs').reveal(p,'[data-equipment-slot="weapon"]')).click();
   check(await p.locator('.ped-stat').count()===4,mode+' equipped bag slot shows all rows');
   await p.evaluate(()=>PixelJourney.open('character'));await (await require('./pixel-pager-helpers.cjs').reveal(p,'[data-equipment-slot="weapon"]')).click();

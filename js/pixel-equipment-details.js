@@ -109,6 +109,39 @@
         true_damage:'攻擊時有 25% 機率造成敵人最大氣血 300% 的真實傷害。'
     };
     const pendingSpecial={dimension_shatter:'次元破碎',ultimate_annihilation:'終極湮滅'};
+    // Phone comparison: the worn item on the left, the inspected one on the right, one row per
+    // attribute so both numbers line up. The desktop keeps the full single-column sheet.
+    function compare(item,equipped,slotLabel,icon,name){
+        const box=node('div','ped-versus px-copy'),gear=[equipped,item];
+        const pair=(cls,left,right)=>{for(const [side,n] of [['worn',left],['next',right]]){n.classList.add('ped-vs-cell',cls);n.dataset.side=side;box.append(n);}};
+        const head=(gearItem,caption)=>{
+            const n=node('header','');if(!gearItem){n.append(node('small','',caption),node('strong','ped-vs-none','未裝備'));return n;}
+            const grade=root.EquipmentRaritySystem.getGrade(gearItem.rarity),copy=node('div','ped-vs-title');n.style.setProperty('--item-rarity',grade.color);
+            copy.append(node('small','',caption+' · '+grade.label+(gearItem.enhance>0?' +'+gearItem.enhance:'')),node(gearItem===item?'h3':'strong','',name(gearItem)));
+            n.append(icon(gearItem),copy);return n;
+        };
+        pair('ped-vs-head',head(equipped,'目前'+slotLabel),head(item,'這件裝備'));
+        const total=(gearItem,key)=>gearItem&&Number.isFinite(gearItem[key])&&gearItem[key]!==0?getEquipmentModalStatTotal(gearItem,key).total:0;
+        for(const[key,label,suffix]of stats){
+            const [a,b]=gear.map(g=>total(g,key));if(!a&&!b)continue;
+            const cell=value=>{const n=node('div','');n.dataset.stat=key;n.append(node('span','',label),node('strong','ped-value',value?(value>0?'+':'')+number(value,suffix):'—'));return n;};
+            const left=cell(a),right=cell(b),delta=Math.round((b-a)*10)/10;
+            if(delta&&number(a,suffix)!==number(b,suffix)&&parseFloat(number(Math.abs(delta),suffix))){const d=node('em','ped-vs-delta',(delta>0?'▲':'▼')+number(Math.abs(delta),suffix));d.dataset.trend=delta>0?'up':'down';d.setAttribute('aria-label',(delta>0?'增加 ':'減少 ')+number(Math.abs(delta),suffix));right.append(d);}
+            pair('ped-vs-stat',left,right);
+        }
+        const effects=gearItem=>{
+            const n=node('div','');if(!gearItem)return n;
+            const line=(label,title,text)=>{const p=node('p','');p.append(node('b','',label+' · '+title));if(text){p.append(document.createTextNode(' '));highlight(p,text);}n.append(p);};
+            for(const{position,affix}of affixes(gearItem))line(positions[position],affix.name||'未命名詞綴',affix.description||affix.desc);
+            const element=root.EquipmentElementSystem?.ELEMENTS[gearItem.element];if(element)line('元素',element.name,getEquipmentElementEffectDescription(gearItem));
+            if(gearItem.setName)line('套裝',gearItem.setName,`已穿 ${calculateEquippedSetSlots(gameState.player.equipment)[gearItem.setName]||0} 件`);
+            return n;
+        };
+        const left=effects(equipped),right=effects(item);
+        if(left.children.length||right.children.length){for(const n of [left,right])if(!n.children.length)n.append(node('p','ped-vs-none','無特殊效果'));pair('ped-vs-effects',left,right);}
+        if(item.setName){const more=node('details','ped-vs-set');more.append(node('summary','','查看套裝各階效果'),renderSets(item.setName));box.append(more);}
+        return box;
+    }
     function worn(){const duplicate=createEquipmentDeduper();return Object.entries(gameState.player.equipment||{}).filter(([,item])=>item&&!duplicate(item));}
     function renderSets(onlyName){
         const box=node('section','ped-sets'),counts=calculateEquippedSetSlots(gameState.player.equipment);
@@ -174,5 +207,5 @@
         const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
         buttons[next].focus();buttons[next].click();
     }
-    root.PixelEquipmentDetails={render,renderLoadout,handleKey};
+    root.PixelEquipmentDetails={render,compare,renderLoadout,handleKey};
 })(window);

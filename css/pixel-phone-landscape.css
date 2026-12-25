@@ -585,5 +585,59 @@ html[data-px-phone] .pvp-dialog .pj-content.pf-workshop .pf-station select {heig
 
 /* 圖鑑／成就／稱號頁原設計就隱藏分組導覽（頁內已有自己的頁籤），手機橫式不可把它叫回來。 */
 html[data-px-phone] #pj-panel:is([data-screen=codex],[data-screen=achievements],[data-screen=titles]) > .pj-nav.pj-nav.pj-nav {display:none!important;}
+
+/* ---------- 行囊：裝備格外框＝品階顏色；內側深線讓淺色品階也分得出來 ---------- */
+html[data-px-phone] #pj-panel .pj-bag-grid .pj-bag-cell:has(.pj-bag-grade):not([hidden]) {
+  border:3px solid var(--item-rarity)!important;box-shadow:inset 0 0 0 1px #2b1f38,0 0 5px color-mix(in srgb,var(--item-rarity) 55%,transparent)!important;
+}
+html[data-px-phone] #pj-panel .pj-bag-grid .pj-bag-cell:has(.pj-bag-grade)::before {display:none!important;}
+
+/* ---------- 裝備比對：左邊目前穿戴、右邊這件裝備，同一屬性同一列；返回鈕併入底部操作列 ---------- */
+html[data-px-phone] #pj-panel.pvp-dialog .pj-detail.pvp-host:has(.ped-versus) {display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;grid-template-rows:fit-content(calc(100% - 48px)) auto!important;align-content:start!important;gap:4px 6px!important;padding:3px 4px!important;}
+html[data-px-phone] #pj-panel.pvp-dialog .pj-detail:has(.ped-versus) > .pvp-detail-body {grid-area:1/1/2/3!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0!important;}
+html[data-px-phone] #pj-panel.pvp-dialog .pj-detail:has(.ped-versus) > .pvp-tools {grid-area:2/1!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;background:none!important;align-self:end!important;}
+html[data-px-phone] #pj-panel.pvp-dialog .pj-detail:has(.ped-versus) > .pvp-dock {grid-area:2/2!important;padding:0!important;min-height:44px!important;border:0!important;background:none!important;align-self:end!important;}
+html[data-px-phone] #pj-panel .pj-detail:has(.ped-versus) .pvp-return {width:100%!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;}
+html[data-px-phone] #pj-panel .pj-detail:has(.ped-versus) :is(.pj-inspect-reset,.pj-bag-return) {display:none!important;}
+/* 比對時收起左側選單與靈石列，整個畫面留給兩欄。 */
+html[data-px-phone] #pj-panel.pj-preparation.pj-detail-open:has(.ped-versus) > .pj-nav,
+html[data-px-phone] #pj-panel.pj-detail-open:has(.ped-versus) .pj-summary {display:none!important;}
+html[data-px-phone] #pj-panel.pj-preparation.pj-detail-open:has(.ped-versus) > .pj-content {grid-column:1/-1!important;padding:3px var(--ph-r) 3px var(--ph-l)!important;}
+html[data-px-phone] #pj-panel .pj-item-actions .pj-confirm .px-semantic {color:#2b1f38!important;}
+html[data-px-phone] #pj-panel .ped-versus {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 4px!important;color:#f7ecdf!important;font-size:13px!important;line-height:18px!important;}
+html[data-px-phone] #pj-panel .ped-vs-cell {min-width:0!important;padding:0 6px!important;background:#30283d!important;}
+html[data-px-phone] #pj-panel .ped-vs-cell[data-side=next] {background:#43344f!important;}
+html[data-px-phone] #pj-panel .ped-vs-head {position:sticky!important;top:0!important;z-index:1!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:36px!important;padding:1px 6px!important;border:2px solid var(--item-rarity,#5c4e68)!important;border-radius:8px 8px 0 0!important;}
+html[data-px-phone] #pj-panel .ped-vs-head .pj-art {flex:0 0 30px!important;width:30px!important;height:30px!important;margin:0!important;}
+html[data-px-phone] #pj-panel .ped-vs-title {min-width:0!important;}
+html[data-px-phone] #pj-panel .ped-vs-head small {display:block!important;font-size:12px!important;line-height:15px!important;color:#d9cbdc!important;}
+html[data-px-phone] #pj-panel .ped-vs-head :is(h3,strong) {display:block!important;margin:0!important;font-size:14px!important;line-height:17px!important;color:#fff5e8!important;overflow-wrap:anywhere!important;}
+html[data-px-phone] #pj-panel .ped-vs-stat {display:flex!important;align-items:baseline!important;gap:4px!important;min-height:19px!important;box-sizing:border-box!important;border-bottom:1px solid #5c4e6888!important;}
+html[data-px-phone] #pj-panel .ped-vs-stat > span {flex:1 1 auto!important;min-width:0!important;color:#e4d6e4!important;}
+html[data-px-phone] #pj-panel .ped-vs-stat > .ped-value {flex:none!important;font-size:14px!important;color:#fff5e8!important;}
+html[data-px-phone] #pj-panel .ped-vs-delta {flex:0 0 62px!important;white-space:nowrap!important;text-align:right!important;font-style:normal!important;font-weight:700!important;font-size:13px!important;color:#8fe3a9!important;font-variant-numeric:tabular-nums!important;}
+html[data-px-phone] #pj-panel .ped-vs-delta[data-trend=down] {color:#ffa294!important;}
+html[data-px-phone] #pj-panel .ped-vs-stat[data-side=next]:not(:has(.ped-vs-delta))::after {content:'—'!important;flex:0 0 62px!important;white-space:nowrap!important;text-align:right!important;color:#a797ad!important;}
+html[data-px-phone] #pj-panel .ped-vs-effects {padding:2px 6px!important;border-radius:0 0 8px 8px!important;}
+html[data-px-phone] #pj-panel .ped-vs-effects p {margin:0!important;font-size:12px!important;line-height:16px!important;color:#e4d6e4!important;}
+html[data-px-phone] #pj-panel .ped-vs-effects b {color:#f6cf8b!important;}
+html[data-px-phone] #pj-panel .ped-vs-none {color:#b9abc0!important;}
+html[data-px-phone] #pj-panel .ped-vs-set {grid-column:1/-1!important;margin-top:2px!important;}
+html[data-px-phone] #pj-panel .ped-vs-set > summary {display:flex!important;align-items:center!important;min-height:44px!important;padding:0 10px!important;color:#f6cf8b!important;}
+/* 屬性六列以內：放大字級與列高，不留一大片空白。 */
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-head {min-height:52px!important;}
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-head .pj-art {flex-basis:44px!important;width:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-head :is(h3,strong) {font-size:17px!important;line-height:21px!important;}
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-stat {min-height:27px!important;align-items:center!important;font-size:15px!important;}
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-stat > .ped-value {font-size:17px!important;}
+html[data-px-phone] #pj-panel .ped-versus:not(:has(> :nth-child(15))) .ped-vs-effects p {font-size:14px!important;line-height:19px!important;}
+/* 較寬的手機：50 格排成 13 × 4，格子放大填滿；下方總覽面板不再露出一角。 */
+@media (min-width:800px) and (min-height:380px) {
+html[data-px-phone] #pj-panel .pj-bag-grid:not(.pj-reading-list) .pvp-grid {grid-template-columns:repeat(13,minmax(0,1fr))!important;grid-auto-rows:52px!important;}
+}
+@media (min-width:900px) and (min-height:425px) {
+html[data-px-phone] #pj-panel .pj-bag-grid:not(.pj-reading-list) .pvp-grid {grid-auto-rows:60px!important;}
+}
+html[data-px-phone] #pj-panel[data-screen=bag]:not(.pj-detail-open) .pj-workspace > .pj-detail {margin-top:12px!important;}
 }
 }

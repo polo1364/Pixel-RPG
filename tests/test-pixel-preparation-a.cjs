@@ -18,7 +18,7 @@ async function capture(p,label){await p.locator('#pj-panel img').evaluateAll(asy
   if(screen==='bag')await p.locator('[data-item-id="prep-2"]').click();
   await capture(p,mode+'-'+screen);
   check(await p.locator('#pj-panel').evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&n.scrollWidth<=n.clientWidth+1;}),mode+' '+screen+' panel fits');
-  check(await p.locator('.pj-nav button:visible').count()===(screen==='skills'?4:3),mode+' '+screen+' four tabs available');
+  check(await p.locator('.pj-nav button:visible').count()===(mode==='landscape'&&screen==='bag'?0:screen==='skills'?4:3),mode+' '+screen+' four tabs available');
   if(screen!=='stats')check(await p.locator('.pj-detail').evaluate(n=>!n.checkVisibility()||n.clientHeight>=120&&n.scrollWidth<=n.clientWidth+1),mode+' '+screen+' detail readable');
  }
  await p.locator('[data-skill-index="1"]').click();check(await p.locator('.pj-detail h3').innerText()==='回春術',mode+' selected skill effect updates');

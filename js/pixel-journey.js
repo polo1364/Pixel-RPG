@@ -11,6 +11,8 @@
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     function button(text,action,cls=''){const b=el('button',cls,text);b.type='button';b.onclick=action;return b;}
     function plain(html){const d=new DOMParser().parseFromString(String(html),'text/html');d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));return d.body.textContent;}
+    // Same condition as css/pixel-phone-landscape.css, which styles the two-column comparison.
+    const versusView=root.matchMedia('(orientation:landscape) and (max-height:540px)');
     function itemName(item){return String(item?.name || '未裝備').replace(/^[^\u3400-\u9fffA-Za-z0-9]+/,'');}
     function findItem(id){return gameState.inventory.find(i=>String(i.id)===String(id));}
     function feedback(text){notice.textContent=text;}
@@ -209,14 +211,15 @@
         const item=items.find(i=>String(i.id)===selected);
         if(!item){if(equipSlot)bagEquipmentDetails(detail);else bagIdentity(detail);return;}
         const actions=el('div','pj-item-actions');detail.append(button('行囊總覽',()=>{selected=null;render();},'pj-inspect-reset'));
-        itemDetails(detail,item);
-        detail.querySelector('h3').after(actions);
+        const versus=isPlayerEquipment(item)&&versusView.matches&&document.documentElement.hasAttribute('data-px-phone');
+        if(!versus){itemDetails(detail,item);detail.querySelector('h3').after(actions);}
         if(isPlayerEquipment(item)){
             const slot=getPlayerEquipmentSlot(item),equipped=getDisplayedEquipment(slot);
-            detail.append(el('h4','','裝備比較'),el('p','',`目前${slots[slot]}：${itemName(equipped)}`));
-            const diffs=el('dl','pj-stat-grid');for(const[key,label]of [['atk','攻擊'],['def','防禦'],['hp','氣血'],['crit','暴擊'],['critDmg','暴傷']]){
+            if(versus)detail.append(root.PixelEquipmentDetails.compare(item,equipped,slots[slot],gear=>itemIcon(gear,'物'),itemName),actions);
+            else detail.append(el('h4','','裝備比較'),el('p','',`目前${slots[slot]}：${itemName(equipped)}`));
+            const diffs=el('dl','pj-stat-grid');if(!versus)for(const[key,label]of [['atk','攻擊'],['def','防禦'],['hp','氣血'],['crit','暴擊'],['critDmg','暴傷']]){
                 const delta=(getEnhancedStats(item)[key] || 0)-(equipped?getEnhancedStats(equipped)[key] || 0:0);if(delta)diffs.append(el('dt','px-'+root.PixelReadability.category(label),label),el('dd',delta>0?'pj-positive':'pj-negative',`${delta>0?'+':''}${delta}`));
-            }detail.append(diffs);actions.append(button('裝備到'+slots[slot],()=>run(()=>transact(()=>{const live=findItem(selected);if(live)equipIntoSlot(live,slot);})), 'pj-primary'));
+            }if(!versus)detail.append(diffs);actions.append(button('裝備到'+slots[slot],()=>run(()=>transact(()=>{const live=findItem(selected);if(live)equipIntoSlot(live,slot);})), 'pj-primary'));
         }else if(item.type==='consumable')actions.append(button(item.subtype?.startsWith('skill_reset_')?'選擇要重置的技能':'使用物品',()=>{if(item.subtype?.startsWith('skill_reset_'))open('skills');else run(()=>{const live=findItem(selected);if(live?.subtype==='reincarnation_chest')return root.PixelIteration.openChest(live.id);if(live?.subtype==='starter_pack')return useConsumable(live.id);if(live)return transact(()=>useConsumable(live.id));});}, 'pj-primary'));
         const price=getInventorySellPrice(item);actions.append(button(`出售 1 個 · ${price} 靈石`,()=>confirm(actions,`出售「${itemName(item)}」1 個，獲得 ${price} 靈石？`,()=>transact(()=>{const live=findItem(selected);if(live)sellInventoryItem(live.id,1);}))));
     }
@@ -446,5 +449,6 @@
         event.preventDefault();const next=items[((index+step)%items.length+items.length)%items.length];next?.focus();if(group.classList.contains('pj-stat-tabs'))next?.click();
     }
     // Legacy item handlers request refresh before saving; keep the current confirmation until the transaction finishes.
+    versusView.addEventListener('change',()=>{if(!dialog?.open||screen!=='bag'||!selected||busy)return;const reading=dialog.classList.contains('pj-detail-open');render();if(reading){dialog.classList.add('pj-detail-open');focusBagDetail();}});
     root.PixelJourney={open,close,handleKey,rewards,starterRewards,offlineRewards,refresh:()=>{if(dialog?.open&&screen!=='reward'&&!busy)render();},get active(){return !!dialog?.open;}};
 })(window);

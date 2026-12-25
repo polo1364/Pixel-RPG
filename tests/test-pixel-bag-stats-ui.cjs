@@ -21,7 +21,7 @@ async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')}
   await p.getByRole('searchbox',{name:'搜尋行囊物品'}).fill('長劍');
   check(await p.locator('.pj-bag-cell:visible').count()===1,mode+' name search');
   await p.locator('[data-item-id=ui-weapon]').click();
-  check(await p.locator('.pj-detail').innerText().then(s=>s.includes('青鋒長劍')&&s.includes('裝備比較')),mode+' selected equipment details');
+  check(await p.locator('.pj-detail').innerText().then(s=>s.includes('青鋒長劍')&&(mode==='landscape'?s.includes('目前')&&s.includes('這件裝備'):s.includes('裝備比較'))),mode+' selected equipment details');
   if(width<=700){check(await p.locator('.pj-detail').evaluate(n=>n.contains(document.activeElement)&&n.getBoundingClientRect().top>=0&&n.getBoundingClientRect().top<innerHeight),mode+' selection jumps to mobile detail');await p.locator('.pvp-return:visible').first().click();check(await p.locator('[data-item-id=ui-weapon]').evaluate(n=>n===document.activeElement),mode+' mobile return restores selection');}
   {const back=p.locator('.pvp-return:visible').first();if(await back.count())await back.click();}  await p.getByRole('searchbox').fill('no results');
   check(await p.locator('.pj-empty').isVisible(),mode+' empty search guidance');
