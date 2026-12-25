@@ -10,7 +10,7 @@ async function check(browser,role){
     try{
         await fresh(p,role+'真君');
         await field(p);
-        const id=await p.evaluate(async()=>{
+        const {id,normal,skill,ultimate}=await p.evaluate(async()=>{
             await PixelAudio.preload();
             const original=generateEnemy;
             generateEnemy=r=>{
@@ -27,7 +27,10 @@ async function check(browser,role){
             player.skills=['kai-shan-zhan'];
             if(!PixelBattle.encounter())throw Error('No battle');
             Object.defineProperty(player,'crit',{configurable:true,enumerable:true,get:()=>200,set(){}});
-            return PixelBattleCharacterArt.get(player.class).id;
+            const id=PixelBattleCharacterArt.get(player.class).id;
+            return {id,normal:PixelNormalArt.route('normal/class/'+id).sound,
+                skill:PixelBattleVfx.sharedArt('shared/kai-shan-zhan/'+id).sound,
+                ultimate:PixelProfessionArt.route(ClassUltimateSystem.catalog[player.class].ultimate.id).sound};
         });
         async function choose(){
             for(let i=0;i<140;i++){
@@ -44,21 +47,21 @@ async function check(browser,role){
         await p.click('[data-command=attack]');
         await p.clock.runFor(600);
         const hit=await snapshot();
-        for(const type of ['attack_'+id,'crit_accent','boss_phase']){
+        for(const type of [normal,'crit_accent','boss_phase']){
             assert.equal(hit.playedTypes[type],1,role+' '+type+' '+JSON.stringify(hit.playedTypes));
         }
         assert.equal(hit.counters.synth,before.counters.synth);
         if(role==='護法'||role==='影殺'){
             await p.evaluate(()=>Object.assign(gameState.player.classCombat,{ultimateGauge:12,ultimateReady:true}));
             await choose();
-            assert.equal((await snapshot()).playedTypes.skill_charge,1);
+            const heard=async type=>(await snapshot()).playedTypes[type]||0;
             if(role==='護法'){
                 await p.click('[data-command=ultimate]');
-                assert.equal((await snapshot()).playedTypes.skill_charge,2);
+                assert.equal(await heard(ultimate),1,role+' '+ultimate);
             }else{
                 await p.click('[data-command=skill]');
                 await p.locator('.atb-menu button').first().click();
-                assert.equal((await snapshot()).playedTypes.skill_short,1);
+                assert.equal(await heard(skill),1,role+' '+skill);
             }
             assert.equal((await snapshot()).playedTypes.boss_phase,1);
         }

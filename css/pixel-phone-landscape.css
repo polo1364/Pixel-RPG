@@ -228,9 +228,42 @@ html[data-px-phone] #ps-slots #ps-status {margin:0 0 4px!important;}
 html[data-px-phone] #pl-service .pl-header button {min-height:44px!important;height:44px!important;padding:0 12px!important;font-size:14px!important;}
 html[data-px-phone] #pl-service #pl-body {flex:1 1 0!important;min-height:0!important;}
 
-/* 對話：橫式下方有空間，立繪放大並靠左，文字欄更好讀。 */
-html[data-px-phone] #pl-service .pl-dialogue-scene {grid-template-columns:172px minmax(0,1fr)!important;gap:8px 12px!important;}
-html[data-px-phone] #pl-service .pl-portrait {--pl-portrait-height:228px!important;width:164px!important;max-height:244px!important;}
+/* 對話：左欄立繪、右欄對話，按鈕排成整齊格線並靠近拇指；任務獨佔一排，告辭固定在右下。 */
+html[data-px-phone] #pl-service .pvp-frame:has(.pl-dialogue-scene) {container-type:size!important;}
+html[data-px-phone] #pl-service .pvp-flow .pl-dialogue-scene {
+ display:grid!important;grid-template-columns:172px minmax(0,1fr)!important;grid-template-rows:1fr!important;gap:0 14px!important;align-items:stretch!important;align-content:stretch!important;
+ min-height:calc(100cqh - 14px)!important;margin:0!important;
+}
+html[data-px-phone] #pl-service .pvp-flow .pl-portrait {
+ float:none!important;grid-area:1/1!important;align-self:stretch!important;justify-self:stretch!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;
+}
+html[data-px-phone] #pl-service .pvp-flow .pl-portrait-crop {--pl-portrait-height:220px!important;}
+html[data-px-phone] #pl-service .pvp-flow .pl-dialogue-copy {grid-area:1/2!important;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important;}
+/* 說話者就是標題上的人，標籤只在「線索證言、你的決定」這類有差別時出現。 */
+html[data-px-phone] #pl-service .px-speaker[data-kind=dialogue] {display:none!important;}
+html[data-px-phone] #pl-service .px-speaker {align-self:flex-start!important;margin:0!important;}
+html[data-px-phone] #pl-service .pvp-flow .pl-dialogue {flex:1 0 auto!important;margin:0!important;min-height:64px!important;box-sizing:border-box!important;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions {
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;flex:none!important;width:auto!important;margin:0!important;padding:0!important;overflow:visible!important;
+}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions:not(:has(button:nth-child(3))) {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions button:only-child {grid-column:1/-1!important;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions:has(button:nth-child(9)) {grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions button {width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:6px 8px!important;text-align:center!important;line-height:1.35!important;}
+/* 主線金、支線藍，與地圖上人物頭頂的任務標記同色。 */
+html[data-px-phone] :is([data-quest],#pw-story,#pw-sidequest) {--quest:#80c9ed;}
+html[data-px-phone] :is([data-quest=main],#pw-story) {--quest:#f3c65b;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions button[data-quest] {
+ grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:10px!important;text-align:left!important;padding:6px 12px!important;
+ border-color:var(--quest)!important;background:color-mix(in srgb,var(--quest) 14%,#2a2136)!important;
+}
+html[data-px-phone] .pl-quest-kind {flex:none;padding:2px 9px;border-radius:6px;background:var(--quest);color:#1d1826;font-weight:700;}
+html[data-px-phone] .pl-quest-title {flex:1 1 auto;min-width:0;}
+html[data-px-phone] .pl-quest-status {flex:none;color:var(--quest);}
+html[data-px-phone] #pixel-world .pw-location-body :is(#pw-story,#pw-sidequest) {color:var(--quest)!important;border-left:4px solid var(--quest)!important;padding-left:10px!important;}
+html[data-px-phone] #pl-service .pvp-flow .ps-actions button:last-child:not(:only-child) {grid-column:-2/-1!important;}
+html[data-px-phone] #pl-service button:focus:not(:focus-visible) {outline:none!important;}
 
 
 /* ---------- 戰鬥：戰場佔滿指令列以上的整個畫面，狀態與次要操作浮在戰場上（人物腳底落在次要操作列上方） ---------- */

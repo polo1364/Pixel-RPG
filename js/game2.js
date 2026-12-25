@@ -535,9 +535,9 @@ function updateEndlessEnemyHP(hp,maxHp){
     hpEl.textContent = hp;
     hpMaxEl.textContent = maxHp;
 }
-function addEndlessLog(message){const logContainer = document.getElementById('endless-battle-log');const timestamp = new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});if(logContainer.innerHTML.includes('等待戰鬥開始')){logContainer.innerHTML = '';}
+function addEndlessLog(message){const logContainer = document.getElementById('endless-battle-log');if(logContainer.innerHTML.includes('等待戰鬥開始')){logContainer.innerHTML = '';}
     const logEntry = document.createElement('div');logEntry.className = 'endless-log-entry';logEntry.style.marginBottom = '6px';logEntry.style.padding = '6px';logEntry.style.borderRadius = '4px';logEntry.style.backgroundColor = 'rgba(255,255,255,0.05)';let textColor = '#fff';if(message.includes('爆擊')){textColor = '#ff922b';} else if(message.includes('造成')){textColor = '#ff6b6b';} else if(message.includes('回復')){textColor = '#51cf66';} else if(message.includes('增強') || message.includes('加強')){textColor = '#74c0fc';} else if(message.includes('減弱') || message.includes('削弱')){textColor = '#ffd93d';} else if(message.includes('回合')){textColor = '#ffd700';} else if(message.includes('失敗') || message.includes('落空')){textColor = '#a8a8a8';}
-    logEntry.innerHTML = `<span style="color:#888;font-size:0.75rem;">[${timestamp}]</span> <span style="color:${textColor};">${message}</span>`;logContainer.appendChild(logEntry);logContainer.scrollTop = logContainer.scrollHeight;}
+    logEntry.innerHTML = `<span style="color:${textColor};">${message}</span>`;logContainer.appendChild(logEntry);logContainer.scrollTop = logContainer.scrollHeight;}
 function showEndlessDefeatWindow(options = {}){
     cancelEndlessBattle();
     

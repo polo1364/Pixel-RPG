@@ -17,4 +17,6 @@ assert.equal(C.nextDay(C.nextDay(now)),C.nextDay(now)+1440*M);
 const js=path.join(__dirname,'../js');
 for(const f of fs.readdirSync(js).filter(f=>f.endsWith('.js')))
     assert.doesNotMatch(fs.readFileSync(path.join(js,f),'utf8'),/[台臺]灣時間|Asia\/Taipei/,f+' 不可顯示台灣時間');
+for(const f of ['pixel-mounts.js','pixel-pets.js','pixel-journal.js','pixel-treasure.js','pixel-curios.js'])
+    assert.doesNotMatch(fs.readFileSync(path.join(js,f),'utf8'),/toLocale(?:Date|Time)String\(|new Date\([^)]*\)\.toLocaleString|到期：\$/,f+' 不可顯示時鐘時間');
 console.log('countdown ok');

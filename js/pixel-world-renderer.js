@@ -380,12 +380,24 @@
         ctx.strokeStyle = '#b0a4ad88'; ctx.strokeRect(x - width / 2, y - 16, width, 27);
         ctx.fillStyle = accent; ctx.fillText(text, x, y + 2, 282);
     }
+    // A solid badge (gold: main story, blue: side quests) with a dark glyph reads on any
+    // ground. It keeps the old footprint and stays still, so it never covers the scene.
     function questMarker(ctx,markers,x,y){
-        const glyphs={'!':['00100','00100','00100','00100','00100','00000','00100'],'?':['01110','10001','00001','00010','00100','00000','00100']};
-        ctx.save();markers.forEach((m,index)=>{const px=Math.round(x+(index-(markers.length-1)/2)*20),py=Math.round(y);ctx.fillStyle='#242630';ctx.fillRect(px-8,py-9,16,20);ctx.fillStyle=m.color;const rows=glyphs[m.symbol];rows.forEach((row,dy)=>{for(let dx=0;dx<row.length;dx++)if(row[dx]==='1')ctx.fillRect(px-5+dx*2,py-7+dy*2,2,2);});});ctx.restore();
+        const query=['01110','11011','00011','00110','00100','00000','00100'];
+        ctx.save();
+        markers.forEach((m,index)=>{
+            const px=Math.round(x+(index-(markers.length-1)/2)*20),py=Math.round(y);
+            const box=(color,left,top,width,height)=>{ctx.fillStyle=color;ctx.fillRect(px+left,py+top,width,height);};
+            box('#1b1822',-7,-10,14,20);box('#1b1822',-9,-8,18,16);box('#1b1822',-3,10,6,2);
+            box(m.color,-6,-9,12,18);box(m.color,-8,-7,16,14);box(m.color,-1,9,2,2);
+            box('#ffffff99',-6,-9,12,1);
+            if(m.symbol==='!'){box('#1b1822',-2,-7,4,9);box('#1b1822',-2,4,4,3);return;}
+            query.forEach((row,dy)=>{for(let dx=0;dx<5;dx++)if(row[dx]==='1')box('#1b1822',-5+dx*2,-7+dy*2,2,2);});
+        });
+        ctx.restore();
     }
     function markerPosition(x,y,count,view,obstacles=[]){
-        const half=count*10-2,bounds=(px,py)=>({left:px-half,right:px+half,top:py-9,bottom:py+11});
+        const half=count*10-1,bounds=(px,py)=>({left:px-half,right:px+half,top:py-10,bottom:py+12});
         const clear=(px,py)=>{const b=bounds(px,py);return !obstacles.some(r=>b.left<r.right+3&&b.right>r.left-3&&b.top<r.bottom+3&&b.bottom>r.top-3);};
         const origin={x:Math.max(half+2,Math.min(view.width-half-2,x)),y:Math.max(12,y)};
         if(clear(origin.x,origin.y))return origin;

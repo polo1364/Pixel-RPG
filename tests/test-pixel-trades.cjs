@@ -4,6 +4,11 @@ const {fresh}=require('./test-pixel-story.cjs');
 const {visitService}=require('./pixel-service-test-helpers.cjs');
 const out='tmp/trades';
 fs.mkdirSync(out,{recursive:true});
+// 試穿圖會等畫面空檔才換上；測試時鐘是暫停的，要一邊推進一邊等。
+async function dressed(p,target){
+    for(let i=0;i<40&&!await target.isVisible();i++){await p.clock.runFor(100);await new Promise(done=>setTimeout(done,100));}
+    await target.waitFor();
+}
 async function check(browser,width,height){
     const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
     p.setDefaultTimeout(7500);
@@ -39,7 +44,7 @@ async function check(browser,width,height){
         await shot('vault');
         const first=p.locator('[data-offer=vault_oneHand]');
         await first.locator('summary').click();
-        await first.locator('img[data-wardrobe]').waitFor();
+        await dressed(p,first.locator('img[data-wardrobe]'));
         assert((await first.locator('.ps-fitting p').first().innerText()).startsWith(await first.locator('.ps-bonuses').innerText()));
         await shot('fitting');assert.equal(await snap(),before);
         await first.locator('summary').click();
@@ -64,7 +69,7 @@ async function check(browser,width,height){
         await p.click('.pf-item[data-key="bag:0"]');
         const forgeBefore=await snap();
         await p.click('.pf-plan summary');await p.selectOption('.pf-plan select','15');
-        await p.locator('.pf-preview[data-wardrobe]').waitFor();
+        await dressed(p,p.locator('.pf-preview[data-wardrobe]'));
         assert.match(await p.innerText('.pf-estimate'),/強化石 28/);
         await shot('plan');assert.equal(await snap(),forgeBefore);
         for(const [index,cue] of ['strike','quench','scrap'].entries()){

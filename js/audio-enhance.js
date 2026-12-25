@@ -131,12 +131,13 @@
     // Delivering a decoded loop copies its samples on the frame thread for several
     // milliseconds. Decode one loop at a time, and only start it in a quiet moment.
     var loopDecode = Promise.resolve();
-    function decodeLoop(bytes) {
+    // Loops of a map the player already left are skipped so they cannot delay the new map.
+    function decodeLoop(bytes, wanted) {
         var decoded = loopDecode.then(function () {
-            return window.requestIdleCallback && new Promise(function (resolve) {
+            return wanted() && window.requestIdleCallback && new Promise(function (resolve) {
                 window.requestIdleCallback(resolve, { timeout: 1500 });
             });
-        }).then(function () { return audioCtx.decodeAudioData(bytes); });
+        }).then(function () { return wanted() ? audioCtx.decodeAudioData(bytes) : null; });
         loopDecode = decoded.catch(function () {});
         return decoded;
     }
@@ -147,7 +148,7 @@
         try {
             var response = await window.fetch('assets/audio/' + spec.path + '.mp3', { signal: loop.request.signal });
             if (!response.ok) throw new Error('Ambience request failed');
-            var buffer = await decodeLoop(await response.arrayBuffer());
+            var buffer = await decodeLoop(await response.arrayBuffer(), function () { return bus.layers.get(spec.path) === loop; });
             if (bus.layers.get(spec.path) !== loop) return;
             loop.request = null;
             if (!playable()) return clearAmbience(false);

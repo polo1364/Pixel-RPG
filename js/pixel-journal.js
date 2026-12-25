@@ -30,7 +30,7 @@
         count.textContent=`${filter==='all'?'全部':filter} · ${shown.length} / ${all.length} 則`;
         const fragment=document.createDocumentFragment();
         for(const entry of shown.reverse()){
-            const row=el('li'),meta=el('div','pjl-meta');meta.append(el('span','pjl-type',entry.dataset.logType),el('time','',entry.querySelector('.log-time>span:last-child')?.textContent?.trim()||''));
+            const row=el('li'),meta=el('div','pjl-meta');meta.append(el('span','pjl-type',entry.dataset.logType),el('time','',root.PixelCountdown.ago(Number(entry.dataset.logAt||NaN))));
             // Read text only; never copy legacy message markup or handlers into the new page.
             row.append(meta,el('p','pjl-message',entry.querySelector('.log-text')?.textContent?.trim()||entry.textContent.trim()));fragment.append(row);
         }

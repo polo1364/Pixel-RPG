@@ -237,7 +237,7 @@
     }
     function trialStatus(m) {
         const seconds = Math.ceil(m.remaining / 1000), hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60);
-        return `${m.expired ? '已到期' : `剩餘 ${hours} 小時 ${minutes} 分 ${seconds % 60} 秒`} · 到期：${new Date(m.expiresAt).toLocaleString('zh-TW',{hour12:false})}（離線也計時）`;
+        return `${m.expired ? '已到期' : `剩餘 ${hours} 小時 ${minutes} 分 ${seconds % 60} 秒`}（離線也計時）`;
     }
     const api = {catalog, trialCatalog, trialDuration, getMount, assetId, normalize, rollStarterMount, grantStarterTrial, syncExpiration, getSnapshot, transition, victory, enterScene, perform, render};
     if (typeof module === 'object' && module.exports) module.exports = api;

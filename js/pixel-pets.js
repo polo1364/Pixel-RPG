@@ -45,7 +45,7 @@
         body.append(el('p','pp-intro','每枚靈獸蛋可孵化一隻該族初階靈獸，不額外消耗材料。'));
         const grid=el('div','pp-nests');for(const [key,label]of Object.entries(families)){const eggs=state().eggs.filter(e=>e.family===key),nest=el('article','pp-nest');nest.dataset.family=key;const glyph=root.PixelUIArt.icon('assets/items/spirit-beast-egg.webp','蛋','pu-egg');nest.append(glyph,el('h3','',label+'靈獸蛋'),el('strong','',`持有 ${eggs.length} 枚`));
             if(!eggs.length)nest.append(el('p','','野外戰鬥有機會取得。'));
-            for(const egg of eggs){const row=el('div','pp-egg-row'),date=Number(egg.obtainedAt);row.append(el('small','',Number.isFinite(date)&&date>0?new Date(date).toLocaleDateString('zh-TW'):'已持有靈獸蛋'),button('孵化',()=>confirm(nest,`孵化一枚${label}靈獸蛋。`,()=>perform('hatch',egg,false)),'pj-primary'));nest.append(row);}grid.append(nest);}body.append(grid);
+            for(const egg of eggs){const row=el('div','pp-egg-row'),date=Number(egg.obtainedAt);row.append(el('small','',Number.isFinite(date)&&date>0?root.PixelCountdown.ago(date)+'取得':'已持有靈獸蛋'),button('孵化',()=>confirm(nest,`孵化一枚${label}靈獸蛋。`,()=>perform('hatch',egg,false)),'pj-primary'));nest.append(row);}grid.append(nest);}body.append(grid);
         if(state().eggs.some(e=>!families[e.family]))body.append(el('p','pp-warning','部分靈獸蛋族別無法辨識，已保留原資料，暫時無法孵化。'));
     }
     function lineage(body){

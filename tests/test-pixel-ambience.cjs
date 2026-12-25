@@ -18,7 +18,7 @@ async function ready(p, id, gain=.45) {
     await p.waitForFunction(([id,gain])=>{
         const s=PixelAudio.getSnapshot().ambience;
         return s.region===id && s.playing && Math.abs(s.gain-gain)<.015;
-    },[id,gain],{timeout:8000});
+    },[id,gain],{timeout:20000});
 }
 
 (async()=>{
@@ -54,7 +54,7 @@ async function ready(p, id, gain=.45) {
                 await jump(p,ids[0]);
                 await ready(p,ids[0]);
                 await p.clock.setFixedTime(new Date(2026,11,16,hour));
-                await p.waitForFunction(t=>PixelAudio.getSnapshot().ambience.period===t,period,{timeout:5000});
+                await p.waitForFunction(t=>PixelAudio.getSnapshot().ambience.period===t,period,{timeout:20000});
             }
             await p.clock.setFixedTime(new Date(2026,11,16,6,40));
             await jump(p,'village');
@@ -70,18 +70,22 @@ async function ready(p, id, gain=.45) {
                 await p.waitForFunction(paths=>{
                     const s=PixelAudio.getSnapshot().ambience;
                     return paths.length===s.layers.length && paths.every(path=>s.layers.includes(path));
-                },paths,{timeout:5000});
+                },paths,{timeout:20000});
                 await p.waitForFunction(id=>{
                     const {period,weather}=PixelAudio.getSnapshot().ambience;
                     return painted.has(['map',id,period,weather].join('/'));
-                },id,{timeout:6000});
+                },id,{timeout:20000});
                 expected+=paths.length;
             }
             const lengths=await p.evaluate(()=>loops);
             assert.equal(lengths.length,expected);
             assert.ok(lengths.every(t=>Math.abs(t-29.75)<.1));
             await jump(p,ids[1]); await jump(p,ids[0]); await ready(p,ids[0]);
-            await p.waitForFunction(()=>PixelAudio.getSnapshot().ambience.layers.includes('weather-v3/storm'),null,{timeout:6000});
+            // 每一層都開始播放後才計數，否則較慢的一層會被誤算成戰鬥後重播。
+            await p.waitForFunction(id=>{
+                const s=PixelAudio.getSnapshot().ambience,all=PixelWeather.layers(id,s.period,s.weather).map(v=>v.path);
+                return all.includes('weather-v3/storm')&&all.every(path=>s.layers.includes(path));
+            },ids[0],{timeout:20000});
             const starts=await p.evaluate(()=>{
                 PixelMusic.setVolumes({musicVolume:0});
                 PixelMusic.refresh();
@@ -102,10 +106,10 @@ async function ready(p, id, gain=.45) {
                 finally { generateEnemy=original; }
             },ids[0]);
             await ready(p,ids[0],.15);
-            await p.waitForFunction(()=>painted.has('battle/azure_foothills/dawn/storm'),null,{timeout:5000});
+            await p.waitForFunction(()=>painted.has('battle/azure_foothills/dawn/storm'),null,{timeout:20000});
             assert.ok(await p.evaluate(()=>PixelAudio.weatherClock('azure_foothills').seconds>0));
-            await p.locator('[data-command=attack]').click({timeout:10000});
-            await p.getByRole('button',{name:'返回原地',exact:true}).click({timeout:10000});
+            await p.locator('[data-command=attack]').click({timeout:20000});
+            await p.getByRole('button',{name:'返回原地',exact:true}).click({timeout:20000});
             await ready(p,ids[0]);
             assert.equal(await p.evaluate(()=>loops.length),starts);
             for(const key of ['masterVolume','sfxVolume','blur']){

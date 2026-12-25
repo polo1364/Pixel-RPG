@@ -75,7 +75,9 @@
         if(log)new MutationObserver(()=>{
             if(!active)return;
             const logs=document.querySelectorAll('#log-container .log-entry, #battle-log .log-entry');
-            if(logs.length)feedback.textContent=logs[logs.length-1].textContent;
+            const last=logs[logs.length-1];
+            // Message only: the legacy entry also carries a wall-clock time.
+            if(last)feedback.textContent=(last.querySelector('.log-text')||last).textContent.trim();
         }).observe(log,{childList:true,subtree:true,characterData:true});
     }
     function visible(node) {
@@ -166,6 +168,20 @@
         if(feature==='character')character();
         else {const actions={stats:openStatsModal,bag:openBagModal,shop:openShopModal};original(actions[feature]);}
     }
+    // Same colours as the markers over NPC heads: gold for the main story, blue for the rest.
+    // Phones split the label into badge, title and status; the desktop keeps the plain text.
+    function questLabel(option) {
+        const text=option.textContent,parts=text.split(' · ');
+        const kind=parts.some(p=>/^主線(?: |$)/.test(p))?'main':parts.some(p=>/^支線(?: |$)/.test(p))?'side':'mount';
+        option.dataset.quest=kind;
+        if(!document.documentElement.hasAttribute('data-px-phone'))return;
+        const status=text.match(/[!?] 可(?:接取|回報)/)?.[0];
+        const title=parts.map(p=>p.replace(/[!?] 可(?:接取|回報)/,'').trim()).filter(p=>p&&!['主線','支線','坐騎任務'].includes(p)).join(' · ');
+        const span=(name,value)=>{const n=document.createElement('span');n.className=name;n.textContent=value;return n;};
+        option.setAttribute('aria-label',text);
+        option.replaceChildren(span('pl-quest-kind',{main:'主線',side:'支線',mount:'坐騎'}[kind]),span('pl-quest-title',title));
+        if(status)option.append(span('pl-quest-status',status));
+    }
     function talk(id) {
         if(root.PixelBattle?.active)return;
         const world=root.PixelWorld?.getSnapshot();
@@ -219,7 +235,8 @@
                 root.PixelLongform?.offer(npc,actions);
                 root.PixelSidequests?.offer(npc,actions,{text,label:speaker,back:render});
                 root.PixelMountQuestUI?.offer(npc,actions,{text,label:speaker,back:render});
-                actions.prepend(...[...actions.children].slice(services));
+                const offers=[...actions.children].slice(services);offers.forEach(questLabel);
+                actions.prepend(...offers);
                 actions.append(button('告辭',close));
             }
             actions.querySelector('button')?.focus({preventScroll:true});
