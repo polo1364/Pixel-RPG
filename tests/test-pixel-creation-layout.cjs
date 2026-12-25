@@ -11,6 +11,8 @@ const settle = page => page.evaluate(() => new Promise(resolve => requestAnimati
 
 async function buttons(page, mode) {
   const ratios = await page.evaluate(() => {
+    // Tabs fade to their new colour in 0.13s; measure the settled colour.
+    for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
     const rgb = value => value.match(/[\d.]+/g).map(Number);
     const luminance = color => rgb(color).slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
     return [...document.querySelectorAll('#character-creation button,#character-creation select,#class-selection h3')].filter(n => n.checkVisibility()).map(n => {

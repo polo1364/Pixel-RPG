@@ -36,7 +36,7 @@ async function contrast(page, selector, label) {
             await p.click('#new-game-btn');
             check(await p.locator('#character-name').evaluate(n => n === document.activeElement), mode + ' name receives initial focus');
             check(await p.locator('.class-choice-card').count() === 9, mode + ' all nine professions retained');
-            check(await p.locator('#character-creation').evaluate(n => (getComputedStyle(n).backgroundImage.match(/url\([^)]*\)/g) || []).every(u => u.includes('world-overview.png'))), mode + ' creation backdrop has no old map image');
+            check(await p.locator('#character-creation').evaluate(n => (getComputedStyle(n).backgroundImage.match(/url\([^)]*\)/g) || []).every(u => u.includes('/assets/battles/backgrounds/'))), mode + ' creation backdrop has no old map image');
             await p.click('#confirm-character-btn'); check(await p.locator('#character-creation').isVisible(), mode + ' empty name blocked');
             await p.fill('#character-name','青禾旅人'); await p.click('#confirm-character-btn');
             check(await p.locator('#character-creation').isVisible(), mode + ' missing class blocked');
@@ -70,7 +70,7 @@ async function contrast(page, selector, label) {
             await p.click('#confirm-character-btn');
             check(await p.locator('#po-birth-name').textContent() === '青禾旅人' && await p.locator('#po-birth-class').textContent() === '劍仙真君', mode + ' skills page shows chosen identity');
             check(await p.locator('#confirm-skill-btn').isDisabled(), mode + ' cannot confirm unselected skills');
-            check(await p.locator('#skill-selection').evaluate(n => (getComputedStyle(n).backgroundImage.match(/url\([^)]*\)/g) || []).every(u => u.includes('world-overview.png'))), mode + ' skills backdrop has no old map image');
+            check(await p.locator('#skill-selection').evaluate(n => (getComputedStyle(n).backgroundImage.match(/url\([^)]*\)/g) || []).every(u => u.includes('/assets/battles/backgrounds/'))), mode + ' skills backdrop has no old map image');
             const first = await p.evaluate(() => creationSkillOptions[0].slice());
             await p.click('#randomize-skills-btn'); await p.click('#randomize-skills-btn');
             check(await p.locator('.creation-skill-option').count() === 3 && await p.locator('#randomize-skills-btn').isDisabled(), mode + ' three-generation limit retained');

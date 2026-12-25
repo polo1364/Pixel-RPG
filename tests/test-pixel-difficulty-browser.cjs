@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {field,walk}=require('./pixel-encounter-helpers.cjs');
+const {field,walk,settle}=require('./pixel-encounter-helpers.cjs');
 const out=path.resolve(__dirname,'../tmp/difficulty-qa');fs.mkdirSync(out,{recursive:true});
 let checks=0;const errors=[];function check(v,label){assert.ok(v,label);checks++;}
 async function home(p){await p.goto('http://127.0.0.1:8322');if(await p.locator('#po-film-skip').isVisible())await p.click('#po-film-skip');}
@@ -60,7 +60,7 @@ async function settings(p){await p.evaluate(()=>PixelSettings.open());await p.lo
   const before=await p.evaluate(()=>({hp:gameState.activeEncounter.enemySnapshot.maxHp,atk:gameState.activeEncounter.enemySnapshot.atk}));
   check(before.hp>0&&before.atk>0,'generated encounter has finite combat stats');
   if(id==='normal'){
-   await p.clock.runFor(40000);check(await p.evaluate(()=>gameState.pixelBattle.phase==='result'&&gameState.pixelBattle.outcome==='victory'),'new role wins actual first-field browser battle');
+   await settle(p);check(await p.evaluate(()=>gameState.pixelBattle.phase==='result'&&gameState.pixelBattle.outcome==='victory'),'new role wins actual first-field browser battle');
    const receipt=await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp,rewards:gameState.pixelBattle.rewards}));
    await p.clock.runFor(15000);check(await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp,rewards:gameState.pixelBattle.rewards}))===receipt,'completed encounter cannot award twice');
    await p.screenshot({path:path.join(out,'normal-first-victory.png')});

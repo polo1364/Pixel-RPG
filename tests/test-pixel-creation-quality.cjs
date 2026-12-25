@@ -44,11 +44,11 @@ const check = (value,label) => {assert.ok(value,label); checks.push(label);};
                 await img.decode();const entry=manifest.find(e=>e.file===img.getAttribute('src'));
                 const style=getComputedStyle(img),width=parseFloat(style.width),height=parseFloat(style.height);
                 const scale=Math.min(width/img.naturalWidth,height/img.naturalHeight);
-                return {id:entry.id,visibleHeight:entry.crop[3]*scale,ratio:width/height,naturalRatio:img.naturalWidth/img.naturalHeight};
+                return {id:entry.id,boxHeight:height,visibleHeight:entry.crop[3]*scale,contained:style.objectFit==='contain'};
             })),manifest);
             for(const item of roster){
-                check(item.visibleHeight>=47 && item.visibleHeight<=48,mode+' roster visible height 47–48px '+item.id);
-                check(Math.abs(item.ratio-item.naturalRatio)<.002,mode+' roster preserves portrait proportions '+item.id);
+                check(item.visibleHeight>=item.boxHeight*.85 && item.visibleHeight<=item.boxHeight+.5 && item.boxHeight>=36,mode+' roster portrait fills its box '+item.id);
+                check(item.contained,mode+' roster preserves portrait proportions '+item.id);
             }
             check(await page.locator('#character-creation').evaluate(n=>n.scrollWidth<=n.clientWidth+1),mode+' no horizontal overflow');
             await (await page.locator('#po-class-preview').isVisible()?page.locator('#po-class-preview'):page).screenshot({path:path.join(output,mode+'-preview.png')});

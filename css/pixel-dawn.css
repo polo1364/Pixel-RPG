@@ -458,3 +458,12 @@
  /* 字級設定對這幾頁幾乎沒有作用，手機標題列不放；其他頁與設定頁仍可調。 */
  html[data-px-phone] #pj-panel:is([data-screen=bag],[data-screen=character],[data-screen=stats],[data-screen=skills],[data-screen=shop]) .pj-header .pj-reading{display:none!important}
 }
+
+/* 手機：選中的項目要看得出來（通用按鈕樣式優先度較高，會把選中色蓋掉）。
+   大卡片用暗紅底＋金框；篩選、分類、難度、設定選項這類小按鈕用亮金色。背包格與裝備部位有自己的選取外框，不套用。 */
+@layer dawn {
+ html[data-px-phone] :is(#pj-panel,#px-settings,#pl-service,#pw-dialog,#character-creation,#skill-selection) button:is([aria-pressed=true],[aria-selected=true]):not(.pj-bag-cell,.pj-slot){background:#653b47!important;border-color:#ffd8a3!important;color:#fff6dd!important}
+ html[data-px-phone] #pj-panel .px-index-row[aria-current=true]{background:#653b47!important;border-color:#ffd8a3!important;color:#fff6dd!important}
+ html[data-px-phone] :is(#pj-panel,#px-settings,#pl-service,#pw-dialog,#character-creation,#skill-selection) :is(.pj-filters,.pj-stat-tabs,.pql-filters,.pjl-controls,.pcu-set-filters,.pxs-choices,.pxs-tabs,.pz-levels,.pn-element-choices,.pvp-section-tabs,.px-difficulty-choices,:has(>[data-game-difficulty]))>button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]){background:#ffe2ac!important;color:#3c2535!important;border-color:#ffe2ac!important}
+ html[data-px-phone] :is(#pj-panel,#px-settings,#pl-service,#pw-dialog,#character-creation,#skill-selection) :is(.pj-filters,.pj-stat-tabs,.pql-filters,.pjl-controls,.pcu-set-filters,.pxs-choices,.pxs-tabs,.pz-levels,.pn-element-choices,.pvp-section-tabs,.px-difficulty-choices,:has(>[data-game-difficulty]))>button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) :is(strong,b,small,span){color:inherit!important}
+}

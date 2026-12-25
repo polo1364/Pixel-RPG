@@ -129,45 +129,47 @@
     const SERVICE_PIECE={inn:'counter',forge:'anvil',herbs:'counter',cultivation:'desk',commissions:'counter',collection:'desk',sanctuary:'herbs',archive:'desk',travel:'mapTable'};
     const FEATURE_KIND={inn:'pond',forge:'hearth',herbs:'garden',cultivation:'pond',commissions:'garden',collection:'garden',sanctuary:'pond',archive:'garden',travel:'pond'};
     const FLOOR_TEXTURE={forge:14,herbs:11,cultivation:7,collection:15,sanctuary:14,travel:11};
+    // Cells are grid indexes, not strings: this runs for all 72 rooms on every start.
+    const GRID=48,PAD=4,key=(x,y)=>(y+PAD)*GRID+x+PAD,seen=new Int32Array(GRID*GRID),queue=new Int32Array(GRID*GRID);let seenMark=0;
     function planRoom(source,group,settlementIndex,groupIndex,used){
-        const key=(x,y)=>x+','+y;
         for(let attempt=0;attempt<SHAPES.length*8;attempt++){
             const combo=(settlementIndex*23+groupIndex*5+attempt*3)%(SHAPES.length*8),shapeIndex=combo%SHAPES.length,variant=Math.floor(combo/SHAPES.length),a=variant%4,mirror=variant>=4;
             const shape=SHAPES[shapeIndex](a),flip=r=>mirror?[32-r[0]-r[2],r[1],r[2],r[3]]:r;
             const floors=shape.floors.map(flip),partitions=(shape.partitions||[]).map(flip),signature=JSON.stringify([floors,partitions]);
             if(used.has(signature))continue;
-            const plan=arrange(source,group,floors,partitions,shape.feature&&flip(shape.feature),settlementIndex+groupIndex,key);
+            const plan=arrange(source,group,floors,partitions,shape.feature&&flip(shape.feature),settlementIndex+groupIndex);
             if(plan){used.add(signature);return plan;}
         }
         return source;
     }
-    function arrange(source,group,floors,partitions,featureRect,offset,key){
-        const open=new Set();
-        for(const[x,y,w,h]of floors)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)open.add(key(xx,yy));
-        for(const[x,y,w,h]of partitions)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)open.delete(key(xx,yy));
+    function arrange(source,group,floors,partitions,featureRect,offset){
+        const cellSet=new Set();
+        for(const[x,y,w,h]of floors)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)cellSet.add(key(xx,yy));
+        for(const[x,y,w,h]of partitions)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)cellSet.delete(key(xx,yy));
         const features=[];
         if(featureRect){
             const[x,y,w,h]=featureRect;features.push({kind:FEATURE_KIND[group],x,y,w,h});
-            for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)open.delete(key(xx,yy));
+            for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)cellSet.delete(key(xx,yy));
         }
-        const cells=[...open].map(c=>c.split(',').map(Number)),bottom=Math.max(...cells.map(c=>c[1])),top=Math.min(...cells.map(c=>c[1]));
+        const open=new Uint8Array(GRID*GRID);for(const c of cellSet)open[c]=1;
+        const cells=[...cellSet].map(c=>[c%GRID-PAD,Math.floor(c/GRID)-PAD]),bottom=Math.max(...cells.map(c=>c[1])),top=Math.min(...cells.map(c=>c[1]));
         const lowXs=cells.filter(c=>c[1]===bottom).map(c=>c[0]).sort((p,q)=>p-q),mid=lowXs[lowXs.length>>1];
         let entryX=null;
         for(const shift of[(offset*3)%11-5,(offset%5)-2,0,-1,1,-2,2,-3,3]){
             const x=mid+shift;
-            if([0,1,2,3].every(d=>[-1,0,1].every(side=>open.has(key(x+side,bottom-d))))){entryX=x;break;}
+            if([0,1,2,3].every(d=>[-1,0,1].every(side=>open[key(x+side,bottom-d)]))){entryX=x;break;}
         }
         if(entryX===null)return null;
         const lane=new Set();
         for(let yy=bottom-4;yy<=bottom;yy++)for(let xx=entryX-1;xx<=entryX+1;xx++)lane.add(key(xx,yy));
-        const solid=new Set(),placed=[],spawn={x:entryX,y:bottom-3},exit={x:entryX,y:bottom};
+        let solidCount=0;const solid=new Uint8Array(GRID*GRID),placed=[],spawn={x:entryX,y:bottom-3},exit={x:entryX,y:bottom};
         const connected=()=>{
-            const seen=new Set([key(spawn.x,spawn.y)]),queue=[[spawn.x,spawn.y]];
-            for(let i=0;i<queue.length;i++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
-                const k=key(queue[i][0]+dx,queue[i][1]+dy);
-                if(open.has(k)&&!solid.has(k)&&!seen.has(k)){seen.add(k);queue.push([queue[i][0]+dx,queue[i][1]+dy]);}
+            const mark=++seenMark,start=key(spawn.x,spawn.y);let length=1;seen[start]=mark;queue[0]=start;
+            for(let i=0;i<length;i++)for(const step of [1,-1,GRID,-GRID]){
+                const k=queue[i]+step;
+                if(open[k]&&!solid[k]&&seen[k]!==mark){seen[k]=mark;queue[length++]=k;}
             }
-            return seen.size===open.size-solid.size;
+            return length===cells.length-solidCount;
         };
         const serviceType=SERVICE_PIECE[group],pieces=[...source.furniture].map(f=>[...f]).sort((p,q)=>(q[2]===serviceType)-(p[2]===serviceType)||q[3]*q[4]-p[3]*p[4]);
         const centerX=cells.reduce((s,c)=>s+c[0],0)/cells.length,centerY=cells.reduce((s,c)=>s+c[1],0)/cells.length;
@@ -177,33 +179,33 @@
                 let best=null,bestScore=-Infinity;
                 for(const[cx,cy]of cells){
                     const left=cx-Math.floor(w/2),upper=cy-h+1,foot=[];let fits=true;
-                    for(let yy=upper;yy<=cy&&fits;yy++)for(let xx=left;xx<left+w;xx++){const k=key(xx,yy);if(!open.has(k)||lane.has(k)){fits=false;break;}foot.push(k);}
+                    for(let yy=upper;yy<=cy&&fits;yy++)for(let xx=left;xx<left+w;xx++){const k=key(xx,yy);if(!open[k]||lane.has(k)){fits=false;break;}foot.push(k);}
                     if(!fits)continue;
-                    for(let yy=upper-1;yy<=cy+1&&fits;yy++)for(let xx=left-1;xx<=left+w;xx++)if(solid.has(key(xx,yy))){fits=false;break;}
+                    for(let yy=upper-1;yy<=cy+1&&fits;yy++)for(let xx=left-1;xx<=left+w;xx++)if(solid[key(xx,yy)]){fits=false;break;}
                     if(!fits)continue;
                     // Every piece needs a free cell in front, which beds also use as their rest station.
-                    if(!open.has(key(cx,cy+1))||lane.has(key(cx,cy+1)))continue;
-                    let againstTop=true;for(let xx=left;xx<left+w;xx++)if(open.has(key(xx,upper-1)))againstTop=false;
-                    let againstSide=true;for(let yy=upper;yy<=cy;yy++)if(open.has(key(left-1,yy))&&open.has(key(left+w,yy)))againstSide=false;
+                    if(!open[key(cx,cy+1)]||lane.has(key(cx,cy+1)))continue;
+                    let againstTop=true;for(let xx=left;xx<left+w;xx++)if(open[key(xx,upper-1)])againstTop=false;
+                    let againstSide=true;for(let yy=upper;yy<=cy;yy++)if(open[key(left-1,yy)]&&open[key(left+w,yy)])againstSide=false;
                     const spread=placed.length?Math.min(...placed.map(p=>Math.abs(p.x-cx)+Math.abs(p.y-cy))):8;
                     const central=-(Math.abs(cx-centerX)+Math.abs(cy-centerY));
                     const hugs=WALL_PIECES.has(type);
                     const score=spread*1.4+(hugs?(againstTop?14:againstSide?9:-6)+central*.1:central*.7+(againstTop?-3:0))+(type===serviceType?(againstTop?8:0)+central*.5:0)+((cx*7+cy*3+offset)%5)*.15;
                     if(score>bestScore){
-                        for(const k of foot)solid.add(k);
+                        for(const k of foot)solid[k]=1;solidCount+=foot.length;
                         const ok=connected();
-                        for(const k of foot)solid.delete(k);
+                        for(const k of foot)solid[k]=0;solidCount-=foot.length;
                         if(ok){best={cx,cy,foot};bestScore=score;}
                     }
                 }
-                if(best){for(const k of best.foot)solid.add(k);placed.push({x:best.cx,y:best.cy,type,w,h});done=true;}
+                if(best){for(const k of best.foot)solid[k]=1;solidCount+=best.foot.length;placed.push({x:best.cx,y:best.cy,type,w,h});done=true;}
             }
             if(!done)return null;
         }
         const service=placed.find(p=>p.type===serviceType)||placed[0];
         let actor=null,actorScore=Infinity;
         for(const[cx,cy]of cells){
-            if(![0,1,2].every(d=>open.has(key(cx,cy+d))&&!solid.has(key(cx,cy+d)))||lane.has(key(cx,cy))||lane.has(key(cx,cy+2)))continue;
+            if(![0,1,2].every(d=>open[key(cx,cy+d)]&&!solid[key(cx,cy+d)])||lane.has(key(cx,cy))||lane.has(key(cx,cy+2)))continue;
             const score=Math.abs(cx-service.x)+Math.abs(cy-(service.y+1))*1.2;
             if(score<actorScore){actorScore=score;actor={x:cx,y:cy};}
         }
@@ -216,7 +218,7 @@
                 if(best)break;
                 for(const[rx,ry]of cells){
                     let whole=true;
-                    for(let yy=ry;yy<ry+rh&&whole;yy++)for(let xx=rx;xx<rx+rw;xx++)if(!open.has(key(xx,yy))){whole=false;break;}
+                    for(let yy=ry;yy<ry+rh&&whole;yy++)for(let xx=rx;xx<rx+rw;xx++)if(!open[key(xx,yy)]){whole=false;break;}
                     if(!whole)continue;
                     const distance=Math.abs(rx+rw/2-centerX)+Math.abs(ry+rh/2-centerY);
                     if(distance<bestDistance){bestDistance=distance;best=[rx,ry,rw,rh];}
@@ -227,7 +229,7 @@
         // One window per stretch of north wall, sized to what that stretch can hold.
         const windows=[];
         for(const[x,y,w]of floors.slice().sort((p,q)=>p[1]-q[1])){
-            const clear=wx=>[0,1].every(d=>!open.has(key(wx+d,y-1))&&open.has(key(wx+d,y)));
+            const clear=wx=>[0,1].every(d=>!open[key(wx+d,y-1)]&&open[key(wx+d,y)]);
             for(const wx of w>=14?[x+3,x+w-5]:w>=4?[x+Math.floor(w/2)-1]:[])if(windows.length<3&&clear(wx))windows.push([wx,y-1]);
         }
         return {...source,floors,partitions,passages:[],furniture:placed.map(p=>[p.x,p.y,p.type,p.w,p.h]),rugs,features,windows,

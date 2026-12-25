@@ -58,6 +58,8 @@ require('fs').mkdirSync(out,{recursive:true});
      // Text size barely affects the pack, so phones drop the selector there; Settings still changes it.
      assert.equal(await p.locator('#pj-panel .pj-reading').isVisible(),mode==='desk');
      const resize=size=>mode==='desk'?p.selectOption('.pj-reading',size):p.evaluate(v=>PixelSettings.update({textSize:v}),size);
+     // The chosen filter must look different from its neighbours on phones.
+     if(mode!=='desk')assert.deepEqual(await p.locator('.pj-filters button').evaluateAll(ns=>{for(const x of document.getAnimations())if(x instanceof CSSTransition)x.finish();return ns.filter(b=>getComputedStyle(b).backgroundColor==='rgb(255, 226, 172)').map(b=>b.getAttribute('aria-pressed'));}),['true']);
      // No browser menu over the game; text fields keep theirs for pasting.
      const blocked=await p.evaluate(()=>['.pj-bag-cell','.pj-bag-search'].map(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))));
      assert.deepEqual(blocked,[true,false]);
