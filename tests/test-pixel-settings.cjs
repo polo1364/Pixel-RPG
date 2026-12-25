@@ -32,7 +32,9 @@ async function bounds(p,selector,w,h,label){
 async function layout(p,w,h,label){
  await bounds(p,'#px-settings',w,h,label+' dialog fits viewport');
  await bounds(p,'#pxs-close',w,h,label+' close remains visible');
- await bounds(p,'#pxs-resume',w,h,label+' resume remains visible');
+ // Phone landscape drops the footer to save height; the header close button (checked above) returns instead.
+ if(await p.evaluate(()=>document.documentElement.hasAttribute('data-px-phone')&&innerWidth>innerHeight&&innerHeight<=540))check(!await p.locator('#pxs-resume').isVisible(),label+' footer folds into the header close button');
+ else await bounds(p,'#pxs-resume',w,h,label+' resume remains visible');
  check(await p.locator('#px-settings').evaluate(n=>n.scrollWidth<=n.clientWidth+1),label+' dialog has no horizontal overflow');
  check(await p.locator('.pxs-content').evaluate(n=>n.scrollWidth<=n.clientWidth+1),label+' content has no horizontal overflow');
  const tiny=await p.locator('#px-settings button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length)

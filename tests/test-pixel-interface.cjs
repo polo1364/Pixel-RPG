@@ -55,14 +55,20 @@ require('fs').mkdirSync(out,{recursive:true});
    if(feature==='bag'){
      assert.equal(await p.locator('.pj-bag-empty:visible,.pj-bag-cell:visible').count(),await p.evaluate(()=>gameState.maxInventory||50));
      assert(await p.locator('.pj-storage progress').evaluate(n=>n.value===gameState.inventory.length&&n.max===(gameState.maxInventory||50)));
-     await p.selectOption('.pj-reading','largest');
+     // Text size barely affects the pack, so phones drop the selector there; Settings still changes it.
+     assert.equal(await p.locator('#pj-panel .pj-reading').isVisible(),mode==='desk');
+     const resize=size=>mode==='desk'?p.selectOption('.pj-reading',size):p.evaluate(v=>PixelSettings.update({textSize:v}),size);
+     // No browser menu over the game; text fields keep theirs for pasting.
+     const blocked=await p.evaluate(()=>['.pj-bag-cell','.pj-bag-search'].map(q=>!document.querySelector(q).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))));
+     assert.deepEqual(blocked,[true,false]);
+     await resize('largest');
      assert.equal(await p.evaluate(()=>PixelSettings.getSnapshot().textSize),'largest');
      await p.click('.pj-view-mode');
      await shot('large');
      assert(await p.isVisible('.pj-reading-list .pj-bag-type'));
      assert.equal(await p.locator('.pj-reading-list .pj-bag-empty:visible').count(),0);
      await p.click('.pj-view-mode');
-     await p.selectOption('.pj-reading','standard');
+     await resize('standard');
    }
  }
  await p.keyboard.press('Escape');

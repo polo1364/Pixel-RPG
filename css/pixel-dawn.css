@@ -450,3 +450,11 @@
   #pj-panel .pj-inventory-tools .pj-filters button{padding:2px!important}
  }
 }
+
+/* 手機（橫式與直向）：目前所在的頁面與頁籤用和電腦版相同的亮金色標出來；只有一個分頁時不用標。 */
+@layer dawn {
+ html[data-px-phone] #pj-panel :is(.pj-nav:has(button:not([hidden]) ~ button:not([hidden])),.pvp-tools) button[aria-current=page]{background:#ffe2ac!important;color:#3c2535!important;border-color:#ffe2ac!important}
+ html[data-px-phone] #pj-panel :is(.pj-nav:has(button:not([hidden]) ~ button:not([hidden])),.pvp-tools) button[aria-current=page] :is(strong,b,small,span){color:inherit!important}
+ /* 字級設定對這幾頁幾乎沒有作用，手機標題列不放；其他頁與設定頁仍可調。 */
+ html[data-px-phone] #pj-panel:is([data-screen=bag],[data-screen=character],[data-screen=stats],[data-screen=skills],[data-screen=shop]) .pj-header .pj-reading{display:none!important}
+}

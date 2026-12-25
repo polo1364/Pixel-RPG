@@ -16,6 +16,7 @@ async function styles(p){await p.mouse.move(0,0);return p.evaluate(()=>{
   await p.goto('http://127.0.0.1:8322');await p.click('#po-film-skip');await p.click('#new-game-btn');await p.fill('#character-name','四頁整備驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'靈智真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.clock.install();await p.click('#pw-bag');
   const before=await p.evaluate(()=>({inventory:JSON.stringify(gameState.inventory),gold:gameState.player.gold,position:PixelWorld.getSnapshot().position}));
   const baseline=await styles(p);check(baseline.panel[0]==='rgb(36, 30, 48)',mode+' preparation uses the dusk dark panel (got '+baseline.panel[0]+')');
+  check(baseline.active[0]!==baseline.inactive[0]&&baseline.active[0]==='rgb(255, 226, 172)',mode+' current page button stands out');
   // Birth skills moved to the skill-service NPC (PixelServiceAccess); test-pixel-journey covers that page.
   for(const screen of ['character','bag','stats']){
    await p.locator(`.pj-nav [data-page="${screen}"]`).click();

@@ -14,7 +14,7 @@
     <!-- 手機橫式專用層：必須排在所有樣式之前，層內 !important 才能蓋過後面的版面；桌機不會套用。 -->
     <link rel="stylesheet" href="css/pixel-chest-stage.css?v=1">
     <link rel="stylesheet" href="css/pixel-phone-landscape.css?v=gear3">
-    <link rel="stylesheet" href="css/pixel-pwa.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-pwa.css?v=menu1">
     <script>
       // 手機/平板：以固定設計寬度讓整個桌機版面「等比縮小」到螢幕（仿放置天堂做法）
       (function () {
@@ -35,6 +35,11 @@
         window.__mobileScaling = { DESIGN_W: DESIGN_W, isMobileDevice: isMobileDevice, apply: applyViewport };
         // 手機橫式專用介面的開關：實體手機／平板自動啟用；網址加 ?phone=1 可在電腦上預覽。
         if (isMobileDevice() || /[?&]phone=1\b/.test(location.search)) document.documentElement.setAttribute('data-px-phone', '');
+        // 遊玩時不跳出瀏覽器的右鍵／長按選單；文字輸入欄保留，才能貼上。
+        document.addEventListener('contextmenu', function (event) {
+          var field = event.target.closest && event.target.closest('textarea,input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]),[contenteditable=true]');
+          if (!field) event.preventDefault();
+        }, true);
         // 首頁從第一幀使用原生尺寸；舊介面仍可透過 helper 恢復縮放。
       })();
     </script>
@@ -224,7 +229,7 @@
     <link rel="stylesheet" href="css/pixel-map-hud.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-pages.css?v=cardfx1">
     <link rel="stylesheet" href="css/pixel-ui-kit.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-dawn.css?v=gear2">
+    <link rel="stylesheet" href="css/pixel-dawn.css?v=nav2">
     <link rel="stylesheet" href="css/pixel-screen-layout.css?v=jade2">
     <link rel="stylesheet" href="css/pixel-interface.css?v=cardfx1">
     <link rel="stylesheet" href="css/pixel-class-talents.css?v=talents1">

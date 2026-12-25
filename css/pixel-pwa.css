@@ -11,3 +11,7 @@ html.pixel-rotate-blocked, html.pixel-rotate-blocked body { overflow:hidden!impo
 /* 開場動畫等 <dialog> 位於瀏覽器頂層，z-index 蓋不過；直向時把提示以外的內容與對話框底幕全部隱藏。 */
 html.pixel-rotate-blocked body *:not(#pixel-rotate-prompt):not(#pixel-rotate-prompt *) { visibility:hidden!important; }
 html.pixel-rotate-blocked dialog::backdrop { display:none!important; }
+
+/* iPhone 不會觸發右鍵事件：長按的圖片選單與選字工具列要用樣式關掉；輸入欄仍可選字、貼上。 */
+html { -webkit-touch-callout:none; -webkit-user-select:none; }
+input, textarea, [contenteditable=true] { -webkit-touch-callout:default; -webkit-user-select:text; user-select:text; }
