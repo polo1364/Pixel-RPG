@@ -86,7 +86,7 @@
             image.src='assets/actors-2x/'+sheet.slice(sheet.lastIndexOf('/')+1);
             detailedSheets.set(sheet,image);
         }
-        if(!image.complete||!image.naturalWidth)return false;
+        if(!image.complete||!image.naturalWidth){gate.need(image);return false;}
         const cell=128,foot=112,scale=unit?(height-2)/(unit*2):height/96;
         const pose=render(image,column*cell,row*cell,cell,cell,1);
         if(!pose)return false;
@@ -100,5 +100,10 @@
             Math.round(y)-(foot+1+MARGIN)*scale,pose.width*scale,pose.height*scale);
         return true;
     }
+    // 地圖每畫一格，就登記這一格還缺哪些圖；缺圖時地圖先蓋上載入畫面，不拿舊圖頂替。載入失敗的圖不等。
+    const missing=new Set();
+    const loading=image=>!!image&&!(image.complete&&!image.naturalWidth);
+    const gate={begin(){missing.clear();},need(image){if(loading(image))missing.add(image);},hold(task){missing.add(task);},loading,get waiting(){return missing.size>0;}};
+    root.PixelImageGate=gate;
     root.PixelActorStyle={render,MARGIN,drawDetailed};
 })(window);

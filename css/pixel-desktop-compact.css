@@ -208,5 +208,16 @@ html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open
 html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] .pvp-flow :is(p,button) {margin:0 0 6px!important;font-size:14px!important;line-height:1.5!important;}
 html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] .pvp-flow button {height:auto!important;min-height:44px!important;padding:6px 10px!important;white-space:normal!important;}
 html:not([data-px-phone]) body #pvp-info:not([data-content="birth-skills"])[open] > button {align-self:center!important;width:auto!important;min-width:120px!important;height:44px!important;margin:0!important;}
+/* 電腦版也標出選中的分頁、篩選與難度（原本和沒選的同色）。 */
+html:not([data-px-phone]) :is(#pj-panel,#px-settings,#pl-service,#pw-dialog,#character-creation,#skill-selection) :is(.pj-filters,.pj-stat-tabs,.pql-filters,.pjl-controls,.pcu-set-filters,.pxs-choices,.pxs-tabs,.pz-levels,.pn-element-choices,.pvp-section-tabs,.px-difficulty-choices)>button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {background:#ffe2ac!important;color:#3c2535!important;border-color:#ffe2ac!important;}
+html:not([data-px-phone]) :is(#pj-panel,#px-settings,#pl-service,#pw-dialog,#character-creation,#skill-selection) :is(.pj-filters,.pj-stat-tabs,.pql-filters,.pjl-controls,.pcu-set-filters,.pxs-choices,.pxs-tabs,.pz-levels,.pn-element-choices,.pvp-section-tabs,.px-difficulty-choices)>button:is([aria-pressed=true],[aria-selected=true],[aria-current=page]) :is(strong,b,small,span) {color:inherit!important;}
+html:not([data-px-phone]) body.pixel-onboarding #character-creation #px-creation-difficulty .pxd-heading h3 {color:#ffe2ab!important;}
+html:not([data-px-phone]) body.pixel-onboarding #character-creation #px-creation-difficulty .pxd-metric {background:#3a2d49!important;border-color:#57466a!important;}
+html:not([data-px-phone]) #pj-panel .pj-rewards > li.pj-reward-main .pj-reward-copy {font-size:18px!important;font-weight:700!important;}
+html:not([data-px-phone]) body #pvp-info[data-content="birth-skills"] {background:#261e30!important;border:1px solid #6d5a78!important;border-radius:14px!important;}
+html:not([data-px-phone]) body #pvp-info[data-content="birth-skills"] > h2 {color:#ffe2ab!important;border-color:#57466a!important;}
+html:not([data-px-phone]) body #pvp-info[data-content="birth-skills"] .pvp-birth-skill {background:#3a2d49!important;border-color:#57466a!important;border-radius:10px!important;}
+html:not([data-px-phone]) body #pvp-info[data-content="birth-skills"] .pvp-birth-skill h3 {color:#ffe2ab!important;}
+html:not([data-px-phone]) body #pvp-info[data-content="birth-skills"] .pvp-birth-skill p {color:#f3e8ee!important;}
 }
 }

@@ -31,6 +31,7 @@
             <div class="pw-stage">
                 <canvas id="pw-canvas" tabindex="0" aria-label="可行走地圖，使用方向鍵、WASD 或手把移動，也可用滑鼠點擊或按住地面移動並自動繞過障礙，沿道路走到盡頭或走入房門自動切圖，E 互動，F 查看資訊，R 上下坐騎"></canvas>
                 <canvas id="pw-labels" aria-hidden="true"></canvas>
+                <div id="pw-loading" role="status" hidden>載入地圖中…</div>
                 <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><span class="pw-north" aria-hidden="true">北</span><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
                 <div class="pw-controls">
@@ -293,6 +294,17 @@
             const bonus = root.ClassTalents?.rank(bridge.state(), 'support-16') || 0;
             encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 9)) * (1 + bonus / 10);
         }
+        // 剛進地圖時，畫面用到的圖還沒到齊就先蓋住，到齊的同一格才掀開；最多等 8 秒，避免斷線時卡住。
+        let freshMap = false, freshSince = null;
+        function coverUntilReady(now) {
+            if (!freshMap) return;
+            const gate = root.PixelImageGate;
+            for (const image of map.entry.kind === 'interior' ? [R.interiorTiles, R.interiorProps] : [R.terrain]) if (!image.naturalWidth) gate?.need(image);
+            freshSince ??= now;
+            const waiting = !!gate?.waiting && now - freshSince < 8000;
+            el('pw-loading').hidden = !waiting;
+            if (!waiting) freshMap = false;
+        }
         function setMap(entry, landing, restoring = false) {
             root.PixelServiceAccess?.clear('map');
             resetEncounters();
@@ -308,6 +320,7 @@
                     background.decode?.().catch(()=>{ /* CSS will retry on entry. */ });
                 }
             }
+            freshMap = true; freshSince = null;
             root.PixelMounts.enterScene(bridge.state(), entry.kind);
             updateMountButton();
             position = D.safeLanding(map,landing,root.PixelLife?.npcs(map.id)||[]);
@@ -897,10 +910,12 @@
             labelCtx.setTransform(labels.width / viewWidth, 0, 0, labels.height / viewHeight, 0, 0);
             ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
             const mountId=mountSnapshot().activeId;
+            root.PixelImageGate?.begin();
             R.draw(ctx, map, ground, position, {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid},
                 {near, showLandmarks, openedGates:bridge.state().pixelStory?.dialogue||{}, travelUnlocked:root.PixelTravel.unlocked(bridge.state(),map.id), labelCtx, className: bridge.state().player.class, facing, walkTime, moving, mountId,
                     followers:follow?.(bridge.state(),map,position,facing,mountId,now),
                     npcs:root.PixelLife?.npcs(map.id) || [],questMarkers:root.PixelQuestMarkers?.forMap(bridge.state(),map.id)||{},markerObstacles:markerObstacles(),nearNpc,treasures:root.PixelTreasure?.boxes(map)||[]});
+            coverUntilReady(now);
             inspection.update(ctx);
             fadeControls();
             R.minimap(miniCtx, map, position);

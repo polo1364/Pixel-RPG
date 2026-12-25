@@ -66,9 +66,11 @@ const {fresh}=require('./test-pixel-story.cjs');
                     }
                     const n=dir==='down'&&id!=='sword'?3:2;
                     if(calls.length!==2*n)throw Error(name+' '+id);
+                    // 這三個職業的低清晰度御劍圖，腳下已畫著一把劍，要裁到 38 高；高清晰度圖沒有，用完整的 48。
+                    const baked=id==='sword'&&['guardian','dao','sword'].includes(PixelCharacterArt.get(name).id);
                     for(let i=0;i<n;i++){
                         const [url,...args]=calls[i+n];
-                        if(!url.includes('/actors-2x/')||args.some((v,k)=>v!==calls[i][k+1]*(k<4?2:1)))
+                        if(!url.includes('/actors-2x/')||args.some((v,k)=>k===3&&baked&&i===1?calls[i][4]!==38||v!==96:v!==calls[i][k+1]*(k<4?2:1)))
                             throw Error(name+' '+id+' '+dir+' '+time);
                     }
                     calls.length=0;

@@ -380,30 +380,31 @@
     function renderRewards(){
         if(pending?.chest){renderChest();return;}
         content.append(el('div','pj-receipt-seal','收'),el('small','pj-kicker',offlineReceipt?'客舍保管 / 待領收益':pending?.ack?'行旅紀錄':'結算紀錄'),el('h3','',pending?.title||'已完成'));
-        const list=el('ul','pj-rewards');for(const line of pending?.lines||[]){const row=el('li'),copy=el('div','pj-reward-copy');root.PixelReadability.statsInto(copy,plain(String(typeof line==='string'?line:line.text)));if(line.path)row.append(root.PixelUIArt.icon(line.path,'物'));row.append(copy);list.append(row);}content.append(list);
+        const list=el('ul','pj-rewards');for(const line of pending?.lines||[]){const row=el('li'),copy=el('div','pj-reward-copy');root.PixelReadability.statsInto(copy,plain(String(typeof line==='string'?line:line.text)));if(line.main)row.className='pj-reward-main';if(line.path)row.append(root.PixelUIArt.icon(line.path,'物'));row.append(copy);list.append(row);}content.append(list);
         if(offlineReceipt){
             content.append(el('p','','收益會持續保管；可先返回地圖，於客舍主人處領取。'));
             if(root.PixelServiceAccess?.can('offline'))content.append(button('領取全部離線收益',()=>{if(!root.PixelServiceAccess.require('offline'))return;if(claimOfflineRewards({keepModal:true})){offlineReceipt=null;pending={title:'離線收益已領取',lines:['收益已保存。'],ack:true};render();}else feedback('領取未完成。行囊空間不足或存檔失敗時，收益仍保留，可整理後重試。');},'pj-primary'));
             else content.append(el('p','',root.PixelServiceAccess?.contact('offline')));
         }
-        content.append(button('返回地圖',close,'pj-primary'));
+        content.append(button('返回地圖',close,offlineReceipt?'':'pj-primary'));
         if(root.PixelServiceAccess?.can('bag'))content.append(button('整理行囊',()=>open('bag')));
     }
     function offlineRewards(r){
         ensure();screen='reward';offlineReceipt=r;
-        const rows=[`離線 ${Math.floor(r.offlineHours*60)} 分鐘`,`靈石 +${r.goldReward} · 歷練 +${r.expReward}`,
+        const minutes=Math.floor(r.offlineHours*60),n=v=>Number(v||0).toLocaleString('en-US');
+        const rows=[{text:`靈石 +${n(r.goldReward)}`,main:true},{text:`歷練 +${n(r.expReward)}`,main:true},`離線 ${minutes>=60?Math.floor(minutes/60)+' 小時 ':''}${minutes%60} 分鐘`,
             `時間效率 ×${r.timeCoefficient} · 修行效率 ×${r.efficiencyCoefficient} · 通用加成 ×${r.bonusCoefficient}`,
             `靈石專精 ×${r.goldMultiplier || 1} · 歷練專精 ×${r.expMultiplier || 1}`];
         if(r.offlineGoldPercent<100)rows.push(`離線靈石按 ${r.offlineGoldPercent}% 計算。每日前 100 點勝場體力另有靈石，無須先離線。`);
-        if(r.shardReward)rows.push(`裝備碎片 +${r.shardReward}`);
-        if(r.companionExpReward)rows.push(`${r.companionName} · 經驗 +${r.companionExpReward}`);
-        if(r.petExpReward)rows.push(`${r.petName} · 經驗 +${r.petExpReward}`);
+        if(r.shardReward)rows.push(`裝備碎片 +${n(r.shardReward)}`);
+        if(r.companionExpReward)rows.push(`${r.companionName} · 經驗 +${n(r.companionExpReward)}`);
+        if(r.petExpReward)rows.push(`${r.petName} · 經驗 +${n(r.petExpReward)}`);
         for(const item of [...(r.itemDrops || []),...(r.consumableDrops || []),...(r.cardDrops || [])])rows.push({text:`${item.name} ×${item.quantity || 1}`,path:root.PixelUIArt.cardPath(item)||root.PixelUIArt.itemPath(item)});
         for(const[key,amount]of Object.entries(r.shardDrops || {}))rows.push({text:`${getCardRarityLabel(key)}卡牌碎片 ×${amount}`,path:root.PixelUIArt.resourcePath('cardShard')});
-        rows.push(`基礎靈石 ${Math.floor(r.baseGoldPerHour*r.offlineHours)} · 基礎歷練 ${Math.floor(r.baseExpPerHour*r.offlineHours)}`);
+        rows.push(`基礎靈石 ${n(Math.floor(r.baseGoldPerHour*r.offlineHours))} · 基礎歷練 ${n(Math.floor(r.baseExpPerHour*r.offlineHours))}`);
         if(r.modelVersion===2){
             const efficiency=Math.max(25,Math.min(100,Number(r.efficiencyPercent)||25));
-            rows.push(`有效離線上限 8 小時 · 歷練保護兩級上限`, `掛機效率 ${efficiency}% · ${r.efficiencyLabel || ''} · 預估有效擊殺 ${Math.max(0,Math.floor(Number(r.estimatedKills)||0))}`);
+            rows.push(`有效離線上限 8 小時 · 歷練保護兩級上限`, `掛機效率 ${efficiency}%${r.efficiencyLabel?' · '+r.efficiencyLabel:''} · 預估有效擊殺 ${Math.max(0,Math.floor(Number(r.estimatedKills)||0))}`);
             if(efficiency===25)rows.push('目前區域超出穩定掛機戰力');
         }
         pending={title:'離線修行紀錄',lines:rows,ack:true};

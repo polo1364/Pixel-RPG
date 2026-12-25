@@ -167,6 +167,7 @@
                     if(poses.length)root.requestAnimationFrame(()=>schedule(warm));
                 });
             });
+            const settle=()=>{entry.done=true;};entry.ready.then(settle,settle);
             state.sheets[kind]=entry;
         }
         return state.sheets[kind];
@@ -343,6 +344,8 @@
     function pose(ctx,state,kind,i,x,y,h){
         if(!state)return false;
         const s=sheet(state,kind);
+        // 進地圖時等穿戴外觀合成好，不先露出沒穿裝備的樣子。
+        if(kind==='walk'&&s&&!s.done)root.PixelImageGate?.hold(s);
         if(!s?.img||!s.frames[i])return false;
         return draw(ctx,frame(state,kind,i,s.img,s.frames[i]),x,y,h,kind==='walk');
     }
@@ -354,7 +357,7 @@
     }
     function ride(ctx,name,img,r,x,y,row,flying,density=1){
         const state=current(name);
-        if(!state?.loaded)return false;
+        if(!state?.loaded){if(state)root.PixelImageGate?.hold(state);return false;}
         const f=frame(state,'ride',row+(flying?4:0),img,[r.x*density,r.y*density,r.width*density,r.height*density]);
         return draw(ctx,f,Math.round(x+(r.width/2-r.pivotX)),Math.round(y),48,true);
     }

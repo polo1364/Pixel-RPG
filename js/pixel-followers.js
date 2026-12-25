@@ -85,7 +85,7 @@
                 return {image:foot.canvas,x,y};
             });
             actor.body=body.canvas;
-        }).catch(()=>{cache.delete(id);});
+        }).catch(()=>{actor.failed=true;cache.delete(id);});
         if(cache.size>6)cache.delete(cache.keys().next().value);
         return actor;
     }
@@ -190,6 +190,7 @@
         };
     }
     function mapActor(ctx,member,x,y){
+        if(member.actor&&!member.actor.body&&!member.actor.failed)root.PixelImageGate?.hold(member.actor);
         draw(ctx,member.actor,x,y,member.kind==='pet'?34:39,member.time,member.right,member.walking);
     }
     function action(team,event){

@@ -27,7 +27,7 @@
     }
     function draw(ctx, name, x, y, facing = 'down', elapsed = 0, moving = false, scale = 1) {
         const art = get(name), img = sprite(name);
-        if (!art || !img?.complete || !img.naturalWidth) return false;
+        if (!art || !img?.complete || !img.naturalWidth) { if (img) root.PixelImageGate?.need(img); return false; }
         const cell = frame(facing, elapsed, moving, name);
         if (scale === 1 && root.PixelActorStyle?.drawDetailed?.(ctx, art.sheet, cell.column, cell.row, x, y, figureHeight)) return true;
         let bounds = measurements.get(img);

@@ -95,7 +95,7 @@
         finally{busy=false;refreshHUD();render(host,notify);}
     }
     function draw(ctx,box,x,y){
-        if(!art.complete||!art.naturalWidth)return;
+        if(!art.complete||!art.naturalWidth){root.PixelImageGate?.need(art);return;}
         const half=art.naturalWidth/2;ctx.drawImage(art,box.opened?half:0,0,half,art.naturalHeight,Math.round(x-22),Math.round(y-36),44,44);
     }
     function describe(r){

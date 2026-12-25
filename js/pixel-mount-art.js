@@ -36,9 +36,10 @@
         const high = Math.abs(ctx.getTransform?.().a || 1) >= 1.5;
         const hdMount = high && detailed(mount.sheet).image, hdRider = high && detailed(rider.sheet).image;
         const density = hdMount.complete && hdMount.naturalWidth && hdRider.complete && hdRider.naturalWidth ? 2 : 1;
+        if (high && density === 1) for (const image of [hdMount, hdRider]) if (!image.naturalWidth) root.PixelImageGate?.need(image);
         const mountImage = density === 2 ? hdMount : sprite(mount.sheet).image;
         const riderImage = density === 2 ? hdRider : sprite(rider.sheet).image;
-        if (!mountImage.complete || !mountImage.naturalWidth || !riderImage.complete || !riderImage.naturalWidth) return false;
+        if (!mountImage.complete || !mountImage.naturalWidth || !riderImage.complete || !riderImage.naturalWidth) { for (const image of [mountImage, riderImage]) if (!image.naturalWidth) root.PixelImageGate?.need(image); return false; }
         const row = Math.max(0,directions.indexOf(facing));
         const phase = moving ? 1 + Math.floor(Math.max(0,elapsed)*8)%2 : 0;
         const m = mount.frames[row*3+phase], frame = rider.frames[(id==='sword'?4:0)+row];

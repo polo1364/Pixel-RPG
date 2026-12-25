@@ -66,7 +66,8 @@
 
     function drawBuilding(ctx,item,offset){
         const record=loadBuildingAtlas(item.buildingArt),frame=record.frames?.[item.buildingFrame];
-        if(!frame)return false;
+        // 新房子還在載入時先不畫，不拿通用的舊房子頂替。
+        if(!frame){if(record.frames||!root.PixelImageGate?.loading(record.image))return false;root.PixelImageGate.need(record.image);return true;}
         // Align the authored doorstep, not the silhouette's bounding-box centre.
         const scale=Math.min(6*T/frame.width,6*T/frame.height),w=frame.width*scale,h=frame.height*scale;
         const box=frame.door&&item.entrance?entranceRect(frame,frame.door,item.entrance,w,h,offset):
@@ -129,7 +130,10 @@
             npc.figureHeight||root.PixelCharacterArt.figureHeight,entry.unit))return true;
         if(!sheetImages.has(entry.sheet)){const image=new Image();image.src=entry.sheet;sheetImages.set(entry.sheet,image);}
         const image=sheetImages.get(entry.sheet);
-        if(!image.complete||!image.naturalWidth)return false;
+        if(!image.complete||!image.naturalWidth){
+            if(!root.PixelImageGate?.loading(image))return false;
+            root.PixelImageGate.need(image);return true;
+        }
         let all=sheetBounds.get(image);
         if(!all){all=new Map();sheetBounds.set(image,all);}
         let box=all.get(key);
@@ -164,7 +168,7 @@
         }
         const cached=npcImages.get(npc.art), npcFront=cached.image;
         npcImages.delete(npc.art);npcImages.set(npc.art,cached);
-        if (!npcFront.complete || !npcFront.naturalWidth) return false;
+        if (!npcFront.complete || !npcFront.naturalWidth) {root.PixelImageGate?.need(npcFront);return false;}
         const frame=npc.spriteFrame?root.PixelNPCIdentities?.spriteCrop(npc,npcFront.naturalWidth,npcFront.naturalHeight):null;
         if(npc.spriteFrame&&!frame)return false;
         const source=frame?.source||{x:0,y:0,width:npcFront.naturalWidth,height:npcFront.naturalHeight};
@@ -368,6 +372,7 @@
                     Math.round(x-size/2),Math.round(y-size*.94),size,size);
             }
         } else {
+            root.PixelImageGate?.need(image);
             ctx.fillStyle = character ? '#86c6ed' : '#274938';
             ctx.fillRect(x - size / 4, y - size / 2, size / 2, size / 2);
         }
@@ -443,6 +448,8 @@
                     item.y - offset.y, options.facing, options.walkTime, options.moving);
                 ctx.restore();
                 if (drawn) continue;
+                const walker=root.PixelCharacterArt?.sprite(options.className);
+                if(walker&&!walker.naturalWidth&&root.PixelImageGate?.loading(walker))continue;
             }
             if (item.follower) root.PixelFollowers.mapActor(ctx,item.follower,item.x-offset.x,item.y-offset.y);
             else if (item.treasure) root.PixelTreasure.draw(ctx,item.treasure,item.x-offset.x,item.y-offset.y);

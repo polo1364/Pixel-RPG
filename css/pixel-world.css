@@ -280,3 +280,7 @@ html body #pw-dialog .pw-teleport-pin:active:not(:disabled){transform:translate(
 @media (hover:hover) and (pointer:fine) {
     #pixel-world .pw-controls :is(.pw-dpad,.pw-stick), #pixel-world .pw-controls #pw-mount { display:none; }
 }
+
+/* 進地圖時圖片未到齊的遮罩：只蓋地圖，不擋上方狀態列與按鈕。 */
+#pw-loading { position:absolute; inset:0; display:grid; place-items:center; background:#231a2e; color:#ffe2ab; font-size:18px; letter-spacing:2px; pointer-events:none; }
+#pw-loading[hidden] { display:none; }
