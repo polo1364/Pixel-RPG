@@ -725,14 +725,14 @@ html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-live-st
     }
     #pb-screen .pb-status-tag{padding:0 3px}
 }
-html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-affixes:not(:empty){display:flex;margin:3px 0 0;flex-wrap:nowrap}
-html body #pb-screen.pvp-battle[data-phase=combat] .pb-affixes button.pb-affix-tag{
-    display:none
-}
-html body #pb-screen.pvp-battle[data-phase=combat] .pb-affixes button.pb-affix-summary{
-    display:block;width:auto;min-width:0;min-height:21px;height:auto;padding:1px 6px;
-    font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto
-}
+/* 詞綴寫在名稱裡並依前、中、後綴分色；這一列只留給「技能與狀態」取用說明。 */
+html body #pb-screen.pvp-battle[data-phase=combat] .pb-floating-card .pb-affixes{display:none!important}
+#pb-screen .pb-name-affix{white-space:nowrap;font-weight:700}
+#pb-screen .pb-name-affix[data-slot=prefix]{color:#ffcf70!important}
+#pb-screen .pb-name-affix[data-slot=infix]{color:#d9b0ff!important}
+#pb-screen .pb-name-affix[data-slot=suffix]{color:#7fdcff!important}
+#pb-screen .pb-name-base{white-space:nowrap}
+#pb-screen[data-phase=combat] .pb-floating-card .pb-name-affix{pointer-events:auto;cursor:pointer}
 
 @media(max-width:700px) and (orientation:portrait){
     #pb-screen .pb-arena>.pb-damage[data-target="0"]{left:42%;top:65%}

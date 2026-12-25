@@ -203,8 +203,8 @@
             bar.append(select,details,log);panel.querySelector('.pb-header').after(bar);select.onchange=()=>battleTools();
         }
         const cards=[...panel.querySelectorAll('.pb-floating-card')],select=bar.querySelector('select'),previous=select.value;
-        if(select.children.length!==cards.length){select.replaceChildren();cards.forEach((card,i)=>{const o=node('option','',card.querySelector('h2')?.textContent||'戰鬥對象');o.value=String(i);select.append(o);});select.value=Number(previous)<cards.length?previous||'0':'0';}
-        cards.forEach((card,i)=>{const label=card.querySelector('h2')?.textContent||'戰鬥對象';if(select.children[i].textContent!==label)select.children[i].textContent=label;});
+        if(select.children.length!==cards.length){select.replaceChildren();cards.forEach((card,i)=>{const o=node('option','',(card.querySelector('.pb-name-base')||card.querySelector('h2'))?.textContent||'戰鬥對象');o.value=String(i);select.append(o);});select.value=Number(previous)<cards.length?previous||'0':'0';}
+        cards.forEach((card,i)=>{const label=(card.querySelector('.pb-name-base')||card.querySelector('h2'))?.textContent||'戰鬥對象';if(select.children[i].textContent!==label)select.children[i].textContent=label;});
         cards.forEach((card,i)=>card.classList.toggle('pvp-actor-hidden',!card.matches('.pb-player-card')&&i!==Number(select.value)));
         bar.querySelector('button').disabled=panel.dataset.phase!=='combat';select.disabled=panel.dataset.phase!=='combat';
     }
