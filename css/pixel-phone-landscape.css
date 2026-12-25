@@ -26,11 +26,12 @@ html[data-px-phone] #pixel-world .pw-header {
  display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:6px!important;
 }
 html[data-px-phone] #pixel-world .pw-header:not(.pw-folded) #pw-status {
- order:1!important;display:flex!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;height:52px!important;gap:7px!important;padding:3px 12px 3px 3px!important;border-radius:28px 14px 14px 28px!important;
+ order:1!important;display:flex!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;height:52px!important;gap:7px!important;padding:3px 9px 3px 3px!important;border-radius:28px 14px 14px 28px!important;
 }
 html[data-px-phone] #pixel-world .pw-header.pw-folded #pw-status {display:none!important;}
-html[data-px-phone] #pixel-world .pw-portrait-frame {flex:0 0 44px!important;height:44px!important;}
-html[data-px-phone] #pixel-world .pw-vitals {display:grid!important;grid-template-columns:repeat(3,max-content)!important;width:max-content!important;max-width:none!important;gap:1px 10px!important;align-content:center!important;flex:0 0 auto!important;}
+/* iPhone 的 Safari 算外框寬度時不看 flex 的 44px，一定要寫 width，否則數值會跑出框外。 */
+html[data-px-phone] #pixel-world .pw-portrait-frame {flex:0 0 44px!important;width:44px!important;min-width:44px!important;box-sizing:border-box!important;height:44px!important;}
+html[data-px-phone] #pixel-world .pw-vitals {display:grid!important;grid-template-columns:repeat(3,max-content)!important;width:max-content!important;max-width:none!important;gap:1px 8px!important;align-content:center!important;flex:0 0 auto!important;}
 html[data-px-phone] #pixel-world #pw-player-name {grid-column:1 / -1!important;font:700 14px/1.3 var(--ui-sans)!important;margin:0!important;width:0!important;min-width:100%!important;max-width:none!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;}
 html[data-px-phone] #pixel-world .pw-meter {display:grid!important;grid-template-columns:max-content!important;gap:2px!important;min-width:0!important;width:auto!important;padding:0!important;}
 /* 三格數值靠顏色條分辨（紅＝氣血、藍＝體力、金＝歷練），標籤文字收起。 */
@@ -46,9 +47,9 @@ html[data-px-phone] #pixel-world #pw-compact {
 /* ---------- 地圖：地點與任務追蹤（接在收合鈕右邊；數值或地名較長放不下時自動換到下一行） ---------- */
 html[data-px-phone] #pixel-world .pw-header {flex-wrap:wrap!important;justify-content:flex-start!important;align-content:flex-start!important;}
 html[data-px-phone] #pixel-world .pw-header #pw-task-tracker {
- order:3!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 1 auto!important;min-width:min(230px,100%)!important;max-width:100%!important;margin:0!important;
+ order:3!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 1 auto!important;min-width:230px!important;max-width:100%!important;margin:0!important;
 }
-html[data-px-phone] #pixel-world .pw-header #pw-task-tracker > summary {min-height:44px!important;padding:4px 12px!important;gap:6px!important;margin-top:4px!important;}
+html[data-px-phone] #pixel-world .pw-header #pw-task-tracker > summary {min-height:44px!important;padding:4px 9px!important;gap:6px!important;margin-top:4px!important;}
 html[data-px-phone] #pixel-world .pw-location .pw-place {flex-wrap:nowrap!important;min-width:0!important;}
 html[data-px-phone] #pixel-world #pw-title {flex:none!important;font-size:14px!important;white-space:nowrap!important;}
 html[data-px-phone] #pixel-world .pw-location #pw-safety {flex:0 1 auto!important;min-width:0!important;font-size:14px!important;padding:0 5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
