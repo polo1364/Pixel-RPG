@@ -111,11 +111,13 @@
         return icon;
     }
     function row(item,sub,action){const b=button('',action,'pj-item');const icon=itemIcon(item,item.type==='consumable'?'藥':(slots[getPlayerEquipmentSlot(item)] || '物').slice(0,1));const text=el('span');text.append(el('strong','',itemName(item)),el('small','',sub));b.append(icon,text);return b;}
+    function gradeOf(item){return root.EquipmentRaritySystem.getGrade(item.type==='consumable'?root.InventoryUtils.consumableGrade(item):item.rarity);}
     function itemDetails(detail,item){
-        const grade=root.EquipmentRaritySystem.getGrade(item.rarity);detail.dataset.rarity=grade.id;detail.style.setProperty('--item-rarity',grade.color);
+        const grade=gradeOf(item);detail.dataset.rarity=grade.id;detail.style.setProperty('--item-rarity',grade.color);
         detail.append(itemIcon(item,'物','pj-detail-art'));
-        detail.append(item.type==='consumable'?el('small','pj-kicker','行旅道具'):root.PixelReadability.rarity(getEquipmentRarityLabel(item.rarity),root.EquipmentRaritySystem.getGrade(item.rarity).id),el('h3','',itemName(item)));
+        detail.append(item.type==='consumable'?el('small','pj-kicker','行旅道具 · '+grade.label):root.PixelReadability.rarity(getEquipmentRarityLabel(item.rarity),root.EquipmentRaritySystem.getGrade(item.rarity).id),el('h3','',itemName(item)));
         const look=root.PixelRegalia?.look(item);
+        if(item.setName&&root.PixelRegalia){const set=root.PixelRegalia.setState(item.setName),line=el('span','pj-set-line',`${set.name}套裝 · 已穿 ${set.shown} / ${set.max} 件`);line.style.setProperty('--set-color',set.color);detail.append(line);}
         if(look)detail.append(el('small','pj-kicker',look.origin+' · '+look.name+'外觀'));
         if(item.enhance>0)detail.append(el('span','px-enhancement',`強化 +${item.enhance}`));
         if(item.description)detail.append(el('p','',item.description));
@@ -186,15 +188,15 @@
         for(const item of items){
             const b=button('',()=>{bagExpansion=false;selected=String(item.id);equipSlot=null;render();focusBagDetail();},'pj-item pj-bag-cell');b.dataset.itemId=String(item.id);
             const number=el('span','pj-slot-number',String(gameState.inventory.indexOf(item)+1));number.setAttribute('aria-hidden','true');b.append(number);
-            const grade=root.EquipmentRaritySystem.getGrade(item.rarity);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);
+            const grade=gradeOf(item);b.dataset.rarity=grade.id;b.style.setProperty('--item-rarity',grade.color);
             b.append(itemIcon(item,item.type==='consumable'?'藥':'物'),el('strong','',itemName(item)));
-            const label=item.type==='consumable'?`持有 ${item.quantity || 1}`:`${slots[getPlayerEquipmentSlot(item)] || '裝備'} · ${getEquipmentRarityLabel(item.rarity)}`;
+            const label=item.type==='consumable'?`${grade.label} · 持有 ${item.quantity || 1}`:`${slots[getPlayerEquipmentSlot(item)] || '裝備'} · ${getEquipmentRarityLabel(item.rarity)}`;
             b.append(el('small','pj-bag-type',item.type==='consumable'?'行旅道具':slots[getPlayerEquipmentSlot(item)] || '裝備'));
             if(isPlayerEquipment(item))b.append(el('span','pj-bag-grade',grade.label));
-            b.dataset.search=`${itemName(item)} ${label} ${root.PixelRegalia?.look(item)?.name||''}`.toLocaleLowerCase();
+            b.dataset.search=`${itemName(item)} ${label} ${root.PixelRegalia?.look(item)?.name||''} ${item.setName?item.setName+' 套裝':''}`.toLocaleLowerCase();
             b.setAttribute('aria-label',`${itemName(item)}，${label}`);b.title=item.type==='consumable'?`${itemName(item)} · ${label}`:`${itemName(item)} · ${slots[getPlayerEquipmentSlot(item)] || '裝備'}`;
             if(item.type==='consumable')b.append(el('span','pj-stack',`×${item.quantity || 1}`));
-            if(selected===String(item.id))choose(b);list.append(b);
+            root.PixelRegalia?.mark(b,item);if(selected===String(item.id))choose(b);list.append(b);
         }
         if(!bagList&&category==='all'){
             for(let slot=used+1;slot<=capacity;slot++){
@@ -204,6 +206,8 @@
                 list.append(empty);
             }
         }
+        // 電腦版分類檢視：補滿一頁空格，不留大塊空白。
+        if(!bagList&&category!=='all'&&items.length&&!document.documentElement.hasAttribute('data-px-phone')&&root.matchMedia('(min-width:1000px) and (min-height:541px)').matches)for(let i=items.length;i%50;i++){const filler=el('div','pj-bag-filler');filler.setAttribute('aria-hidden','true');list.append(filler);}
         list.append(el('p','pj-empty',''));filterBag(list);
         detail.tabIndex=-1;
         detail.append(button('↑ 返回物品格',()=>{const target=[...content.querySelectorAll('[data-item-id]')].find(n=>!n.hidden&&n.dataset.itemId===selected)||content.querySelector('[data-item-id]:not([hidden])')||content.querySelector('.pj-bag-search');target?.scrollIntoView({block:'nearest'});target?.focus({preventScroll:true});},'pj-bag-return'));
@@ -226,7 +230,7 @@
     function filterBag(list){
         const items=[...list.querySelectorAll('[data-item-id]')],query=bagQuery.trim().toLocaleLowerCase();let visible=0;
         items.forEach(item=>{item.hidden=!item.dataset.search.includes(query);if(!item.hidden)visible++;});
-        list.querySelectorAll('.pj-bag-empty').forEach(cell=>cell.hidden=!!query);
+        list.querySelectorAll('.pj-bag-empty,.pj-bag-filler').forEach(cell=>cell.hidden=!!query);
         const empty=list.querySelector('.pj-empty');empty.hidden=visible>0||(!query&&!!list.querySelector('.pj-bag-empty'));empty.textContent=query?'找不到符合的物品，試試其他名稱或清除搜尋。':category==='all'?'行囊目前是空的。探索地圖或前往商店取得物品。':'這一類還沒有物品。';
         content.querySelector('.pj-search-count').textContent=`顯示 ${visible} / ${items.length} 格`;
     }
@@ -260,7 +264,7 @@
             const look=root.PixelRegalia?.look(item);
             const copy=el('span','pj-slot-copy');copy.append(el('small','',label),el('strong','',look?.name||itemName(item)));
             b.append(item?itemIcon(item,label.slice(0,1),'pj-slot-art'):root.PixelUIArt.icon(root.PixelUIArt.slotPath(slot),label.slice(0,1),'pj-slot-art is-empty'),copy);
-            b.title=label+'：'+itemName(item)+(look?' · '+look.name:'');b.setAttribute('aria-label',b.title);if(equipSlot===slot)choose(b);grid.append(b);
+            b.title=label+'：'+itemName(item)+(look?' · '+look.name:'');b.setAttribute('aria-label',b.title);root.PixelRegalia?.mark(b,item);if(equipSlot===slot)choose(b);grid.append(b);
         });
     }
     function bagIdentity(detail){
@@ -295,7 +299,7 @@
             const look=root.PixelRegalia?.look(item),copy=el('span','pj-slot-copy');
             if(look)b.title=label+'：'+itemName(item)+' · '+look.name;
             copy.append(el('small','',label),el('strong','',look?.name||itemName(item)));
-            b.append(item?itemIcon(item,label.slice(0,1),'pj-slot-art'):root.PixelUIArt.icon(root.PixelUIArt.slotPath(slot),label.slice(0,1),'pj-slot-art is-empty'),copy);if(equipSlot===slot)choose(b);grid.append(b);}
+            b.append(item?itemIcon(item,label.slice(0,1),'pj-slot-art'):root.PixelUIArt.icon(root.PixelUIArt.slotPath(slot),label.slice(0,1),'pj-slot-art is-empty'),copy);root.PixelRegalia?.mark(b,item);if(equipSlot===slot)choose(b);grid.append(b);}
         if(!equipSlot){detail.append(button('選擇裝備部位 ↓',()=>{list.scrollIntoView({block:'start'});[...list.querySelectorAll('.pj-slot')].find(n=>n.checkVisibility())?.focus({preventScroll:true});},'ped-jump-slots'),root.PixelEquipmentDetails.renderLoadout(),button('查看詳細屬性',()=>open('stats'),'ped-full-stats'));return;}
         const item=getDisplayedEquipment(equipSlot);detail.append(button('‹ 裝備效果總覽',()=>{equipSlot=null;render();content.querySelector('[data-effect-view]')?.focus({preventScroll:true});},'ped-back-overview'),el('small','pj-kicker',slots[equipSlot]));
         if(item){itemDetails(detail,item);detail.append(button('卸下裝備',()=>run(()=>transact(()=>unequipItem(equipSlot)))));}else detail.append(el('h3','','此部位未裝備'));

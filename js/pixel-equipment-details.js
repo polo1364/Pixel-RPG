@@ -143,6 +143,10 @@
         return box;
     }
     function worn(){const duplicate=createEquipmentDeduper();return Object.entries(gameState.player.equipment||{}).filter(([,item])=>item&&!duplicate(item));}
+    function pips(state){
+        const bar=node('div','ped-set-pips');bar.setAttribute('role','img');bar.setAttribute('aria-label',`已穿 ${state.shown} / ${state.max} 件`);
+        for(let i=1;i<=state.max;i++){const pip=node('i','');pip.dataset.on=String(i<=state.count);if(SET_BONUS_THRESHOLDS.includes(i))pip.dataset.step=String(i);bar.append(pip);}return bar;
+    }
     function renderSets(onlyName){
         const box=node('section','ped-sets'),counts=calculateEquippedSetSlots(gameState.player.equipment);
         const names=onlyName?[onlyName]:Object.keys(counts);
@@ -152,6 +156,10 @@
             const zodiac=Object.values(ZODIAC_SETS).find(set=>set.name===name||set.fullName===name);
             const definition=registered||zodiac?.bonuses,card=node('article','ped-set');card.dataset.setName=name;
             const head=node('div','ped-set-head');head.append(node('h4','',name),node('strong','ped-set-count',`${count} / ${SET_BONUS_THRESHOLDS[2]} 件`));card.append(head);
+            const state=root.PixelRegalia?.setState(name);
+            if(state){card.style.setProperty('--set-color',state.color);card.append(pips(state),node('p','ped-set-next',state.next?`再穿 ${state.next-count} 件啟動「${state.next} 件」效果`:'整套湊齊，全部效果已達成'));}
+            const parts=root.PixelRegalia?.pieces(name)||[];
+            if(parts.length){const grid=node('ul','ped-set-pieces');for(const part of parts){const li=node('li','');li.dataset.state=part.state;const copy=node('span','');copy.append(node('b','',(slotLabels[part.slot]||part.slot)+(part.double?'（算兩件）':'')),node('small','',{worn:'✓ 已穿',bag:'在行囊',missing:'未取得'}[part.state]));li.title=part.piece.name;li.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(part.piece),(slotLabels[part.slot]||'套').slice(0,1)),copy);grid.append(li);}card.append(grid);}
             if(!definition){card.append(node('p','ped-empty','此套裝尚無可用的效果資料。'));box.append(card);continue;}
             for(const threshold of SET_BONUS_THRESHOLDS){
                 const effect=definition[threshold];if(!effect)continue;
@@ -176,7 +184,10 @@
     }
     function renderLoadout(){
         const box=node('section','ped-loadout px-copy'),items=worn(),tabs=node('nav','ped-overview-tabs'),body=node('div','ped-overview-body');tabs.setAttribute('aria-label','穿戴效果分類');
-        const heading=node('header','ped-overview-heading');heading.append(node('small','','目前穿戴'),node('h3','','裝備效果總覽'),node('p','',`${items.length} 件裝備 · 選擇部位查看單件效果與換裝`));box.append(heading,tabs,body);
+        const heading=node('header','ped-overview-heading');heading.append(node('small','','目前穿戴'),node('h3','','裝備效果總覽'),node('p','',`${items.length} 件裝備 · 選擇部位查看單件效果與換裝`));box.append(heading);
+        const active=Object.keys(calculateEquippedSetSlots(gameState.player.equipment)).map(name=>root.PixelRegalia?.setState(name)).filter(Boolean).sort((a,b)=>b.count-a.count);
+        for(const state of active){const b=node('button','ped-set-strip');b.type='button';b.style.setProperty('--set-color',state.color);b.append(node('strong','',state.name+'套裝'),node('span','',`${state.shown} / ${state.max} 件`),pips(state),node('small','',state.next?`再 ${state.next-state.count} 件啟動下一階`:'整套湊齊'));b.onclick=()=>{show('sets');root.requestAnimationFrame(()=>body.scrollIntoView({block:'start'}));};box.append(b);}
+        box.append(tabs,body);
         function show(view){
             tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.effectView===view)));body.replaceChildren();
             if(view==='attributes'){

@@ -62,6 +62,34 @@
         zodiac: 360
     };
 
+    // 道具品階只供顯示：依效果強弱換算，不寫回物品（rarity 會影響堆疊與存檔）。
+    var CONSUMABLE_GRADES = {
+        starter_pack: 'rare', smoke_bomb: 'uncommon', scout_scroll: 'uncommon',
+        power_potion: 'fine', exp_potion: 'fine', luck_potion: 'fine', berserk_potion: 'fine', buff: 'fine',
+        hp_regen: 'fine', both_regen: 'rare', blessing_potion: 'rare',
+        lucky: 'rare', expBoost: 'rare', bag_expand: 'rare', skill_reset: 'rare', skill_reset_easy: 'rare',
+        enhance_stone_bag: 'fine', reforge_stone_box: 'rare', forging_material_chest: 'rare', reset_daily: 'epic',
+        protection: 'epic', guardian_charm: 'epic', hp_crystal: 'epic', forge_guard_charm: 'epic',
+        affix_lock_talisman: 'epic', skill_reset_blessed: 'legendary', reincarnation_chest: 'legendary'
+    };
+
+    function consumableGrade(item) {
+        if (!item) return 'common';
+        if (item.rarity) return String(item.rarity).toLowerCase();
+        var kind = item.subtype || item.subType || '';
+        var step = function (value, limits) {
+            var rank = limits.findIndex(function (limit) { return Number(value) <= limit; });
+            return ['common', 'uncommon', 'fine', 'rare'][rank < 0 ? 3 : rank];
+        };
+        var amount = item.recovery != null ? item.recovery : item.value;
+        if (kind === 'both_percent' || kind === 'both_fixed') return Number(item.hpPercent) >= 1 ? 'epic' : 'rare';
+        // 氣血回復有比例制（0.25）與舊版固定值（數百點）兩種。
+        if (/^hp(_potion|_percent|_fixed)?$/.test(kind)) return Number(amount) > 1 ? step(amount, [200, 500, 1500]) : step(amount, [0.25, 0.4, 0.99]);
+        if (/^ap(_potion|_fixed)?$/.test(kind)) return step(amount, [5, 10, 20]);
+        if (kind === 'exp') return step(item.exp != null ? item.exp : amount, [600, 2500, 10000]);
+        return Object.prototype.hasOwnProperty.call(CONSUMABLE_GRADES, kind) ? CONSUMABLE_GRADES[kind] : 'common';
+    }
+
     function stableValue(value) {
         if (!value || typeof value !== 'object') return value;
         if (Array.isArray(value)) return value.map(stableValue);
@@ -172,6 +200,7 @@
     }
 
     return {
+        consumableGrade: consumableGrade,
         isStackable: isStackable,
         normalizeConsumableItem: normalizeConsumableItem,
         getStackKey: getStackKey,

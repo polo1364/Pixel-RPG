@@ -593,8 +593,8 @@ html[data-px-phone] #pj-panel .pj-shop-shelves .pj-product:not([hidden]) {displa
 html[data-px-phone] #pj-panel .pj-shop-shelves .pj-product .pj-art {flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0!important;}
 html[data-px-phone] #pj-panel .pj-shop-shelves .pj-product :is(strong,small) {margin:0!important;padding:0!important;line-height:1.3!important;text-align:center!important;}
 
-/* ---------- 行囊：裝備格外框＝品階顏色；內側深線讓淺色品階也分得出來 ---------- */
-html[data-px-phone] #pj-panel .pj-bag-grid .pj-bag-cell:has(.pj-bag-grade):not([hidden]) {
+/* ---------- 行囊：裝備與道具格外框＝品階顏色；內側深線讓淺色品階也分得出來 ---------- */
+html[data-px-phone] #pj-panel .pj-bag-grid .pj-bag-cell[data-rarity]:not([hidden]) {
   border:3px solid var(--item-rarity)!important;box-shadow:inset 0 0 0 1px #2b1f38,0 0 5px color-mix(in srgb,var(--item-rarity) 55%,transparent)!important;
 }
 html[data-px-phone] #pj-panel .pj-bag-grid .pj-bag-cell:has(.pj-bag-grade)::before {display:none!important;}

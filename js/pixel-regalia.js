@@ -78,5 +78,38 @@
             path:'assets/equipment/regalia/'+region.id+'/'+role+'-'+item.type+'.webp',
         };
     }
-    root.PixelRegalia={look,roles:Object.keys(roles),themes,setName,sets,accent:item=>accents[setName(item)]};
+    // 套裝標示：件數沿用原本的計件規則（雙手武器算兩件）。
+    const maxPieces=()=>SET_BONUS_THRESHOLDS[SET_BONUS_THRESHOLDS.length-1];
+    function setState(name){
+        const count=calculateEquippedSetSlots(gameState.player.equipment)[name]||0,next=SET_BONUS_THRESHOLDS.find(t=>count<t);
+        return {name,count,shown:Math.min(count,maxPieces()),max:maxPieces(),next:next||null,tier:SET_BONUS_THRESHOLDS.filter(t=>count>=t).length,color:accents[name]||'#ffd08a'};
+    }
+    function mark(target,item){
+        if(!item?.setName)return null;
+        const state=setState(item.setName),frame=document.createElement('span'),tag=document.createElement('b');
+        frame.className='pj-set-frame';frame.setAttribute('aria-hidden','true');tag.textContent='套'+(state.shown||'');frame.append(tag);
+        target.dataset.set=item.setName;target.dataset.setTier=String(state.tier);target.style.setProperty('--set-color',state.color);target.append(frame);
+        const text=`${item.setName}套裝，已穿 ${state.shown} / ${state.max} 件`;
+        target.title=(target.title||item.name||'')+' · '+text;target.setAttribute('aria-label',(target.getAttribute('aria-label')||target.title)+'，'+text);
+        return state;
+    }
+    function definition(name){
+        if(typeof REINCARNATION_SET==='object'&&REINCARNATION_SET.setName===name)return REINCARNATION_SET.items;
+        return [...Object.values(EQUIPMENT_SETS),...Object.values(EQUIPMENT_SETS_2)].find(set=>set.setName===name)?.items||[];
+    }
+    // 目前手持方式下湊滿一套需要的部位，與各部位是已穿、在行囊或還沒有。
+    function pieces(name){
+        const items=definition(name),gear=gameState.player.equipment||{},two=!!root.EquipmentHandSystem.isTwoHanded(gear.weapon);
+        const kind=i=>({helmet:'head',boots:'feet'}[i.type]||i.type),heavy=i=>i.handedness==='two_hand'||i.setPiece==='weapon_two_hand';
+        const list=[];
+        for(const slot of ['weapon','offhand','head','chest','legs','feet','gloves','necklace','earring','ring']){
+            if(slot==='offhand'&&two)continue;
+            const want=i=>slot==='offhand'?kind(i)==='shield':kind(i)===slot&&(slot!=='weapon'||heavy(i)===two),piece=items.find(want);
+            if(!piece)continue;
+            const worn=gear[slot]?.setName===name;
+            list.push({slot,piece:{...piece,setName:name},double:slot==='weapon'&&two,state:worn?'worn':gameState.inventory.some(i=>i?.setName===name&&want(i))?'bag':'missing'});
+        }
+        return list;
+    }
+    root.PixelRegalia={mark,setState,pieces,look,roles:Object.keys(roles),themes,setName,sets,accent:item=>accents[setName(item)]};
 })(typeof window==='undefined'?globalThis:window);
