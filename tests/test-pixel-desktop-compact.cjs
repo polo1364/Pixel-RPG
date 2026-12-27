@@ -27,7 +27,7 @@ const problems=()=>{
  await Promise.all([[1440,900,'standard'],[1366,768,'largest'],[1024,768,'standard']].map(async([width,height,size])=>{
   const page=await(await browser.newContext({viewport:{width,height}})).newPage(),at=`${width} ${size} `;page.setDefaultTimeout(8000);
   await fresh(page);await page.evaluate(v=>PixelSettings.update({textSize:v}),size);
-  const features=await page.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())].filter(f=>!['offline','atlas'].includes(f)));
+  const features=await page.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())].filter(f=>!['atlas'].includes(f)));
   for(const feature of [...features,'supplies','autoGearSettings']){
    await visitService(page,feature);await page.clock.runFor(100);
    const found=await page.evaluate(problems);checks++;if(found.length)failures.push(at+feature+': '+found.slice(0,5).join(' / '));

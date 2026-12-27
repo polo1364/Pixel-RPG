@@ -25,7 +25,7 @@
     function progression(parent,id){
         const c=ZODIAC_COMPANIONS[id],entry=owned(id);if(!entry)return;
         const section=node('section','pt-growth'),meter=node('progress');meter.max=entry.expToNext||100;meter.value=entry.level>=c.maxLevel?meter.max:entry.exp||0;meter.setAttribute('aria-label',c.name+'經驗');
-        section.append(node('strong','',`等級 ${entry.level||1} / ${c.maxLevel}`),node('span','',entry.level>=c.maxLevel?'已達成長上限':`經驗 ${entry.exp||0} / ${entry.expToNext||100}`),meter,node('small','','同行時獲得戰鬥與離線經驗。'));parent.append(section);
+        section.append(node('strong','',`等級 ${entry.level||1} / ${c.maxLevel}`),node('span','',entry.level>=c.maxLevel?'已達成長上限':`經驗 ${entry.exp||0} / ${entry.expToNext||100}`),meter,node('small','','同行時由戰鬥獲得經驗。'));parent.append(section);
     }
     function skills(parent,id){
         const c=ZODIAC_COMPANIONS[id],entry=owned(id),level=entry?.level||1,list=node('section','pt-skills');list.append(node('h4','','同行本領'));

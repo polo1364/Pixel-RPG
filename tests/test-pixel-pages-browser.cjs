@@ -43,7 +43,7 @@ async function inspect(page,label,mode){
 async function main(){const browser=await chromium.launch();try{
  for(const[mode,width,height]of[['desktop',1440,900],['phone',390,844],['landscape',844,390],['small',320,568]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),page=await context.newPage();page.on('pageerror',e=>report.errors.push(mode+': '+e.message));page.on('dialog',d=>d.accept());await fresh(page);page.setDefaultTimeout(6000);
-  const features=await page.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())].filter(x=>!['offline'].includes(x)));
+  const features=await page.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())]);
   for(const feature of [...features,'supplies','autoGearSettings']){try{await visitService(page,feature);await inspect(page,feature,mode);}catch(e){report.errors.push(mode+' '+feature+': '+String(e));console.log('ERROR '+mode+' '+feature);}}
   await page.evaluate(()=>{PixelJourney.close();PixelSettings.open();});await inspect(page,'settings',mode);
   console.log(mode+' completed');await context.close();

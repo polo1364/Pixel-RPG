@@ -60,7 +60,7 @@
     function village(id) { return villages.find(v=>`village/${v.id}`===id) || null; }
     function node(id) { return nodes.find(n=>n.id===id) || null; }
     const serviceFamilies = {
-        inn:[['character','整理裝備'],['bag','整理行囊'],['stats','查看屬性'],['offline','領取離線所得']],
+        inn:[['character','整理裝備'],['bag','整理行囊'],['stats','查看屬性']],
         forge:[['workshop','使用裝備工坊'],['forging','使用百煉鍛爐'],['artifacts','查看法寶與煉製'],['autoGear','設定自動裝備']],
         herbs:[['shop','看看補給'],['alchemy','使用百草丹房'],['heart','觀照心境']],
         cultivation:[['skills','研習技能'],['techniques','研習功法'],['talents','查看天賦'],['builds','整理流派'],['enlightenment','參悟修行'],['cultivation','查看修行境界'],['roots','查看靈根'],['destiny','查看命格'],['iteration','輪迴迭代']],

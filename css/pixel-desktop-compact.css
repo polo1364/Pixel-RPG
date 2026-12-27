@@ -337,7 +337,7 @@ html:not([data-px-phone]) #pj-panel .pj-content.pv-artifacts .pv-recipes > butto
 html:not([data-px-phone]) #pj-panel .pj-content.pv-artifacts .pv-materials {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:8px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pv-artifacts .pv-materials > div {margin:0!important;padding:8px 14px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pv-artifacts .pv-bench-title {padding:4px 10px!important;margin:0!important;}
-/* 離線收益、開包收據：依內容收合。 */
+/* 開包收據：依內容收合。 */
 html:not([data-px-phone]) #pj-panel[open][data-screen=reward] {height:fit-content!important;}
 html:not([data-px-phone]) #pj-panel[open][data-screen=reward] .pvp-detail-body {flex:0 1 auto!important;}
 html:not([data-px-phone]) #pj-panel[open][data-screen=reward] .pvp-dock {margin-top:8px!important;}

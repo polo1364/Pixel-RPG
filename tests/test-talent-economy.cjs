@@ -57,7 +57,7 @@ function simulate(base,target,mask){
         passiveId:ranks['support-11']?'jian-xin-tong-ming':null});
     h.api.recalculateStats();
     const startGold=p.gold, startItems=state.stats.items, startShards=p.shards;
-    const m={offline:0,offlineExp:0,cap:0,gold:0,spent:0,ap:0,daily:0,field:0,fieldItems:0,
+    const m={gold:0,spent:0,ap:0,daily:0,field:0,fieldItems:0,
         wins:0,losses:0,refund:0,first:0,materials:0,shop:0};
     for(let day=0;day<days;day++){
         now=new Date(2026,0,day+1,8).getTime();
@@ -91,17 +91,6 @@ function simulate(base,target,mask){
         }
         // Daily inventory sorting, with no income from selling or dismantling.
         state.inventory.length=0;
-        const reward=c.calculateOfflineRewards(23*hour);
-        assert.equal(reward.offlineHours,8);
-        assert.equal(reward.offlineGoldPercent,35);
-        assert.ok(reward.expReward<=reward.twoLevelExpCap);
-        if(reward.expReward===reward.twoLevelExpCap&&reward.twoLevelExpCap>0)m.cap++;
-        state.offline.pendingRewards=reward;
-        assert.equal(c.applyOfflineRewards({keepModal:true}),true);
-        assert.equal(c.applyOfflineRewards({keepModal:true}),false);
-        assert.equal(p.gold-gold,reward.goldReward);
-        m.offline+=reward.goldReward;
-        m.offlineExp+=reward.expReward;
         const beforeField=p.gold, beforeItems=state.stats.items;
         for(let i=0;i<6;i++){
             seed(day,2+i);
@@ -152,7 +141,7 @@ function simulate(base,target,mask){
         }
         assert.ok(p.ap>=0&&p.ap<5);
         assert.equal(state.dailyBattleGold.usedAp,ap-p.ap);
-        assert.equal(winGold,Math.floor(state.dailyBattleGold.budget*(ap-p.ap)/100));
+        assert.equal(winGold,Math.floor(state.dailyBattleGold.budget*(100+2*(ranks['support-15']||0))*(ap-p.ap)/10000));
         m.daily+=winGold;
         m.ap+=ap-p.ap;
         m.gold+=p.gold-gold;
@@ -167,7 +156,6 @@ function simulate(base,target,mask){
         assert.ok(!p.pendingEquipmentReturns?.length);
     }
     assert.equal(p.gold-startGold,m.gold-m.spent);
-    assert.equal(state.offline.stats.claimCount,days);
     assert.equal(m.losses,6);
     assert.equal(m.first,Object.keys(state.dungeons.records).filter(id=>state.dungeons.records[id].cleared).length);
     const pct=(ranks['support-12']||0)*5;
@@ -190,7 +178,7 @@ for(let i=0;i<rows.length;i+=builds.length){
     assert.equal(base.wins,270);
     assert.equal(support.wins,450);
     assert.ok(support.gold>base.gold);
-    assert.ok(support.offline>base.offline);
+    assert.ok(support.daily>base.daily);
 }
 
 // A fight can last through one or more 120-second AP ticks.

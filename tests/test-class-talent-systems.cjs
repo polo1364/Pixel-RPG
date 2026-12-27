@@ -113,8 +113,7 @@ test('元鋒與元甲只調整當次有效貢獻，重算不污染裝備及飾�
 
 test('藥理、秘境餘力、行旅與製作上限',()=>{
     const c=runtime(),s=c.gameState;
-    const budget={goldReward:100,expReward:100,twoLevelExpCap:102};
-    assert.equal(systems.offline(s,budget),budget);
+    assert.equal(systems.dailyGold(s),0);
     assert.equal(c.getPotionRecovery(100),100);
     assert.equal(systems.refund(s,20),0);
     Object.assign(s.classTalents.ranks,{'support-06':5,'support-08':3,'support-10':5,'support-15':5});
@@ -122,7 +121,7 @@ test('藥理、秘境餘力、行旅與製作上限',()=>{
     assert.equal(systems.craft(s),6);
     assert.equal(systems.enhancement(s,80),82.5);
     assert.equal(systems.enhancement(s,100),100);
-    assert.deepEqual(systems.offline(s,budget),{...budget,goldReward:110,expReward:102});
+    assert.equal(systems.dailyGold(s),10);
     for(const [rank,expected] of [[1,3],[2,6],[3,10]]){
         s.classTalents.ranks['defense-09']=rank;
         assert.equal(systems.refund(s,20),expected);

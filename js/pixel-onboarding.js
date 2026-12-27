@@ -31,7 +31,7 @@
             const onboarding = main.style.display !== 'block' && screens.some(screen => screen.style.display !== 'none');
             const changed = document.body.classList.contains('pixel-onboarding') !== onboarding;
             document.body.classList.toggle('pixel-onboarding', onboarding);
-            if (changed && !root.PixelWorld?.active && !root.PixelBattle?.active && !document.body.classList.contains('pixel-entry-settlement')) viewport.setAttribute('content', onboarding ? 'width=device-width, initial-scale=1.0' : legacyViewport);
+            if (changed && !root.PixelWorld?.active && !root.PixelBattle?.active) viewport.setAttribute('content', onboarding ? 'width=device-width, initial-scale=1.0' : legacyViewport);
             syncSelection();
             if (screens[2].style.display !== 'none') {
                 const art = root.PixelCharacterArt.get(gameState.player.class);

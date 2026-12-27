@@ -25,7 +25,7 @@ async function visitService(page, feature) {
         await page.getByRole('button', {name:'繼續交談',exact:true}).click();
     }
     await page.locator(`[data-service="${feature}"]`).click();
-    await page.locator(feature === 'atlas' ? '#pw-dialog.pw-atlas-dialog' : `#pj-panel[data-screen="${feature === 'offline' ? 'reward' : feature}"]`).waitFor({state:'visible'});
+    await page.locator(feature === 'atlas' ? '#pw-dialog.pw-atlas-dialog' : `#pj-panel[data-screen="${feature}"]`).waitFor({state:'visible'});
 }
 
 async function visitCurios(page) {

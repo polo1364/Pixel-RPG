@@ -19,8 +19,7 @@
         if(root.PixelBattle?.active)return '請先完成交戰或結算，再切換角色。';
         if (isBattleInProgress || isExploreEncounterPending || battleEndCallback || gameState.endlessMode?.active)
             return '戰鬥或挑戰進行中，請完成後再切換角色。';
-        if (document.getElementById('offline-rewards-modal')?.classList.contains('active')
-            || document.querySelector('.starter-pack-reward-modal')) return '請先完成獎勵結算。';
+        if (document.querySelector('.starter-pack-reward-modal')) return '請先完成獎勵結算。';
         return '';
     }
     function report(message) {
@@ -60,7 +59,7 @@
         gameState = JSON.parse(freshState);
         root.ClassTalents?.ensure(gameState);
         const now = Date.now(); gameState.apRegenTime = now; gameState.hpRegenTime = now;
-        gameState.stats.startTime = now; gameState.offline.lastOnlineTime = now;
+        gameState.stats.startTime = now;
         selectedClass = null;
         document.getElementById('game-main').style.display = 'none';
         document.getElementById('character-name').value = '';

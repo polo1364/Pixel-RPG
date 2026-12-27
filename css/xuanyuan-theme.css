@@ -6853,63 +6853,6 @@ body textarea {
     0%, 100% { filter: none; }
     45% { filter: brightness(1.32) drop-shadow(0 0 24px rgba(111, 222, 161, 0.78)); }
 }
-
-/* Offline rewards: compact high-contrast list layout. */
-#offline-rewards-modal .modal-content {
-    width: min(620px, calc(100vw - 28px));
-    max-height: min(82vh, 760px);
-    padding: 0 !important;
-    overflow: hidden;
-    border-color: rgba(222, 181, 91, 0.72);
-    background: linear-gradient(180deg, #18130d, #0c0a07) !important;
-}
-
-#offline-rewards-content {
-    max-height: min(82vh, 760px);
-    overflow-y: auto;
-}
-
-.offline-reward-sheet { padding: 20px 22px; color: #eee5d3; }
-.offline-reward-sheet > header { display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid rgba(221,179,84,.42); }
-.offline-moon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border:1px solid #d6ab52; border-radius:50%; color:#ffe09a; background:#34220f; box-shadow:0 0 18px rgba(224,177,75,.24); font-weight:900; }
-.offline-reward-sheet h2 { margin:0; color:#ffe09a; font-size:1.25rem; letter-spacing:0; }
-.offline-reward-sheet header p { margin:4px 0 0; color:#d8cfbe; font-size:.82rem; }
-.offline-reward-sheet header p strong { color:#79ddb0; font-size:.95rem; }
-.offline-efficiency-line { display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 0; border-bottom:1px solid rgba(221,179,84,.38); color:#d0c6b3; font-size:.76rem; }
-.offline-efficiency-line b { color:#8cc8ff; font-size:.82rem; }
-.offline-simulation-summary { display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 0; color:#d0c6b3; font-size:.76rem; }
-.offline-simulation-summary span { min-width:0; }
-.offline-simulation-summary b { color:#79ddb0; font-size:.82rem; }
-.offline-efficiency-warning { margin:0 0 10px; padding:8px 10px; border:1px solid rgba(230,157,76,.45); background:rgba(137,72,29,.18); color:#ffd39a; font-size:.8rem; }
-.offline-specific-multipliers { display:flex; flex-wrap:wrap; gap:6px 18px; padding:7px 0; border-bottom:1px solid rgba(221,179,84,.38); color:#91e0bd; font-size:.73rem; }
-.offline-reward-section { margin-top:16px; }
-.offline-reward-section h3 { display:flex; justify-content:space-between; margin:0 0 4px; padding-bottom:7px; border-bottom:1px solid rgba(221,179,84,.3); color:#dbc17f; font-size:.9rem; }
-.offline-reward-section h3 span { color:#c4baa7; font-size:.74rem; }
-.offline-reward-list,.offline-drop-list { margin:0; padding:0; list-style:none; }
-.offline-reward-row,.offline-drop-list li { display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:9px; min-height:46px; padding:7px 6px; border-bottom:1px solid rgba(238,229,211,.16); background:rgba(255,255,255,.018); }
-.offline-reward-icon { display:grid; place-items:center; width:26px; height:26px; border:1px solid currentColor; border-radius:50%; font-size:.7rem; }
-.offline-reward-copy,.offline-drop-list li > span { min-width:0; display:grid; gap:1px; }
-.offline-reward-copy strong,.offline-drop-list strong { overflow:hidden; color:#eee5d3; font-size:.86rem; text-overflow:ellipsis; white-space:nowrap; }
-.offline-reward-copy small,.offline-drop-list small { color:#c1b7a5; font-size:.7rem; }
-.offline-reward-row > b,.offline-drop-list li > b { font-size:.98rem; text-align:right; }
-.offline-reward-row.tone-gold { color:#f0c65d; }.offline-reward-row.tone-exp { color:#75baff; }.offline-reward-row.tone-shard { color:#64d2d0; }.offline-reward-row.tone-companion { color:#ffad72; }.offline-reward-row.tone-pet { color:#ce91ef; }
-.offline-drop-list li { grid-template-columns:12px minmax(0,1fr) auto; }
-.offline-drop-list li > i { width:7px; height:7px; border-radius:50%; background:var(--drop-color); box-shadow:0 0 8px var(--drop-color); }
-.offline-drop-list li > b { color:var(--drop-color); }
-.offline-claim-btn { width:100%; min-height:44px; margin-top:18px; border:1px solid #e2bb61; border-radius:4px; color:#1b1206; background:linear-gradient(180deg,#f6d57b,#b77a25); font-weight:900; cursor:pointer; }
-.offline-claim-btn:hover { filter:brightness(1.08); }
-
-@media (max-width: 600px) {
-    .offline-reward-sheet { padding:16px 14px; }
-    .offline-efficiency-line { justify-content:space-between; gap:6px; }
-    .offline-specific-multipliers { justify-content:space-between; gap:6px; }
-    .offline-reward-row,.offline-drop-list li { min-height:43px; }
-}
-
-@media (max-width: 520px) {
-    .offline-simulation-summary { display:grid; grid-template-columns:1fr; gap:5px; }
-}
-
 @keyframes treasureChestArrive {
     0% { opacity: 0; transform: translate(-50%, -90%) scale(0.72); }
     70% { opacity: 1; transform: translate(-50%, -48%) scale(1.06); }

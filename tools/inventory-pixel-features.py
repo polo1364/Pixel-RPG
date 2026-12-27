@@ -34,7 +34,6 @@ MODAL_GROUPS = {
     '卡牌裝備、升級、融合、分解': ['card'],
     '修煉境界／道行': ['cultivation'],
     '突破／渡劫／高階境界': ['tribulation'],
-    '離線收益／待領清單': ['offline-rewards'],
     '自動裝備／自動分解': ['auto-equip'],
     '角色與詳細屬性': ['character', 'stats'],
     '裝備／隨從／靈獸／卡牌展示': ['equipment-display', 'companion-display', 'card-display', 'pet-display'],

@@ -115,7 +115,7 @@
 #pb-screen .pb-atb::-moz-progress-bar { background:var(--px-ap); }
 
 /* Entry screens use the same quiet ink and clay, including selected class cards. */
-body.pixel-onboarding,body.pixel-entry-settlement { background-color:var(--px-panel); background-blend-mode:luminosity; }
+body.pixel-onboarding { background-color:var(--px-panel); background-blend-mode:luminosity; }
 body.pixel-onboarding::before { background:#29262e80; }
 .pixel-onboarding :is(#start-screen,#character-creation,#skill-selection) .menu-panel {
     background:var(--px-night)!important; border-color:var(--px-line-strong)!important;

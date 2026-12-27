@@ -1,9 +1,4 @@
 /* The journey begins in the same palette as the playable world. Legacy HUD stays scoped out. */
-body.pixel-entry-settlement { min-width:0!important; width:100%!important; overflow:hidden!important; background:var(--px-night) url('../assets/pixel-world/world-overview.png') center / cover no-repeat; }
-.pixel-entry-settlement #game-main { visibility:hidden; }
-.pixel-entry-settlement #offline-rewards-modal { inset:0; width:100%; height:100dvh; padding:12px; }
-.pixel-entry-settlement #offline-rewards-modal .modal-content { box-sizing:border-box; width:min(620px,calc(100vw - 24px)); max-height:calc(100dvh - 24px)!important; }
-.pixel-entry-settlement #offline-rewards-content { max-height:calc(100dvh - 28px); }
 body.pixel-onboarding {
     margin:0!important; padding:0!important; width:100%!important; height:100dvh!important;
     min-width:0!important; overflow:hidden!important; color:var(--xy-text);

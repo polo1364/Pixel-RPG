@@ -25,7 +25,7 @@ function start(f,cls,ids){
     s.gameDifficulty='normal';
     c.ClassTalents.ensure(s);
     const now=vm.runInContext('Date.now()',c);
-    s.apRegenTime=s.hpRegenTime=s.stats.startTime=s.offline.lastOnlineTime=now;
+    s.apRegenTime=s.hpRegenTime=s.stats.startTime=now;
     c.PixelMounts??=require('../js/pixel-mounts.js');
     c.document.getElementById('character-name').value='成長驗證';
     vm.runInContext('selectedClass='+JSON.stringify(cls),c);

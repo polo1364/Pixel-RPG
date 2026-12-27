@@ -269,11 +269,11 @@ async function edges(browser){
    gameState.player.hp=1;gameState.player.hpRegen=0;gameState.autoPotionConfig={enabled:true,threshold:50};gameState.potionCooldown=0;
    gameState.inventory.push({id:'settings-qa-potion',type:'consumable',subtype:'hp_fixed',name:'設定驗收生命藥',recovery:500,quantity:2});
    document.getElementById('pxs-confirm-accept').click();
-   window.settingsMenuSnapshot={hp:gameState.player.hp,inventory:JSON.stringify(gameState.inventory),disk:localStorage.getItem('pixel_rpg_game_save'),lastOnlineTime:gameState.offline.lastOnlineTime};
+   window.settingsMenuSnapshot={hp:gameState.player.hp,inventory:JSON.stringify(gameState.inventory),disk:localStorage.getItem('pixel_rpg_game_save')};
   });
   await p.waitForTimeout(1500);
   check(await p.evaluate(()=>!PixelWorld.active&&gameState.player.hp===settingsMenuSnapshot.hp&&JSON.stringify(gameState.inventory)===settingsMenuSnapshot.inventory),'main menu stops background healing and potion consumption');
-  check(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')===settingsMenuSnapshot.disk&&gameState.offline.lastOnlineTime===settingsMenuSnapshot.lastOnlineTime),'main menu waiting preserves save bytes and offline timestamp');
+  check(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')===settingsMenuSnapshot.disk),'main menu waiting preserves save bytes');
   await p.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('beforeunload'));});
   check(await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save')===settingsMenuSnapshot.disk),'main menu pagehide and beforeunload do not overwrite returned save');
   const menuDisk=await p.evaluate(()=>localStorage.getItem('pixel_rpg_game_save'));

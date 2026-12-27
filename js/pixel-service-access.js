@@ -1,7 +1,7 @@
 (function(root){
     'use strict';
     const groups={
-        inn:['character','bag','stats','offline'],forge:['workshop','forging','artifacts','autoGear'],herbs:['shop','alchemy','heart'],
+        inn:['character','bag','stats'],forge:['workshop','forging','artifacts','autoGear'],herbs:['shop','alchemy','heart'],
         cultivation:['skills','techniques','talents','builds','enlightenment','cultivation','roots','destiny','iteration'],
         commissions:['quests','story','sidequests','longform','daily','journal'],collection:['shards','cards','sets','whereabouts'],
         sanctuary:['companions','pets','mounts'],archive:['codex','achievements','titles','treasure'],travel:['atlas','dungeons','timeDungeons','elements','tower'],

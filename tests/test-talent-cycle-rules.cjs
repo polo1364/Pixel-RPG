@@ -34,33 +34,19 @@ test('微量屬性不再靠強化固定加成超過原值數倍',()=>{
     }
 });
 
-test('離線及勝場共用同一標準預算，跨過新手區間不會重複放大',()=>{
-    const model=c.OfflineRewardModel;
-    const snapshot=c.createOfflineCombatSnapshot();
+test('每日勝場靈石沿用標準預算，跨過新手區間不會重複放大',()=>{
+    const model=c.DailyBattleGold;
+    const snapshot=c.createDailyGoldSnapshot();
     for(const [level,rate] of [[1,.05],[5,.05],[6,.06],[9,.09],[10,.1],[11,.1],[35,.1],[36,.099],[60,.1-.025],[64,(.1-.025)*Math.pow(60/64,1.8)],[100,(.1-.025)*Math.pow(60/100,1.8)],[150,(.1-.025)*Math.pow(60/150,1.8)]]){
         const input={...snapshot,level,regionReward:1,realmRewardMultiplier:1,goldBonus:0};
-        const b=model.calculateBudget(input,8*3600000);
+        const b=model.calculateBudget(input);
         assert.ok(b.estimatedKills>0);
         assert.equal(b.standardGold,Math.floor(b.estimatedKills*(10+level*1.2)*.65*rate));
         const state={player:{level},pixelBattle:{phase:'result',outcome:'victory',paidAp:100,challenge:{kind:'dungeon',apCost:100}}};
         const award=()=>model.awardBattleGold(state,20260101,'dungeon',()=>input);
-        assert.equal(b.goldReward+award(),b.standardGold);
+        assert.equal(award(),b.battleGold);
         assert.equal(award(),0);
     }
-});
-
-test('迭代滿級時只保留出戰夥伴的訓練基數，時間與效率仍生效',()=>{
-    const model=c.OfflineRewardModel;
-    const max=c.RegionWorldSystem.getIterationLevelTarget(0);
-    const input={...c.createOfflineCombatSnapshot(),level:max,exp:9999,expToNext:10000,expBonus:0};
-    const budget=(hours,forcedEfficiency=1)=>model.calculateBudget(input,hours*3600000,{forcedEfficiency});
-    assert.equal(budget(8).expReward,0);
-    assert.equal(budget(8).trainingExp,16000);
-    assert.equal(budget(4,.5).trainingExp,5000);
-    assert.equal(budget(24).trainingExp,budget(8).trainingExp);
-    assert.equal(budget(8,0).trainingExp,0);
-    assert.equal(budget(.1).eligible,false);
-    assert.equal(model.calculateBudget({...input,level:max-1},28800000).trainingExp,null);
 });
 
 test('最高區野外怪與深淵副本隨挑戰者等級成長，其他區域與難度不變',()=>{
@@ -92,13 +78,13 @@ test('最高區野外怪與深淵副本隨挑戰者等級成長，其他區域�
     }finally{p.level=level;}
 });
 
-test('境界難度的靈石倍率低於歷練倍率，離線靈石只在打得贏時加成',()=>{
+test('境界難度的靈石倍率低於歷練倍率，每日勝場靈石只在打得贏時加成',()=>{
     const D=c.RegionRealmDifficulty,realms=require('node:vm').runInContext('CULTIVATION_REALMS',c),id=realms[4].id;
     assert.equal(D.getRewardMultiplier(id,realms),1.72);
     assert.equal(D.getGoldMultiplier(id,realms),1.24);
     assert.equal(D.getGoldMultiplier(realms[0].id,realms),1);
-    const model=c.OfflineRewardModel,strong={...c.createOfflineCombatSnapshot(),level:100,atk:5000,def:5000,maxHp:50000,regionIndex:5,goldBonus:0};
-    const gold=input=>model.calculateBudget(input,8*3600000,{forcedEfficiency:1}).goldReward;
+    const model=c.DailyBattleGold,strong={...c.createDailyGoldSnapshot(),level:100,atk:5000,def:5000,maxHp:50000,regionIndex:5,goldBonus:0};
+    const gold=input=>model.calculateBudget(input,{forcedEfficiency:1}).battleGold;
     const plain=gold({...strong,realmRewardMultiplier:1});
     assert.ok(Math.abs(gold({...strong,realmRewardMultiplier:1.24})/plain-1.24)<.01);
     // A character that cannot beat the monsters it meets gets no realm bonus.

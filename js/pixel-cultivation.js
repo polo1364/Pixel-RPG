@@ -35,7 +35,7 @@
     }
     // Each unlocked region can fight at any realm the player has reached; the choice is saved at once.
     function regionSection(){const D=RegionRealmDifficulty,open=D.getUnlockedDifficulties(gameState.player,CULTIVATION_REALMS),box=el('section','pr-regions');
-        box.append(el('h3','','區域境界難度'),el('p','pr-rule','每高一階，該區野外怪的氣血、攻擊、防禦各多 25%，歷練多 18%、靈石多 6%，掉落階級也會提高。離線靈石只在打得贏該難度時才有加成。混沌界海的怪會隨等級變強，那部分只受部分境界難度影響。最高可選到自己目前的境界。時辰秘境、心魔試煉與渡劫的強度依目前所在區域的難度計算。更換目前所在區域的難度會重置該區本輪探索進度。'));
+        box.append(el('h3','','區域境界難度'),el('p','pr-rule','每高一階，該區野外怪的氣血、攻擊、防禦各多 25%，歷練多 18%、靈石多 6%，掉落階級也會提高。每日勝場靈石只在打得贏該難度時才有加成。混沌界海的怪會隨等級變強，那部分只受部分境界難度影響。最高可選到自己目前的境界。時辰秘境、心魔試煉與渡劫的強度依目前所在區域的難度計算。更換目前所在區域的難度會重置該區本輪探索進度。'));
         if(open.length<2)box.append(el('p','pr-warning','突破到築基期後，才有更高的難度可選。'));
         const list=el('div','pr-region-list');REGIONS.forEach((r,i)=>{if(!isRuntimeRegionUnlocked(i))return;const id=RegionWorldSystem.regions[i].id,row=el('label','pr-region'),pick=document.createElement('select'),now=getRegionRealmDifficultySelection(id);
             open.forEach(realm=>{const o=document.createElement('option');o.value=realm.id;o.textContent=`${realm.name}　怪物 ×${D.getMonsterMultiplier(realm.id,CULTIVATION_REALMS).toFixed(2)}`;o.selected=realm.id===now;pick.append(o);});

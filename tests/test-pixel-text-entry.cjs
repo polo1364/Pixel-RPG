@@ -66,24 +66,6 @@ async function setup(p) {
             await p.waitForTimeout(100);
             check(await p.evaluate(()=>{const c=document.getElementById('pw-labels'),r=c.getBoundingClientRect();return c.width===Math.round(r.width*devicePixelRatio)&&c.height===Math.round(r.height*devicePixelRatio);}),name+' resize keeps text backing store aligned');
             await p.setViewportSize({width,height});await p.waitForTimeout(100);
-            // Exercise a real offline settlement; its computation/claim remains the existing game flow.
-            await p.evaluate(()=>{
-                const value=JSON.parse(storage.getItem(SAVE_KEY));
-                value.offline.lastOnlineTime=Date.now()-3600000;
-                storage.setItem(SAVE_KEY,JSON.stringify(value));loadGame();
-            });
-            await p.waitForTimeout(100);
-            check(await p.evaluate(()=>PixelWorld.active&&!PixelJourney.active&&!!gameState.offline.pendingRewards),name+' offline rewards stay pending while map is usable');
-            await visitService(p,'offline');
-            check(await p.locator('#pj-panel').isVisible(),name+' offline reward confirmation accessible at inn');
-            check(await p.evaluate(()=>PixelWorld.active&&getComputedStyle(document.getElementById('app-root')).display==='none'),name+' offline settlement hides legacy HUD until confirmation');
-            check(await p.evaluate(()=>document.querySelector('meta[name="viewport"]').content==='width=device-width, initial-scale=1.0'),name+' settlement uses device viewport');
-            check(await p.evaluate(()=>{const r=document.querySelector('#pj-panel').getBoundingClientRect();return r.x>=0&&r.right<=innerWidth+1&&r.height<=innerHeight;}),name+' offline confirmation fits viewport and can scroll');
-            await p.screenshot({path:path.join(out,'offline-'+name+'.png')});
-            const gold=await p.evaluate(()=>gameState.player.gold);
-            await p.keyboard.press('Escape');
-            await p.waitForFunction(()=>window.PixelWorld?.active);
-            check(await p.evaluate(g=>gameState.player.gold===g,gold),name+' closing settlement does not award twice');
             check(await p.locator('#pw-leave').count()===0,name+' map has no legacy interface navigation');
             await c.close();console.log(name+' passed');
         }

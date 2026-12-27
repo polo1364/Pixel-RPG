@@ -51,7 +51,6 @@ function fingerprint(s) {
         supplies: s.autoPotionConfig,
         curios: s.gambler,
         treasure: { seed: s.pixelTreasure.seed, history: s.pixelTreasure.history },
-        offline: s.offline.stats,
         world: { mapId: s.pixelWorld.mapId, position: s.pixelWorld.position, facing: s.pixelWorld.facing },
     };
 }
@@ -141,8 +140,6 @@ async function fixture(p, index) {
         s.gambler = { totalRolls: i + 1, totalFragmentsSpent: i * 200, freeRollAvailable: false, lastFreeRollTime: now - i * 1000, qualityCount: { Fine: i + 1 }, affixCount: i, bestRoll: null, lastRoll: null };
         s.pixelTreasure = null; PixelTreasureSystem.ensure(s, now, 'save-simulation-' + id);
         s.pixelTreasure.history = [{ id: 'history-' + id, type: 'empty', epoch: s.pixelTreasure.epoch, at: now - i * 1000 }];
-        s.offline.pendingRewards = null; s.offline.rewardsClaimed = true; s.offline.lastOnlineTime = now;
-        s.offline.stats = { totalGoldEarned: 2000 + i, totalExpEarned: 3000 + i, claimCount: i + 1 };
         recalculateStats(); checkAndRecoverResources(); PixelWorld.capturePosition();
         if (!persistGameSnapshot({ recordOfflineTime: false, silent: true })) throw Error('Fixture save failed ' + id);
         return getSaveSnapshot();

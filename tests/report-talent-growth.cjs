@@ -44,7 +44,7 @@ for(const [name,dir] of [['隨機出生',base+'-random'],['固定出生三技',b
                 assert.equal(d.tower.wins,d.tower.chests);
                 assert.ok(d.stoneReserve>=0&&d.enhance.every(l=>l>=0&&l<=15));
             }
-            d.net=d.rewards+d.offline+(d.towerGold||0)-d.spent;
+            d.net=d.rewards+(d.towerGold||0)-d.spent;
             assert.equal(d.spent,d.gearNet+(d.services||0));
             gold+=d.net;
             assert.equal(d.balance,gold);
@@ -73,10 +73,10 @@ for(const [name,dir] of [['隨機出生',base+'-random'],['固定出生三技',b
     if(economy){
         assert.ok(e.some(r=>r.low<r.maxHp/2),'五行全部滿半血以上，需重查開局強度');
         console.log('\n以日末等級分組，列每角色日平均。實戰含勝場加賞，塔另列。強化已扣除賣裝收入，寵物使用材料。\n');
-        table('等級','角色日','實耗體力','實戰','塔','離線','強化淨支出','市集','重鑄','淨增加');
+        table('等級','角色日','實耗體力','實戰','塔','強化淨支出','市集','重鑄','淨增加');
         for(const [band,d] of group(days,x=>x.level<35?'1–34':x.level<50?'35–49':x.level<64?'50–63':'64 以上')){
             line(band,d.length,fmt(d.reduce((n,x)=>n+x.ap+x.towerAp+x.forge.forgeAp,0)/d.length),
-                avg(d,'rewards'),avg(d,'towerGold'),avg(d,'offline'),avg(d,'gearNet'),avg(d.map(x=>x.market),'marketSpent'),
+                avg(d,'rewards'),avg(d,'towerGold'),avg(d,'gearNet'),avg(d.map(x=>x.market),'marketSpent'),
                 avg(d.map(x=>x.forge),'reforgeGold'),avg(d,'net'));
         }
         const cost=sum(days,'spent'),income=cost+sum(days,'net');
@@ -99,10 +99,10 @@ for(const [name,dir] of [['隨機出生',base+'-random'],['固定出生三技',b
         console.log('\n通關時有寵物的角色 '+end.filter(x=>x.petLevel>0).length+' 名，寵物等級 '+range(end.filter(x=>x.petLevel>0).map(x=>x.petLevel))+'。');
     }else{
         console.log('\n以日末等級分組，金額與體力為每角色日平均。實戰含加賞，淨支出為強化扣除賣裝。\n');
-    table('等級','角色日','實耗體力','實戰靈石','其中加賞','離線靈石','離線占比','裝備淨支出','淨增加');
+    table('等級','角色日','實耗體力','實戰靈石','其中加賞','裝備淨支出','淨增加');
     for(const [band,d] of group(days,x=>x.level<35?'1–34':x.level<50?'35–49':x.level<64?'50–63':'64 以上')){
-        const gross=sum(d,'offline')+sum(d,'rewards');
-        line(band,d.length,avg(d,'ap'),avg(d,'rewards'),avg(d,'bonus'),avg(d,'offline'),pct(sum(d,'offline'),gross),avg(d,'gearNet'),fmt((gross-sum(d,'gearNet'))/d.length));
+        const gross=sum(d,'rewards');
+        line(band,d.length,avg(d,'ap'),avg(d,'rewards'),avg(d,'bonus'),avg(d,'gearNet'),fmt((gross-sum(d,'gearNet'))/d.length));
     }
     }
     console.log('\n通關時平均持有 '+avg(end,'balance')+' 靈石、'+avg(end,'stones')+' 強化石、'+avg(end,'shards')+' 份五行精華。平均每天強化 '+(sum(days,'upgrades')/days.length).toFixed(1)+' 次。\n');
@@ -134,7 +134,7 @@ if(process.argv.includes('--paired')){
             assert.equal(a.daily[0].from,1);
             assert.equal(a.codex,75);
             assert.equal(new Set(elements(a).filter(x=>x.win).map(x=>x.key)).size,75);
-            assert.equal(a.firstGold+sum(a.daily,'rewards')+sum(a.daily,'offline')-sum(a.daily,'gearNet'),a.daily.at(-1).balance);
+            assert.equal(a.firstGold+sum(a.daily,'rewards')-sum(a.daily,'gearNet'),a.daily.at(-1).balance);
         }
         line(runs[0].cls,...runs.map(a=>[a.daily.length,a.daily.at(-1).level,losses(a)].join('／')),...runs.map(a=>fmt(sum(a.daily,'gearNet'))));
     }

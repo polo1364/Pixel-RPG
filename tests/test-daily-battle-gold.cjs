@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const {create,rng}=require('./pixel-combat-audit-helpers.cjs');
-const {h,state}=create(), c=h.context, model=c.OfflineRewardModel;
+const {h,state}=create(), c=h.context, model=c.DailyBattleGold;
 const day=20260101;
 const time=new Date(2026,0,1,23,59).getTime();
 c.Date=class extends Date {
@@ -18,31 +18,30 @@ const base=state('護法真君',100,'normal',['po-jun-jian-jue','san-cai-lian-zh
 base.region=3;
 base.player.expToNext=875245;
 c.initCodexSystem();
-const input=c.createOfflineCombatSnapshot();
-const budget=level=>model.calculateBudget({...input,level},8*3600000);
+const input=c.createDailyGoldSnapshot();
+const budget=level=>model.calculateBudget({...input,level});
 const battle=(kind='field',paidAp=1)=>({
     phase:'result',outcome:'victory',paidAp,challenge:kind==='field'?null:{kind,apCost:paidAp}
 });
 
-test('離線靈石按等級漸進，同一快照的 8 小時預算與 100 點勝場體力合計守恆',()=>{
+test('每日勝場靈石占標準預算的比例按等級漸進，100 點勝場體力剛好領完',()=>{
     let previous=50;
     for(let level=1;level<=150;level++){
         const s={player:{level},pixelBattle:battle('dungeon',100)};
         const b=budget(level);
-        assert.ok(b.offlineGoldPercent<=previous&&b.offlineGoldPercent>=previous-1);
-        previous=b.offlineGoldPercent;
-        if(level===1)assert.equal(b.offlineGoldPercent,50);
-        if(level===30)assert.equal(b.offlineGoldPercent,46);
-        if(level>=100)assert.equal(b.offlineGoldPercent,35);
-        const active=model.awardBattleGold(s,day,'dungeon',()=>({...input,level}));
-        assert.equal(active+b.goldReward,b.standardGold);
-        assert.equal(model.calculateBudget({...input,level},24*3600000).goldReward,b.goldReward);
+        assert.ok(b.sharePercent>=previous&&b.sharePercent<=previous+1);
+        previous=b.sharePercent;
+        if(level===1)assert.equal(b.sharePercent,50);
+        if(level===30)assert.equal(b.sharePercent,54);
+        if(level>=100)assert.equal(b.sharePercent,65);
+        assert.equal(model.awardBattleGold(s,day,'dungeon',()=>({...input,level})),b.battleGold);
+        assert.equal(b.battleGold,b.standardGold-Math.floor(b.standardGold*(100-b.sharePercent)/100));
     }
 });
 
-test('未離線也能取得每日勝場獎勵，不同費用共用 100 點，跨日、讀檔、回撥、重播不得多領',()=>{
+test('每日勝場獎勵：不同費用共用 100 點，跨日、讀檔、回撥、重播不得多領',()=>{
     let s={player:{level:100}};
-    const max=budget(100).standardGold-budget(100).goldReward;
+    const max=budget(100).battleGold;
     let snapshots=0;
     const earn=(kind='field',date=day)=>model.awardBattleGold(s,date,kind,()=>{ snapshots++;return input; });
     assert.equal(earn(),0);
@@ -75,7 +74,7 @@ test('未離線也能取得每日勝場獎勵，不同費用共用 100 點，跨
     assert.equal(cheap,total);
 });
 
-test('五行戰報合計與入帳相符，難度只放大原戰利品，行旅只提升離線',()=>{
+test('五行戰報合計與入帳相符，難度只放大原戰利品，行旅只提升每日勝場靈石',()=>{
     vm.runInContext(fs.readFileSync(require.resolve('../js/pixel-elements.js'),'utf8'),c);
     c.PixelBattle={active:true};
     assert.equal(c.getDailySeed(),day);
@@ -85,7 +84,6 @@ test('五行戰報合計與入帳相符，難度只放大原戰利品，行旅�
         h.api.setState(s);
         c.ClassTalents.ensure(s).ranks={'support-15':rank};
         c.Math.random=rng(71);
-        const offline=c.calculateOfflineRewards(8*3600000).goldReward;
         const enemy=c.generateEnemy(c.audit.REGIONS[s.region],false);
         enemy.gameDifficulty=difficulty;
         s.pixelBattle=battle('fiveElement',first.floor.ap);
@@ -100,10 +98,12 @@ test('五行戰報合計與入帳相符，難度只放大原戰利品，行旅�
         assert.ok(row.dailyGold>0);
         assert.equal(s.dailyBattleGold.usedAp,first.floor.ap);
         assert.equal(s.currentZodiacFloor,null);
-        return {offline,daily:row.dailyGold,standard:row.amount-row.dailyGold};
+        return {ledger:s.dailyBattleGold,daily:row.dailyGold,standard:row.amount-row.dailyGold};
     }
     const normal=settle('normal',0),hard=settle('hell',5);
-    assert.equal(hard.daily,normal.daily);
+    const {budget,usedAp}=normal.ledger;
+    assert.deepEqual({...hard.ledger},{...normal.ledger});
+    assert.equal(normal.daily,Math.floor(budget*usedAp/100));
+    assert.equal(hard.daily,Math.floor(budget*110*usedAp/10000));
     assert.equal(hard.standard,c.PixelGameDifficulty.reward(normal.standard,'hell'));
-    assert.equal(hard.offline,normal.offline+Math.ceil(normal.offline/10));
 });

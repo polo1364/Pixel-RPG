@@ -32,7 +32,7 @@ function install(c,hooks){
     Object.assign(hooks,{
         PixelATB:controllers.get(c),
         PixelBattleVfx:{busy:false,emit:noop},
-        PixelSettings:{reducedMotion:()=>false},
+        PixelSettings:{reducedMotion:()=>false,getSnapshot:()=>({autoBattle:true})},
         document:Object.assign(Object.create(document),{
             createElement:element,
             querySelector:selector=>selector==='#pvp-info[open]'?null:document.querySelector(selector)

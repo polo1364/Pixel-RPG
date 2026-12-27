@@ -59,10 +59,9 @@ async function compact(p,label){
   if(w<=700||h<=500)await p.locator('.pvp-return').click();await cells(p,mode+' item return');
   await p.setViewportSize({width:390,height:844});await cells(p,mode+' resize phone');await p.setViewportSize({width:w,height:h});await cells(p,mode+' resize back');
   await p.evaluate(()=>{gameState.inventory=[];PixelJourney.close();PixelJourney.open('bag');});await cells(p,mode+' empty bag');
-  for(const feature of ['workshop','shop','quests','offline']){
-   if(feature==='offline')await p.evaluate(()=>{gameState.offline.pendingRewards={offlineHours:2,goldReward:100,expReward:100,timeCoefficient:1,efficiencyCoefficient:1,bonusCoefficient:1,baseGoldPerHour:50,baseExpPerHour:50};});
+  for(const feature of ['workshop','shop','quests']){
    await visitService(p,feature);
-   if(!['shop','offline'].includes(feature))await compact(p,mode+' '+feature);
+   if(feature!=='shop')await compact(p,mode+' '+feature);
    await p.evaluate(()=>{PixelJourney.close();const world=PixelWorld.getSnapshot();const npc=PixelLife.nearby(world.mapId,world.position);PixelLife.talk(npc.id);});
    const first=await compact(p,mode+' '+feature+' NPC first');if(feature==='workshop'&&h>500)assert.ok(first.height<500,mode+' short NPC height');
    if(feature==='workshop')await p.screenshot({path:path.join(out,mode+'-npc.png')});
@@ -70,7 +69,7 @@ async function compact(p,label){
    await p.evaluate(()=>PixelLife.close());
   }
   if(mode==='wide'){
-   const features=await p.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())].filter(f=>f!=='offline'));
+   const features=await p.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())]);
    for(const feature of [...features,'supplies','autoGearSettings']){
     await visitService(p,feature);await settle(p);
     if(await p.locator('#pj-panel[open]>.pj-content.pvp-flow-host').count())await compact(p,'all pages '+feature);

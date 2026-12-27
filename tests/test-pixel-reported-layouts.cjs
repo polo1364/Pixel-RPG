@@ -34,9 +34,6 @@ async function main(){const b=await chromium.launch();try{for(const [mode,width,
  if(width>=1000)assert.ok(await p.locator('.pm-detail').evaluate(n=>n.offsetHeight<430),'compact mind summary');
  for(let i=0;i<5;i++){await selectTab(p,i,'.pm-five');await audit(p,mode,'heart-'+i);}
  await p.locator('.pm-tabs button').nth(1).click();await audit(p,mode,'heart-events');
- await p.evaluate(()=>{gameState.offline.pendingRewards={offlineHours:2.75,goldReward:29291,expReward:34,timeCoefficient:1,efficiencyCoefficient:1,bonusCoefficient:1,baseGoldPerHour:10651,baseExpPerHour:12.4,modelVersion:2,efficiencyPercent:100,efficiencyLabel:'穩定碾壓',estimatedKills:2483,itemDrops:[{name:'靈木耳飾',type:'earring',quantity:1}]};});await visitService(p,'offline');
- const receiptPages=await audit(p,mode,'offline');if(width>=1000)assert.equal(receiptPages,1,'offline receipt no orphan button page');
- assert.ok(await p.getByRole('button',{name:'整理行囊',exact:true}).evaluate(n=>!!n.closest('.pvp-dock')),'bag action stays with receipt actions');
  await c.close();console.log(mode+' reported screens passed');
  }assert.deepEqual(errors,[]);}finally{await b.close();fs.writeFileSync(out+'/results.json',JSON.stringify({results,errors},null,2));}}
 main().catch(e=>{console.error(e);process.exitCode=1;});

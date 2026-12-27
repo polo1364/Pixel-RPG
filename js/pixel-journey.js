@@ -1,13 +1,13 @@
 (function(root){
     'use strict';
     const slots={weapon:'主手',offhand:'副手',head:'頭冠',chest:'護甲',legs:'護腿',feet:'鞋履',gloves:'手套',ring:'戒指',necklace:'項鍊',earring:'耳飾'};
-    const tabs={autoGearSettings:'自動整備設定',offline:'離線收益',quests:'任務',longform:'職業續作',character:'角色裝備',bag:'行囊',shop:'補給交易',stats:'詳細屬性',skills:'出生技能',cards:'卡牌冊',companions:'旅伴',pets:'靈獸',mounts:'坐騎',codex:'圖鑑',daily:'每日委託',achievements:'成就紀錄',titles:'稱號整備',workshop:'裝備工坊',autoGear:'自動整備',shards:'碎片商集',curios:'奇物商人',sets:'套裝收藏',alchemy:'百草丹房',forging:'百煉鍛爐',cultivation:'修行境界',roots:'靈根養成',destiny:'天時命格',techniques:'功法研習',enlightenment:'悟道臺',artifacts:'法寶閣',heart:'心境臺',talents:'天賦命盤',builds:'流派共鳴',dungeons:'一般副本',timeDungeons:'時辰秘境',elements:'五行秘境',tower:'無盡塔',iteration:'迭代輪迴',story:'故事見聞錄',supplies:'補給清單',journal:'行旅日誌',sidequests:'支線記事',treasure:'尋寶紀錄'};
+    const tabs={autoGearSettings:'自動整備設定',quests:'任務',longform:'職業續作',character:'角色裝備',bag:'行囊',shop:'補給交易',stats:'詳細屬性',skills:'出生技能',cards:'卡牌冊',companions:'旅伴',pets:'靈獸',mounts:'坐騎',codex:'圖鑑',daily:'每日委託',achievements:'成就紀錄',titles:'稱號整備',workshop:'裝備工坊',autoGear:'自動整備',shards:'碎片商集',curios:'奇物商人',sets:'套裝收藏',alchemy:'百草丹房',forging:'百煉鍛爐',cultivation:'修行境界',roots:'靈根養成',destiny:'天時命格',techniques:'功法研習',enlightenment:'悟道臺',artifacts:'法寶閣',heart:'心境臺',talents:'天賦命盤',builds:'流派共鳴',dungeons:'一般副本',timeDungeons:'時辰秘境',elements:'五行秘境',tower:'無盡塔',iteration:'迭代輪迴',story:'故事見聞錄',supplies:'補給清單',journal:'行旅日誌',sidequests:'支線記事',treasure:'尋寶紀錄'};
     const navGroups=[
         {label:'角色整備',pages:['character','bag','stats','skills']},
         {label:'收藏與養成',pages:['cards','companions','pets','mounts','codex']},
         {label:'名銜與成就',pages:['achievements','titles']},
     ];
-    let dialog,content,notice,screen='bag',category='all',shopTab='recovery',selected=null,equipSlot=null,pending=null,busy=false,offlineReceipt=null,selectedSkill=0,bagQuery='',bagExpansion=false,bagList=false;
+    let dialog,content,notice,screen='bag',category='all',shopTab='recovery',selected=null,equipSlot=null,pending=null,busy=false,selectedSkill=0,bagQuery='',bagExpansion=false,bagList=false;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     function button(text,action,cls=''){const b=el('button',cls,text);b.type='button';b.onclick=action;return b;}
     function plain(html){const d=new DOMParser().parseFromString(String(html),'text/html');d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));return d.body.textContent;}
@@ -36,16 +36,14 @@
     function open(page='bag'){
         if(root.PixelTreasure?.pending)page='treasure';
         if(!root.PixelServiceAccess?.require(page))return false;
-        if(page==='offline'){const r=root.pendingOfflineRewards||gameState.offline?.pendingRewards;if(r){root.PixelLife?.close({preserveAccess:true});offlineRewards(r);return true;}const none='目前沒有待領的離線收益。';root.PixelWorld?.message(none);const feedback=document.getElementById('pl-feedback');if(feedback)feedback.textContent=none;return false;}
         if(root.PixelBattle?.active||(['quests','longform','sidequests','journal','supplies','roots','destiny','techniques','enlightenment','artifacts','heart','talents','builds','timeDungeons','elements','tower','iteration','story'].includes(page)&&isBattleInProgress))return false;
-        offlineReceipt=null;root.PixelLife?.close({preserveAccess:true});ensure();if(page==='quests')root.PixelQuestLog.reset();if(page==='journal')root.PixelJournal.reset();if(page==='longform')root.PixelLongform.reset();if(page==='story')root.PixelStory.reset();if(page==='iteration')root.PixelIteration.reset();if(page==='tower')root.PixelTower.reset();if(page==='elements')root.PixelElements.reset();root.PixelTimeDungeons.stop();if(page==='timeDungeons')root.PixelTimeDungeons.reset();root.PixelDungeons.stop();if(page==='dungeons')root.PixelDungeons.reset();if(['talents','builds'].includes(page))root.PixelBuilds.reset(page);root.PixelHeart.stop();if(page==='heart')root.PixelHeart.reset();if(page==='artifacts')root.PixelArtifacts.reset();if(page==='enlightenment')root.PixelEnlightenment.reset();if(page==='techniques')root.PixelTechniques.reset();root.PixelDestiny.stop();if(['roots','destiny'].includes(page))root.PixelDestiny.reset(page);if(page==='cultivation')root.PixelCultivation.reset();if(['alchemy','forging'].includes(page))root.PixelCrafting.reset(page);if(['curios','sets'].includes(page))root.PixelCurios.reset(page);if(page==='shards')root.PixelShardMarket.reset();if(['autoGear','autoGearSettings'].includes(page))root.PixelAutoGear.reset(page==='autoGearSettings');if(page==='workshop')root.PixelWorkshop.reset();if(page==='cards')root.PixelCards.reset();if(page==='companions')root.PixelCompanions.reset();if(page==='pets')root.PixelPets.reset();if(page==='codex')root.PixelCodex.reset();if(page==='daily')root.PixelDaily.reset();if(['achievements','titles'].includes(page))root.PixelHonors.reset(page);screen=page;selected=null;equipSlot=null;pending=null;category='all';
+        root.PixelLife?.close({preserveAccess:true});ensure();if(page==='quests')root.PixelQuestLog.reset();if(page==='journal')root.PixelJournal.reset();if(page==='longform')root.PixelLongform.reset();if(page==='story')root.PixelStory.reset();if(page==='iteration')root.PixelIteration.reset();if(page==='tower')root.PixelTower.reset();if(page==='elements')root.PixelElements.reset();root.PixelTimeDungeons.stop();if(page==='timeDungeons')root.PixelTimeDungeons.reset();root.PixelDungeons.stop();if(page==='dungeons')root.PixelDungeons.reset();if(['talents','builds'].includes(page))root.PixelBuilds.reset(page);root.PixelHeart.stop();if(page==='heart')root.PixelHeart.reset();if(page==='artifacts')root.PixelArtifacts.reset();if(page==='enlightenment')root.PixelEnlightenment.reset();if(page==='techniques')root.PixelTechniques.reset();root.PixelDestiny.stop();if(['roots','destiny'].includes(page))root.PixelDestiny.reset(page);if(page==='cultivation')root.PixelCultivation.reset();if(['alchemy','forging'].includes(page))root.PixelCrafting.reset(page);if(['curios','sets'].includes(page))root.PixelCurios.reset(page);if(page==='shards')root.PixelShardMarket.reset();if(['autoGear','autoGearSettings'].includes(page))root.PixelAutoGear.reset(page==='autoGearSettings');if(page==='workshop')root.PixelWorkshop.reset();if(page==='cards')root.PixelCards.reset();if(page==='companions')root.PixelCompanions.reset();if(page==='pets')root.PixelPets.reset();if(page==='codex')root.PixelCodex.reset();if(page==='daily')root.PixelDaily.reset();if(['achievements','titles'].includes(page))root.PixelHonors.reset(page);screen=page;selected=null;equipSlot=null;pending=null;category='all';
         bagQuery='';bagExpansion=false;root.PixelWorld?.clearInput();root.PixelWorld?.closeDialog();
         dialog.querySelector('.pj-reading').value=root.PixelSettings.getSnapshot().textSize;
         if(!dialog.open)dialog.showModal();feedback('');render();dialog.querySelector(screen==='quests'?'.pql-filters [aria-pressed=true]':screen==='sidequests'?'.psq-heading':screen==='journal'?'[data-log-filter=all]':screen==='supplies'?'.psu-heading':['talents','builds'].includes(screen)?'.pn-tabs [aria-current=page],[data-build][aria-pressed=true]':screen==='heart'?'.pm-tabs [aria-current=page]':screen==='artifacts'?'.pv-tabs [aria-current=page]':screen==='enlightenment'?'.pe-tabs [aria-current=page]':screen==='techniques'?'.pg-filters select':['roots','destiny'].includes(screen)?'.pd-tabs [aria-current=page]':screen==='cultivation'?'.pr-advance':['alchemy','forging'].includes(screen)?'.pk-filters select':screen==='curios'?'[data-curio-type=weapon]':screen==='sets'?'[data-set-filter=all]':screen==='shards'?'.ps-tabs [aria-current=page]':['autoGear','autoGearSettings'].includes(screen)?'.pa-toggle':screen==='workshop'?'.pf-tabs [aria-current=page]':screen==='cards'?'.pc-tabs [aria-current=page]':screen==='companions'?'.pt-tabs [aria-current=page]':screen==='pets'?'.pp-tabs [aria-current=page]':screen==='codex'?'.px-tabs [aria-current=page]':screen==='daily'?'.pq-filters [aria-current=page]':['achievements','titles'].includes(screen)?'.ph-tabs [aria-current=page]':'.pj-nav [aria-current=page]')?.focus();return true;
     }
     function close(options={}){
         if(!dialog?.open){if(!options.preserveAccess)root.PixelServiceAccess?.clear('close');return;}
-        if(offlineReceipt){closeOfflineRewardsModal();offlineReceipt=null;}
         if(!options.preserveAccess)root.PixelServiceAccess?.clear('close');
         pending=null;root.PixelTreasure?.dismiss();root.PixelJournal.stop();root.PixelTimeDungeons.stop();root.PixelDungeons.stop();root.PixelDestiny.stop();root.PixelHeart.stop();dialog.close();root.PixelWorld?.clearInput();document.getElementById('pw-canvas')?.focus({preventScroll:true});
     }
@@ -383,36 +381,10 @@
     }
     function renderRewards(){
         if(pending?.chest){renderChest();return;}
-        content.append(el('div','pj-receipt-seal','收'),el('small','pj-kicker',offlineReceipt?'客舍保管 / 待領收益':pending?.ack?'行旅紀錄':'結算紀錄'),el('h3','',pending?.title||'已完成'));
+        content.append(el('div','pj-receipt-seal','收'),el('small','pj-kicker',pending?.ack?'行旅紀錄':'結算紀錄'),el('h3','',pending?.title||'已完成'));
         const list=el('ul','pj-rewards');for(const line of pending?.lines||[]){const row=el('li'),copy=el('div','pj-reward-copy');root.PixelReadability.statsInto(copy,plain(String(typeof line==='string'?line:line.text)));if(line.main)row.className='pj-reward-main';if(line.path)row.append(root.PixelUIArt.icon(line.path,'物'));row.append(copy);list.append(row);}content.append(list);
-        if(offlineReceipt){
-            content.append(el('p','','收益會持續保管；可先返回地圖，於客舍主人處領取。'));
-            if(root.PixelServiceAccess?.can('offline'))content.append(button('領取全部離線收益',()=>{if(!root.PixelServiceAccess.require('offline'))return;if(claimOfflineRewards({keepModal:true})){offlineReceipt=null;pending={title:'離線收益已領取',lines:['收益已保存。'],ack:true};render();}else feedback('領取未完成。行囊空間不足或存檔失敗時，收益仍保留，可整理後重試。');},'pj-primary'));
-            else content.append(el('p','',root.PixelServiceAccess?.contact('offline')));
-        }
-        content.append(button('返回地圖',close,offlineReceipt?'':'pj-primary'));
+        content.append(button('返回地圖',close,'pj-primary'));
         if(root.PixelServiceAccess?.can('bag'))content.append(button('整理行囊',()=>open('bag')));
-    }
-    function offlineRewards(r){
-        ensure();screen='reward';offlineReceipt=r;
-        const minutes=Math.floor(r.offlineHours*60),n=v=>Number(v||0).toLocaleString('en-US');
-        const rows=[{text:`靈石 +${n(r.goldReward)}`,main:true},{text:`歷練 +${n(r.expReward)}`,main:true},`離線 ${minutes>=60?Math.floor(minutes/60)+' 小時 ':''}${minutes%60} 分鐘`,
-            `時間效率 ×${r.timeCoefficient} · 修行效率 ×${r.efficiencyCoefficient} · 通用加成 ×${r.bonusCoefficient}`,
-            `靈石專精 ×${r.goldMultiplier || 1} · 歷練專精 ×${r.expMultiplier || 1}`];
-        if(r.offlineGoldPercent<100)rows.push(`離線靈石按 ${r.offlineGoldPercent}% 計算。每日前 100 點勝場體力另有靈石，無須先離線。`);
-        if(r.shardReward)rows.push(`裝備碎片 +${n(r.shardReward)}`);
-        if(r.companionExpReward)rows.push(`${r.companionName} · 經驗 +${n(r.companionExpReward)}`);
-        if(r.petExpReward)rows.push(`${r.petName} · 經驗 +${n(r.petExpReward)}`);
-        for(const item of [...(r.itemDrops || []),...(r.consumableDrops || []),...(r.cardDrops || [])])rows.push({text:`${item.name} ×${item.quantity || 1}`,path:root.PixelUIArt.cardPath(item)||root.PixelUIArt.itemPath(item)});
-        for(const[key,amount]of Object.entries(r.shardDrops || {}))rows.push({text:`${getCardRarityLabel(key)}卡牌碎片 ×${amount}`,path:root.PixelUIArt.resourcePath('cardShard')});
-        rows.push(`基礎靈石 ${n(Math.floor(r.baseGoldPerHour*r.offlineHours))} · 基礎歷練 ${n(Math.floor(r.baseExpPerHour*r.offlineHours))}`);
-        if(r.modelVersion===2){
-            const efficiency=Math.max(25,Math.min(100,Number(r.efficiencyPercent)||25));
-            rows.push(`有效離線上限 8 小時 · 歷練保護兩級上限`, `掛機效率 ${efficiency}%${r.efficiencyLabel?' · '+r.efficiencyLabel:''} · 預估有效擊殺 ${Math.max(0,Math.floor(Number(r.estimatedKills)||0))}`);
-            if(efficiency===25)rows.push('目前區域超出穩定掛機戰力');
-        }
-        pending={title:'離線修行紀錄',lines:rows,ack:true};
-        closeOfflineRewardsModal();if(root.PixelWorld?.active&&!dialog.open)dialog.showModal();feedback('修行收益已備妥，於客舍領取。');render();
     }
     function handleKey(event){
         if(!dialog?.open)return;
@@ -455,5 +427,5 @@
     }
     // Legacy item handlers request refresh before saving; keep the current confirmation until the transaction finishes.
     versusView.addEventListener('change',()=>{if(!dialog?.open||screen!=='bag'||!selected||busy)return;const reading=dialog.classList.contains('pj-detail-open');render();if(reading){dialog.classList.add('pj-detail-open');focusBagDetail();}});
-    root.PixelJourney={open,close,handleKey,rewards,starterRewards,offlineRewards,refresh:()=>{if(dialog?.open&&screen!=='reward'&&!busy)render();},get active(){return !!dialog?.open;}};
+    root.PixelJourney={open,close,handleKey,rewards,starterRewards,refresh:()=>{if(dialog?.open&&screen!=='reward'&&!busy)render();},get active(){return !!dialog?.open;}};
 })(window);

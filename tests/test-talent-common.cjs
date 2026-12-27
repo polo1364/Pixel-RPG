@@ -147,7 +147,7 @@ async function run(page){
             return S.material(s,20,'herb',true);
         },3);
         ab('support-14',()=>showEndlessBuffSelection({native:true}).length,1);
-        ab('support-15',()=>S.offline(s,{goldReward:100,expReward:100,twoLevelExpCap:500}).expReward,10);
+        ab('support-15',()=>S.dailyGold(s),10);
         ab('support-16',()=>{
             const rng=Math.random;
             try{Math.random=()=>.5;return testDistance()}finally{Math.random=rng}

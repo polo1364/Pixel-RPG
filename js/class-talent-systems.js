@@ -30,18 +30,12 @@
         }
         return amount + Math.floor(total/100);
     }
-    function offline(state, budget) {
-        const pct = rank(state, 'support-15') * 2;
-        if (!pct) return budget;
-        const boost = value => value + Math.ceil(value * pct / 100);
-        return { ...budget, goldReward:boost(budget.goldReward),
-            expReward:Math.min(budget.twoLevelExpCap, boost(budget.expReward)) };
-    }
+    const dailyGold = state => rank(state, 'support-15') * 2;
     function enhancement(state, chance) {
         return Math.min(100, chance + rank(state, 'support-10') * 0.5);
     }
     const craft = state => rank(state, 'support-08') * 2;
-    const api = Object.freeze({ dungeon, refund, material, offline, enhancement, craft });
+    const api = Object.freeze({ dungeon, refund, material, dailyGold, enhancement, craft });
     root.ClassTalentSystems = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

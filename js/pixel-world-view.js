@@ -10,7 +10,7 @@
         const follow = root.PixelFollowers?.createTrail();
         let active = false, map = null, position = null, ground = null, near = null, nearNpc = null;
         let lastFrame = 0, frame = 0, previousFocus = null, previousViewport = null, returnAnchor = null;
-        let showLandmarks = root.PixelSettings?.getSnapshot().landmarks || false, modalFocus = null, entryTimer = null, settlementViewport = null;
+        let showLandmarks = root.PixelSettings?.getSnapshot().landmarks || false, modalFocus = null, entryTimer = null;
         let facing = 'down', walkTime = 0, moving = false;
         let walkTarget = null, walkPath = null, heldPointer = null, walkPlan = {target: null, time: 0}, walkStuck = 0;
         let markerHUD = null;
@@ -339,32 +339,14 @@
             updateNearby();
             root.PixelMusic?.refresh();
         }
-        // Finish startup settlements or resumed battles before opening the map.
-        function restoreSettlementViewport() {
-            if (settlementViewport === null) return;
-            document.querySelector('meta[name="viewport"]').setAttribute('content', settlementViewport);
-            settlementViewport = null;
-            document.body.classList.remove('pixel-entry-settlement');
-        }
+        // Finish resumed battles before opening the map.
         function requestEntry() {
             clearTimeout(entryTimer);
             const attempt = () => {
                 entryTimer = null;
                 if (active) return;
-                if (document.getElementById('offline-rewards-modal').classList.contains('active')) {
-                    if (settlementViewport === null) {
-                        const viewport = document.querySelector('meta[name="viewport"]');
-                        settlementViewport = viewport.getAttribute('content');
-                        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0');
-                        document.body.classList.add('pixel-entry-settlement');
-                    }
-                } else restoreSettlementViewport();
                 if (bridge.ready()) { entryTimer = setTimeout(attempt, 250); return; }
-                if(enter()){
-                    const offline=bridge.state().offline;
-                    if(offline?.pendingRewards&&offline.rewardsClaimed!==true)
-                        message('離線收益已保留，尚未領取。'+root.PixelServiceAccess.contact('offline'));
-                }
+                enter();
             };
             // Enter before the next paint, so loading never flashes the legacy HUD.
             attempt();
@@ -374,7 +356,6 @@
             const blocked = bridge.ready();
             if (blocked) { root.alert(blocked); return false; }
             clearTimeout(entryTimer); entryTimer = null;
-            restoreSettlementViewport();
             bridge.stopIdle();
             previousFocus = document.activeElement;
             const viewport = document.querySelector('meta[name="viewport"]');
@@ -391,7 +372,6 @@
         function leave() {
             if(root.PixelBattle?.active)return false;
             clearTimeout(entryTimer); entryTimer = null;
-            restoreSettlementViewport();
             if (!active) return;
             capturePosition(); root.PixelLife?.close();root.PixelServiceAccess?.clear('leave');
             clearInput(); if (dialog.open) dialog.close();

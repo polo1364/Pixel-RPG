@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 
-// Eggs drop in the field, training XP comes from combat and offline claims,
+// Eggs drop in the field, training XP comes from combat,
 // and tower chests supply evolution materials. None are sold for gold.
 function pets(f,s,day,reserve=0){
     const {api,context:c}=f.h;

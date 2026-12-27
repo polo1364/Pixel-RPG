@@ -71,22 +71,6 @@ async function fits(page, selector, width) {
             await page.click('#load-game-btn');
             await page.waitForFunction(()=>window.PixelWorld?.active);
             check(await page.evaluate(()=>gameState.player.name==='像素旅人'), 'load enters map and preserves character');
-            // Build an actual offline settlement entirely inside this disposable context.
-            await page.reload({waitUntil:'load'});
-            await page.evaluate(()=>{
-                const saved=JSON.parse(localStorage.getItem('pixel_rpg_game_save'));
-                saved.slots[saved.activeId].offline.lastOnlineTime=Date.now()-3600000;
-                localStorage.setItem('pixel_rpg_game_save',JSON.stringify(saved));
-            });
-            await page.reload({waitUntil:'load'});
-            await page.click('#load-game-btn');
-            // Offline earnings are now held until claimed at the inn, so loading enters the map directly.
-            await page.waitForFunction(()=>window.PixelWorld?.active);
-            const settled = await page.evaluate(()=>({gold:gameState.player.gold,count:gameState.offline.stats.claimCount}));
-            await page.screenshot({path:path.join(output,`onboarding-offline-${mobile?'mobile':'desktop'}.png`)});
-            await page.waitForTimeout(400);
-            const after = await page.evaluate(()=>({gold:gameState.player.gold,count:gameState.offline.stats.claimCount}));
-            check(JSON.stringify(settled)===JSON.stringify(after), 'automatic map entry does not double grant offline rewards');
             await page.evaluate(()=>PixelWorld.leave()); // The map no longer exposes a legacy-interface exit button.
             await page.evaluate(()=>{isBattleInProgress=true;PixelWorld.requestEntry();});
             await page.waitForTimeout(400);

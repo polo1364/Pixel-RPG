@@ -28,9 +28,9 @@ for(const dir of dirs){
         else put(phases.find(p=>p[1](d))[0]+' 級',d);
     }
     const col=(list,f)=>n(avg(list.map(f)));
-    table(['階段','角色日','體力','實戰','塔','離線','強化淨支出','市集','重鑄','寵物','總收入','總支出','淨增加','勝／敗'],[...buckets].map(([k,list])=>{
-        const income=d=>d.rewards+(d.towerGold||0)+d.offline;
-        return [k,String(list.length),col(list,d=>d.ap+(d.towerAp||0)),col(list,d=>d.rewards),col(list,d=>d.towerGold||0),col(list,d=>d.offline),
+    table(['階段','角色日','體力','實戰','塔','強化淨支出','市集','重鑄','寵物','總收入','總支出','淨增加','勝／敗'],[...buckets].map(([k,list])=>{
+        const income=d=>d.rewards+(d.towerGold||0);
+        return [k,String(list.length),col(list,d=>d.ap+(d.towerAp||0)),col(list,d=>d.rewards),col(list,d=>d.towerGold||0),
             col(list,d=>d.gearNet),col(list,d=>d.market?.marketSpent||0),col(list,d=>d.forge?.reforgeGold||0),col(list,d=>d.pets?.petGold||0),
             col(list,income),col(list,d=>d.spent),col(list,d=>income(d)-d.spent),
             list.reduce((a,d)=>a+d.wins+(d.tower?.wins||0),0)+'／'+list.reduce((a,d)=>a+d.losses+(d.tower?.losses||0),0)];
@@ -52,7 +52,7 @@ for(const dir of dirs){
         const g=runs.filter(r=>r.build.join('/')===b&&r.capDay);
         const post=g.flatMap(r=>r.daily.filter(d=>d.day>r.capDay));
         return [b,range(g.map(r=>r.capDay)),range(g.map(r=>Math.round(r.daily.at(-1).balance/1e4))),
-            n(avg(post.map(d=>d.rewards+(d.towerGold||0)+d.offline-d.spent))),String(post.reduce((a,d)=>a+d.losses+(d.tower?.losses||0),0))];
+            n(avg(post.map(d=>d.rewards+(d.towerGold||0)-d.spent))),String(post.reduce((a,d)=>a+d.losses+(d.tower?.losses||0),0))];
     }));
     const el=runs.flatMap(r=>r.results.filter(x=>x.kind==='elements'));
     console.log('五行 '+el.length+' 場，敗 '+el.filter(x=>!x.win).length+' 場；零敗通關 '+runs.filter(r=>!r.results.some(x=>x.kind==='elements'&&!x.win)).length+'／'+runs.length+

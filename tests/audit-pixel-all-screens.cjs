@@ -23,7 +23,6 @@ async function capture(p,mode,label){
  const c=await browser.newContext({viewport:{width:w,height:h}}),p=await c.newPage();p.on('pageerror',e=>report.errors.push(mode+': '+e.message));await fresh(p);p.setDefaultTimeout(6000);
  const features=await p.evaluate(()=>[...new Set(Object.values(PixelServiceAccess.groups).flat())]);
  for(const feature of [...features,'supplies','autoGearSettings']){try{
-  if(feature==='offline')await p.evaluate(()=>{gameState.offline.pendingRewards={offlineHours:2,goldReward:100,expReward:100,timeCoefficient:1,efficiencyCoefficient:1,bonusCoefficient:1,baseGoldPerHour:50,baseExpPerHour:50};});
   await visitService(p,feature);await capture(p,mode,feature);
   // Also visit short tab bars (forge/collection, pet nursery, etc.) which do
   // not turn into a select. These were missing from the original smoke test.

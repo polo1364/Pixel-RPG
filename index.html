@@ -14,7 +14,7 @@
     <!-- 手機橫式專用層：必須排在所有樣式之前，層內 !important 才能蓋過後面的版面；桌機不會套用。 -->
     <link rel="stylesheet" href="css/pixel-chest-stage.css?v=1">
     <link rel="stylesheet" href="css/pixel-phone-landscape.css?v=bagtint1">
-    <link rel="stylesheet" href="css/pixel-desktop-compact.css?v=roomy4">
+    <link rel="stylesheet" href="css/pixel-desktop-compact.css?v=nooffline1">
     <link rel="stylesheet" href="css/pixel-battle-result.css?v=tone2">
     <link rel="stylesheet" href="css/pixel-pwa.css?v=menu1">
     <script>
@@ -55,7 +55,7 @@
     <link rel="stylesheet" href="css/legacy-bridge.css?v=boot1">
     <link rel="stylesheet" href="css/game-ui.css?v=general-shop-items-20260809b">
     <link rel="stylesheet" href="css/contrast-fix.css?v=boot1">
-    <link rel="stylesheet" href="css/xuanyuan-theme.css?v=boss60h">
+    <link rel="stylesheet" href="css/xuanyuan-theme.css?v=nooffline1">
     <link rel="stylesheet" href="css/cultivation-expanded-ui.css?v=20260723b">
     <link rel="stylesheet" href="css/heart-demon-ui.css?v=20260726a">
     <link rel="stylesheet" href="css/react-bits-motion.css?v=phase-one-20260716a">
@@ -72,7 +72,7 @@
       @media (max-width:640px), (pointer:coarse) { .equipment-composite-effect { min-height:44px; } .equipment-composite-detail { position:static;max-width:100%; } }
     </style>
     <link rel="stylesheet" href="css/pixel-world.css?v=load1">
-    <link rel="stylesheet" href="css/pixel-onboarding.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-onboarding.css?v=nooffline1">
     <style>
         .starter-pack-reward-panel{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
         .starter-pack-reward-panel h2{color:#ffd76a;text-align:center;margin:0 0 14px}
@@ -212,7 +212,7 @@
     <link rel="stylesheet" href="css/pixel-auto-gear.css?v=color1">
     <link rel="stylesheet" href="css/pixel-supplies.css?v=auto2">
     <link rel="stylesheet" href="css/pixel-journal.css?v=release-20261106a">
-    <link rel="stylesheet" href="css/pixel-palette.css?v=release-20261106a">
+    <link rel="stylesheet" href="css/pixel-palette.css?v=nooffline1">
     <link rel="stylesheet" href="css/pixel-readability.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-inventory.css?v=release-20261106a">
     <link rel="stylesheet" href="css/pixel-preparation.css?v=release-20261106a">
@@ -1465,12 +1465,6 @@
                         </div>
                     </div>
                     <p style="color:#888;font-size:0.85rem;">每種副本有4個難度,難度越高獎勵越好!</p>
-                    <h4 style="color:#ffd700;margin-top:25px;">💤 離線收益</h4>
-                    <div style="background:rgba(0,255,136,0.1);padding:15px;border-radius:8px;border:1px solid rgba(0,255,136,0.3);margin:15px 0;">
-                        <p style="color:#c0c0c0;">關掉遊戲也會自動累積收益!</p>
-                        <p style="color:#c0c0c0;margin-top:10px;">下次上線時會自動領取，並彈出<strong style="color:#00ff88;">離線收益視窗</strong>，顯示獲得的歷練、靈石、裝備等。</p>
-                        <p style="color:#888;font-size:0.85rem;margin-top:10px;">💡 提示：離線收益有累積上限，記得定期上線結算。</p>
-                    </div>
                     <h4 style="color:#ffd700;margin-top:25px;">📖 圖鑑系統</h4>
                     <p style="color:#c0c0c0;">收集怪物、裝備、隨從、卡牌的資訊，解鎖<strong style="color:#ffd700;">稱號</strong>和<strong style="color:#00ff88;">獎勵</strong>！</p>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:15px 0;">
@@ -2582,12 +2576,6 @@
             </div>
         </div>
     </div>
-    <div class="modal" id="offline-rewards-modal">
-        <div class="modal-content" style="max-width:650px;">
-            <div id="offline-rewards-content">
-            </div>
-        </div>
-    </div>
 <div id="auto-equip-modal" class="modal">
     <div class="modal-content auto-equip-console" style="max-width:550px;">
         <div class="modal-header auto-equip-header">
@@ -3018,7 +3006,7 @@
     <script src="js/build-ui.js?v=builds-20260929a"></script>
     <script src="js/equipment-hand-system.js?v=weapon-slots-20260721a"></script>
     <script src="js/starter-pack-system.js?v=starter-pack-v2-20260723a"></script>
-    <script src="js/post-immortal-realms.js?v=20260726a"></script>
+    <script src="js/post-immortal-realms.js?v=nooffline1"></script>
     <script src="js/heart-demon-system.js?v=20260726a"></script>
     <script src="js/heart-demon-events.js?v=20260726a"></script>
     <script src="js/cultivation-content.js?v=20260723b"></script>
@@ -3035,11 +3023,11 @@
     <script src="js/monster-skills.js?v=monster-skill-reveal-20260718b"></script>
     <script src="js/save-enhance.js?v=boot1"></script>
     <script src="js/game2.js?v=time1"></script>
-    <script src="js/game3.js?v=game-settings-20261002a"></script>
+    <script src="js/game3.js?v=nooffline1"></script>
     <script src="js/skill-system.js?v=wheel9"></script>
-    <script src="js/class-talent-data.js?v=boot1"></script>
+    <script src="js/class-talent-data.js?v=nooffline1"></script>
     <script src="js/class-talents.js?v=boot1"></script>
-    <script src="js/class-talent-systems.js?v=boot1"></script>
+    <script src="js/class-talent-systems.js?v=nooffline1"></script>
     <script src="js/class-talent-combat.js?v=boot1"></script>
     <script src="js/skill-reset-system.js?v=boot1"></script>
     <script src="js/equipment-element-system.js?v=talent-cycle-20261222a"></script>
@@ -3048,11 +3036,11 @@
     <script src="js/player-stat-calculator.js?v=combat-balance-runtime-20260802d"></script>
     <script src="js/combat-action-resolver.js?v=combat-balance-runtime-20260802c"></script>
     <script src="js/combat-turn-runtime.js?v=combat-balance-runtime-20260802c"></script>
-    <script src="js/offline-reward-model.js?v=talent-cycle-20261222a"></script>
+    <script src="js/daily-battle-gold.js?v=nooffline1"></script>
     <script src="js/general-shop-items.js?v=general-shop-items-20260809b"></script>
     <script src="js/pixel-save-slots.js?v=pace1"></script>
     <script src="js/pixel-birth-skill-art.js?v=spell2"></script>
-    <script src="js/game.js?v=truedmg3"></script>
+    <script src="js/game.js?v=nooffline1"></script>
     <script src="js/cultivation-expanded-ui.js?v=builds-20260929a"></script>
     <script src="js/pixel-audio-manifest.js?v=release-20261106a"></script>
     <script src="js/pixel-npc-roster.js?v=art-v2"></script>
@@ -3085,7 +3073,7 @@
 <script src="js/pixel-mount-quest-data.js?v=release-20261106a"></script>
 <script src="js/pixel-mounts.js?v=time1"></script>
 <script src="js/pixel-mount-art.js?v=load1"></script>
-    <script src="js/pixel-settlements.js?v=release-20261106a"></script>
+    <script src="js/pixel-settlements.js?v=nooffline1"></script>
     <script src="js/pixel-building-frames.js?v=art-v2"></script>
     <script src="js/pixel-village-designs.js?v=fast1"></script>
     <script src="js/pixel-gatekeepers.js?v=release-20261106a"></script>
@@ -3100,26 +3088,26 @@
     <script src="js/pixel-world-renderer.js?v=load1"></script>
     <script src="js/pixel-countdown.js?v=1"></script>
     <script src="js/pixel-world-inspect.js?v=release-20261106a"></script>
-    <script src="js/pixel-settings.js?v=keys1"></script>
-    <script src="js/pixel-world-view.js?v=keys1"></script>
-    <script src="js/pixel-onboarding.js?v=jade1"></script>
+    <script src="js/pixel-settings.js?v=nooffline1"></script>
+    <script src="js/pixel-world-view.js?v=nooffline1"></script>
+    <script src="js/pixel-onboarding.js?v=nooffline1"></script>
     <script src="js/pixel-difficulty-ui.js?v=spell2"></script>
     <script src="js/pixel-pwa.js?v=release-20261106a"></script>
     <script src="js/pixel-names.js?v=release-20261106a"></script>
-    <script src="js/pixel-slots-ui.js?v=dawn1"></script>
+    <script src="js/pixel-slots-ui.js?v=nooffline1"></script>
     <script src="js/pixel-npc-data.js?v=manual2"></script>
     <script src="js/pixel-ui-art.js?v=tone1"></script>
     <script src="js/pixel-readability.js?v=release-20261106a"></script>
     <script src="js/pixel-pages.js?v=affix1"></script>
     <script src="js/pixel-mount-quest-ui.js?v=release-20261106a"></script>
-    <script src="js/pixel-service-access.js?v=release-20261106a"></script>
+    <script src="js/pixel-service-access.js?v=nooffline1"></script>
     <script src="js/pixel-life.js?v=talk1"></script>
     <script src="js/pixel-npc-patrol.js?v=release-20261106a"></script>
     <script src="js/pixel-npc-sheets.js?v=release-20261106a"></script>
     <script src="js/pixel-journey-data.js?v=release-20261106a"></script>
-    <script src="js/pixel-cards.js?v=release-20261106a"></script>
-    <script src="js/pixel-companions.js?v=party1"></script>
-    <script src="js/pixel-pets.js?v=time1"></script>
+    <script src="js/pixel-cards.js?v=nooffline1"></script>
+    <script src="js/pixel-companions.js?v=nooffline1"></script>
+    <script src="js/pixel-pets.js?v=nooffline1"></script>
     <script src="js/pixel-codex.js?v=release-20261106a"></script>
     <script src="js/pixel-daily.js?v=release-20261106a"></script>
     <script src="js/pixel-honors.js?v=release-20261106a"></script>
@@ -3167,7 +3155,7 @@
     <script src="js/pixel-enlightenment.js?v=study1"></script>
     <script src="js/pixel-techniques.js?v=study1"></script>
     <script src="js/pixel-destiny.js?v=release-20261106a"></script>
-    <script src="js/pixel-cultivation.js?v=release-20261106a"></script>
+    <script src="js/pixel-cultivation.js?v=nooffline1"></script>
     <script src="js/pixel-crafting.js?v=kiln1"></script>
     <script src="js/pixel-curios.js?v=time1"></script>
     <script src="js/pixel-shard-market.js?v=time1"></script>
@@ -3176,7 +3164,7 @@
     <script src="js/pixel-supplies.js?v=auto2"></script>
     <script src="js/pixel-journal.js?v=time1"></script>
     <script src="js/pixel-equipment-details.js?v=setmark3"></script>
-    <script src="js/pixel-journey.js?v=roomy1"></script>
+    <script src="js/pixel-journey.js?v=nooffline1"></script>
     <script src="js/pixel-battle-character-art.js?v=battle2x"></script>
     <script src="js/pixel-enemy-poses.js?v=art-v2"></script>
     <script src="js/pixel-monster-idle.js?v=boss60e"></script>
@@ -3282,7 +3270,7 @@
     <script src="js/pixel-battle-status.js?v=cardfx3"></script>
     <script src="js/pixel-battle-status-ui.js?v=pace1"></script>
     <script src="js/pixel-atb.js?v=forge3"></script>
-    <script src="js/pixel-battle.js?v=affix1"></script>
+    <script src="js/pixel-battle.js?v=nooffline1"></script>
     <script src="js/pixel-opening.js?v=dawn1"></script>
 </body>
 </html>

@@ -368,8 +368,7 @@
             clearActiveEncounter();phase='result';show();lines=Array.isArray(r.logs)?r.logs.slice():[];ui.log.replaceChildren(...lines.map(t=>node('li','',String(t))));saved=!legacy||persistGameSnapshot({recordOfflineTime:true,silent:true});renderResult();return true;
         }
         if(r.phase==='combat'&&normalizeActiveEncounter(gameState.activeEncounter)){
-            // An unfinished encounter and offline idle rewards must never settle the same interval.
-            recordOfflineTime();if(r.challenge?.kind==='fiveElement')root.PixelElements.prepareContext(r.challenge);resumeActiveEncounter();return true;
+            if(r.challenge?.kind==='fiveElement')root.PixelElements.prepareContext(r.challenge);resumeActiveEncounter();return true;
         }
         gameState.pixelBattle=null;clearActiveEncounter();return false;
     }

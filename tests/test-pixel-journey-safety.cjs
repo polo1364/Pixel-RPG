@@ -24,28 +24,6 @@ const results=[],errors=[];function check(v,t){assert.ok(v,t);results.push(t);}
   check(await p.evaluate(n=>gameState.inventory.filter(i=>i.subtype?.startsWith('skill_reset_')).reduce((a,i)=>a+(i.quantity||1),0)===n-1,before),mode+' double click reset consumes exactly one scroll');
   check(await p.evaluate(()=>gameState.player.skills.length===3&&new Set(gameState.player.skills).size===3&&!document.getElementById('skill-reset-modal').classList.contains('active')),mode+' reset retains three unique skills and closes legacy side effect');
   await p.keyboard.press('Escape');
-  // Force a real pending offline award that cannot fit, then reload through the real loader.
-  await p.evaluate(()=>{
-   gameState.maxInventory=50;gameState.autoEquipment.enabled=false;gameState.autoEquipment.autoSalvage=false;const gear=gameState.inventory.find(i=>i.type!=='consumable');while(gameState.inventory.length<50)gameState.inventory.push({...gear,id:'qa-fill-'+gameState.inventory.length});
-   const r=calculateOfflineRewards(3600000,ensureOfflineCombatSnapshot());
-   r.itemDrops=[{id:'qa-offline-gear',name:'離線驗收裝備',type:'weapon',subtype:'sword',rarity:'common',atk:1}];r.consumableDrops=[];r.cardDrops=[];r.shardDrops={};r.goldReward=123;r.expReward=0;r.shardReward=0;r.companionExpReward=0;r.petExpReward=0;
-   gameState.offline.pendingRewards=r;gameState.offline.rewardsClaimed=false;gameState.offline.lastOnlineTime=Date.now();saveGame();
-  });
-  await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);await visitService(p,'offline');
-  const gold=await p.evaluate(()=>gameState.player.gold);
-  await p.getByRole('button',{name:'領取全部離線收益',exact:true}).click();
-  check(await p.evaluate(g=>PixelJourney.active&&!!gameState.offline.pendingRewards&&gameState.player.gold===g,gold),mode+' full bag blocks offline claim without any partial award');
-  check(await p.locator('#pj-notice').innerText().then(t=>t.includes('空間不足')),mode+' native receipt explains capacity error');
-  await p.getByRole('button',{name:'整理行囊',exact:true}).click();
-  const item=await p.evaluate(()=>gameState.inventory.find(i=>i.type!=='consumable'));
-  await p.locator(`[data-item-id="${item.id}"]`).click();await p.getByRole('button',{name:/出售 1 個/}).click();await p.locator('.pj-confirm').getByRole('button',{name:'確認',exact:true}).dblclick();
-  check(await p.evaluate(id=>!gameState.inventory.some(i=>String(i.id)===String(id)),item.id),mode+' inventory sale frees space inside offline receipt flow');
-  const goldAfterSale=await p.evaluate(()=>gameState.player.gold);
-  await p.keyboard.press('Escape');await visitService(p,'offline');await p.screenshot({path:path.join(out,mode+'-offline.png')});
-  await p.getByRole('button',{name:'領取全部離線收益',exact:true}).click();await p.keyboard.press('Escape');await p.waitForFunction(()=>PixelWorld.active&&!PixelJourney.active);
-  check(await p.evaluate(g=>gameState.player.gold===g+123&&!gameState.offline.pendingRewards&&gameState.inventory.filter(i=>i.id==='qa-offline-gear').length===1,goldAfterSale),mode+' retry settles pending offline award exactly once and returns to map');
-  await p.reload();await p.click('#load-game-btn');await require('./pixel-service-test-helpers.cjs').worldReady(p);
-  check(await p.evaluate(g=>gameState.player.gold===g+123,goldAfterSale),mode+' reloading does not duplicate offline award');
   await context.close();console.log(mode+' safety passed');
  }
  check(errors.length===0,'no runtime errors');fs.writeFileSync(path.join(out,'safety-results.json'),JSON.stringify({checks:results.length,results,errors},null,2));console.log('PASS native safety '+results.length);

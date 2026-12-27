@@ -54,7 +54,7 @@
         filters(body);
         const cards=page==='catalog'?api().getAllCardTemplates():state().collection;
         const shown=cards.filter(c=>school==='all'||template(c)?.school===school),grid=node('div','pc-album');body.append(grid);
-        if(!shown.length)body.append(node('p','pc-empty','這一頁還沒有卡牌。可開啟出生禮包，或在野外戰鬥與離線修行中取得。'));
+        if(!shown.length)body.append(node('p','pc-empty','這一頁還沒有卡牌。可開啟出生禮包，或在野外戰鬥中取得。'));
         for(const card of shown){const b=tile(card,()=>{selected=card.uuid??card.id;render();focus('.pc-back');});if(target!==null&&!isCultivationCardEligibleForSlot(card,target)){b.disabled=true;b.append(node('span','','已出戰或同名已出戰'));}grid.append(b);}
     }
     function details(body){

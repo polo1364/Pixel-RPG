@@ -54,7 +54,7 @@ function run({cls,index}){
     seed(0);
     api.setLogSink(()=>{});
     c.saveGame=c.persistGameSnapshot=()=>true;
-    c.showOfflineRewardsListModal=c.updateUI=c.showBattleLootReveal=()=>{};
+    c.updateUI=c.showBattleLootReveal=()=>{};
     c.PixelServiceAccess={can:()=>true};
     const s=start(f,cls,randomBirth?null:skills.slice()),p=s.player,T=c.ClassTalents;
     assert.equal(p.level,1);
@@ -73,7 +73,7 @@ function run({cls,index}){
     const results=[],daily=[],cleared=new Set(),tries=Array(75).fill(0);
     const dungeon=vm.runInContext('DUNGEONS_DATA',c);
     const firstGold=p.gold;
-    let last=epoch,spent=0,m;
+    let spent=0,m;
     function applyTalents(){
         let draft=T.ensure(s);
         if(spent===draft.peakLevel)return;
@@ -199,17 +199,8 @@ function run({cls,index}){
     for(;full?day<fullLimit&&(capDay===null||day<capDay+afterCap):day<100&&cleared.size<75;day++){
         now=epoch+day*DAY;
         const startGold=p.gold;
-        m={day:day+1,from:p.level,ap:0,bonus:0,rewards:0,offline:0,xp:0,upgrades:0,gearNet:0,wins:0,losses:0};
+        m={day:day+1,from:p.level,ap:0,bonus:0,rewards:0,upgrades:0,gearNet:0,wins:0,losses:0};
         seed(1);c.checkAndRecoverResources();c.checkDungeonDailyReset();
-        if(day){
-            assert.equal(s.offline.lastOnlineTime,last);
-            c.checkOfflineRewards();
-            const reward=s.offline.pendingRewards;
-            assert.ok(reward&&reward.offlineHours<=8);
-            assert.equal(s.offline.rewardsClaimed,false);
-            assert.ok(c.applyOfflineRewards({keepModal:true}),'offline day '+day);
-            m.offline=reward.goldReward;m.xp=reward.expReward;
-        }
         prepare(4);
         const best=c.audit.REGIONS.findLastIndex((r,i)=>c.isRuntimeRegionUnlocked(i));
         // GROWTH_REALM=n: the character reaches one more realm every 30 levels (at most n) and always picks the highest difficulty.
@@ -255,10 +246,7 @@ function run({cls,index}){
             m.stoneReserve=s.materials.reforgeStone;
             m.enhance=Object.values(p.equipment).filter(Boolean).map(x=>x.enhance||0);{const w=p.equipment.weapon;m.weapon=w?[w.rarity,w.atk||0,w.enhance||0,String(w.id).slice(-6)]:null;}
         }
-        last=now;
-        c.recordOfflineTime();
-        assert.equal(s.offline.combatSnapshot.level,p.level);
-        Object.assign(m,{level:p.level,balance:p.gold,spent:startGold+m.offline+m.rewards+(m.towerGold||0)-p.gold,
+        Object.assign(m,{level:p.level,balance:p.gold,spent:startGold+m.rewards+(m.towerGold||0)-p.gold,
             cleared:cleared.size,minutes:(now-epoch-day*DAY)/60000,points:spent,stones:s.materials.enhanceStone,shards:Object.values(s.zodiac?.shards||{}).reduce((a,b)=>a+b,0),region:s.region});
         assert.equal(m.spent,m.gearNet+(m.services||0));
         assert.ok(Number.isFinite(m.balance)&&m.level>=m.from&&m.points===Math.min(100,p.level));
