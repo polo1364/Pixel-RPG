@@ -159,9 +159,7 @@
 
             const key=String(nav.childElementCount+1);
             b.setAttribute('aria-keyshortcuts',key);
-            const hint=document.createElement('kbd');
-            hint.textContent=key;hint.setAttribute('aria-hidden','true');
-            b.append(icon,title,hint);b.dataset.command=id;nav.append(b);buttons[id]=b;
+            b.append(icon,title);b.dataset.command=id;nav.append(b);buttons[id]=b;
         }
         function commandKey(event){
             if(event.defaultPrevented||event.repeat||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;

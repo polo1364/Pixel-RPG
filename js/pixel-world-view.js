@@ -25,7 +25,7 @@
             <header class="pw-header">
                 <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
                 <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
-                <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具（B）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span><kbd>B</kbd></button><button id="pw-character" title="角色裝備與人物狀態（C）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span><kbd>C</kbd></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
+                <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span></button><button id="pw-character" title="角色裝備與人物狀態"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
             </header>
             <div id="pw-curios-announcement" role="status" aria-live="polite"></div>
             <div class="pw-stage">
@@ -36,7 +36,7 @@
                 <div id="pw-message" role="status" aria-live="polite"></div>
                 <div class="pw-controls">
                     <div class="pw-stick" aria-label="移動搖桿：按住並拖往要走的方向"><span class="pw-stick-knob" aria-hidden="true"></span><span data-direction="up" aria-hidden="true">▲</span><span data-direction="left" aria-hidden="true">◀</span><span data-direction="right" aria-hidden="true">▶</span><span data-direction="down" aria-hidden="true">▼</span></div>
-                    <div class="pw-action"><button id="pw-mount" type="button">上坐騎</button><button id="pw-inspect" hidden aria-label="查看附近物件資訊">查看資訊</button><span id="pw-near"></span><button id="pw-interact" disabled>互動 <kbd>E</kbd></button></div>
+                    <div class="pw-action"><button id="pw-mount" type="button">上坐騎</button><button id="pw-inspect" hidden aria-label="查看附近物件資訊">查看資訊</button><span id="pw-near"></span><button id="pw-interact" disabled>互動</button></div>
                 </div>
             </div>
             <dialog id="pw-dialog" aria-labelledby="pw-dialog-title">
@@ -643,8 +643,8 @@
             const list = document.createElement('div'); list.className = 'pw-menu-sections';
             const sections = [
                 ['隨身整備', [
-                    ['背包與道具', '隨時使用補給、整理行囊（B）', () => root.PixelLife.open('bag')],
-                    ['角色與裝備', '隨時查看人物與更換裝備（C）', () => root.PixelLife.open('character')],
+                    ['背包與道具', '隨時使用補給、整理行囊', () => root.PixelLife.open('bag')],
+                    ['角色與裝備', '隨時查看人物與更換裝備', () => root.PixelLife.open('character')],
                     ['詳細屬性', '查看人物狀態、戰力與屬性來源', () => root.PixelLife.open('stats')],
                     ['補給清單', '查看隨身生命藥與數量', () => root.PixelLife.open('supplies')],
                 ]],
@@ -1053,7 +1053,7 @@
             if (heldPointer?.id === event.pointerId) heldPointer = null;
         }));
         el('pw-inspect').onclick=inspection.nearby;
-        for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定（Esc）','pw-inspect':'查看附近人物、設施或入口資訊（F）','pw-interact':'靠近人物或設施後互動（E）'}))if(el(id))el(id).title=text;
+        for(const[id,text]of Object.entries({'pw-menu':'行旅選單：隨身整備、自動規則與系統設定','pw-inspect':'查看附近人物、設施或入口資訊','pw-interact':'靠近人物或設施後互動'}))if(el(id))el(id).title=text;
         for(const[id,key]of Object.entries({'pw-mount':'R','pw-inspect':'F','pw-interact':'E'}))el(id).setAttribute('aria-keyshortcuts',key);
         el('pw-menu').onclick = openMenu;
         el('pw-bag').onclick=()=>root.PixelLife.open('bag');
@@ -1074,7 +1074,7 @@
             const text = snapshot.riding ? (snapshot.activeId ? '下坐騎' : '取消騎乘') : '上坐騎';
             if (button.textContent !== text) button.textContent = text;
             button.disabled = modalOpen() || !!root.PixelTreasure?.pending;
-            button.title = snapshot.riding && !snapshot.activeId ? '此處暫時步行，返回村鎮或野外後恢復騎乘（R）' : '選擇坐騎後，上下坐騎（R）';
+            button.title = snapshot.riding && !snapshot.activeId ? '此處暫時步行，返回村鎮或野外後恢復騎乘' : '選擇坐騎後，上下坐騎';
         }
         function returnToVillage(){
             const entry=catalog.get('village');returnAnchor=null;
