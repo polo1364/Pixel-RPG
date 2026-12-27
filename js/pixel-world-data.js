@@ -179,10 +179,20 @@
     function isScenery(p) { return !p.entrance && !p.buildingArt; }
 
     const roadExit = S.roadExit;
+    const Decor = root.PixelRoomDecor || (typeof require === 'function' ? require('./pixel-room-decor.js') : null);
+    function furnish(room){
+        const actor=V.roomFor(room.id)?.actor;
+        return Decor?Decor.dress(room,[...W.ambient(room),...(actor?[actor]:[])]):room;
+    }
     function makeMap(entry, catalog, options) {
         if (entry.kind === 'interior') {
             const room=makeInterior(entry);
-            return entry.chronicle?(root.PixelLongformScenes || require('./pixel-longform-scenes.js')).decorate(room):entry.villageDesign?room:W.decorate(room);
+            if(entry.chronicle){
+                // Story rooms place their doors, clues and witnesses first; furnishing then works around them.
+                const Scenes=root.PixelLongformScenes || require('./pixel-longform-scenes.js'),scene=Scenes.decorate(room);
+                return Decor?Decor.dress(scene,Scenes.people(scene)):scene;
+            }
+            return entry.id.startsWith('longform/')?room:furnish(entry.villageDesign?room:W.decorate(room));
         }
         const villageDesign=V.settlementFor(entry.id);
         const width = villageDesign?.width || (entry.kind === 'town' ? 56 : 48);

@@ -27,9 +27,13 @@
  .pcs-stage button.pcs-chest {cursor:pointer!important;}
  .pcs-stage button.pcs-chest:focus-visible {outline:3px solid #ffd58a!important;outline-offset:6px!important;}
  .pcs-stage .ptr-chest-art {position:absolute!important;inset:0!important;display:block!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;background:none!important;transform-origin:50% 92%;}
- .pcs-stage .ptr-chest-art>i {position:absolute!important;inset:0!important;background:url("../assets/pixel-world/treasure-chests.png") no-repeat left center/200% 100%!important;image-rendering:pixelated;}
+ .pcs-stage .ptr-chest-art>i {position:absolute!important;inset:0!important;background:url("../assets/pixel-world/treasure-chest-cloud.webp") no-repeat left center/200% 100%!important;image-rendering:auto;}
  /* 兩張原圖的箱底高度不同，關閉圖往下移，開蓋時箱身才不會跳動。 */
  .pcs-stage .pcs-shut {transform:translateY(12%);}
+ .pcs-stage .ptr-chest-art[data-style=stone]>i {background-image:url("../assets/pixel-world/treasure-chest-stone.webp")!important;}
+ .pcs-stage .ptr-chest-art[data-style=bronze]>i {background-image:url("../assets/pixel-world/treasure-chest-bronze.webp")!important;}
+ .pcs-stage .ptr-chest-art[data-style=cloud]>i {background-image:url("../assets/pixel-world/treasure-chest-cloud.webp")!important;}
+ .pcs-stage .ptr-chest-art[data-style=rattan]>i {background-image:url("../assets/pixel-world/treasure-chest-rattan.webp")!important;}
  .pcs-stage .ptr-chest-art>.pcs-open {background-position:right center!important;}
  .pcs-stage .ptr-chest-art:not(.is-open)>.pcs-open,.pcs-stage .ptr-chest-art.is-open>.pcs-shut {opacity:0;}
  .pcs-stage[data-state=discovered] .ptr-chest-art {animation:pcs-beckon 2.6s ease-in-out infinite;}
@@ -82,15 +86,22 @@
  .pcs-stage .ptr-inspection :is(.ped-stat,.ped-effect) {background:#3a2d49!important;border-color:#57466a!important;border-left-color:var(--ped-tone,#cfae72)!important;}
  .pcs-stage .ptr-inspection :is(.ped-stat,.ped-effect),.pcs-stage .ptr-inspection :is(.ped-stat,.ped-effect) * {color:#fff3d6!important;}
 
- /* 演出：搖晃 → 開蓋 → 光芒與碎光 → 獎勵依序跳出。點任意處可跳過。 */
- .pcs-stage.is-playing .ptr-chest-art {animation:pcs-shake .62s linear both,pcs-pop .34s .62s cubic-bezier(.2,1.6,.4,1) both;}
- .pcs-stage.is-playing .pcs-shut {animation:pcs-vanish .62s step-end both;}
- .pcs-stage.is-playing .ptr-chest-art>.pcs-open {animation:pcs-appear .62s step-end both;}
- .pcs-stage.is-playing[data-result=reward] .pcs-rays {animation:pcs-flare .7s .62s ease-out both,pcs-spin 26s linear infinite;}
- .pcs-stage.is-playing .pcs-burst>i {animation:pcs-fly .75s .62s cubic-bezier(.1,.7,.3,1) both;}
- .pcs-stage.is-playing .pcs-head h3 {animation:pcs-rise .3s .7s ease-out both;}
- .pcs-stage.is-playing :is(.pcs-card,.pcs-outcome) {animation:pcs-drop .42s calc(.86s + var(--pcs-order,0)*.16s) cubic-bezier(.2,1.35,.4,1) both;}
- .pcs-stage.is-playing .pcs-hint {animation:pcs-rise .3s calc(1.1s + var(--pcs-count)*.16s) ease-out both;}
+ /* 演出順序：蓄光搖晃 → 開蓋（--pcs-open）→ 特效全部演完 → 標題與獎勵（--pcs-loot）。點任意處可跳過。 */
+ .pcs-stage {--pcs-open:.62s;--pcs-loot:.86s;}
+ .pcs-stage .pcs-fx {position:absolute!important;left:50%!important;top:50%!important;width:260%!important;height:260%!important;max-width:none!important;max-height:none!important;transform:translate(-50%,-50%);z-index:2!important;pointer-events:none!important;image-rendering:auto;background:none!important;border:0!important;-webkit-mask-image:linear-gradient(#0000 2%,#000 14%,#000 94%,#0000);mask-image:linear-gradient(#0000 2%,#000 14%,#000 94%,#0000);}
+ .pcs-stage .pcs-fx-back {z-index:0!important;}
+ .pcs-stage.has-fx.is-playing .pcs-burst {visibility:hidden;}
+ .pcs-stage.is-playing .ptr-chest-art {animation:pcs-shake var(--pcs-open) linear both,pcs-pop .34s var(--pcs-open) cubic-bezier(.2,1.6,.4,1) both;}
+ .pcs-stage.is-playing .pcs-shut {animation:pcs-vanish var(--pcs-open) step-end both;}
+ .pcs-stage.is-playing .ptr-chest-art>.pcs-open {animation:pcs-appear var(--pcs-open) step-end both;}
+ .pcs-stage.is-playing[data-result=reward] .pcs-rays {animation:pcs-flare .7s var(--pcs-open) ease-out both,pcs-spin 26s linear infinite;}
+ /* 有特效時，背景光束等獎勵出場才淡入，不搶在前面。 */
+ .pcs-stage.has-fx.is-playing[data-result=reward] .pcs-rays {animation:pcs-dawn .6s var(--pcs-loot) ease-out both,pcs-spin 26s linear infinite;}
+ @keyframes pcs-dawn {from {opacity:0;} to {opacity:.42;}}
+ .pcs-stage.is-playing .pcs-burst>i {animation:pcs-fly .75s var(--pcs-open) cubic-bezier(.1,.7,.3,1) both;}
+ .pcs-stage.is-playing .pcs-head h3 {animation:pcs-rise .3s var(--pcs-loot) ease-out both;}
+ .pcs-stage.is-playing :is(.pcs-card,.pcs-outcome) {animation:pcs-drop .42s calc(var(--pcs-loot) + var(--pcs-order,0)*.16s) cubic-bezier(.2,1.35,.4,1) both;}
+ .pcs-stage.is-playing .pcs-hint {animation:pcs-rise .3s calc(var(--pcs-loot) + .24s + var(--pcs-count)*.16s) ease-out both;}
  @keyframes pcs-beckon {0%,78%,100% {transform:none;} 82%,90% {transform:rotate(-2.5deg);} 86%,94% {transform:rotate(2.5deg);}}
  @keyframes pcs-shake {0%,100% {transform:none;} 15%,45%,75% {transform:translateX(-2.5%) rotate(-4deg);} 30%,60%,90% {transform:translateX(2.5%) rotate(4deg);}}
  @keyframes pcs-pop {0% {transform:scale(1.1,.86);} 100% {transform:none;}}

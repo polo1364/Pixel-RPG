@@ -56,15 +56,15 @@
     }
 
     function rain(ctx,w,h,t,storm,density,offset,battle,reduced) {
-        const count=Math.min(510,Math.max(125,w*h/1550))*density*(storm?1:.68);
-        const drift=storm ? .29 : .13;
+        const count=Math.min(510,Math.max(125,w*h/1550))*density*(storm?1:.68)*(battle?1:1.9);
+        const drift=battle ? (storm ? .29 : .13) : -(storm ? .42 : .2)*(.75+.5*(root.PixelMapMotion?.gust(t)??.5));
         ctx.lineWidth=1.2;
         ctx.strokeStyle=storm?'#d0eaff':'#c4edff';
         ctx.fillStyle='#dffaff';
         for(let i=0;i<count;i++){
-            const [a,b,c]=seeds[i];
+            const [a,b,c]=seeds[i%seeds.length];
             // Each streak ends at its own ground point, then fans into two bouncing droplets.
-            const cycles=t*(1.3+c*.8)+a;
+            const cycles=t*(1.3+c*.8)+a+Math.floor(i/seeds.length)*.41;
             const phase=cycles%1;
             const x=wrap(b*(w+100)+Math.floor(cycles)*137-offset.x,w+100)-50;
             const floor=battle?h*.46:0;
@@ -73,13 +73,13 @@
                 const d=(.77-phase)*(battle?Math.max(340,h*.75):340);
                 const px=x+d*drift,py=y-d,len=8+c*11;
                 if(py>h+len||py<0)continue;
-                ctx.globalAlpha=.21+c*.35;
+                ctx.globalAlpha=(battle ? .21 : .34)+c*.35;
                 ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+len*drift,py-len);ctx.stroke();
             }else if(!reduced&&y<h){
                 const f=(phase-.77)/.23,r=1+f*7;
                 ctx.globalAlpha=(1-f)*.78;
                 ctx.beginPath();ctx.ellipse(x,y,r,r*.32,0,0,Math.PI*2);ctx.stroke();
-                for(const side of [-1,1])ctx.fillRect(Math.round(x+side*r),Math.round(y-24*f*(1-f)),2,2);
+                for(const side of [-1,1])if(battle)ctx.fillRect(Math.round(x+side*r),Math.round(y-24*f*(1-f)),2,2);else{ctx.beginPath();ctx.arc(x+side*r,y-24*f*(1-f),1.1,0,6.28);ctx.fill();}
             }
         }
     }

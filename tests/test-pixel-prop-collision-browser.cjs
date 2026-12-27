@@ -69,10 +69,13 @@ async function main(){const browser=await chromium.launch();try{
    records.push({mode,...test,actual:after.position});
    if(test.key==='decoration:3'||test.key==='road-tree')await page.screenshot({path:path.join(out,mode+'-'+test.key.replace(':','-')+'.png'),scale:'css'});
   }
+  // Chests only appear outdoors: use a clear stretch of village ground.
+  const spot=await page.evaluate(()=>{const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),m=D.makeMap(c.get('village'),c),npcs=PixelLife.npcs('village');
+   for(let y=3;y<m.height-3;y++)for(let x=3;x<m.width-4;x++)if([-1,0,1,2].every(d=>D.canStand(m,(x+d+.5)*32,(y+.5)*32))&&[...npcs,...m.portals,...(m.stations||[])].every(n=>Math.hypot(n.x-x,n.y-y)>4)&&m.props.every(n=>Math.hypot(n.x-x,n.y-y)>3))return window.propTestChest={x,y};});
   for(const opened of [false,true]){
-   await page.evaluate(opened=>{const s=gameState.pixelTreasure,id=s.epoch+':prop-test-chest';s.maps['interior/village/inn']=[{x:13,y:17,id}];if(opened)s.opened[id]='interior/village/inn';else delete s.opened[id];},opened);
-   await enter(page,'interior/village/inn',{x:384,y:17.72*32});await walk(page,'right',mobile,800);
-   const after=await page.evaluate(()=>PixelWorld.getSnapshot());check(after.position.x>384&&after.position.x<414,mode+' '+(opened?'open':'closed')+' chest stops real movement');
+   await page.evaluate(opened=>{const s=gameState.pixelTreasure,id=s.epoch+':prop-test-chest';s.maps.village=[{x:propTestChest.x+1,y:propTestChest.y,id}];if(opened)s.opened[id]='village';else delete s.opened[id];},opened);
+   const from=(spot.x)*32;await enter(page,'village',{x:from,y:(spot.y+.72)*32});await walk(page,'right',mobile,800);
+   const after=await page.evaluate(()=>PixelWorld.getSnapshot());check(after.position.x>from&&after.position.x<from+30,mode+' '+(opened?'open':'closed')+' chest stops real movement');
    check(after.nearTreasure===(opened?null:await page.evaluate(()=>gameState.pixelTreasure.epoch+':prop-test-chest')),mode+' closed chest remains interactable');records.push({mode,key:'chest',opened,actual:after.position});
   }
   await enter(page,'interior/town/residence',{x:336,y:15.72*32});await ready(page);await walk(page,'left',mobile,700);

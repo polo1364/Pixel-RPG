@@ -10,6 +10,8 @@
     STANDARD_HOURS: 8,
     GOLD_RECOVERY_RATE: 0.65,
     GOLD_BONUS_CAP: 200,
+    // Levels' worth of experience shared by a full day of paid victories.
+    DAILY_EXP_LEVELS: 2.4,
     ENCOUNTER_SECONDS: 2,
     MIN_BATTLE_SECONDS: 4,
     MIN_WIN_SAFETY_RATIO: 1,
@@ -154,6 +156,13 @@
     return { efficiency, combat, estimatedKills, standardGold, sharePercent, battleGold };
   }
 
+  // Battle experience grows linearly while level costs grow geometrically, so the daily share follows the current level cost.
+  function dailyExp(player, ap) {
+    const bonus = clamp(player.expBonus, 0, 100);
+    return Math.floor(Math.max(0, finite(player.expToNext)) * constants.DAILY_EXP_LEVELS * (100 + bonus) * ap / (100 * constants.DAILY_AP));
+  }
+
+  // Also records battle.dailyExp: both daily shares spend the same 100 AP of victories.
   function awardBattleGold(state, day, kind, snapshot) {
     const battle = state.pixelBattle;
     if (battle?.phase !== 'result' || battle.outcome !== 'victory' || battle.dailyGold !== undefined) return 0;
@@ -162,6 +171,7 @@
     if ((challenge?.kind || 'field') !== kind || !['field','dungeon','timeDungeon','fiveElement'].includes(kind)
       || !Number.isInteger(cost) || cost < 1 || cost > 100 || cost !== (challenge ? challenge.apCost : 1)) return 0;
     battle.dailyGold = 0;
+    battle.dailyExp = 0;
     if (!Number.isInteger(state.player.level) || state.player.level < 1) return 0;
     let ledger = state.dailyBattleGold;
     if (ledger && (!Number.isInteger(ledger.day) || day < ledger.day)) return 0;
@@ -173,9 +183,10 @@
     const bonus = globalThis.ClassTalentSystems?.dailyGold(state) || 0;
     // Cumulative rounding keeps one 10-AP win equivalent to ten 1-AP wins.
     const earned = ap => Math.floor(ledger.budget * (100 + bonus) * ap / (100 * constants.DAILY_AP));
-    const prior = earned(ledger.usedAp);
+    const prior = earned(ledger.usedAp), priorAp = ledger.usedAp;
     ledger.usedAp = Math.min(constants.DAILY_AP, ledger.usedAp + cost);
     battle.dailyGold = earned(ledger.usedAp) - prior;
+    battle.dailyExp = dailyExp(state.player, ledger.usedAp - priorAp);
     return battle.dailyGold;
   }
 

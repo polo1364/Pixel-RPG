@@ -25,7 +25,7 @@ async function main(){const browser=await chromium.launch();try{
   const prop=props.reduce((a,b)=>a.size>b.size?a:b),themed=PixelWorldArt.dressed({width:30,height:30,props:[],portals:[],stations:[],landmarks:[]},prop),frame=PixelPropFrames.outdoor.frames[themed.sprite],ratio=prop.size*32/Math.max(frame.originalCell,frame.bodyWidth+frame.padding*2);
   const view={width:400,height:200},y=(view.height+171)/32-.85,foot=(y+.85)*32,top=foot-frame.pivotY*ratio;
   const canvas=document.createElement('canvas');canvas.width=400;canvas.height=200;const ctx=canvas.getContext('2d');let calls=0;
-  ctx.drawImage=(...a)=>{if(a.length===9&&a[1]===frame.x&&a[2]===frame.y)calls++;};
+  ctx.drawImage=(...a)=>{if(a.length===9&&Math.abs(a[1]/a[3]-frame.x/frame.width)<1e-6&&Math.abs(a[2]/a[4]-frame.y/frame.height)<1e-6)calls++;};
   PixelWorldRenderer.draw(ctx,{width:30,height:30,props:[{...prop,x:6,y}],portals:[],stations:[],landmarks:[]},canvas,{x:200,y:100},view);
   return {size:prop.size,top,foot,calls};
  });
@@ -63,7 +63,7 @@ async function main(){const browser=await chromium.launch();try{
  for(const n of npcReports)check(!n.args||(n.args[0]===0&&n.args[1]===0&&n.args[2]===n.width&&n.args[3]===n.height),n.file+' whole NPC source drawn with body scale preserved');
  const extraReports=await page.evaluate(async()=>{
   const specs=[{file:'assets/pixel-world/life/props.png',cols:4,rows:4},
-   ...PixelWorldLife.species.map(n=>({file:n.art,cols:1,rows:1})),{file:'assets/pixel-world/treasure-chests.png',cols:2,rows:1}],results=[];
+   ...PixelWorldLife.species.map(n=>({file:n.art,cols:1,rows:1})),...PixelTreasureSystem.STYLES.map(s=>({file:`assets/pixel-world/treasure-chest-${s.key}.webp`,cols:2,rows:1}))],results=[];
   for(const spec of specs){const image=new Image();image.src=spec.file;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data,w=canvas.width/spec.cols,h=canvas.height/spec.rows;
    for(let row=0;row<spec.rows;row++)for(let col=0;col<spec.cols;col++){let border=0,count=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[((row*h+y)*canvas.width+col*w+x)*4+3]>=128){count++;if(x===0||y===0||x===w-1||y===h-1)border++;}
@@ -93,6 +93,6 @@ async function main(){const browser=await chromium.launch();try{
  fs.writeFileSync(path.join(out,'actor-crop-report.json'),JSON.stringify(actorReports,null,2));
  for(const r of actorReports){check(r.outside===0,r.id+'/'+r.row+'/'+r.column+' full pose including faint edges is drawn');check(r.sourceEdge===0,r.id+'/'+r.row+'/'+r.column+' opaque silhouette clear of source cell boundary');}
  for(const [family,a]of Object.entries(manifest.families)){const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');check(hash(fs.readFileSync(path.resolve(__dirname,'..',a.source)))===a.sourceHash,family+' original source unchanged');}
- check(errors.length===0,'no browser runtime errors');fs.writeFileSync(path.join(out,'asset-results.json'),JSON.stringify({checks:checks.length,frames:48,actors:actorReports.length,npcs:npcReports.length+16,chests:2,reports,extraReports,errors},null,2));console.log('PASS asset crops '+checks.length+' checks');
+ check(errors.length===0,'no browser runtime errors');fs.writeFileSync(path.join(out,'asset-results.json'),JSON.stringify({checks:checks.length,frames:48,actors:actorReports.length,npcs:npcReports.length+16,chests:8,reports,extraReports,errors},null,2));console.log('PASS asset crops '+checks.length+' checks');
 }finally{await browser.close();}}
 main().catch(error=>{fs.writeFileSync(path.join(out,'asset-failure.json'),JSON.stringify({error:String(error),checks,errors},null,2));console.error(error);process.exitCode=1;});

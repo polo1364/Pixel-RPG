@@ -226,13 +226,7 @@
             }
             if(best)rugs.push(best);
         }
-        // One window per stretch of north wall, sized to what that stretch can hold.
-        const windows=[];
-        for(const[x,y,w]of floors.slice().sort((p,q)=>p[1]-q[1])){
-            const clear=wx=>[0,1].every(d=>!open[key(wx+d,y-1)]&&open[key(wx+d,y)]);
-            for(const wx of w>=14?[x+3,x+w-5]:w>=4?[x+Math.floor(w/2)-1]:[])if(windows.length<3&&clear(wx))windows.push([wx,y-1]);
-        }
-        return {...source,floors,partitions,passages:[],furniture:placed.map(p=>[p.x,p.y,p.type,p.w,p.h]),rugs,features,windows,
+        return {...source,floors,partitions,passages:[],furniture:placed.map(p=>[p.x,p.y,p.type,p.w,p.h]),rugs,features,
             spawn,exit,actor,station:{x:actor.x,y:actor.y+2},floorTexture:FLOOR_TEXTURE[group]};
     }
     const S = root.PixelSettlements || require('./pixel-settlements.js');

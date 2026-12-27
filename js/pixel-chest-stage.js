@@ -3,9 +3,9 @@
     'use strict';
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     // 關閉與開啟兩張圖疊放，動畫只切換透明度與位移，不改變版面。
-    function chest(opened,action){
+    function chest(opened,action,look){
         const box=el(action?'button':'div','pcs-chest'),art=el('span','ptr-chest-art');
-        art.classList.toggle('is-open',opened);art.append(el('i','pcs-shut'),el('i','pcs-open'));box.append(art);
+        art.classList.toggle('is-open',opened);if(look)art.dataset.style=look.key;art.append(el('i','pcs-shut'),el('i','pcs-open'));box.append(art);
         if(action){box.type='button';box.setAttribute('aria-label',action.label);box.onclick=e=>{e.stopPropagation();if(e.detail<2)action.run();};}
         else{box.setAttribute('role','img');box.setAttribute('aria-label',opened?'已開啟的寶箱':'尚未開啟的寶箱');}
         return box;
@@ -20,8 +20,10 @@
         return n;
     }
     /* options：state(discovered|pending|opened)、result(reward|empty|penalty)、place、title、hint、action、
-       cards、outcome{value,label}、odds、color、play、detail(index)=>節點、leave()。 */
+       cards、outcome{value,label}、odds、color、play、fx[{kind,level,color}]、detail(index)=>節點、leave()。 */
     function mount(host,options){
+        // 關著的寶箱一出現就先備好特效圖，開啟時不必等。
+        root.PixelChestFX?.load();
         const o=options,opened=o.state==='opened',stage=el('section','ptr-book pcs-stage'),play=!!o.play&&!root.PixelSettings?.reducedMotion();
         stage.tabIndex=-1;stage.setAttribute('aria-label',o.title);stage.dataset.state=o.state;if(o.receipt)stage.dataset.receipt=o.receipt;
         if(opened)stage.dataset.result=o.result;if(o.color)stage.style.setProperty('--pcs-glow',o.color);
@@ -30,13 +32,17 @@
         const scene=el('div','ptr-discovery pcs-scene'),rays=el('i','pcs-rays'),burst=el('span','pcs-burst');
         for(let i=0;i<12;i++){const spark=el('i');spark.style.setProperty('--pcs-turn',i*30+'deg');spark.style.setProperty('--pcs-far',(i%3)*22+92+'px');burst.append(spark);}
         for(const n of [rays,burst])n.setAttribute('aria-hidden','true');
-        scene.append(rays,chest(opened,o.action),burst);
+        scene.append(rays,chest(opened,o.action,o.chest),burst);
         const loot=el('div','ptr-page pcs-loot');
         if(o.cards?.length){const list=el('div','ptr-reward-list pcs-cards');o.cards.forEach((data,i)=>list.append(card(data,i,o.detail?show:null)));loot.append(list);}
         else if(o.outcome){const box=el('div','ptr-outcome pcs-outcome');box.dataset.result=o.result;if(o.outcome.value)box.append(el('b','',o.outcome.value));box.append(el('strong','',o.outcome.label));loot.append(box);}
         else if(o.odds){const odds=el('div','ptr-odds');for(const text of o.odds)odds.append(el('span','',text));loot.append(odds);}
         const hint=el('p','pcs-hint',o.hint);stage.append(head,scene,loot,hint);host.append(stage);
-        const finish=()=>stage.classList.remove('is-playing');
+        // 順序固定：蓄光 → 開蓋 → 最大獎的特效演完一次 → 標題與獎勵才出場。
+        const reveal=play&&root.PixelChestFX?.plan(o.fx),started=()=>hint.getAnimations?.()[0]?.currentTime;
+        if(reveal){stage.style.setProperty('--pcs-open',reveal.open+'s');stage.style.setProperty('--pcs-loot',reveal.loot+'s');}
+        const fx=reveal&&root.PixelChestFX.mount(scene,reveal,()=>{const at=started();return at==null?null:at/1000;});stage.classList.toggle('has-fx',!!fx);
+        const finish=()=>{stage.classList.remove('is-playing');fx?.stop();};
         // 提示文字是最後出場的元素，它播完就代表整段演出結束。
         hint.addEventListener('animationend',finish);
         function hide(){

@@ -107,3 +107,55 @@ test('五行戰報合計與入帳相符，難度只放大原戰利品，行旅�
     assert.equal(hard.daily,Math.floor(budget*110*usedAp/10000));
     assert.equal(hard.standard,c.PixelGameDifficulty.reward(normal.standard,'hell'));
 });
+
+test('每日勝場歷練：與靈石共用 100 點勝場體力，隨升級需求提高，每日 2.4 級封頂',()=>{
+    const earn=(s,kind,ap,date=day)=>{s.pixelBattle=battle(kind,ap);model.awardBattleGold(s,date,kind,()=>input);return s.pixelBattle.dailyExp;};
+    const at=(expToNext,expBonus=0)=>({player:{level:30,expToNext,expBonus}});
+    assert.equal(earn(at(10000),'dungeon',100),24000);
+    assert.equal(earn(at(20000),'dungeon',100),48000);
+    assert.equal(earn(at(10000,50),'dungeon',100),36000);
+    assert.equal(earn(at(10000,999),'dungeon',100),48000);
+    const s=at(10000);let total=0;
+    for(let i=0;i<7;i++)total+=earn(s,'dungeon',15)||0;
+    assert.equal(total,24000);
+    assert.ok(!earn(s,'field',1));
+    assert.equal(earn(s,'field',1,day+1),240);
+    for(const record of [battle('tower',10),{...battle(),outcome:'defeat'},{...battle(),phase:'combat'}]){
+        const lost=at(10000);lost.pixelBattle=record;model.awardBattleGold(lost,day,record.challenge?.kind||'field',()=>input);
+        assert.equal(record.dailyExp,undefined);
+    }
+});
+
+test('野外、副本與時辰秘境的每日勝場歷練確實入帳一次',()=>{
+    let shown;c.PixelBattle={active:true,loot(rows){shown=rows;}};
+    const need=1e9,share=ap=>Math.floor(need*2.4*ap/100);
+    const setup=(kind,ap)=>{const s=structuredClone(base);s.player.expToNext=need;s.player.exp=0;h.api.setState(s);s.pixelBattle=battle(kind,ap);return s;};
+    const field=setup('field',1);c.Math.random=rng(71);
+    c.victory(c.generateEnemy(c.audit.REGIONS[field.region],false));
+    const row=shown.find(r=>r.type==='exp');
+    assert.equal(row.dailyExp,share(1));
+    assert.ok(row.amount>row.dailyExp&&field.player.exp===row.amount);
+    const id='exp',cost=vm.runInContext('DUNGEONS_DATA',c)[id];
+    const ap=cost.difficulties.easy.apCost??cost.difficulties.easy.ap??cost.apCost;
+    const s=setup('dungeon',ap);c.checkDungeonDailyReset();
+    const context={kind:'dungeon',dungeonId:id,difficulty:'easy',apCost:ap,battleStartTime:time,dailyConfig:{affixes:[],element:null}};
+    s.pixelBattle.challenge=context;
+    const {rewards}=c.settleDungeonBattle('victory',context,{native:true});
+    assert.equal(rewards.dailyExp,share(ap));
+    assert.equal(s.player.exp,rewards.exp);
+    const dungeonId=Object.keys(vm.runInContext('TIME_CYCLE_DUNGEONS',c))[0],timed=vm.runInContext('TIME_CYCLE_DUNGEONS',c)[dungeonId];
+    const t=setup('timeDungeon',timed.apCost);
+    t.timeCycleDungeons={records:{[dungeonId]:{dailyCount:0,lastReset:time}}};
+    c.settleTimeCycleDungeon('victory',t.pixelBattle.challenge=Object.assign(t.pixelBattle.challenge,{dungeonId}),{native:true});
+    assert.equal(t.player.exp,share(timed.apCost));
+});
+
+test('等級上限時需求超過 2^53，歷練仍低於需求，升級迴圈會停',()=>{
+    for(const need of [1000,1e9,1e16,1e100]){
+        const s=structuredClone(base);s.player.level=150;s.player.expToNext=need;s.player.exp=need*3;h.api.setState(s);
+        c.levelUp();
+        assert.equal(s.player.level,150);
+        assert.ok(s.player.exp<need&&s.player.exp>=need*0.99);
+        if(need===1000)assert.equal(s.player.exp,999);
+    }
+});

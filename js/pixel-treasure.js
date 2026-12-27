@@ -3,7 +3,7 @@
     const captureSound=fn=>root.PixelAudio?root.PixelAudio.capture(fn):{value:fn(),sounds:[]};
     const S=root.PixelTreasureSystem,D=root.PixelWorldData;
     const names={herb:'靈草',iron:'玄鐵',rare_herb:'珍草',rare_metal:'精金'},stats={hp:'氣血',ap:'體力',gold:'靈石'};
-    const art=new Image();art.src='assets/pixel-world/treasure-chests.png';
+    const arts=Object.fromEntries(S.STYLES.map(({key})=>{const image=new Image();image.src=`assets/pixel-world/treasure-chest-${key}.webp`;return [key,image];}));
     let busy=false,selected=null,lastState=null,lastMap=null,lastCheck=0,lastError='',host,notify,receiptId=null,inspected=-1,revealing=false;
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     const button=(text,fn)=>{const b=el('button','',text);b.type='button';b.onclick=e=>{if(!busy&&e.detail<2)fn();};return b;};
@@ -95,8 +95,13 @@
         finally{busy=false;refreshHUD();render(host,notify);}
     }
     function draw(ctx,box,x,y){
+        const art=arts[S.style(box.id).key];
         if(!art.complete||!art.naturalWidth){root.PixelImageGate?.need(art);return;}
-        const half=art.naturalWidth/2;ctx.drawImage(art,box.opened?half:0,0,half,art.naturalHeight,Math.round(x-22),Math.round(y-36),44,44);
+        const half=art.naturalWidth/2;// Closed and open lids share one body width and one ground line, about two thirds of a person high.
+        const size=34,foot=(box.opened?876:770)/art.naturalHeight*size;
+        ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.fillStyle='#10282244';ctx.beginPath();ctx.ellipse(x,y+3,16,4,0,0,Math.PI*2);ctx.fill();
+        ctx.drawImage(art,box.opened?half:0,0,half,art.naturalHeight,Math.round(x-size/2),y+5-foot,size,size);ctx.restore();
     }
     function describe(r){
         if(r.type==='empty')return '箱裡空空如也，沒有獎勵或損失。';
@@ -125,12 +130,20 @@
         }else box.append(el('p','',`${names[reward.material]||'材料'} ×${reward.quantity}`),el('p','',['herb','rare_herb'].includes(reward.material)?'加入煉丹材料庫，可於百草丹房使用，不占行囊格子。':'加入煉器材料庫，可於百煉鍛爐使用，不占行囊格子。'));
         return box;
     }
+    // 開箱特效的種類：裝備分武器、護具、飾品並帶品階；丹藥與材料各有一種。
+    function effect(reward){
+        const item=reward.item;if(!item)return {kind:{herb:'herb',rare_herb:'lotus',iron:'iron',rare_metal:'crystal'}[reward.material]||'herb'};
+        if(!isPlayerEquipment(item))return {kind:/^ap/.test(item.subtype||'')?'qi':'blood'};
+        const grade=root.EquipmentRaritySystem.getGrade(item.rarity),level=root.PixelChestFX?.rank(grade.rank)||0;
+        return {kind:item.type==='weapon'?'weapon':['ring','necklace','earring','accessory'].includes(item.type)?'jewel':'armor',color:grade.color,rank:grade.rank,
+            level:root.EquipmentRaritySystem.isSetItem(item)?Math.max(2,level):level};
+    }
     // 地圖上的開箱：舞台演出，直接點寶箱開啟、點空白處返回。
     function renderStage(s,focus,record,play){
         const leave=()=>root.PixelJourney.close();
         if(focus){
             const pending=!!s.pending;
-            root.PixelChestStage.mount(host,{state:pending?'pending':'discovered',receipt:focus.id,place:focus.mapName||'山道遺物',title:pending?'寶箱結算待保存':'發現寶箱',
+            root.PixelChestStage.mount(host,{state:pending?'pending':'discovered',receipt:focus.id,chest:S.style(focus.id),place:focus.mapName||'山道遺物',title:pending?'寶箱結算待保存':'發現寶箱',
                 hint:pending?'結果已保留，點寶箱重試保存':'點擊寶箱開啟',odds:pending?null:['獎勵 50%','空箱 25%','陷阱 25%'],leave,
                 action:{label:pending?'重試保存與結算':'開啟寶箱',run:()=>{if(s.pending){revealing=settle();render(host,notify);}else confirm();}}});
             return;
@@ -143,7 +156,7 @@
                 note:grade?grade.label:item?'補給道具':'製作材料',held:!!item&&s.held.some(entry=>String(entry.id)===String(item.id))};
         });
         const held=cards.some(c=>c.held),loss=record.penalty;
-        root.PixelChestStage.mount(host,{state:'opened',result:record.type,receipt:record.id,place:record.mapName||'山道遺物',play,cards,color,leave,
+        root.PixelChestStage.mount(host,{state:'opened',result:record.type,receipt:record.id,chest:S.style(record.id),place:record.mapName||'山道遺物',play,fx:record.type==='reward'?record.rewards.map(effect):[{kind:loss?'trap-'+loss.stat:'empty'}],cards,color,leave,
             title:{reward:'獲得獎勵',empty:'空寶箱',penalty:'觸發陷阱！'}[record.type]||'開箱紀錄',
             outcome:record.type==='penalty'?{value:`−${loss.actual??loss.amount}`,label:`${stats[loss.stat]}損失`}:{label:'箱裡空空如也，沒有任何損失。'},
             hint:held?'行囊已滿，待領取的物品可到山海書院領取 · 點空白處返回':'點空白處返回地圖',
@@ -152,8 +165,8 @@
     function renderBook(s,record){
         const book=el('section','ptr-book'),discovery=el('aside','ptr-discovery'),picture=el('div','ptr-chest-art'),page=el('div','ptr-page');
         book.dataset.receipt=record.id;book.dataset.state='opened';
-        picture.classList.add('is-open');picture.setAttribute('role','img');picture.setAttribute('aria-label','已開啟的木寶箱');
-        discovery.append(el('small','ptr-location',record.mapName||'山道遺物'),picture,el('h4','','古舊木箱'),el('p','','沿路拾得的箱匣，\n記下這一回的收穫。'),el('span','ptr-seal','結果已保存'));
+        const look=S.style(record.id);picture.dataset.style=look.key;picture.classList.add('is-open');picture.setAttribute('role','img');picture.setAttribute('aria-label','已開啟的'+look.name);
+        discovery.append(el('small','ptr-location',record.mapName||'山道遺物'),picture,el('h4','',look.name),el('p','','沿路拾得的箱匣，\n記下這一回的收穫。'),el('span','ptr-seal','結果已保存'));
         page.append(el('small','ptr-eyebrow','尋寶所得'),el('h3','',{reward:'箱中有所得',empty:'這次是個空箱',penalty:'機關觸發！'}[record.type]||'開箱紀錄'));
         page.append(el('p','ptr-subtitle',record.type==='reward'?`本次尋得 ${record.rewards.length} 項物資`:'本次開箱已結算，不會再次扣除或發放。'));
         if(record.type==='reward'){

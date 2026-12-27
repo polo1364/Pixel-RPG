@@ -14,7 +14,7 @@ const results=[],errors=[];function check(value,label){assert.ok(value,label);re
                 const map=D.makeMap(c.get(building.roomId),c);
                 for(const prop of map.props.filter(p=>p.furniture==='basin')){
                     const canvas=document.createElement('canvas');canvas.width=480;canvas.height=320;const ctx=canvas.getContext('2d'),draw=ctx.drawImage.bind(ctx),fill=ctx.fillRect.bind(ctx);let drawn=null,placeholder=false;
-                    ctx.drawImage=(image,...args)=>{if(args[0]===224&&args[1]===258&&args[2]===1282&&args[3]===464)drawn=args;draw(image,...args);};
+                    ctx.drawImage=(image,...args)=>{if(args.length===8&&Math.abs(args[0]/args[2]-7/1715)<1e-6&&Math.abs(args[1]/args[3]-150/611)<1e-6)drawn=args;draw(image,...args);};
                     ctx.fillRect=(...args)=>{if(ctx.fillStyle==='#456d7b'||ctx.fillStyle==='#b0ced2')placeholder=true;fill(...args);};
                     const before=JSON.stringify(map);PixelWorldRenderer.draw(ctx,{...map,props:[prop]},PixelWorldRenderer.createGround(map),{x:(prop.x+.5)*32,y:(prop.y+.5)*32},{width:480,height:320},{className:gameState.player.class});
                     records.push({mapId:map.id,settlement:settlement.key,drawn,placeholder,unchanged:before===JSON.stringify(map),maxWidth:prop.w*32,maxHeight:prop.h*32*.8});
@@ -25,7 +25,7 @@ const results=[],errors=[];function check(value,label){assert.ok(value,label);re
         check(new Set(records.map(r=>r.settlement)).size===8,mode+' all eight settlements covered');
         for(const r of records){
             check(r.drawn&&!r.placeholder,mode+' '+r.mapId+' bitmap replaces placeholder');
-            check(Math.abs(r.drawn[6]/r.drawn[7]-1282/464)<.001&&r.drawn[6]<=r.maxWidth&&r.drawn[7]<=r.maxHeight,mode+' '+r.mapId+' uniform scale within footprint');
+            check(Math.abs(r.drawn[6]/r.drawn[7]-1715/611)<.001&&r.drawn[6]<=r.maxWidth&&r.drawn[7]<=r.maxHeight,mode+' '+r.mapId+' uniform scale within footprint');
             check(r.unchanged,mode+' '+r.mapId+' layout and collision unchanged');
         }
         await p.evaluate(()=>{

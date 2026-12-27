@@ -189,6 +189,7 @@
     function challengeSystem(c){if(c.kind==='longform')return root.PixelLongform;return c.kind==='tower'?root.PixelTower:c.kind==='fiveElement'?root.PixelElements:c.kind==='timeDungeon'?root.PixelTimeDungeons:c.kind==='dungeon'?root.PixelDungeons:root.PixelCultivation;}
     function showDailyGold(r){
         if(r.dailyGold)ui.outcome.append(node('p','','靈石已含每日勝場獎勵 +'+r.dailyGold+'。'));
+        if(r.dailyExp)ui.outcome.append(node('p','','歷練已含每日勝場獎勵 +'+r.dailyExp+'。'));
     }
     function renderElementResult(){
         const r=record(),c=r.challenge,f=root.PixelElements.floors(c.realmId).find(f=>f.constellationId===c.constellationId&&f.floorIndex===c.floorIndex);phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'五行試煉告捷':'暫退秘境';ui.status.textContent='挑戰結束';ui.location.textContent=`仙途行旅 / ${f.floor.name}`;

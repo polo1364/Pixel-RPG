@@ -6,7 +6,11 @@
     const hash=value=>{let h=2166136261;for(const c of String(value))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
     function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};}
     function group(entry){return entry.kind==='endless'?'endless':['dungeon','time','element'].includes(entry.kind)?entry.kind+'/'+entry.sourceId:entry.id;}
-    const limit=entry=>entry.kind==='interior'?2:['village','town','region'].includes(entry.kind)?4:3;
+    // At most three chests per map, and never inside a building.
+    const limit=entry=>entry.kind==='interior'?0:3;
+    const STYLES=[{key:'stone',name:'青石玉璧匣'},{key:'bronze',name:'古銅饕餮鼎箱'},{key:'cloud',name:'烏木祥雲箱'},{key:'rattan',name:'行腳藤編箱'}];
+    // The look follows the saved id, so it never changes, and neighbours on one map always differ.
+    function style(id){const cut=String(id).lastIndexOf(':');return STYLES[(hash(String(id).slice(0,cut))%4+(Number(String(id).slice(cut+1))||0))%4];}
     function count(state,entry){return Math.floor(random(hash(state.seed+':'+state.epoch+':'+group(entry)))()*(limit(entry)+1));}
     function ensure(game,now,seed){
         let changed=false,s=game.pixelTreasure;
@@ -36,7 +40,8 @@
         const picked=[];for(const p of pool){if(picked.length>=wanted)break;if(picked.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=3))picked.push(p);}
         s.maps[map.id]=picked.map((p,i)=>({...p,id:s.epoch+':'+group(map.entry)+':'+i}));return true;
     }
-    function boxes(s,map){return (s.maps[map.id]||[]).filter(p=>!s.opened[p.id]||s.opened[p.id]===map.id).map(p=>({...p,opened:!!s.opened[p.id],epoch:s.epoch}));}
+    function boxes(s,map){// Saves from before the limit may still hold a fourth chest or one indoors until the next refresh.
+        return (s.maps[map.id]||[]).slice(0,limit(map.entry)).filter(p=>!s.opened[p.id]||s.opened[p.id]===map.id).map(p=>({...p,opened:!!s.opened[p.id],epoch:s.epoch}));}
     const tier=level=>level>=76?4:level>=51?3:level>=26?2:1;
     function outcome(s,box,player,makeEquipment,makeSupply){
         const rng=random(hash(s.seed+':outcome:'+box.id)),roll=rng();
@@ -54,6 +59,6 @@
         }
         return result;
     }
-    const api={PERIOD,epoch,nextReset,hash,random,group,limit,count,ensure,candidates,place,boxes,tier,outcome};
+    const api={PERIOD,epoch,nextReset,hash,random,group,limit,STYLES,style,count,ensure,candidates,place,boxes,tier,outcome};
     if(typeof module==='object'&&module.exports)module.exports=api;root.PixelTreasureSystem=api;
 })(typeof window!=='undefined'?window:globalThis);

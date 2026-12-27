@@ -106,7 +106,7 @@
         if(map.entry.chronicle)return map;
         const e=map.entry,indoor=e.kind==='interior';
         const actors=ambient(map);
-        const choices=indoor?(e.roomType==='forge'?[2,8,9]:e.roomType==='herbs'?[5,6,2]:e.roomType==='study'?[15,9,5]:[5,15,2]):
+        const choices=indoor?(e.roomType==='forge'?[2,8,9]:e.roomType==='herbs'?[5,6,2]:e.roomType==='study'?[15,14,5]:[5,15,2]):
             e.kind==='town'?[1,2,4,5,9,0]:e.kind==='village'?[3,4,5,6,7,2]:
             ['stone','metal','earth'].includes(e.theme)?[8,11,9]:['cloud','court','gold','star'].includes(e.theme)?[11,14,9,5]:
             ['nether','chaos','water'].includes(e.theme)?[13,12,11]:[5,12,11,13];

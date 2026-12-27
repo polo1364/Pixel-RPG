@@ -10,8 +10,12 @@
 #pj-panel[data-screen=treasure] .ptr-book{display:grid;grid-template-columns:30% minmax(0,1fr);border:1px solid #667354;border-radius:6px;overflow:hidden}
 #pj-panel[data-screen=treasure] .ptr-discovery{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px;text-align:center;background:#1b271f;border-right:1px solid #52634b;background-image:repeating-linear-gradient(0deg,transparent,transparent 38px,#93a77b08 39px);color:#c2cfb7;min-width:0}
 #pj-panel[data-screen=treasure] .ptr-location{font-size:12px;letter-spacing:.12em;color:#b6c2a5}
-#pj-panel[data-screen=treasure] .ptr-chest-art{width:200px;height:200px;max-width:100%;aspect-ratio:1;background:url('../assets/pixel-world/treasure-chests.png') no-repeat left center / 200% 100%;image-rendering:pixelated;margin:10px 0}
+#pj-panel[data-screen=treasure] .ptr-chest-art{width:200px;height:200px;max-width:100%;aspect-ratio:1;background:url('../assets/pixel-world/treasure-chest-cloud.webp') no-repeat left center / 200% 100%;image-rendering:auto;margin:10px 0}
 #pj-panel[data-screen=treasure] .ptr-chest-art.is-open{background-position:right center}
+#pj-panel[data-screen=treasure] .ptr-chest-art[data-style=stone]{background-image:url('../assets/pixel-world/treasure-chest-stone.webp')}
+#pj-panel[data-screen=treasure] .ptr-chest-art[data-style=bronze]{background-image:url('../assets/pixel-world/treasure-chest-bronze.webp')}
+#pj-panel[data-screen=treasure] .ptr-chest-art[data-style=cloud]{background-image:url('../assets/pixel-world/treasure-chest-cloud.webp')}
+#pj-panel[data-screen=treasure] .ptr-chest-art[data-style=rattan]{background-image:url('../assets/pixel-world/treasure-chest-rattan.webp')}
 #pj-panel[data-screen=treasure] .ptr-discovery h4{color:#d3c399;letter-spacing:.18em;font-size:20px;margin:0}
 #pj-panel[data-screen=treasure] .ptr-discovery p{color:#afbea6;font-size:12px;line-height:1.9;white-space:pre-line;margin:15px 0 20px}
 #pj-panel[data-screen=treasure] .ptr-seal{display:inline-block;border:1px solid #75846a;background:#35462f;padding:5px 10px;border-radius:3px;color:#d1e2c7;font-size:11px;letter-spacing:.1em}

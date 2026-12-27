@@ -24,6 +24,8 @@ for(let i=0;i<12000;i++){
  check(JSON.stringify(r)===JSON.stringify(S.outcome(state,box,p,()=>({name:'裝備'}),(index,quantity)=>({name:'藥品',quantity}))), 'deterministic result');
 }
 check(Math.abs(outcomes.reward/12000-.5)<.02&&Math.abs(outcomes.empty/12000-.25)<.02&&Math.abs(outcomes.penalty/12000-.25)<.02,'50/25/25 distribution');check(Object.values(penalties).every(n=>n>800&&n<1200),'equal penalties');check(categories.size===6,'all categories');check(counts.size===3,'1-3 draws');check(tiers.size===8,'all supply bands');
-let zero=false,max=false;for(let i=0;i<100;i++){const n=S.count({seed:String(i),epoch:5},catalog.get('village'));zero ||= n===0;max ||= n===4;}check(zero&&max,'0-4 random counts');
+let zero=false,max=false;for(let i=0;i<100;i++){const n=S.count({seed:String(i),epoch:5},catalog.get('village'));zero ||= n===0;max ||= n===3;check(n<=3,'never more than three');}check(zero&&max,'0-3 random counts');
+const roomEntry=catalog.entries.find(e=>e.kind==='interior'),legacy={seed:'x',epoch:7,opened:{},maps:{[roomEntry.id]:[{id:'7:r:0',x:5,y:5}],village:[0,1,2,3].map(i=>({id:'7:village:'+i,x:i,y:1}))}};
+check(S.boxes(legacy,{id:roomEntry.id,entry:roomEntry}).length===0,'older indoor chests stay hidden');const four=S.boxes(legacy,{id:'village',entry:catalog.get('village')});check(four.length===3,'older fourth chest stays hidden');check(new Set(four.map(b=>S.style(b.id).key)).size===3,'chests on one map look different');
 for(let i=0;i<100;i++){const r=S.outcome({seed:String(i)},{id:'low',epoch:1},{level:1,hp:1,maxHp:100,ap:0,gold:0},()=>({}),()=>({}));if(r.penalty)check(r.penalty.amount===0,'no negative resources');}
 console.log('PASS treasure core '+checks+' checks',outcomes);
