@@ -45,7 +45,7 @@
         'reward', 'levelup', 'dodge', 'combo', 'guard', 'shield', 'counter',
         'heal', 'boss', 'item', 'equip', 'chest_open', 'breakthrough',
         'quest_complete', 'craft_success', 'craft_fail', 'ui_confirm',
-        'ui_cancel', 'ui_error', 'npc_open', 'upgrade'
+        'ui_cancel', 'ui_error', 'npc_open', 'upgrade', 'drum', 'lamp_bell'
     ];
 
     function clamp(value, min, max) {
@@ -167,7 +167,7 @@
             } else source.connect(gain);
             gain.connect(bus.gain);
             gain.gain.value = 0;
-            gain.gain.setTargetAtTime(loop.level, audioCtx.currentTime, 0.35);
+            gain.gain.setTargetAtTime(loop.level, audioCtx.currentTime, bus.settled ? 2 : 0.35);
             loop.started = audioCtx.currentTime;
             source.start(loop.started);
         } catch (_) {
@@ -183,9 +183,9 @@
         var scene = window.PixelWeather.scene(region, now);
         var specs = window.PixelWeather.layers(region, scene.period, scene.weather);
         bus.scene = scene;
-        bus.field = specs[0].path;
+        bus.field = specs[0]?.path || null;
         bus.layers.forEach(function (loop, path) {
-            if (!specs.some(function (s) { return s.path === path; })) removeLayer(bus, loop, 0.35);
+            if (!specs.some(function (s) { return s.path === path; })) removeLayer(bus, loop, 2);
         });
         specs.forEach(function (spec) {
             var loop = bus.layers.get(spec.path);
@@ -193,7 +193,10 @@
             loop.level = spec.level;
             if (loop.gain) loop.gain.gain.setTargetAtTime(spec.level, audioCtx.currentTime, 0.35);
         });
-        bus.timer = setTimeout(function () { updateWeather(bus); }, 300000 - now.getTime() % 300000);
+        bus.settled = true;
+        // Spells end at irregular moments; the five-minute mark still catches dawn, dusk and night.
+        var left = scene.until ? Math.max(200, scene.until - now.getTime() + 20) : Infinity;
+        bus.timer = setTimeout(function () { updateWeather(bus); }, Math.min(left, 300000 - now.getTime() % 300000));
     }
 
     function syncAmbience() {
@@ -862,6 +865,12 @@
         quest_complete: victorySound,
         craft_success: rewardSound,
         craft_fail: defeatSound,
+        drum: function () {
+            tone({ type: 'sine', freq: 128, to: 46, dur: 0.62, gain: 0.26, filterFreq: 420 });
+            tone({ type: 'triangle', freq: 210, to: 88, dur: 0.16, gain: 0.1, filterFreq: 900 });
+            noise({ filterType: 'lowpass', filterFreq: 900, to: 160, q: 0.7, dur: 0.09, gain: 0.12 });
+        },
+        lamp_bell: function () { bell(1175, 0, 0.03); bell(1760, 0.09, 0.012); },
         ui_confirm: function () { bell(880, 0, 0.035); },
         ui_cancel: function () { tone({ freq: 520, to: 390, dur: 0.09, gain: 0.04 }); },
         ui_error: function () { tone({ freq: 180, to: 120, dur: 0.14, gain: 0.065 }); },

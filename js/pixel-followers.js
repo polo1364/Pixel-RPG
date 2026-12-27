@@ -90,24 +90,30 @@
         return actor;
     }
     const reduced=()=>root.PixelSettings?.reducedMotion?.()??false;
-    function draw(c,a,x,y,size,time,right,walking=false,power=0,portrait=false){
+    // gait (map only) carries eased values: stride phase, how much it is walking, facing and lean.
+    function draw(c,a,x,y,size,time,right,walking=false,power=0,portrait=false,gait=null){
         if(!a?.body)return;
         const still=reduced(),phase=time*(walking?.013:.0038)+a.w;
-        const beat=still?0:Math.sin(phase);
-        const hover=still?0:a.air?.07+.035*beat:walking?(a.feet.length?.024:.055)*Math.abs(beat):0;
+        const go=gait?gait.go:walking?1:0,rest=gait?Math.sin(time*.0038+a.w):0;
+        const step=gait?Math.sin(gait.phase):0,beat=still?0:gait?step*go+rest*(1-go):Math.sin(phase);
+        const hover=still?0:a.air?.07+.035*(gait?rest:beat)+(gait?.02*Math.abs(step)*go:0):(a.feet.length?.024:.055)*Math.abs(gait?step:beat)*go;
         c.save();c.translate(x,y);
         if(!portrait){
             c.fillStyle='#10112360';c.beginPath();c.ellipse(0,0,size*.36,size*.075,0,0,tau);c.fill();
         }
         const direction=right?1:-1;
         c.translate(direction*power*size*.48,-size*(hover+power*.18));
-        c.rotate(direction*(power*.22+(walking?.075:a.air?.035:0)*beat));
+        c.rotate(direction*(power*.22+(gait?.04*step*go+(a.air?.03*rest:0):(walking?.075:a.air?.035:0)*beat))+(gait&&!still?gait.lean:0));
         const k=size/a.h;
-        c.scale(a.facing&&a.facing!==direction?-k:k,k*(1+beat*.016));
+        // Turning narrows through the middle, like a body swinging round, instead of flipping in one frame.
+        const pose=gait&&!still&&root.PixelPetLife?.pose(gait);
+        if(pose){c.translate(0,-size*pose.up);c.rotate(direction*pose.turn);c.scale(pose.sx,pose.sy);}
+        const swing=gait&&a.facing?a.facing*(Math.sign(gait.face)||1)*Math.max(.16,Math.abs(gait.face)):a.facing&&a.facing!==direction?-1:1;
+        c.scale(k*swing,k*(1+beat*.016));
         c.translate(-a.w/2,-a.h);
         for(let i=0;i<a.feet.length;i++){
             const foot=a.feet[i];
-            const stride=walking&&!still?beat*(i?1:-1):0;
+            const stride=still?0:gait?step*go*(i?1:-1):walking?beat*(i?1:-1):0;
             const lift=Math.max(0,stride)*a.h*.05;
             c.save();
             c.translate(foot.x+foot.image.width*.5,foot.y-lift);
@@ -118,7 +124,7 @@
         c.drawImage(a.body,0,0);
         for(const part of a.parts){
             c.save();c.translate(part.x,part.y);
-            c.rotate(part.angle*(beat*(walking?1:.72)+power));
+            c.rotate(part.angle*(beat*(.72+.28*go)+power));
             c.drawImage(part.image,-part.x,-part.y);c.restore();
         }
         c.restore();
@@ -132,19 +138,33 @@
         return [pet?.baseId,ally].map((id,i)=>id&&Object.hasOwn(rigs,id)?{actor:load(id),kind:i?'companion':'pet',start:-Infinity}:null).filter(Boolean);
     }
 
-    // Sample the player's actual route by distance, including bends around solid tiles.
+    // Followers walk the player's actual route, so they never cut through walls, but each keeps its own
+    // pace along it: it sets off a moment late, hurries when left behind and slows down before stopping.
     function createTrail(){
-        let scene,petId,allyId,mounted,team=[],points=[],length=0;
+        let scene,petId,allyId,mounted,team=[],points=[],length=0,before=null,rest=0,speed=0;
+        const canStand=(map,x,y)=>root.PixelWorldData.canStand(map,x,y);
         function append(x,y){
             const prev=points.at(-1);
             if(prev)length+=Math.hypot(x-prev.x,y-prev.y);
             points.push({x,y,d:length});
         }
+        function along(d){
+            let j=points.length-1;
+            while(j>0&&points[j-1].d>d)j--;
+            const b=points[j],a=points[j-1]||b,t=Math.max(0,Math.min(1,(d-a.d)/(b.d-a.d||1)));
+            return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,flat:Math.abs(a.x-b.x)>Math.abs(a.y-b.y)};
+        }
+        // Eased approach that carries speed over between frames (critically damped).
+        function ease(value,velocity,target,time,dt,limit){
+            const w=2/time,e=Math.exp(-w*dt),gap=Math.max(-limit*time,Math.min(limit*time,value-target)),goal=value-gap;
+            const temp=(velocity+w*gap)*dt;
+            return [goal+(gap+temp)*e,(velocity-w*temp)*e];
+        }
         return function follow(state,map,pos,facing,mount,now){
             const pet=equipped(state.pets)?.baseId,ally=state.companions?.active;
-            const last=points.at(-1);
+            const last=points.at(-1),dt=before===null?0:Math.max(0,Math.min(.05,(now-before)/1000));before=now;
             if(scene!==map||petId!==pet||allyId!==ally||mounted!==mount||last&&Math.hypot(pos.x-last.x,pos.y-last.y)>64){
-                scene=map;petId=pet;allyId=ally;mounted=mount;team=party(state);points=[];length=0;
+                scene=map;petId=pet;allyId=ally;mounted=mount;team=party(state);points=[];length=0;rest=0;speed=0;
                 if(!team.length)return team;
                 const dirs=[[0,1],[-1,0],[0,-1],[1,0]];
                 const start=['up','right','down','left'].indexOf(facing);
@@ -153,7 +173,7 @@
                     const [dx,dy]=dirs[(i+start+4)%4],path=[];
                     for(let d=4;d<=100;d+=4){
                         const x=pos.x+d*dx,y=pos.y+d*dy;
-                        if(!root.PixelWorldData.canStand(map,x,y))break;
+                        if(!canStand(map,x,y))break;
                         path.push({x,y});
                     }
                     if(path.length>best.length)best=path;
@@ -163,35 +183,59 @@
                 append(pos.x,pos.y);
             }else if(!team.length)return team;
             else if(Math.hypot(pos.x-last.x,pos.y-last.y)>=1)append(pos.x,pos.y);
-            while(points.length>2&&points[1].d<length-112)points.shift();
+            const travelled=last&&points.at(-1)!==last&&points.length>1?length-last.d:0;
+            rest=travelled?0:rest+dt;if(dt)speed+=(Math.max(0,travelled)/dt-speed)*Math.min(1,dt*6);
+            while(points.length>2&&points[1].d<length-220)points.shift();
+            root.PixelPetLife?.update(team,state,map,pos,rest,dt);
             for(let i=0;i<team.length;i++){
-                const member=team[i],target=Math.max(points[0].d,length-(mount?58:44)-i*39);
-                let j=points.length-1;
-                while(j>0&&points[j-1].d>target)j--;
-                const b=points[j],a=points[j-1]||b,t=(target-a.d)/(b.d-a.d||1);
-                let x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
-                // Step aside on a reversal, without changing collision or triggering portals.
-                const gap=Math.min(Math.hypot(x-pos.x,y-pos.y),i?Math.hypot(x-team[0].x,y-team[0].y):Infinity);
-                if(gap<30){
-                    const side=Math.sqrt(900-gap*gap)*(i?-1:1);
-                    const horizontal=Math.abs(a.x-b.x)>Math.abs(a.y-b.y);
-                    for(const sign of [1,-1]){
-                        const dx=horizontal?0:side*sign,dy=horizontal?side*sign:0;
-                        if(root.PixelWorldData.canStand(map,x+dx/2,y+dy/2)&&root.PixelWorldData.canStand(map,x+dx,y+dy)){
-                            x+=dx;y+=dy;break;
-                        }
+                const m=team[i],target=Math.max(points[0].d,length-(mount?58:44)-i*39),still=reduced();
+                if(m.d===undefined||still)Object.assign(m,{d:target,v:0,ox:0,oy:0,ovx:0,ovy:0,go:0,phase:i*1.7,face:m.face||(pos.x>=along(target).x?1:-1),lean:0,roam:null,think:1.6+i*.9});
+                // The pet reacts a little faster than the companion; both keep up with any mount.
+                if(dt&&!still)[m.d,m.v]=ease(m.d,m.v,target,i?.3:.24,dt,Math.max(420,speed*2.4));
+                m.d=Math.max(points[0].d,length-170,Math.min(length,m.d));
+                const base=along(m.d);
+                // Aside on a reversal, or a few idle steps once the player has stood still for a while.
+                let gx=0,gy=0;
+                const lead=i?team[0]:null,gap=Math.min(Math.hypot(base.x-pos.x,base.y-pos.y),lead?Math.hypot(base.x-lead.x,base.y-lead.y):Infinity);
+                if(gap<36){
+                    const side=Math.sqrt(1296-gap*gap)*(i?-1:1);
+                    for(const sign of m.side===-1?[-1,1]:[1,-1]){
+                        const dx=base.flat?0:side*sign,dy=base.flat?side*sign:0;
+                        if(canStand(map,base.x+dx/2,base.y+dy/2)&&canStand(map,base.x+dx,base.y+dy)){gx=dx;gy=dy;m.side=sign;break;}
                     }
                 }
-                member.walking=member.x!=null&&(member.x!==x||member.y!==y);
-                if(member.x==null||Math.abs(member.x-x)>.1)member.right=member.x==null?pos.x>=x:x>member.x;
-                member.x=x;member.y=y;member.time=now+i*313;
+                if(m.act||m.love!==undefined&&rest<m.think)m.think=Math.max(m.think,rest+1.2);
+                if(rest>m.think&&!still){
+                    m.think=rest+2.4+((m.seed=((m.seed||m.actor.w+i*97)*1103515245+12345)&0x7fffffff)%1000)/1000*3.6;
+                    const angle=m.seed%628/100,far=9+m.seed%13,x=gx+Math.cos(angle)*far,y=gy+Math.sin(angle)*far*.6;
+                    if(canStand(map,base.x+x,base.y+y)&&canStand(map,base.x+x/2,base.y+y/2)&&Math.hypot(base.x+x-pos.x,base.y+y-pos.y)>=30&&team.every(o=>o===m||Math.hypot(base.x+x-o.x,base.y+y-o.y)>=28))m.roam={x,y};
+                }
+                if(rest===0){m.roam=null;m.look=0;m.think=1.6+i*.9;}
+                if(m.roam&&gap>=36){gx=m.roam.x;gy=m.roam.y;}
+                const pace=m.roam?.55:.15,limit=m.roam?46:260;
+                if(dt&&!still){[m.ox,m.ovx]=ease(m.ox,m.ovx,gx,pace,dt,limit);[m.oy,m.ovy]=ease(m.oy,m.ovy,gy,pace,dt,limit);}else if(still){m.ox=gx;m.oy=gy;}
+                let x=base.x+m.ox,y=base.y+m.oy;
+                if((m.ox||m.oy)&&!canStand(map,x,y)){x=base.x;y=base.y;m.ox*=.7;m.oy*=.7;}
+                const dx=m.x==null?0:x-m.x,dy=m.y==null?0:y-m.y,moved=Math.hypot(dx,dy),rate=dt?moved/dt:0;
+                m.walking=rate>7;
+                if(dt){
+                    m.go+=((m.walking?Math.min(1,.35+rate/90):0)-m.go)*Math.min(1,dt*(m.walking?12:7));
+                    // Feet follow the ground covered; a fast mount lengthens the stride rather than blurring it.
+                    m.phase+=moved*.104*Math.min(1,Math.pow(125/Math.max(125,rate),.45));
+                    // Small sideways drift does not count as turning round.
+                    if(Math.abs(dx)/dt>14){m.want=Math.sign(dx);m.look=0;}
+                    const want=m.look||m.want||Math.sign(m.face)||1;
+                    m.face+=Math.max(-dt*9,Math.min(dt*9,want-m.face));
+                    m.lean+=(Math.max(-.09,Math.min(.09,dx/dt/1500))-m.lean)*Math.min(1,dt*8);
+                }
+                m.right=m.face>=0;m.x=x;m.y=y;m.time=now+i*313;
             }
             return team;
         };
     }
     function mapActor(ctx,member,x,y){
         if(member.actor&&!member.actor.body&&!member.actor.failed)root.PixelImageGate?.hold(member.actor);
-        draw(ctx,member.actor,x,y,member.kind==='pet'?34:39,member.time,member.right,member.walking);
+        draw(ctx,member.actor,x,y,member.kind==='pet'?34:39,member.time,member.right,member.walking,0,false,member.d===undefined?null:member);
     }
     function action(team,event){
         const member=team.find(m=>m.kind===event.kind&&m.actor.id===event.ownerId);
@@ -200,6 +244,7 @@
         member.skill=event.skillIndex!==undefined;
     }
     function battle(ctx,team,w,h,time,intro){
+        root.PixelPetLife?.battled();
         if(!team.length||intro?.weight===1)return;
         for(const m of team){
             const pet=m.kind==='pet',a=m.actor;

@@ -284,3 +284,7 @@ html body #pw-dialog .pw-teleport-pin:active:not(:disabled){transform:translate(
 /* 進地圖時圖片未到齊的遮罩：只蓋地圖，不擋上方狀態列與按鈕。 */
 #pw-loading { position:absolute; inset:0; display:grid; place-items:center; background:#231a2e; color:#ffe2ab; font-size:18px; letter-spacing:2px; pointer-events:none; }
 #pw-loading[hidden] { display:none; }
+/* 傳送特效蓋住整個舞台；操作介面暫時淡出，結束後復原。 */
+.pw-teleport-fx { position:absolute; inset:0; width:100%; height:100%; z-index:30; display:block; touch-action:none; cursor:pointer; }
+#pixel-world :is(.pw-header,.pw-minimap,.pw-controls,#pw-message,#pw-curios-announcement) { transition:opacity .25s; }
+#pixel-world.pw-teleporting :is(.pw-header,.pw-minimap,.pw-controls,#pw-message,#pw-curios-announcement) { opacity:0!important; pointer-events:none!important; }

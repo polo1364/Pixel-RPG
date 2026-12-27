@@ -28,11 +28,12 @@
                 return Math.abs(dx)<(t.kind==='portal'&&t.item.door?48:32)&&dy>=top&&dy<=16;
             }).sort((a,b)=>Math.abs(y-(a.item.y+.5)*32)-Math.abs(y-(b.item.y+.5)*32))[0]||null;
         }
+        const cooling=s=>root.PixelMapFeatures?.wait(root.PixelWorldBridge.state(),s.map.id)||0;
         function info(s,t){
             const n=t.item,d=Math.hypot(s.position.x-(n.x+.5)*32,s.position.y-(n.y+.5)*32);
             if(t.kind==='treasure')return {title:n.opened?'已開啟的寶箱':'路邊寶箱',detail:n.opened?'本輪已開啟，待領物品可從尋寶紀錄領取。':'可能有物資，也可能藏有陷阱。',hint:root.PixelTreasure.label()+(d<54?' · 可開啟':' · 距離過遠'),enabled:!n.opened&&d<54,label:'查看寶箱'};
             if(t.kind==='npc')return {title:n.name+' · '+n.role,detail:[root.PixelSidequests?.hint(n.id),root.PixelNPCData.serviceLabels[n.service],...(n.services||[]).map(v=>v[1]),n.topics?.length?'生活話題':null].filter(Boolean).join(' · ')||(n.interaction==='觀察'?'觀察生靈、輕聲招呼':'交談、打聽近況與故事線索'),hint:d<58?'可'+(n.interaction||'交談'):'距離過遠',enabled:d<58,label:n.interaction||'交談'};
-            if(t.kind==='station')return {title:n.label,detail:n.service==='rest'?'青禾村客舍免費回滿氣血；不恢復體力。':n.service==='rest-pending'?'此處僅提供住宿登記，不提供休養。':'行旅設施',hint:d<54?'可使用':'距離過遠',enabled:d<54,label:'互動'};
+            if(t.kind==='station')return {title:n.label,detail:n.service==='feature'?'此地特有的景物。每次互動後要等 30 分鐘，每天第一次可得少量素材。':n.service==='rest'?'青禾村客舍免費回滿氣血；不恢復體力。':n.service==='rest-pending'?'此處僅提供住宿登記，不提供休養。':'行旅設施',hint:n.service==='feature'&&cooling(s)?root.PixelMapFeatures.waitText(cooling(s))+'後可再互動':d<54?'可使用':'距離過遠',enabled:d<54&&!(n.service==='feature'&&cooling(s)),label:n.verb||'互動'};
             if(n.group==='travel')return {title:n.label,detail:`先完整交談並開通當地守陣人的法陣。只通往已開通據點，最短道路每段 ${root.PixelTravel.RATE} 靈石；迭代後重新開通。`,hint:'行旅法陣',enabled:false,label:'走入法陣'};
             if(n.guardId&&!root.PixelGatekeepers.unlocked(root.PixelWorldBridge.state(),n.guardId))return {title:n.label,detail:`當地守門人：${n.guardName}。完成交談並保存後啟用這座法陣，迭代後重新交談。`,hint:'尚未啟用 · 請先拜訪守門人',enabled:false,label:'先與守門人交談'};
             if(n.group==='longform')return {title:'傳送陣',detail:`選擇目前已解鎖的地圖，每段路程 ${root.PixelTravel.RATE} 靈石；清單會顯示各目的地費用。`,hint:'選擇目的地後確認傳送',enabled:false,label:'走入傳送陣'};

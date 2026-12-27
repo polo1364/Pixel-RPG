@@ -18,6 +18,7 @@
             const objectives=v.resolved?[`向 ${contact('innkeeper',side.people.innkeeper)} 回報`]:v.clues.length===2?[`找 ${contact('shortweight-vendor',side.people['shortweight-vendor'])} 對質`]:Object.keys(side.clues).filter(id=>!v.clues.includes(id)).map(id=>`找 ${contact(id,side.people[id])} 核對${side.clues[id].name}`);
             tasks.push({id:side.id,kind:'side',source:'街巷支線',title:side.title,status:v.resolved?'可回報':'進行中',objectives,progress:v.clues.length+(v.resolved?1:0),max:3,page:'sidequests'});
         }
+        tasks.push(...root.PixelWeatherQuests?.tasks(state)||[]);
         const long=root.PixelLongformSystem,c=long?.campaign(state);
         for(const q of c?.quests||[]){
             const v=long.view(state,q.id);if(!v.accepted||v.complete||v.locked)continue;

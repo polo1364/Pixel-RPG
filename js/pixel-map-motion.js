@@ -37,12 +37,18 @@
     }
     // Distance the air has moved; the exact integral of a gentle gust, so drifting bits never jump.
     const travelled=time=>time*.5-.32/.55*Math.cos(time*.55)-.24/.93*Math.cos(time*.93+1.7);
-    function force(map,weather){return air(map).wind*(weather==='storm'?1.9:weather==='rain'?1.35:1);}
+    function force(map,weather){return air(map).wind*(GUSTY[weather]||1);}
+    const GUSTY={storm:1.9,blizzard:2.1,rain:1.35,gale:2.7,petals:1.3,embers:1.2,fog:.5};
+    // Swaying plants follow the change of weather little by little instead of jumping.
+    function swing(map,weather){
+        const sky=root.PixelWeather?.scene(map.id,new Date()),now=force(map,weather);
+        return sky?.next?now+(force(map,sky.next)-now)*sky.mix:now;
+    }
     // Sideways reach of the plant's top, as a share of its height.
     function bend(map,item,time,weather){
         const flex=item.decoration===13?.075:item.sprite===1?.05:.034;
         const sway=Math.sin(time*2.1+item.x*.045+item.y*.031)*.3+Math.sin(time*3.7+item.x*.021)*.12;
-        return flex*force(map,weather)*(gust(time,item.x)*.95+sway);
+        return flex*swing(map,weather)*(gust(time,item.x)*.95+sway);
     }
     const bends=item=>!item.entrance&&!item.buildingArt&&(item.decoration===undefined?item.sprite<=3:item.decoration===13);
     // Four stacked shears make a smooth curve: roots stay put and the crown moves most.
@@ -155,7 +161,7 @@
             const a=Math.sin(time*(water.molten?.9:1.7)+i*1.25);if(a<=0)continue;
             c.globalAlpha=a*.55;c.drawImage(shape.bands[i],-ox,-oy);
         }
-        if(weather!=='clear'&&!water.molten){
+        if((weather==='rain'||weather==='storm')&&!water.molten){
             c.strokeStyle='#e6f7ff';c.lineWidth=.6;const n=Math.round(w*h/(weather==='storm'?420:700));
             for(let i=0;i<n;i++){
                 const cycle=time*(1.5+i%5*.17)+i*.618,p=wrap(cycle,1),k=Math.floor(cycle),r=1+p*4.5;
@@ -246,7 +252,7 @@
         meadows.set(map,list);return list;
     }
     function drawGrass(ctx,map,view,offset,time,weather){
-        const [dark,light]=BLADES[map.entry.theme]||[],flowers=root.PixelWorldArt.theme(map).flowers,strength=force(map,weather);
+        const [dark,light]=BLADES[map.entry.theme]||[],flowers=root.PixelWorldArt.theme(map).flowers,strength=swing(map,weather);
         // One path per colour for the whole meadow: hundreds of separate fills would cost far more.
         const roots=new Path2D(),tips=new Path2D(),petals=new Map(),hearts=new Path2D();
         for(const g of meadow(map)){
@@ -298,7 +304,7 @@
             const ex=x+len,ey=wave(1);ctx.bezierCurveTo(ex+9,ey-1,ex+8,ey-11,ex+1,ey-9);ctx.quadraticCurveTo(ex-3,ey-6,ex+1,ey-4);ctx.stroke();
         }
         ctx.globalAlpha=1;
-        const haze=Math.max(look.fog,weather==='storm'?.75:weather==='rain'?.9:0);
+        const haze=Math.max(look.fog,{storm:.75,rain:.9,snow:.5,blizzard:1,fog:1.6,ghostfire:.9}[weather]||0);
         if(haze)drawFog(ctx,map,view,offset,time,haze);
     }
     let bank=null;
@@ -537,8 +543,7 @@
     }
 
     function weatherOf(map){
-        if(map.entry?.kind!=='region'||!root.PixelWeather)return 'clear';
-        return (root.PixelAudio?.weatherClock?.(map.id)?.scene||root.PixelWeather.scene(map.id,new Date())).weather;
+        return root.PixelWeather?.scene(map.id,new Date()).weather||'clear';
     }
     // One object per frame; null when motion is reduced or the energy-saving quality is on.
     function frame(map,view,offset,now,{eco=false,reduced=false}={}){

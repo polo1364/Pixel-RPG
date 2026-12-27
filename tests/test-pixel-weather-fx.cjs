@@ -22,22 +22,23 @@ const ids = Object.keys(require('../js/pixel-battle-backgrounds.js').regions);
                 for(const id of ids){
                     const frames=new Set();
                     for(const period of ['dawn','day','dusk','night']){
-                        for(const weather of ['clear','rain','storm']){
+                        for(const weather of ['clear','rain','storm','snow','blizzard','fog','gale','embers','meteors','petals','ghostfire','aurora']){
                             frames.add(render(id,period,weather,1000,9.5));
                         }
                     }
-                    if(frames.size!==12)throw Error('Indistinguishable scenes '+id);
+                    if(frames.size!==48)throw Error('Indistinguishable scenes '+id);
                     count+=frames.size;
                 }
                 const still=render(ids[0],'night','storm',1000,8);
                 if(still===render(ids[0],'night','storm',1000,9.5))throw Error('Missing lightning');
                 if(still===render(ids[0],'night','storm',2000,8))throw Error('Missing motion');
+                for(const kind of ['snow','blizzard','gale','embers','meteors','petals','ghostfire','aurora','fog'])if(render(ids[0],'day',kind,1000)===render(ids[0],'day',kind,2400))throw Error('Still flakes '+kind);
                 window.PixelSettings={reducedMotion:()=>true,getSnapshot:()=>({quality:'eco'})};
                 if(render(ids[0],'night','storm',1000,8)!==render(ids[0],'night','storm',2000,9.5))
                     throw Error('Motion or lightning in reduced mode');
                 return count;
             },ids);
-            assert.equal(checks,120);
+            assert.equal(checks,480);
             console.log('PASS',width,checks,'weather scenes, lightning timing and reduced motion');
             await page.close();
         }

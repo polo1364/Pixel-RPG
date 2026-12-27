@@ -151,7 +151,9 @@
             catalog = root.PixelWorldData.createCatalog(root.PixelWorldBridge.sources());
         const next = sceneTrack();
         const region = next?.startsWith('boss/') ? next.slice(5) : next;
-        root.PixelAudio?.setAmbience?.(Object.hasOwn(tracks, 'boss/' + region) ? region : null,
+        // Towns and villages have no field ambience, only the sound of their mild weather.
+        const here = root.PixelWorld?.getSnapshot?.(), mild = here?.active && root.PixelWeather?.gentle?.(here.mapId) ? here.mapId : null;
+        root.PixelAudio?.setAmbience?.(Object.hasOwn(tracks, 'boss/' + region) ? region : mild,
             !!root.PixelBattle?.active);
         if (next !== track) {
             if (next === 'boss/' + track && audio?.getAttribute('src') === 'music/' + tracks[track]) {

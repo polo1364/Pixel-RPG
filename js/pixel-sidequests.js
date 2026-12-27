@@ -15,8 +15,8 @@
     function blocked(){return !!root.PixelBattle?.active||isBattleInProgress||!!gameState.endlessMode?.active;}
     function near(id){const w=root.PixelWorld?.getSnapshot(),mapId=S.people[id];if(!w?.active||w.mapId!==mapId)return false;const n=root.PixelLife.npcs(mapId).find(v=>v.id===id);return !!n&&Math.hypot(w.position.x-(n.x+.5)*32,w.position.y-(n.y+.5)*32)<58;}
     function objective(){const v=S.view(gameState);return v.complete?'已結案 · 謝箋已收錄':!v.accepted?'青禾客舍 · 找禾嫂詢問米糧':v.resolved?'青禾客舍 · 向禾嫂回報':v.clues.length===2?'青雲城 · 帶兩份記錄找許秤對質':'走訪'+Object.keys(S.clues).filter(id=>!v.clues.includes(id)).map(id=>id==='inn-helper'?'客舍的禾小春':'青禾村的阿篷').join('、');}
-    function hint(id){const v=S.view(gameState);return S.action(gameState,id)?'支線 · '+S.title:v.accepted&&S.people[id]?'支線相關人物':null;}
-    function refreshTracker(){const n=document.getElementById('pw-sidequest');if(!n)return;const v=S.view(gameState);n.hidden=!v.accepted||v.complete;n.textContent='支線 · '+objective();n.onclick=()=>root.PixelJourney.open('sidequests');}
+    function hint(id){const v=S.view(gameState);return root.PixelWeatherQuests?.hint(id)||(S.action(gameState,id)?'支線 · '+S.title:v.accepted&&S.people[id]?'支線相關人物':null);}
+    function refreshTracker(){const n=document.getElementById('pw-sidequest');if(!n)return;const v=S.view(gameState),errand=root.PixelWeatherQuests?.tracker();n.hidden=!errand&&(!v.accepted||v.complete);n.textContent='支線 · '+(errand||objective());n.onclick=()=>root.PixelJourney.open('sidequests');}
     function ambientLines(n){const v=S.view(gameState);if(n.id==='shortweight-vendor'&&v.resolved)return ['那張收條是我動了手腳，不能再怪送貨的人。欠的米，我會自己補上。','別替我找理由。今後過秤和開單都當著客人的面，你也儘管來核對。'];return null;}
     function topicReply(npc,label,reply){return npc.id==='shortweight-vendor'&&label==='詢問收條'&&S.view(gameState).resolved?'許秤把改正的收條攤開：原本五斤寫成十斤，是我的錯。新單據逐項核清，欠的米由我補上，不再推給貨郎。':reply;}
     function offer(npc,actions,ui){
@@ -59,6 +59,7 @@
         if(v.resolved)host.append(el('p','psq-resolution',v.response===1?'你攤開三份記錄，許秤改正收條並承諾補米。':'許秤當面承認多記米重，承諾補米與道歉。'));
         if(v.complete)host.append(el('section','psq-memento','已收錄 · '+S.memento+'\n「謝謝你把每個人的話聽完。」——禾嫂'));
         host.append(el('p','psq-note','完成後收錄客舍謝箋，不占行囊；本支線不另發靈石、歷練或裝備。查看記事不會遠距離推進任務。'));
+        root.PixelWeatherQuests?.render(host);
         host.append(button('返回地圖',()=>root.PixelJourney.close()));
     }
     root.PixelSidequests={offer,render,hint,ambientLines,topicReply,refreshTracker};

@@ -85,6 +85,7 @@
     }
     // What the renderer needs to animate a resident: null while standing at ease.
     function pose(npc) {
+        if (npc.pose) return npc.pose;
         const s = states.get(npc);
         return s ? {moving: s.moving, facing: s.facing, time: s.time} : null;
     }

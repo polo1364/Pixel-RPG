@@ -14,7 +14,7 @@
         let facing = 'down', walkTime = 0, moving = false;
         let walkTarget = null, walkPath = null, heldPointer = null, walkPlan = {target: null, time: 0}, walkStuck = 0;
         let markerHUD = null;
-        let encounterRemaining = 0, portalLatch = null, nearStation = null, nearTreasure = null;
+        let encounterRemaining = 0, portalLatch = null, nearStation = null, nearTreasure = null, nearPet = null, retinue = [], stoodAt = 0;
         const inputs = new Map();
         // Analog aim from the touch stick or a gamepad: a direction vector, or null when centred.
         let analog = null, padVector = null, stickPointer = null;
@@ -23,7 +23,7 @@
         panel.setAttribute('aria-label', '世界地圖探索');
         panel.innerHTML = `
             <header class="pw-header">
-                <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
+                <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small><small id="pw-weather" hidden></small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
                 <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
                 <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span></button><button id="pw-character" title="角色裝備與人物狀態"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
             </header>
@@ -253,7 +253,7 @@
             const story=bridge.state().pixelStory;
             if(markerHUD&&markerHUD.story===story&&markerHUD.map===map)return markerHUD.rects;
             const box=canvas.getBoundingClientRect(),sx=viewWidth/box.width,sy=viewHeight/box.height;
-            const rects=[...panel.querySelectorAll('.pw-header,.pw-header nav,.pw-location,.pw-location-body,.pw-minimap')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:(r.left-box.left)*sx,right:(r.right-box.left)*sx,top:(r.top-box.top)*sy,bottom:(r.bottom-box.top)*sy}));
+            const rects=[...panel.querySelectorAll('.pw-header,.pw-header nav,.pw-location,.pw-location-body,.pw-minimap')].filter(n=>n.checkVisibility?.()!==false).map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({left:(r.left-box.left)*sx,right:(r.right-box.left)*sx,top:(r.top-box.top)*sy,bottom:(r.bottom-box.top)*sy}));
             markerHUD={story,map,rects};return rects;
         }
         function saveProgress(){
@@ -305,7 +305,26 @@
             el('pw-loading').hidden = !waiting;
             if (!waiting) freshMap = false;
         }
+        // Copy the departing scene, with and without the traveller, before the map is replaced.
+        function sceneShot(portal) {
+            if (!root.PixelTeleportFX || !active || document.hidden || !ground?.width || !canvas.width) return null;
+            const settings = root.PixelSettings?.getSnapshot?.();
+            if (root.PixelSettings?.reducedMotion?.() || settings?.quality === 'eco') return null;
+            const copy = paint => {const n = document.createElement('canvas'); n.width = canvas.width; n.height = canvas.height; paint(n.getContext('2d')); return n;};
+            const view = {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid}, scrap = document.createElement('canvas').getContext('2d');
+            const state = {openedGates: bridge.state().pixelStory?.dialogue || {}, labelCtx: scrap, facing, npcs: root.PixelLife?.npcs(map.id) || [], treasures: root.PixelTreasure?.boxes(map) || [], hideActor: true};
+            const offset = D.camera(map, position, viewWidth, viewHeight, viewInsetTop, viewAvoid);
+            return {from: map.entry, at: {x: (portal ? (portal.x + .5) * D.TILE : position.x) - offset.x, y: (portal ? (portal.y + .5) * D.TILE : position.y) - offset.y}, full: copy(c => c.drawImage(canvas, 0, 0)),
+                bare: copy(c => {c.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0); R.draw(c, map, ground, position, view, state);})};
+        }
+        // The new map is already live and saved underneath; the effect only covers the change.
+        function showTeleport(shot, quick = false) {
+            if (!shot || !active) return;
+            root.PixelTeleportFX.play({...shot, host: panel, stage: canvas, view: {width: viewWidth, height: viewHeight}, to: map.entry, quick, ready: () => !freshMap,
+                arrive: () => {const o = D.camera(map, position, viewWidth, viewHeight, viewInsetTop, viewAvoid); return {x: position.x - o.x, y: position.y - o.y};}});
+        }
         function setMap(entry, landing, restoring = false) {
+            root.PixelTeleportFX?.stop();
             root.PixelServiceAccess?.clear('map');
             resetEncounters();
             facing = 'down';
@@ -332,6 +351,7 @@
             const safeZone=['town','village','interior'].includes(entry.kind),combatZone=['region','dungeon','time','element','endless'].includes(entry.kind);
             el('pw-safety').dataset.zone=safeZone?'safe':combatZone?'combat':'exploration';
             el('pw-safety').textContent=entry.kind==='region'?'戰鬥區 · 每戰 1 體力':safeZone?'安全區':combatZone?'戰鬥區 · 試煉之地':'場景探索';
+            showWeather(true);
             root.PixelBattle?.updateMapHUD();
             message('');
             if (dialog.open) closeDialog();
@@ -373,6 +393,7 @@
             if(root.PixelBattle?.active)return false;
             clearTimeout(entryTimer); entryTimer = null;
             if (!active) return;
+            root.PixelTeleportFX?.stop();
             capturePosition(); root.PixelLife?.close();root.PixelServiceAccess?.clear('leave');
             clearInput(); if (dialog.open) dialog.close();
             active = false; cancelAnimationFrame(frame);
@@ -400,7 +421,10 @@
                 if (reciprocal) landing = portal?.road && reciprocal.road ? D.roadLanding(portal,position,reciprocal)
                     : {x: (reciprocal.x + 0.5) * D.TILE, y: (reciprocal.y + 2.5) * D.TILE};
             }
+            // Roads and doors are walked through; only arrays carry the traveller by light.
+            const shot = portal && !portal.road && !portal.door ? sceneShot(portal) : null;
             setMap(entry, landing);
+            showTeleport(shot, !portal?.group);
             if(portal?.road){facing=portal.edge;capturePosition();}
             if (portal) message(`已抵達 ${entry.name} · 此次切圖未消耗資源`);
             return true;
@@ -411,14 +435,21 @@
             const currentNode = map.entry.questId && root.PixelLongformSystem?.view(bridge.state(),map.entry.questId)?.node?.id;
             const stationNearby = s=>Math.hypot(position.x-(s.x+.5)*D.TILE,position.y-(s.y+.5)*D.TILE)<54;
             nearStation = (currentNode && map.stations?.find(s=>s.nodeId===currentNode&&stationNearby(s))) || map.stations?.find(stationNearby) || null;
+            nearStation = root.PixelWeatherQuests ? root.PixelWeatherQuests.station(map,position,nearStation) : nearStation;
+            // An animal wandering past must not take the button away from the errand.
+            if(nearStation?.service==='weather'&&nearNpc?.id.startsWith('ambient:'))nearNpc=null;
             nearTreasure = (root.PixelTreasure?.boxes(map)||[]).filter(b=>!b.opened&&Math.hypot(position.x-(b.x+.5)*D.TILE,position.y-(b.y+.5)*D.TILE)<54).sort((a,b)=>Math.hypot(position.x-(a.x+.5)*32,position.y-(a.y+.5)*32)-Math.hypot(position.x-(b.x+.5)*32,position.y-(b.y+.5)*32))[0] || null;
-            const interact = el('pw-interact'), disabled = (!nearNpc && !nearStation && !nearTreasure && !near?.guardId) || modalOpen();
+            // Pets are always close by, so they only offer themselves once the player stands still with nothing else to do.
+            if(moving)stoodAt=performance.now();
+            nearPet=!nearNpc&&!nearStation&&!nearTreasure&&!near&&!moving&&performance.now()-stoodAt>450?root.PixelPetLife?.target(retinue,position)||null:null;
+            const cooling=!nearNpc&&nearStation?.service==='feature'?root.PixelMapFeatures.wait(bridge.state(),map.id):0;
+            const interact = el('pw-interact'), disabled = (!nearNpc && !nearStation && !nearTreasure && !near?.guardId && !nearPet) || !!cooling || modalOpen();
             if (interact.disabled !== disabled) interact.disabled = disabled;
-            interact.hidden = !nearNpc && !nearStation && !nearTreasure && !near?.guardId;
-            el('pw-inspect').hidden=(!nearNpc&&!nearStation&&!near&&!nearTreasure)||modalOpen();
+            interact.hidden = !nearNpc && !nearStation && !nearTreasure && !near?.guardId && !nearPet;
+            el('pw-inspect').hidden=nearStation?.service==='weather'||(!nearNpc&&!nearStation&&!near&&!nearTreasure)||modalOpen();
             for (const [node, text] of [
-                [el('pw-near'), nearNpc ? `${nearNpc.name} · ${nearNpc.role}` : nearStation ? nearStation.label : nearTreasure ? '寶箱 · 可能有物資，也可能藏有陷阱' : near?.guardId&&!root.PixelGatekeepers.unlocked(bridge.state(),near.guardId)?`${near.label} · 先與${near.guardName}交談`:near ? near.label : ''],
-                [interact.firstChild, nearNpc ? (nearNpc.interaction||'交談')+' ' : nearStation?.service==='rest' ? '休息 ' : nearTreasure ? '查看寶箱 ' : '互動 '],
+                [el('pw-near'), nearNpc ? `${nearNpc.name} · ${nearNpc.role}` : nearStation ? nearStation.label+(cooling?` · ${root.PixelMapFeatures.waitText(cooling)}後可再互動`:'') : nearTreasure ? '寶箱 · 可能有物資，也可能藏有陷阱' : near?.guardId&&!root.PixelGatekeepers.unlocked(bridge.state(),near.guardId)?`${near.label} · 先與${near.guardName}交談`:near ? near.label : nearPet ? root.PixelPetLife.nameOf(nearPet.actor.id) : ''],
+                [interact.firstChild, nearNpc ? (nearNpc.interaction||'交談')+' ' : nearStation?.service==='rest' ? '休息 ' : nearStation?.verb ? cooling?'冷卻中 ':nearStation.verb+' ' : nearTreasure ? '查看寶箱 ' : nearPet ? root.PixelPetLife.verb(nearPet.actor.id)+' ' : '互動 '],
                 [el('pw-coordinates'), `${Math.floor(position.x / D.TILE)}, ${Math.floor(position.y / D.TILE)} · 北 ↑`],
             ]) if (node.textContent !== text) node.textContent = text;
         }
@@ -516,7 +547,7 @@
                     const blocked=bridge.ready(),latest=quote(entry.id);
                     if(blocked||root.PixelTreasure?.pending||map.id!==source||!root.PixelGatekeepers.unlocked(bridge.state(),portal.guardId)||Math.hypot(position.x-(portal.x+.5)*D.TILE,position.y-(portal.y+.5)*D.TILE)>=72){summary.textContent=blocked||'目前不能使用這座傳送陣，請回到法陣重新選擇。';return;}
                     if(!latest.allowed||latest.cost!==price.cost){summary.textContent=latest.allowed?'費用已改變，請重新選擇目的地。':latest.reason;return;}
-                    capturePosition();const before=JSON.stringify(bridge.state()),oldMap=map,oldPosition=position,oldFacing=facing,oldAnchor=returnAnchor;
+                    const shot=sceneShot(portal);capturePosition();const before=JSON.stringify(bridge.state()),oldMap=map,oldPosition=position,oldFacing=facing,oldAnchor=returnAnchor;
                     const destination=D.makeMap(entry,catalog),arrival=destination.portals.find(p=>p.group==='longform');
                     const landing=D.safeLanding(destination,arrival?{x:(arrival.x+.5)*D.TILE,y:(arrival.y+1.5)*D.TILE}:undefined,root.PixelLife.npcs(entry.id));
                     finished=true;
@@ -525,7 +556,7 @@
                     bridge.state().player.gold-=latest.cost;
                     try{if(!bridge.save())throw Error('存檔失敗');}
                     catch(error){gameState=JSON.parse(before);map=oldMap;position=oldPosition;facing=oldFacing;returnAnchor=oldAnchor;finished=false;summary.textContent='傳送未完成：存檔失敗，靈石與位置已還原，可重試。';return;}
-                    setMap(entry,landing);capturePosition();root.PixelBattle?.updateMapHUD();message(`已抵達 ${entry.name} · 傳送花費 ${latest.cost} 靈石`);
+                    setMap(entry,landing);capturePosition();showTeleport(shot);root.PixelBattle?.updateMapHUD();message(`已抵達 ${entry.name} · 傳送花費 ${latest.cost} 靈石`);
                 };
                 actions.append(cancel,confirm);content.append(summary,actions);confirm.focus();
             }
@@ -583,12 +614,16 @@
         function interact() {
             if(root.PixelTreasure?.pending){root.PixelJourney.open('treasure');return;}
             if(root.PixelBattle?.active)return false;
-            if (!active || modalOpen() || (!near && !nearNpc && !nearStation && !nearTreasure)) return;
+            if (!active || modalOpen() || (!near && !nearNpc && !nearStation && !nearTreasure && !nearPet)) return;
             clearInput();
+            if(nearPet&&!near&&!nearNpc&&!nearStation&&!nearTreasure){petTouch(nearPet);return;}
             if (nearNpc) {root.PixelLife.talk(nearNpc.id);return;}
             if(nearTreasure&&!nearStation){root.PixelTreasure.open(map,nearTreasure.id);return;}
             if(nearStation){
+                nearStation=root.PixelWeatherQuests?.station(map,position,nearStation)||nearStation;
+                if(nearStation.service==='weather'){const said=root.PixelWeatherQuests.use(map,nearStation,position,()=>bridge.save());if(said)message(said);updateNearby();return;}
                 if(nearStation.service==='longform'){root.PixelLongform.interact(nearStation);return;}
+                if(nearStation.service==='feature'){const left=root.PixelMapFeatures.wait(bridge.state(),map.id);if(left){message(`${nearStation.label}：還要 ${root.PixelMapFeatures.waitText(left)}才能再互動。`);return;}const got=root.PixelMapFeatures.use(map,nearStation,()=>bridge.save());if(got)message(got.gain?`${nearStation.label}：獲得 ${got.gain}`:`${nearStation.label}：今天的素材已經領過，明天會再有。`);return;}
                 if(nearStation.service==='tower'){root.PixelServiceAccess?.require('tower');return;}
                 if(nearStation.service==='elements'){root.PixelServiceAccess?.require('elements');return;}
                 if(nearStation.service==='timeDungeons'){root.PixelServiceAccess?.require('timeDungeons');return;}
@@ -601,6 +636,18 @@
             }
             if(!near?.road)usePortal(near);
         }
+        function petTouch(member){
+            if(!root.PixelPetLife.touch(member,position))return;
+            const dx=member.x-position.x,dy=member.y-position.y;
+            facing=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
+        }
+        // A click or tap on a pet greets it, unless a person, door or chest is standing in the same spot.
+        canvas.addEventListener('click',e=>{
+            if(!active||!map||modalOpen()||!retinue.length)return;
+            const box=canvas.getBoundingClientRect(),camera=D.camera(map,position,viewWidth,viewHeight,viewInsetTop,viewAvoid);
+            const member=root.PixelPetLife?.at(retinue,(e.clientX-box.left)*viewWidth/box.width+camera.x,(e.clientY-box.top)*viewHeight/box.height+camera.y);
+            if(member&&!inspection.targetAt({x:e.clientX,y:e.clientY}))petTouch(member);
+        });
         function usePortal(portal) {
             if(portal.road&&facing!==portal.edge)return;
             clearInput();
@@ -608,8 +655,8 @@
                 message(`請先與${portal.guardName}完成交談，啟用「${portal.label}」法陣。`);return;
             }
             if (portal.id === 'exit' && (map.entry.kind!=='interior'||map.entry.chronicle) && returnAnchor) {
-                const anchor = returnAnchor; returnAnchor = null;
-                setMap(catalog.get(anchor.id), anchor.position); return;
+                const anchor = returnAnchor, shot = portal.door ? null : sceneShot(portal); returnAnchor = null;
+                setMap(catalog.get(anchor.id), anchor.position); showTeleport(shot, true); return;
             }
             if (portal.group) choosePortal(portal);
             else changeMap(portal.target, portal);
@@ -734,6 +781,15 @@
             side.append(here,world,legend,list);layout.append(stage,side);body.append(layout);
             return true;
         }
+        // The sky changes at irregular times; look once a second and touch the page only when the words change.
+        let weatherAt=0;
+        function showWeather(now){
+            if(now!==true){if(now-weatherAt<1000)return;weatherAt=now;}
+            const badge=el('pw-weather'),text=root.PixelWeather?.label(map.id,new Date())||'';
+            if(badge.textContent===text&&badge.hidden===!text)return;
+            badge.textContent=text;badge.hidden=!text;
+            badge.dataset.special=String(root.PixelWeather.special(root.PixelWeather.scene(map.id,new Date()).weather));
+        }
         function openAtlas() {
             if(!root.PixelServiceAccess?.require('atlas'))return false;
             if(root.PixelTreasure?.pending){root.PixelJourney.open('treasure');return;}
@@ -747,7 +803,7 @@
             const img = document.createElement('img'); img.src = 'assets/pixel-world/world-overview.png'; img.alt = '由青雲城、山麓通往天域與混沌界海的世界全景'; world.append(img);
             const svgNS='http://www.w3.org/2000/svg',roads=document.createElementNS(svgNS,'svg');
             roads.classList.add('pw-atlas-roads');roads.setAttribute('viewBox','0 0 100 100');roads.setAttribute('preserveAspectRatio','none');roads.setAttribute('aria-hidden','true');world.append(roads);
-            const coordinates=new Map(),roadGroups=[];
+            const coordinates=new Map(),roadGroups=[],skies=[];
             const kind=entry=>['town','village','interior'].includes(entry.kind)?'settlement':entry.kind==='region'?'region':'special';
             const legend=document.createElement('ul');legend.className='pw-atlas-legend';legend.setAttribute('aria-label','地圖圖例');
             for(const[type,label]of [['road','可通行道路'],['locked','未開放道路'],['settlement','城鎮／村落'],['region','野外'],['special','特殊入口'],['current','目前位置']]){
@@ -775,6 +831,7 @@
                     const status = document.createElement('small'); status.textContent = allowed?'已開放 · '+access(entry).reason:'未開放 · '+access(entry).reason;status.dataset.atlasState=allowed?'open':'locked';
                     const node=root.PixelSettlements.node(entry.id);
                     if(node&&access(entry).allowed)status.textContent='安全區 · 沿道路步行抵達';
+                    if(root.PixelWeather?.has(entry.id))status.textContent+=' · 目前天氣：'+root.PixelWeather.name(root.PixelWeather.scene(entry.id,new Date()).weather,entry.id);
                     row.append(name, status); list.append(row);
                 }
                 selected.append(list);
@@ -788,6 +845,10 @@
                 if (!entries.some(e => access(e).allowed)) {button.classList.add('locked');const lock=document.createElement('span');lock.setAttribute('aria-hidden','true');lock.textContent=' ×';button.append(lock);}
                 button.title=label+' · '+(kind(entries[0])==='special'?'特殊入口':kind(entries[0])==='settlement'?'城鎮／村落':'野外')+' · '+(entries.some(e=>access(e).allowed)?'已開放':access(entries[0]).reason);
                 button.onclick = () => showEntries(label, entries, button.dataset.roadDirections || route);
+                const sky=root.PixelWeather?.scene(entries[0].id,new Date()).weather;
+                if(sky&&root.PixelWeather.special(sky)){
+                    const text=root.PixelWeather.name(sky,entries[0].id);button.dataset.weather=sky;button.title+=' · 目前'+text;const errand=root.PixelWeatherQuests?.offering(entries[0].id);skies.push(label+' '+text+(errand?`（可接「${errand}」）`:''));
+                }
                 if(kind(entries[0])!=='special')coordinates.set(entries[0].id,{x,y});
                 world.append(button);
             }
@@ -806,6 +867,7 @@
             pin('五行秘境', 85, 77, catalog.entries.filter(e => e.kind === 'element'), '青雲城五行秘境入口 → 選擇金、木、水、火、土，每系十五層。');
             pin('時辰秘境', 86, 55, groupEntries('time'), '由青雲城時辰入口進入，依當前干支時辰開放。');
             pin('無盡挑戰塔', 70, 44, groupEntries('endless'), '由青雲城塔門進入；只可選第一層或既有檢查點。');
+            if(skies.length){const line=document.createElement('p');line.className='pw-dialog-note pw-atlas-weather';line.textContent='特殊天氣：'+skies.join('、');current.after(line);}
             const links=new Set();
             for(const[id,from]of coordinates){
                 const scene=D.makeMap(catalog.get(id),catalog);
@@ -893,9 +955,10 @@
             root.PixelImageGate?.begin();
             R.draw(ctx, map, ground, position, {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid},
                 {near, showLandmarks, openedGates:bridge.state().pixelStory?.dialogue||{}, travelUnlocked:root.PixelTravel.unlocked(bridge.state(),map.id), labelCtx, className: bridge.state().player.class, facing, walkTime, moving, mountId,
-                    followers:follow?.(bridge.state(),map,position,facing,mountId,now),
+                    hideActor:!!root.PixelTeleportFX?.hiding,followers:retinue=root.PixelTeleportFX?.hiding?[]:follow?.(bridge.state(),map,position,facing,mountId,now)||[],
                     npcs:root.PixelLife?.npcs(map.id) || [],questMarkers:root.PixelQuestMarkers?.forMap(bridge.state(),map.id)||{},markerObstacles:markerObstacles(),nearNpc,treasures:root.PixelTreasure?.boxes(map)||[]});
             coverUntilReady(now);
+            showWeather(now);
             inspection.update(ctx);
             fadeControls();
             R.minimap(miniCtx, map, position);

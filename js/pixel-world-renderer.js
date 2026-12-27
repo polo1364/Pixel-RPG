@@ -74,6 +74,7 @@
             {x:item.x-offset.x-w/2,y:item.y-offset.y-h,width:w,height:h};
         ctx.imageSmoothingEnabled=true;
         ctx.drawImage(record.image,frame.x,frame.y,frame.width,frame.height,box.x,box.y,box.width,box.height);
+        if(snowCover)root.PixelSnow.dress(ctx,snowCover,record.image,frame.x,frame.y,frame.width,frame.height,box.x,box.y,box.width,box.height);
         return true;
     }
 
@@ -423,6 +424,12 @@
         ctx.fillStyle='#9a7040';ctx.fillRect(left,y-16*u,w,2*u);
         ctx.fillStyle='#4a312088';for(let px=left+7*u;px<left+w-2*u;px+=7*u)ctx.fillRect(px,y-16*u,1,5*u);
     }
+    // Depth of lying snow for the map being drawn; zero everywhere else.
+    let snowCover=0;
+    function drawSnowy(ctx,picture,...box){
+        drawReduced(ctx,picture,...box);
+        if(snowCover)root.PixelSnow.dress(ctx,snowCover,picture,...box);
+    }
     function sprite(ctx, item, offset, character = false, bend = 0) {
         const size = item.size * T;
         const x = Math.round(item.x - offset.x), y = Math.round(item.y - offset.y);
@@ -452,12 +459,15 @@
                     box.x,box.y,box.width,box.height,flip?-bend:bend);
                 else drawReduced(ctx,picture,frame.x,frame.y,frame.width,frame.height,
                     box.x,box.y,box.width,box.height);
+                if(snowCover&&!character)root.PixelSnow.dress(ctx,snowCover,picture,frame.x,frame.y,frame.width,frame.height,
+                    box.x,box.y,box.width,box.height,flip?-bend:bend);
                 if(flip)ctx.restore();
             }else{
                 const cellW = image.naturalWidth / 4, cellH = image.naturalHeight / 4;
                 const box=[index%4*cellW,Math.floor(index/4)*cellH,cellW,cellH,Math.round(x-size/2),Math.round(y-size*.94),size,size];
                 if(bend)root.PixelMapMotion.drawBent(ctx,picture,...box,bend);
                 else drawReduced(ctx,picture,...box);
+                if(snowCover)root.PixelSnow.dress(ctx,snowCover,picture,...box,bend);
             }
         } else {
             root.PixelImageGate?.need(image);
@@ -498,6 +508,13 @@
         const candidates=[];for(const px of xs)for(const py of ys)if(px>=half+2&&px<=view.width-half-2&&py>=12&&py<=Math.max(12,y+4)&&clear(px,py))candidates.push({x:px,y:py});
         candidates.sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));return candidates[0]||origin;
     }
+    // Each place has its own array; the generic arch only stands in when that artwork cannot load.
+    function drawArray(ctx,map,item,offset,options,nearby,time,still){
+        const art=root.PixelPortalArt,portal=map.portals.find(p=>p.x===item.entrance.x&&p.y===item.entrance.y);
+        if(!art||!portal)return false;
+        if(!art.ready()){if(!root.PixelImageGate?.loading(art.image))return false;root.PixelImageGate.need(art.image);return true;}
+        return art.draw(ctx,map,portal,offset,{open:options.openedGates?.[portal.guardId]===true,near:nearby(portal),still,time,reduce:drawReduced});
+    }
     function draw(ctx, map, ground, position, view, options = {}) {
         // Keep current residents and a small recent image cache when crossing many story scenes.
         if(npcImages.size>16){
@@ -518,9 +535,21 @@
         const effects={eco:settings?.quality==='eco',reduced:settings?.motion==='reduce'||(settings?.motion!=='full'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches)};
         const motion=root.PixelMapMotion?.frame(map,view,offset,now,effects);
         motion?.ground(ctx);
+        snowCover=root.PixelSnow&&map.entry&&map.tiles&&root.PixelWeather?.cover?.(map.id,new Date())||0;
+        const litter=root.PixelSnow&&map.entry&&root.PixelWeather?.litter?.(map.id,new Date());
+        if(litter?.amount)root.PixelSnow.litter(ctx,map,view,offset,litter.kind,litter.amount);
+        if(snowCover){
+            const walkers=options.hideActor?[]:[{id:'player',x:position.x,y:position.y,stride:options.mountId?17:11,gap:options.mountId?5:3.5,size:options.mountId?4:3.1},
+                ...(options.followers||[]).map((f,i)=>({id:'f'+i,x:f.x,y:f.y,stride:10,gap:3,size:2.3}))];
+            const sky=root.PixelWeather.scene(map.id,new Date());
+            root.PixelSnow.ground(ctx,map,view,offset,snowCover,now/1000,walkers,sky.weather==='blizzard'?1:sky.weather==='snow'?.5:0);
+        }
+        root.PixelWeatherQuests?.ground(ctx,map,offset,view,position,snowCover);
         const scenery = map.entry?.kind==='interior' ? map.props : [...map.props.map(p=>root.PixelWorldArt.dressed(map,p)), ...root.PixelWorldArt.decor(map)];
+        const time=now/1000,still=effects.eco||effects.reduced;
         const items = scenery.map(p => ({...p, x: (p.x + 0.5) * T, y: (p.y + 0.85) * T}));
         for (const npc of options.npcs || []) items.push({x:(npc.x+.5)*T,y:(npc.y+.5)*T,sprite:14,size:1.8,npc});
+        for (const npc of root.PixelWeatherQuests?.actors(map,position) || []) items.push({x:(npc.x+.5)*T,y:(npc.y+.5)*T,sprite:14,size:1.8,npc});
         for (const box of options.treasures || []) items.push({x:(box.x+.5)*T,y:(box.y+.5)*T,treasure:box});
         for (const follower of options.followers || []) items.push({x:follower.x,y:follower.y,follower});
         for (const fish of motion?.fish() || []) items.push(fish);
@@ -532,6 +561,7 @@
             const reach=frame?Math.max(170,Math.max(frame.width,frame.height)*(item.size||item.w)*T/frame.originalCell):Math.max(170,(item.w||item.size||1)*T);
             if (item.x < offset.x - reach || item.y < offset.y - reach || item.x > offset.x + view.width + reach || item.y > offset.y + view.height + reach) continue;
             if (item.character) {
+                if(options.hideActor)continue;
                 ctx.save();
                 if(!options.mountId){ctx.fillStyle='#10282240';ctx.beginPath();ctx.ellipse(Math.round(item.x-offset.x),Math.round(item.y-offset.y)-3,13,4,0,0,Math.PI*2);ctx.fill();}
                 const mounted = options.mountId && root.PixelMountArt?.draw(ctx, options.mountId, options.className,
@@ -547,6 +577,8 @@
             if (item.fish) root.PixelMapMotion.drawFish(ctx,item,offset);
             else if (item.follower) root.PixelFollowers.mapActor(ctx,item.follower,item.x-offset.x,item.y-offset.y);
             else if (item.treasure) root.PixelTreasure.draw(ctx,item.treasure,item.x-offset.x,item.y-offset.y);
+            else if (item.portalArray&&drawArray(ctx,map,item,offset,options,nearby,time,still)) continue;
+            else if (item.feature!==undefined) root.PixelMapFeatures.draw(ctx,map,item,offset,drawSnowy);
             else if (item.furniture) furniture(ctx,item,offset);
             else if (item.npc) drawNpc(ctx, item.x - offset.x, item.y - offset.y, item.npc);
             else if(!item.buildingArt||!drawBuilding(ctx,item,offset))sprite(ctx, item, offset, item.character, motion?.bend(item) || 0);
@@ -555,9 +587,10 @@
             }
             if(item.npc&&nearby(item.npc))label(labelCtx,item.npc.name,item.x-offset.x,item.y-offset.y-(item.npc.figureHeight||48)-(options.questMarkers?.[item.npc.id]?.length?38:10),options.nearNpc?.id===item.npc.id?'#edb399':'#f7f3ec');
         }
+        snowCover=0;
         root.PixelWorldArt.atmosphere(ctx,map,view,offset,now,effects);
         motion?.air(ctx);
-        if (map.entry?.kind === 'region' && !root.PixelBattle?.active) {
+        if ((map.entry?.kind === 'region' || root.PixelWeather?.has?.(map.id)) && !root.PixelBattle?.active) {
             root.PixelWeatherFx?.draw(ctx, map.id, view.width, view.height, performance.now(),
                 position.x - offset.x, position.y - offset.y, offset);
         }
@@ -586,10 +619,15 @@
             }else if(portal.landmark){
                 const unlocked=root.PixelGatekeepers.unlocked({pixelStory:{dialogue:options.openedGates}},portal.guardId);
                 ctx.strokeStyle=portal.landmark.color;
-                ctx.strokeRect(x-15,y-9,30,18);
+                if(portal.group!=='longform')ctx.strokeRect(x-15,y-9,30,18);
                 const frame=propFrames.outdoor.frames[portal.landmark.sprite],anchor=outdoorEntrances[portal.landmark.sprite];
-                const roof=anchor.y*4.4*T/Math.max(frame.originalCell,frame.bodyWidth+frame.padding*2);
+                const array=portal.group==='longform'&&root.PixelPortalArt?.ready();
+                const roof=array?y-root.PixelPortalArt.roof(map,portal,offset):anchor.y*4.4*T/Math.max(frame.originalCell,frame.bodyWidth+frame.padding*2);
                 label(labelCtx,portal.landmark.symbol+' · '+portal.label+(unlocked?'':' · 未啟用'),x,y-roof-16,portal.landmark.color);
+                continue;
+            }else if(portal.group==='longform'&&root.PixelPortalArt?.ready()){
+                // The platform itself shows whether the array is awake.
+                if(nearby(portal))label(labelCtx,portal.label+(options.openedGates?.[portal.guardId]===true?' · 已啟用':' · 未啟用'),x,root.PixelPortalArt.roof(map,portal,offset)-10,options.near?.id===portal.id?'#edb399':'#f7f3ec');
                 continue;
             }else if(portal.guardId){
                 ctx.strokeStyle=options.openedGates?.[portal.guardId]===true?'#edb399':'#a5becd';
@@ -600,7 +638,10 @@
             }
             if(nearby(portal))label(labelCtx, portal.label+(portal.group==='travel'?(options.travelUnlocked?' · 已開通':' · 未開通'):portal.guardId?(options.openedGates?.[portal.guardId]===true?' · 已啟用':' · 未啟用'):''), x, y - (portal.group==='travel'?43:map.entry?.kind==='interior'?30:78), options.near?.id === portal.id ? '#edb399' : '#f7f3ec');
         }
-        for(const station of map.stations || [])if(nearby(station))label(labelCtx,station.label,(station.x+.5)*T-offset.x,(station.y+.5)*T-offset.y-32,'#edb399');
+        for(const station of map.stations || [])if(nearby(station)&&!(station.lift&&root.PixelMapFeatures.running?.map===map.id))label(labelCtx,station.label,(station.x+.5)*T-offset.x,(station.y+.5)*T-offset.y-(station.lift?station.lift+10:32),'#edb399');
+        root.PixelMapFeatures?.caption(labelCtx,map,offset,view);
+        root.PixelWeatherQuests?.overlay(labelCtx,map,offset,view,position);
+        if(options.followers?.length)root.PixelPetLife?.draw(labelCtx,options.followers,offset,view);
         if (options.showLandmarks) for (const mark of map.landmarks) {
             if(nearby(mark))label(labelCtx, mark.name, (mark.x + 0.5) * T - offset.x, mark.y * T - offset.y - 12);
         }

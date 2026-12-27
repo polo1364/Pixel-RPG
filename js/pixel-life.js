@@ -188,7 +188,7 @@
         if(!world?.active)return;
         const npc=npcs(world.mapId).find(n=>n.id===id);if(!npc)return;
         if(Math.hypot(world.position.x-(npc.x+.5)*32,world.position.y-(npc.y+.5)*32)>=58)return;
-        const lines=root.PixelLongform?.ambientLines(npc)||root.PixelSidequests?.ambientLines(npc)||root.PixelStory?.ambientLines?.(npc)||npc.lines;
+        const lines=root.PixelWeatherQuests?.ambientLines(npc)||root.PixelLongform?.ambientLines(npc)||root.PixelSidequests?.ambientLines(npc)||root.PixelStory?.ambientLines?.(npc)||npc.lines;
         start(npc.name+' · '+npc.role,true);root.PixelServiceAccess?.begin(npc);root.playSound?.('npc_open',npc);
         dialog.dataset.serviceGroup=npc.serviceGroup||'dialogue';
         let line=0;const text=document.createElement('p');text.className='pl-dialogue';text.setAttribute('aria-live','polite');
@@ -234,6 +234,7 @@
                 root.PixelStory?.offer(npc,actions);
                 root.PixelLongform?.offer(npc,actions);
                 root.PixelSidequests?.offer(npc,actions,{text,label:speaker,back:render});
+                root.PixelWeatherQuests?.offer(npc,actions,{text,label:speaker,back:render});
                 root.PixelMountQuestUI?.offer(npc,actions,{text,label:speaker,back:render});
                 const offers=[...actions.children].slice(services);offers.forEach(questLabel);
                 actions.prepend(...offers);

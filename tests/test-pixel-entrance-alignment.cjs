@@ -9,7 +9,7 @@ async function main(){
   for(const mode of process.argv.includes('--audit-only')?['desktop']:['desktop','mobile']){
    const context=await browser.newContext(mode==='desktop'?{viewport:{width:1440,height:900}}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await fresh(page);
-   await page.waitForFunction(()=>[PixelWorldRenderer.atlas,PixelWorldRenderer.interiorProps,...Array.from(PixelWorldRenderer.buildingAtlases.values(),v=>v.image)].every(i=>i.complete&&i.naturalWidth));
+   await page.waitForFunction(()=>[PixelWorldRenderer.atlas,PixelWorldRenderer.interiorProps,PixelPortalArt.image,...Array.from(PixelWorldRenderer.buildingAtlases.values(),v=>v.image)].every(i=>i.complete&&i.naturalWidth));
    await page.evaluate(()=>{gameState.player.level=999;gameState.player.ap=0;gameState.apRegenTime=Date.now()+86400000;});
    if(mode==='desktop'){
     const audit=await page.evaluate(()=>{
@@ -56,6 +56,10 @@ async function main(){
         assert(!!item,m.id+'/'+portal.id+' has anchored scenery');if(!item)continue;
         const position={x:(portal.x+.5)*32,y:(portal.y+2.5)*32},offset=D.camera(m,position,420,340);
         captures.length=0;R.draw(ctx,m,canvas,position,{width:420,height:340},{});
+        if(item.portalArray){
+         const A=PixelPortalArt,f=A.cell(A.keyFor(entry)),before=captures.length;A.draw(ctx,m,portal,offset);
+         checkDraw({x:f.x,y:f.y,width:f.w,height:f.h},{x:f.at.x*f.w,y:f.at.y*f.h},portal,offset,m.id+'/'+portal.id);assert(before>0,m.id+' map painted');counts.arrays++;continue;
+        }
         const frame=item.buildingArt?R.buildingAtlases.get(item.buildingArt).frames[item.buildingFrame]:PixelPropFrames.outdoor.frames[item.sprite],anchor=frame.door||anchors[item.sprite];
         assert(anchor&&anchor.x>0&&anchor.x<frame.width&&anchor.y>0&&anchor.y<frame.height,m.id+'/'+portal.id+' authored anchor inside source');
         checkDraw(frame,anchor,portal,offset,m.id+'/'+portal.id);

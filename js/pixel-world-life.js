@@ -28,6 +28,7 @@
         [.75,.2],[.95,.3],null,[.65,.4],null,null,null,[.42,.27]];
     function collisionBounds(p){
         if(p.furniture)return null; // Interior furniture already owns solid terrain cells.
+        if(p.feature!==undefined)return (root.PixelMapFeatures||require('./pixel-map-features.js')).collision(p);
         const size=p.size||2;
         let feet,bottom=p.y+.85+size*.012;
         if(p.decoration!==undefined)feet=propFeet[p.decoration];

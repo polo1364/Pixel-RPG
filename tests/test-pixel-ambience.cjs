@@ -80,6 +80,9 @@ async function ready(p, id, gain=.45) {
             const lengths=await p.evaluate(()=>loops);
             assert.equal(lengths.length,expected);
             assert.ok(lengths.every(t=>Math.abs(t-29.75)<.1));
+            // Spells are irregular now: look up a morning thunderstorm that is not about to end.
+            const storm=await p.evaluate(id=>{const from=+new Date(2026,11,16),spell=PixelWeather.spells(id,from,from+60*864e5).find(s=>s.weather==='storm'&&new Date(s.start).getHours()>=5&&new Date(s.end).getHours()<9&&new Date(s.end).getHours()>=5);return spell.start+60000;},ids[0]);
+            await p.clock.setFixedTime(new Date(storm));
             await jump(p,ids[1]); await jump(p,ids[0]); await ready(p,ids[0]);
             // 每一層都開始播放後才計數，否則較慢的一層會被誤算成戰鬥後重播。
             await p.waitForFunction(id=>{
@@ -122,7 +125,7 @@ async function ready(p, id, gain=.45) {
                 await ready(p,ids[0]);
             }
             await jump(p,'village');
-            assert.equal(await p.evaluate(()=>PixelAudio.getSnapshot().ambience.region),null);
+            assert.ok(await p.evaluate(()=>{const s=PixelAudio.getSnapshot().ambience;return s.region==='village'&&s.layers.every(path=>path.startsWith('weather-v3/'));}),'a village only carries the sound of its weather');
             assert.deepEqual(errors,[]);
             console.log('PASS ambience',mobile?'mobile':'desktop',lengths);
             await p.close();

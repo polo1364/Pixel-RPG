@@ -1,6 +1,6 @@
 (function(root){
     'use strict';
-    let cachedState,cachedStory,cachedMounts,cachedClass,cachedMap,cached;
+    let cachedState,cachedStory,cachedMounts,cachedClass,cachedMap,cachedSky,cached;
     function collect(state,mapId){
         const markers={};
         const add=(npcId,kind,symbol)=>{const list=markers[npcId]||(markers[npcId]=[]),old=list.find(m=>m.kind===kind);if(old){if(symbol==='?')old.symbol='?';}else list.push({kind,symbol,color:kind==='main'?'#f3c65b':'#80c9ed'});};
@@ -15,10 +15,12 @@
             else if(view.node?.type==='report'&&view.node.mapId===mapId)add(q.id+':'+view.node.targetId,q.kind,'?');
         }
         for(const m of root.PixelMounts?.getSnapshot(state,null).available || [])if(m.accepted && !m.owned && m.node?.type==='talk' && m.node.mapId===mapId)add(m.node.npcId,'side','?');
+        // Weather errands carry their own pale colour: they leave with the sky.
+        for(const [id,symbol]of Object.entries(root.PixelWeatherQuests?.marks(mapId)||{}))(markers[id] ||= []).push({kind:'weather',symbol,color:'#d9f1ff'});
         for(const list of Object.values(markers))list.sort((a,b)=>(a.kind==='main'?0:1)-(b.kind==='main'?0:1));
         return markers;
     }
-    function forMap(state,mapId){if(cachedState!==state||cachedStory!==state.pixelStory||cachedMounts!==state.pixelMounts||cachedClass!==state.player?.class||cachedMap!==mapId){cached=collect(state,mapId);cachedState=state;cachedStory=state.pixelStory;cachedMounts=state.pixelMounts;cachedClass=state.player?.class;cachedMap=mapId;}return cached;}
+    function forMap(state,mapId){const sky=JSON.stringify(root.PixelWeatherQuests?.marks(mapId)||{});if(sky!==cachedSky||cachedState!==state||cachedStory!==state.pixelStory||cachedMounts!==state.pixelMounts||cachedClass!==state.player?.class||cachedMap!==mapId){cached=collect(state,mapId);cachedState=state;cachedStory=state.pixelStory;cachedMounts=state.pixelMounts;cachedClass=state.player?.class;cachedMap=mapId;cachedSky=sky;}return cached;}
     root.PixelQuestMarkers={collect,forMap};
     if(typeof module==='object'&&module.exports)module.exports=root.PixelQuestMarkers;
 })(typeof window!=='undefined'?window:globalThis);

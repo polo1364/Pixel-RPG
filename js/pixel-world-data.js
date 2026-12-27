@@ -5,6 +5,7 @@
     const S = root.PixelSettlements || require('./pixel-settlements.js');
     const G = root.PixelGatekeepers || require('./pixel-gatekeepers.js');
     const W = root.PixelWorldLife || require('./pixel-world-life.js');
+    const F = root.PixelMapFeatures || require('./pixel-map-features.js');
     const V = root.PixelVillageDesigns || require('./pixel-village-designs.js');
     const BUILDINGS = {
         village: [
@@ -252,6 +253,7 @@
             if (entry.kind === 'town') path([[spawn.x, spawn.y], [x, spawn.y], [x, y]], 1);
             else connectPoint(x, y);
             if(group!=='travel')prop(x, y - 1, landmark?.sprite ?? (group === 'endless' ? 12 : target === 'town' ? 10 : 13), landmark ? 4.4 : 3.2, false).entrance={x,y};
+            if(group==='longform')props.at(-1).portalArray=true;
         }
         function road(id, label, x, y, target, edge) {
             connectPoint(x, y);
@@ -482,7 +484,7 @@
             palette: PALETTES[entry.theme] || PALETTES.jade};
         // The map editor round-trips the layout before gatekeepers and ambient dressing are attached.
         if (options?.undecorated) return map;
-        return W.decorate(G.attach(map));
+        return W.decorate(F.dress(G.attach(map)));
     }
 
     function makeInterior(entry) {

@@ -17,6 +17,11 @@
 #pixel-world .pw-location #pw-safety {font-size:14px!important;line-height:1.4;color:var(--hud-muted);padding:2px 7px;border:1px solid var(--hud-edge);border-radius:2px;}
 #pixel-world #pw-safety[data-zone=safe] {color:#d5ecd5;background:#264735;border-color:#5a9270;}
 #pixel-world #pw-safety[data-zone=combat] {color:#ffd8ca;background:#5b2823;border-color:#b56c5b;}
+#pixel-world .pw-location #pw-weather {font-size:14px!important;line-height:1.4;color:#d9e6f5;background:#2b3a52;padding:2px 7px;border:1px solid #6d86a8;border-radius:2px;white-space:nowrap;}
+#pixel-world .pw-location #pw-weather[hidden] {display:none;}
+#pixel-world .pw-location #pw-weather[data-special=true] {color:#14233a;background:#d7e9fb;border-color:#fff;}
+.pw-world-pin[data-weather] .pw-pin-marker {outline:2px solid #d7f0ff;outline-offset:2px;border-radius:50%;}
+.pw-atlas-weather {font-weight:600;color:#cfe8ff;}
 #pixel-world .pw-location .pw-location-toggle {font-size:20px;line-height:1;color:var(--hud-muted);letter-spacing:0;align-self:center;}
 #pixel-world #pw-task-tracker[open] .pw-location-toggle {transform:rotate(180deg);}
 #pixel-world .pw-location-body {position:absolute;top:100%;left:-3px;right:-3px;z-index:3;padding:6px 12px;max-height:min(220px,32dvh);overflow:auto;overscroll-behavior:contain;background:var(--hud-bg);border:2px solid var(--xy-gold);box-shadow:0 5px 12px #0006;}
