@@ -263,6 +263,7 @@ const palette=[
  ['#fff4c4','#ffbf57','#5e3747'],['#fff8e4','#a7a1ff','#442875'],['#f3fffe','#82e9ff','#236665']
 ];
 function paint(c,id,elapsed,front,arena){
+ if(root.PixelForge?.petNormal?.(c,id,elapsed,front,arena))return; // 像素版寵物普攻
  const pet=cues[id][0].startsWith('normal/pet/');
  const a=elapsed-(pet?cues[id][2]:.18),t=a+cues[id][2],S=root.PixelSpiritArt.smoothStep;
  if(!front||a<-.4||a>.46)return;

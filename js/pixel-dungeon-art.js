@@ -285,6 +285,8 @@ function draw(c,clip,front,time,source,target,height,w,h,still,player){
  const {index,hit}=clip.dungeon;
  const t=still?(clip.persistent?2.4:hit):Math.max(0,(time-clip.start)/1000);
  if(t>hit+.9&&!clip.persistent)return;
+ // 怪物的狀態招先演完出招與命中，再接持續畫面；反擊架勢只演到擺好架勢，蓄力招維持蓄力姿態
+ const enter=!still&&clip.persistent&&!clip.mark&&clip.dungeon.forge&&clip.effect?.category==='monster'&&clip.effect.template!=='charge'&&t<(clip.dungeon.counterAt?clip.dungeon.counterAt-.2:hit+.5);
  // Leave space for the tiger ears and the outer plates on portrait screens.
  const edge=Math.min(target.x,w-target.x);
  const unit=Math.min(height/102,w/350,target.y/178,(edge-5)/94);
@@ -296,7 +298,7 @@ function draw(c,clip,front,time,source,target,height,w,h,still,player){
  painter(c,index,t,front,{px:player&&player.x/unit,py:player&&player.y/unit,sx:source.x/unit,sy:source.y/unit,tx:target.x/unit,ty:target.y/unit,
   counterAge:clip.mark?.hitAt==null?-1:Math.max(0,(time-clip.mark.hitAt)/1000),
   critical:clip.mark?.critical,dodged:clip.mark?.dodged,reflected:clip.mark?.reflected,lastCounter:clip.mark?.lastCounter,
-  unityCount:clip.command?.unityCount,counterCapped:clip.command?.counterCapped,purge:clip.command?.purge,gaugeCut:clip.command?.gaugeCut,bonusLightning:clip.command?.bonusLightning,actors:clip.actors,width:w/unit,height:h/unit,persistent:clip.persistent,recoil:clip.recoil});
+  unityCount:clip.command?.unityCount,counterCapped:clip.command?.counterCapped,purge:clip.command?.purge,gaugeCut:clip.command?.gaugeCut,execute:clip.command?.execute,bonusLightning:clip.command?.bonusLightning,actors:clip.actors,width:w/unit,height:h/unit,persistent:clip.persistent&&!enter,recoil:clip.recoil});
  c.restore();
 }
 root.PixelDungeonArt={cues,paint,trimDb,draw,route:id=>root.PixelRefinedArt?.route(id)||routes.get(id)||root.PixelMetalArt?.route(id)||root.PixelWoodWaterArt?.route(id)||root.PixelTideFlameArt?.route(id)||root.PixelEarthArt?.route(id)||root.PixelPhantomArt?.route(id)||root.PixelTreasureArt?.route(id)||root.PixelRuneArt?.route(id)||root.PixelElementalArt?.route(id)||root.PixelAzureArt?.route(id)||root.PixelMountainArt?.route(id)||root.PixelCavernArt?.route(id)||root.PixelScarletArt?.route(id)||root.PixelVermilionArt?.route(id)||root.PixelNetherArt?.route(id)||root.PixelWildArt?.route(id)||root.PixelShadowArt?.route(id)||root.PixelAstralArt?.route(id)||root.PixelRidgeArt?.route(id)||root.PixelSanctumArt?.route(id)||root.PixelRealmArt?.route(id)||root.PixelAbyssArt?.route(id)||root.PixelRageArt?.route(id)||root.PixelVoidArt?.route(id)||root.PixelEternalArt?.route(id)||root.PixelImmortalArt?.route(id)||root.PixelFinalityArt?.route(id)};

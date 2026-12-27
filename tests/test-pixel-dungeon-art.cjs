@@ -120,9 +120,9 @@ async function check(browser,width,height){
   });
   await page.clock.runFor(150);
   const refined=await page.evaluate(()=>PixelRefinedArt.ids.filter(id=>PixelDungeonArt.route(id).paint===PixelRefinedArt.paint));
-  assert.equal(refined.length,25);
+  assert.equal(refined.length,0); // 全部改用 PixelForge
   const pair=await page.evaluate(()=>PixelRefinedArt.ids.filter(id=>PixelDungeonArt.route(id).paint===PixelRefinedArt.drawPair));
-  assert.deepEqual(pair,['element-4-4-02','element-3-3-03']);
+  assert.deepEqual(pair,[]);
   const sources=new Set();
   for(const effect of effects){
    const result=await page.evaluate(async e=>{

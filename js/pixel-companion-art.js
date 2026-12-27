@@ -133,6 +133,7 @@ function drawPet(c,clip,t,pos,height,w,h){
  c.restore();
 }
 function paint(c,id,t,slot,stat,sx=-180,sy=0){
+ if(root.PixelForge?.companion?.(c,id,t,stat,sx,sy))return; // 像素版隨從技與寵物技
  const a=t-.61,S=root.PixelSpiritArt.smoothStep;
  const {PI,cos,sin,abs,exp,max,min}=Math,T=2*PI;
  const [light,ink,deep]=palette[[6,2,5,1,8,5,0,6,6,4,8,6,4,1,4,0,8,2,5,6,5,1,6,0,5,1,6,8,0,6,5,8,4,1,0,1,4,6,7,2,8,5,4,6,0,5,8,0,2,7,1,2,4,7,5,2][id]];

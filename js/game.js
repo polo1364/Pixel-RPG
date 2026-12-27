@@ -2205,7 +2205,9 @@ let gameState = {version:GAME_VERSION,player:{name:'',class:'',level:1,exp:0,exp
             const nativeVfxStates=new WeakMap();
             function emitNativeMonsterVfx(enemy,skill,phase,result){
                 const definition=getSystem()?.getMonsterDefinition(enemy?.catalogId)||getSystem()?.getMonsterDefinition(enemy?.catalogMonsterName||enemy?.skillRuntime?.monsterName||enemy?.name);
-                const monsterId=definition?.monsterId||skill.vfx?.monsterId||enemy?.catalogId||enemy?.id;
+                // 借用技能模板的怪物，普攻仍用自己的畫面與音效
+                const own=skill.id==='normal'&&window.PixelNormalArt?.route('normal/monster/'+enemy?.catalogId)?enemy.catalogId:null;
+                const monsterId=own||definition?.monsterId||skill.vfx?.monsterId||enemy?.catalogId||enemy?.id;
                 const template=visualTemplate(skill),persistent=['enter','loop'].includes(phase)&&isPersistentSkill(skill);
                 let states=nativeVfxStates.get(enemy);
                 if(!states){states=new Map();nativeVfxStates.set(enemy,states);}

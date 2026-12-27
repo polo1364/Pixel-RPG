@@ -4680,7 +4680,7 @@ function track(player){
   if(!(unit>0))return;
   function layer(id,t,extras={}){
    ctx.save();ctx.scale(unit,unit);
-   paint(ctx,id,t,front,{sx:px/unit,sy:py/unit,tx:ex/unit,ty:ey/unit,width:w/unit,height:h/unit,...extras});
+   (routes.get(cues[id][0]).live||paint)(ctx,id,t,front,{time:time/1000,sx:px/unit,sy:py/unit,tx:ex/unit,ty:ey/unit,width:w/unit,height:h/unit,...extras});
    ctx.restore();
   }
   function changed(id,n,onChange){
@@ -4691,6 +4691,8 @@ function track(player){
    return (time-(since[id]??-1e6))/1000;
   }
   let stride;
+  // 像素版被動自訂主角動作；沒有自訂的沿用原本的位移。
+  const own=(id,dt)=>{const r=routes.get(cues[id][0]);if(!r.move)return false;stride=r.move(dt,unit,px)||stride;return true};
   if(sword!=null){
    // Only stagger the opening animations. All equipped seals persist independently.
    const selected=player.sharedPassiveCombat?.selected;
@@ -4721,7 +4723,7 @@ function track(player){
    });
    if(charged){
     const hold=age>=.57;
-    if(!hold||front)layer(counter,block+Math.min(age,.57),{charged:true,hold});
+    layer(counter,block+Math.min(age,.57),{charged:true,hold,sinceGuard:age});
    }else if(equipped&&age<1.26){
     layer(counter,releaseAt+age,{counterRelease:true});
    }
@@ -4746,7 +4748,7 @@ function track(player){
    }
    const strikeAge=(time-(since[desperation]??-1e6))/1000;
    if(strikeAge<1.08)layer(desperation,offset+strikeAge,{danger});
-   else if(danger&&front)layer(desperation,1+time/1000,{danger,hold:true});
+   else if(danger)layer(desperation,1+time/1000,{danger,hold:true});
    // The survival shield joins the shared pool. Never re-arm it on a later shield gain.
    const survival=survivalStart+local;
    const saved=!!(selected?.includes('bu-qu-yi-zhi')&&shared?.runtime?.lethalSurvivalUsed);
@@ -4767,7 +4769,7 @@ function track(player){
     }
     const spent=since.shieldBreak==null?-1:(time-since.shieldBreak)/1000;
     const hold=lifeAge>cues[survival][2]+.24;
-    if(!hold||(front&&spent<.5))layer(survival,.48+lifeAge,{spent,hold});
+    if(!hold||spent<.5)layer(survival,.48+lifeAge,{spent,hold});
    }
    // The carry survives the encounter change. Only the first boosted hit releases it.
    const pursuit=pursuitStart+local;
@@ -4782,10 +4784,10 @@ function track(player){
     if(used&&elapsed<1.36){
      const dt=elapsed-.63;
      layer(pursuit,offset+elapsed);
-     if(!front)stride={dt,opacity:1,passivePose:true,dx:unit*pursuitStep(local,dt),
+     if(!front&&!own(pursuit,dt))stride={dt,opacity:1,passivePose:true,dx:unit*pursuitStep(local,dt),
       lift:unit*[6,5,15,9,2,18,6,12,18][local]*Math.sin(Math.PI*PixelSpiritArt.smoothStep((dt+.64)/1.23)),
       frame:Math.abs(dt)>.31?0:dt<-.075?2:dt<.09?3:4};
-    }else if(ready&&front)layer(pursuit,Math.min(.84,.27+elapsed),{ready,hold:true});
+    }else if(ready)layer(pursuit,Math.min(.84,.27+elapsed),{ready,hold:true});
    }
    const echo=echoStart+local;
    if(selected?.includes('ling-li-hui-xiang')){
@@ -4821,7 +4823,7 @@ function track(player){
       root.playSound?.(art.sound,{trim:art.trim,segment:pending?[.33,art.hit-.04]:[art.hit-.04,3]});
      }
     });
-    if(pending)layer(breath,Math.min(.38+age,art.hit-.04));
+    if(pending)layer(breath,Math.min(.38+age,art.hit-.04),{pending,age});
     else if(last.exhale&&age<.73)layer(breath,art.hit+age);
    }
    const resonance=resonanceStart+local;
@@ -4851,7 +4853,8 @@ function track(player){
     const ready=active&&(!waiting||last[index]===true);
     const age=changed(index,ready,()=>{if(ready){since[index]=time;cue(index)}});
     if(ready&&(!opening||age<duration))layer(index,age);
-    if(!front&&ready&&skill==='lian-huan-gong-shi'){
+    const moved=!front&&ready&&(!opening||age<duration)&&own(index,age-cues[index][2]);
+    if(!front&&ready&&!moved&&skill==='lian-huan-gong-shi'){
      const local=index-comboStart,a=age-cues[index][2];
      if(a<.42){
       const dt=beats[local].reduce((d,b)=>Math.abs(age-b)<Math.abs(d)?age-b:d,a);
@@ -4861,7 +4864,7 @@ function track(player){
        frame:Math.abs(dt)>.31?0:dt<-.075?2:dt<.09?3:4};
      }
     }
-    if(!front&&ready&&lift!=null){
+    if(!front&&ready&&!moved&&lift!=null){
      const dt=age-cues[index][2];
      if(dt<(opening?1.01:.43)){
       stride={dt,opacity:1,passivePose:true,dx:opening?unit*step(index-openerStart,dt):0,
@@ -4869,7 +4872,7 @@ function track(player){
        frame:dt<-.6||dt>.43?0:dt<-.1?4:5};
      }
     }
-    if(!front&&ready&&skill==='ling-qiao-shen-fa'){
+    if(!front&&ready&&!moved&&skill==='ling-qiao-shen-fa'){
      const local=index-stepStart,dt=age-cues[index][2];
      if(dt<.75){
       const [dx,lift]=motion(local,age);
@@ -4896,7 +4899,7 @@ function track(player){
    });
    if(age<1.28){
     layer(fortune,offset+age);
-    if(!front){
+    if(!front&&!own(fortune,age-.55)){
      const S=PixelSpiritArt.smoothStep,move=S((age-.16)/.34)*(1-S((age-.76)/.57));
      stride={passivePose:true,dt:1,frame:0,opacity:local===2?1-.56*move:1,
       dx:-Math.min(unit*[47,47,49,47,46,50,47,49,47][local],Math.max(0,px-height*.42))*move,

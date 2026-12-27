@@ -81,6 +81,7 @@
             timed('class:counter','反擊陣','buff',runtime.counterStance,'hit','hits');
             if(Number(runtime.nextActiveSkillMultiplier)>1)add('class:next','下次技能強化','buff',true,'trigger',1);
             if(Number(runtime.swordStacks)>0)add('class:stacks',entry?.mechanic?.name||'劍勢','buff',true,'condition',undefined,{stacks:runtime.swordStacks,detail:'命中時疊加；落空或受控依原規則清除。'});
+            if(entity.tempBuffs?.dodgeNext)add('temp:dodgeNext','必定閃避','buff',true,'trigger',1);
             const passive=entity.sharedPassiveCombat||{},p=passive.runtime||{};
             if(Number(p.braveryStacks)>0)add('passive:bravery','愈戰愈勇','buff',true,'condition',undefined,{stacks:p.braveryStacks,detail:'普通攻擊疊加，本場戰鬥持續。'});
             if(p.guardCounterReady&&passive.selected?.includes('yi-shou-wei-gong'))add('passive:counter','以守為攻','buff',true,'trigger',1);

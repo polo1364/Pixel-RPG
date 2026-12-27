@@ -158,9 +158,9 @@
             const title=document.createElement('span');title.textContent=name;title.append(document.createElement('small'));
 
             const key=String(nav.childElementCount+1);
+            b.setAttribute('aria-keyshortcuts',key);
             const hint=document.createElement('kbd');
             hint.textContent=key;hint.setAttribute('aria-hidden','true');
-            b.setAttribute('aria-keyshortcuts',key);
             b.append(icon,title,hint);b.dataset.command=id;nav.append(b);buttons[id]=b;
         }
         function commandKey(event){
@@ -313,6 +313,7 @@
             if(command.kind==='skill'){
                 // Roll once so the opening, impact sound and damage all use the same element.
                 if(command.skill.id==='wu-xing-lun-zhuan')command.wheelElement=root.SharedSkillSystem.rollWheelElement();
+                if(command.skill.id==='zhu-xie-yi-ji')command.execute=enemy.hp/Math.max(1,enemy.maxHp)<(command.skill.values?.executeThresholdPercent||0)/100;
                 if(command.skill.id==='tai-xu-gui-yi')command.unityCount=Array.isArray(player.buffs)?player.buffs.length:0;
                 if(command.skill.id==='qu-san-jue')command.purge=Array.isArray(enemy.buffs)&&enemy.buffs.length>0;
                 const art=root.PixelBattleVfx?.sharedArt?.('shared/'+command.skill.id+'/'+classId,command.wheelElement);

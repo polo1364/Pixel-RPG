@@ -414,7 +414,7 @@ function track(player){
    const unit=Math.min(height/102,w/350,py/178);
    if(unit<=0)return;
    ctx.save();ctx.scale(unit,unit);
-   paint(ctx,i,i%2?age+2.4:age,front,{px:px/unit,py:py/unit,sx:px/unit,sy:py/unit,tx:ex/unit,ty:ey/unit,width:w/unit,height:h/unit,live:true,value,extra,since,recent});
+   (routes.get(cues[i][3]).live||paint)(ctx,i,i%2?age+2.4:age,front,{time:time/1000,px:px/unit,py:py/unit,sx:px/unit,sy:py/unit,tx:ex/unit,ty:ey/unit,width:w/unit,height:h/unit,live:true,value,extra,since,recent});
    ctx.restore();
   }
   switch(base){

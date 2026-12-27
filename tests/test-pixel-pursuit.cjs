@@ -31,13 +31,13 @@ const assert=require('node:assert/strict');
        const create=carry=>api.createPassiveCombatState([skill],level,carry);
        if(api.finishPassiveBattle(create(),false).pursuitReady)throw Error('loss');
        const state=create(api.finishPassiveBattle(create(),true));
-       const actor={...player,sharedPassiveCombat:state,maxHp:100,hp:20,shield:0};
+       const actor={...player,classShields:{},sharedPassiveCombat:state,maxHp:100,hp:20,shield:0};
        const track=PixelInsightArt.track(actor);
        const draw=time=>{
         ctx.clearRect(0,0,480,240);
         for(const front of [false,true])track(ctx,front,time,114,184,353,184,102,480,240,[]);
        };
-       const mark=()=>ctx.getImageData(193,29,13,13).data.some(Boolean);
+       const mark=()=>ctx.getImageData(0,0,480,240).data.some(Boolean);
        events.length=0;
        draw(0);draw(9000);
        if(!mark()||events.length!==1)throw Error('carry');

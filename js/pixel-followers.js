@@ -261,5 +261,7 @@
         });
         return wrap;
     }
-    root.PixelFollowers={party,createTrail,mapActor,action,battle,portrait};
+    // 給特效用的隨從姿勢：圖還沒載好時回傳 false。
+    function pose(c,id,x,y,size){const a=load(id);if(!a?.body)return false;draw(c,a,x,y,size,0,true,false,0,true);return true}
+    root.PixelFollowers={party,createTrail,mapActor,action,battle,portrait,pose};
 })(window);

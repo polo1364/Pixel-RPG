@@ -8,6 +8,7 @@
         attackDown:'#ff8661',defenseDown:'#ffa74d',critDown:'#f494c5',weaken:'#c791ff',
         curse:'#ed61cd',expose:'#ff545e',shield:'#66ddff',heal:'#69ffc0',attackUp:'#ffe578',buff:'#ffd782',debuff:'#f689ff',
         counter:'#fff3a4',revive:'#f1ff9d',evade:'#66ffeb',resist:'#8cabff',
+        defenseUp:'#8fc6ff',critUp:'#ffd24a',edge:'#c8ecff',
         dragonMight:'#ffe497',companionBuff:'#ffbb53'
     };
     const strands={
@@ -40,7 +41,12 @@
             if(/抵抗|抗性/.test(id))return 'resist';
             if(/雷擊/.test(id))return 'thunder';
             if(/^(zodiac|companion):/.test(row.id))return 'companionBuff';
-            if(/攻擊力?提升|攻擊加成/.test(id))return 'attackUp';
+            if(/^class:stacks/.test(row.id))return 'edge';
+            if(/防禦|護身|鐵骨/.test(id))return 'defenseUp';
+            if(/暴擊|爆擊|會心|凝神/.test(id))return 'critUp';
+            if(/速度|疾/.test(id))return 'evade';
+            if(/攻擊|力量|技能強化|愈戰愈勇|追擊|天人合一/.test(id))return 'attackUp';
+            if(/生命|氣血/.test(id))return 'heal';
             return 'buff';
         }
         if(/curse_critical|暴擊易傷/.test(id))return 'expose';
@@ -63,8 +69,9 @@
 
     // Draw each emblem once at twice its largest display size. No blur passes,
     // text shaping or procedural path construction during normal playback.
-    function bake(key){
-        if(art.has(key))return art.get(key);
+    function bake(key,big=false){
+        const slot=big?key+'@big':key;
+        if(art.has(slot))return art.get(slot);
         const cv=document.createElement('canvas');
         const strand=key.startsWith('trail:')?key.slice(6):null;
         cv.width=cv.height=strand||key==='halo'?512:256;
@@ -127,6 +134,11 @@
         case 'slow':path('M-19 -26 H19 Q19 -11 4 0 Q19 10 19 25 H-19 Q-19 11 -4 0 Q-19 -13 -19 -26Z');
             path('M-10 -15 H10 L0 -3Z M0 5 L12 20 H-12Z','#483eaa',1);break;
         case 'bind':radial(4,()=>path('M-9 -4 V-21 Q0 -36 9 -21 V-4',null,5));break;
+        case 'critUp':path('M0 -34 L9 -10 34 0 9 10 0 34 -9 10 -34 0 -9 -10Z');break;
+        case 'edge':path('M0 -36 L8 -24 7 8 H16 V14 H5 V30 H-5 V14 H-16 V8 H-7 L-8 -24Z');path('M0 -26 V6',null,2);break;
+        case 'defenseUp':
+            path('M0 -30 L25 -19 20 11 0 31 -20 11 -25 -19Z');
+            path('M-12 4 L0 -9 12 4 M-12 15 L0 2 12 15',null,4);break;
         case 'shield':case 'defenseDown':case 'resist':
             path('M0 -29 L24 -19 20 10 0 30 -20 10 -24 -19Z');
             if(key==='defenseDown')path('M9 -28 L-8 -1 6 0 -10 26',null,5);
@@ -160,8 +172,29 @@
             c.beginPath();c.ellipse(0,37,34,6,0,0,tau);c.stroke();break;
         default:path(star);
         }
-        art.set(key,cv);
-        return cv;
+        const out=pixelate(cv,key,big);
+        art.set(slot,out);
+        return out;
+    }
+    // 圖示縮到像素格：實心、深色描邊；光暈只留三階透明度。
+    function pixelate(cv,key,big){
+        const soft=/^(halo|dragonAura|companionAura)$/.test(key),text=key==='dragonMight'||key==='companionBuff'||Object.hasOwn(branches,key);
+        const n=soft?80:big?84:text?52:32,o=document.createElement('canvas');o.width=o.height=n;
+        const c=o.getContext('2d',{willReadFrequently:true});
+        c.imageSmoothingQuality='high';c.drawImage(cv,0,0,n,n);
+        const img=c.getImageData(0,0,n,n),d=img.data,solid=new Uint8Array(n*n);
+        for(let i=0;i<n*n;i++){
+            const a=d[i*4+3];
+            if(soft){d[i*4+3]=Math.round(a/64)*64;continue;}
+            if(solid[i]=a>168)for(let k=0;k<3;k++)d[i*4+k]=Math.min(255,Math.round(d[i*4+k]/36)*36);
+            d[i*4+3]=solid[i]?255:0;
+        }
+        if(!soft)for(let i=0;i<n*n;i++){
+            const x=i%n;
+            if(!solid[i]&&(x&&solid[i-1]||x<n-1&&solid[i+1]||solid[i-n]||solid[i+n])){d[i*4]=26;d[i*4+1]=18;d[i*4+2]=44;d[i*4+3]=255;}
+        }
+        c.putImageData(img,0,0);
+        return o;
     }
 
     // Visual associations only. They never enter damage or resistance calculations.
@@ -225,12 +258,13 @@
         const src=move.actor==='player'?0:1;
         if(src===0?move.hurtEnemy:move.hurtPlayer){
             const key=actors.get(src)?.key;
-            if(key&&!root.PixelBattleVfx?.spiritMove?.(move)){pulse(src,key);pulse(1-src,key);}
+            if(key&&!root.PixelForge?.has(move.command)&&!root.PixelBattleVfx?.spiritMove?.(move)){pulse(src,key);pulse(1-src,key);}
         }
         if(move.healed>0)pulse(0,'heal');
     }
     function stamp(c,key,x,y,w,h,alpha,angle=0){
-        const src=bake(key);
+        const src=bake(key,w>46&&!Object.hasOwn(branches,key));
+        c.imageSmoothingEnabled=false;
         c.globalAlpha=alpha;
         if(angle){
             c.save();c.translate(x,y);c.rotate(angle);
@@ -270,6 +304,7 @@
         if(!a||!height||(!a.key&&!a.rows.length&&!a.bursts.size))return;
         const still=root.PixelSettings?.reducedMotion?.(),clock=still?0:time*.001;
         const s=Math.min(210,height),z=Math.max(21,Math.min(38,s*.26));
+        const wide=c.canvas.width/(c.getTransform().a||1);
         c.save();c.translate(x,y);
         if(a.key){
             const r=Math.min(128,s*.86);
@@ -280,15 +315,15 @@
             const size=Math.max(27,z*1.35);
             stamp(c,a.owner,0,-s*1.06-size*.36,size,size,.92);
         }
-        const n=a.rows.length;
+        const n=a.rows.length;let shown=0;
         for(let i=0;i<n;i++){
             const key=a.rows[i],angle=clock*2.1+i*2.4;
             const side=i%2?1:-1;
-            const dx=side*(s*.56+Math.sin(angle)*3);
+            const dx=side*(s*.7+Math.sin(angle)*3);
             const dy=-s*.56+(Math.floor(i/2)%4-1)*z*.69+Math.cos(angle)*2;
             const head=key==='stun'||key==='bind';
             const fall=key==='bleed',rise=key==='fire'||key==='poison'||key==='heal';
-            const px=dx+side*Math.floor(i/8)*z*.78;
+            const px=Math.max(z*.45-x,Math.min(wide-z*.45-x,dx+side*Math.floor(i/8)*z*.78)); // 小圖示不超出畫面
             stamp(c,key,px,dy,z,z,1);
             const stacks=a.counts.get(key);
             if(stacks>1){
@@ -300,6 +335,9 @@
                 c.strokeText(label,px,dy+z*.34);c.fillText(label,px,dy+z*.34);
                 c.restore();
             }
+            // 像素版招式自己畫出護盾與灼燒，這裡只留狀態小圖示。
+            if(still&&key!=='dragonMight'&&key!=='companionBuff'||root.PixelForge?.owns(id,key))continue;
+            if(!still&&root.PixelForge?.status){root.PixelForge.status(c,key,!shown++,s,clock);continue}
             if(key==='dragonMight'||key==='companionBuff'){
                 stamp(c,key==='dragonMight'?'dragonAura':'companionAura',0,-s*.45,s*1.17,s*1.17,
                     still ? .7 : .73+.1*Math.cos(angle));

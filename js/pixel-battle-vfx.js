@@ -311,9 +311,9 @@
                 const targetIndex=Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0));
                 playing=playing.filter(p=>!p.petNormal||p.key!==key);
                 if(playing.length<MAX_PLAYING){
-                    root.PixelConditionVfx?.support(event,effect);
+                    root.PixelConditionVfx?.support(event,effect,!!root.PixelForge?.petNormals);
                     root.playSound?.(petNormal.sound,{trim:petNormal.trim});
-                    playing.push({key,effect,petNormal,target:effect.target,targetIndex,start:performance.now()});
+                    playing.push({key,effect,petNormal,pet:member,target:effect.target,targetIndex,start:performance.now()});
                     lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex};
                     return true;
                 }
@@ -869,6 +869,13 @@
             :motion?.sprite(ctx,id,frame,px,py-jump,height*.94));
         if(!drew&&!root.PixelBattleCharacterArt?.draw(ctx,player.class,px,py-jump,height))
             root.PixelCharacterArt?.draw(ctx,player.class,px,py-jump,'right',0,false,height/48);
+        if(root.PixelForge&&drew&&!outside&&!reduced())root.PixelForge.hero(ctx,playing,atb,time,px,py-jump,height*.94,c=>{
+            const keep=ctx;ctx=c;
+            try{
+                dressed?root.PixelWardrobe.battle(c,player.class,id==='sword'?hero:frame,px,py-jump,height*.94,resting?time:null,resting?drawBaseIdle:null)
+                    :id==='sword'?pose(hero>=9?2:0,hero%9,px,py-jump,height*.94):motion?.sprite(c,id,frame,px,py-jump,height*.94);
+            }finally{ctx=keep;}
+        });
         if(stepping)ctx.restore();
         if(activePose?.hidden)ctx.restore();
         if(activePose?.flip===-1)ctx.restore();
@@ -972,6 +979,13 @@
                     animated=true;
                 }
             }
+            if(root.PixelForge&&animated&&!shattered&&!ending&&!intro&&!reduced())root.PixelForge.foe(ctx,playing,atb,time,ex,my,bossSize,c=>{
+                const keep=ctx;ctx=c;
+                try{
+                    if(foe==='azure-iron-wolf'&&!transformed)pose(1,wolf,ex,my-height*.17*b*(1-b)*4,height);
+                    else motion?.sprite(c,transformed?foe+'-awakened':foe,monsterFrame,ex,my,bossSize,idleTime);
+                }finally{ctx=keep;}
+            });
             if(ending||moving)ctx.restore();
             if(!ending&&!intro)root.PixelConditionVfx?.draw(ctx,1,ex,my,bossSize,time);
             figure.classList.toggle('atb-animated',!!animated);
@@ -979,12 +993,12 @@
             const lean=family==='heavy'?5:family==='beast'?12:9;
             figure.style.rotate=atb&&!animated&&!reduced()?((monsterFrame===3?1:monsterFrame===1 ? .6:-b)*lean)+'deg':'';
         }
-        if(basic&&(age<0||move.hurtEnemy))root.PixelNormalArt.drawPlayer(ctx,basic,age,ex,ey-lift,height,w);
+        if(basic&&(age<0||move.hurtEnemy))root.PixelNormalArt.drawPlayer(ctx,basic,age,ex,ey-lift,height,w,px);
         if(spirit)root.PixelSpiritArt.heroLayer(ctx,'front',id,player.element,age,px,py-jump,ex,ey-lift,height,kind==='attack');
         if(!intro)root.PixelConditionVfx?.draw(ctx,0,px,py-jump,height*.94,time);
         if(intro&&!atb.intro.zoom)atb.intro.backdrop.style.transform='scale('+intro.zoom.toFixed(4)+')';
         if(boss&&move&&bossStrike===move)root.PixelBossVfx.impact(ctx,boss,px,py,Math.min(height,w*.265),age);
-        if(move&&!reduced()&&(!spellArt()||age<0))motion?.spell(ctx,id,command,age,px,py,ex,ey-lift,height);
+        if(move&&!reduced()&&(!spellArt()||age<0)&&!root.PixelForge?.has(command))motion?.spell(ctx,id,command,age,px,py,ex,ey-lift,height);
         if(atb&&!reduced()&&motion?.threat&&!atb.interrupted&&!move?.interrupted){
             const warning=atb.charging||move?.preparing||move?.previouslyCharging;
             if(warning&&(!move||kind!=='enemy'||age<0||atb.charging)){
@@ -1109,7 +1123,7 @@
                     const unit=Math.min(height/102,w/350,h/240);
                     if(unit>0&&!reduced()){
                         ctx.save();ctx.scale(unit,unit);
-                        p.petNormal.paint(ctx,p.petNormal.index,elapsed/1000,true,{tx:pos.x/unit,ty:pos.y/unit});
+                        p.petNormal.paint(ctx,p.petNormal.index,elapsed/1000,true,{tx:pos.x/unit,ty:pos.y/unit,...(p.pet?.anchor?{sx:(p.pet.anchor.x+p.pet.anchor.size*.29-pos.x)/unit,sy:(p.pet.anchor.y-p.pet.anchor.size*.56-pos.y+height*.5)/unit}:{})});
                         ctx.restore();
                     }
                     continue;

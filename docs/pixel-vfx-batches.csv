@@ -1,0 +1,726 @@
+﻿批次,狀態,施術者,招式,類型,效果類別,目錄鍵,畫面設計,音效設計,設計來源,音效處理
+P00,已接入實戰,九職業共用,破軍劍訣,主動技,,shared/po-jun-jian-jue/*,七把飛劍列陣齊射，貼身連斬後一記重斬收尾,劍鳴列陣、七聲破空、連斬、重斬金鳴,重新設計,已重製
+P00,已接入實戰,九職業共用,烈焰劍氣,主動技,,shared/lie-yan-jian-qi/*,劍刃聚火，月牙火劍氣飛斬，命中後腳下延燒,聚火低呼、火刃掠過、爆燃、餘火劈啪,重新設計,已重製
+P00,已接入實戰,九職業共用,寒霜封脈,主動技,,shared/han-shuang-feng-mai/*,寒氣貼地結冰，霜沿經脈亮起，冰晶封住全身,寒風、冰面一路結裂、封脈脆響,重新設計,已重製
+P00,已接入實戰,九職業共用,驚雷訣,主動技,,shared/jing-lei-jue/*,烏雲壓頂，三道落雷由遠而近，電流纏身,悶雷、兩聲遠雷、主雷炸裂、電流嗡鳴,重新設計,已重製
+P00,已接入實戰,九職業共用,厚土震擊,主動技,,shared/hou-tu-zhen-ji/*,地面裂開，岩脈衝去，巨岩左右夾擊，護身岩留在腳邊,地鳴、岩石頂出、巨岩相撞,重新設計,保留原音效
+P00,已接入實戰,九職業共用,金剛護體,主動技,,shared/jin-gang-hu-ti/*,身體由腳到頭鍍金，金剛罩成形並持續,金屬凝聚、一聲金鐘,重新設計,保留原音效
+P01,已接入實戰,九職業共用,開山斬,主動技,,shared/kai-shan-zhan/*,高舉重刃直劈，刃前山形岩塊由中央剖成兩半向外倒,沉重破風、山石劈裂、碎石滾落,重新設計,已重製
+P01,已接入實戰,九職業共用,追魂刺,主動技,,shared/zhui-hun-ci/*,一點寒芒急刺，刺出目標半透明魂影，刺尖追上再穿一次,短促破空、刺入、魂影被追上的空鳴,重新設計,已重製
+P01,已接入實戰,九職業共用,三才連斬,主動技,,shared/san-cai-lian-zhan/*,天斬由上落、地斬由下撩、人斬橫切，三刀各留一道不同方向刀痕,高中低三個音高的刀聲,重新設計,已重製
+P01,已接入實戰,九職業共用,誅邪一擊,主動技,,shared/zhu-xie-yi-ji/*,正氣白刃直劈，目標身上黑氣被切開後燒盡；可斬殺時黑氣整團碎散,清亮拔刃、重擊、邪氣嘶散,重新設計,已重製
+P01,已接入實戰,九職業共用,血煞斬,主動技,,shared/xue-sha-zhan/*,暗紅刀氣斜斬，傷口血珠沿弧線流回施術者,濕重刀聲、血流回吸,重新設計,已重製
+P01,已接入實戰,九職業共用,青木纏身,主動技,,shared/qing-mu-chan-shen/*,青藤破土，沿腿腰盤上勒緊，嫩葉長滿藤身並留到解除,藤蔓破土、纖維絞緊、葉片沙響,重新設計,已重製
+P01,已接入實戰,九職業共用,五行輪轉,主動技,,shared/wu-xing-lun-zhuan/*,五色靈氣輪替流過掌前，抽中的一行放大擊出，其餘四色退去,五個短音輪轉，停在抽中元素的實聲,重新設計,已重製
+P01,已接入實戰,九職業共用,破甲咒,主動技,,shared/po-jia-zhou/*,咒文沿目標護甲爬行，經過處甲片龜裂剝落,低聲咒語、金屬龜裂、甲片落地,重新設計,已重製
+P01,已接入實戰,九職業共用,鎮魂印,主動技,,shared/zhen-hun-yin/*,一方印記自上壓下，目標魂影被按回體內，動作凝住,低沉落印、餘音驟停,重新設計,已重製
+P02,已接入實戰,九職業共用,回春術,主動技,,shared/hui-chun-shu/*,腳下草芽抽長，綠色春意自下而上流過全身，傷口處發芽,草葉生長、溫潤上行音,重新設計,已重製
+P02,已接入實戰,九職業共用,清心訣,主動技,,shared/qing-xin-jue/*,清水自頭頂淌下，把身上的黑濁洗落流走,清水淌落、一聲清磬,重新設計,已重製
+P02,已接入實戰,九職業共用,玄甲反震,主動技,,shared/xuan-jia-fan-zhen/*,黑鐵甲片逐片扣上；受擊時甲面震出衝擊波彈回,甲片扣合；受擊悶響接反彈金屬聲,重新設計,已重製
+P02,已接入實戰,九職業共用,疾風步,主動技,,shared/ji-feng-bu/*,腳下起風，身形拉出兩道殘影，草葉被氣流捲起,急促風聲、兩步輕踏,重新設計,已重製
+P02,已接入實戰,九職業共用,凝神訣,主動技,,shared/ning-shen-jue/*,四周光點靜止後收進眉心，雙眼亮起，目標要害浮現一個細點,環境聲收束、心跳一拍、細音定住,重新設計,已重製
+P02,已接入實戰,九職業共用,驅散訣,主動技,,shared/qu-san-jue/*,掌風推出一道淨波，敵身增益光膜像灰一樣被吹走；無增益時化為掌擊,氣流推出、光膜碎散；無增益為實掌,重新設計,已重製
+P02,已接入實戰,九職業共用,逆命訣,主動技,,shared/ni-ming-jue/*,身上裂痕倒流癒合，散開的血光逆行回心口，留下一層護體微光,倒放般的吸氣聲、心跳重起,重新設計,已重製
+P02,已接入實戰,九職業共用,借勢反擊,主動技,,shared/jie-shi-fan-ji/*,先前所受的衝擊在身前壓成一團，沿原路反推回敵人,吸住衝擊的悶響、反推爆發,重新設計,已重製
+P02,已接入實戰,九職業共用,太虛歸一,主動技,,shared/tai-xu-gui-yi/*,身上每個增益化一縷光匯入一點，歸為無色圓點後穿透敵人,數縷聲音依序併成單音、靜默、貫穿,重新設計,已重製
+P03,已接入實戰,護法真君,護體真訣,職業機制,,class/guardian/guardian_aegis,四片玉甲逐次扣合，形成貼身護盾,玉扣四響、清磬定盾,沿用構想,已重製
+P03,已接入實戰,狂戰真君,浴血狂意,職業機制,,class/berserker/berserker_blood,血氣沿雙臂逆湧，赤色心火隨低血量搏動,加速心搏、血氣逆湧,沿用構想,已重製
+P03,已接入實戰,影殺真君,追影步,職業機制,,class/shadow/assassin_step,首次暴擊後足下生影，分身踏步追前,三步掠地、短促風鳴,沿用構想,已重製
+P03,已接入實戰,道法真君,道法自然,職業機制,,class/dao/tao_balance,山風、水脈與青葉循環，三氣相生,流水、竹笛、葉響,沿用構想,已重製
+P03,已接入實戰,鐵壁真君,不動如山,職業機制,,class/iron/bulwark_stillness,層巒自腳下升起，山泉化作回復靈光,山石沉響、泉滴回聲,沿用構想,已重製
+P03,已接入實戰,劍仙真君,劍意連環,職業機制,,class/sword/sword_chain,劍意環環相扣，第四劍入列，失手後盡散,四弦遞升、失手斷音,沿用構想,已重製
+P03,已接入實戰,鏈甲真君,鏈式防禦,職業機制,,class/chain/chain_guard,受擊處展開鎖子甲，受力沿各環轉化成盾,鎖子甲急響、鐵環共振,沿用構想,已重製
+P03,已接入實戰,靈智真君,靈智推演,職業機制,,class/spirit/sage_deduction,算籌與星珠排出卦象，最長的其他冷卻退一格,算珠逐列撥動、玉籌定音,沿用構想,已重製
+P03,已接入實戰,雲霄真君,雲霄護體,職業機制,,class/cloud/cloud_aegis,三縷雲紗織盾，盾破後完成六次行動再凝小盾,雲紗拂過、碎冰、清笛回升,沿用構想,已重製
+P03,已接入實戰,護法真君,玄武鎮界,絕招,,class/guardian/guardian_domain,玄龜負蛇現身，水界落定，兩道守紋受擊後消退,水底鐘鳴、玄甲落地、雙重擋擊,沿用構想,已重製
+P03,已接入實戰,狂戰真君,破天狂斬,絕招,,class/berserker/berserker_cleave,血斧從天頂劈落，火痕向兩側撕開,重斧破風、天裂轟鳴,沿用構想,已重製
+P03,已接入實戰,影殺真君,無影絕殺,絕招,,class/shadow/assassin_execution,身影瞬隱，左右切入，再由上方落下第三刃,瞬隱吸聲、三方刃響,沿用構想,已重製
+P03,已接入實戰,道法真君,萬法歸一,絕招,,class/dao/tao_unity,三道篆籙淨除晦氣，融合成一道護身道印,符紙齊鳴、三音合一,沿用構想,已重製
+P03,已接入實戰,鐵壁真君,金剛不滅,絕招,,class/iron/bulwark_immortal,金剛杵振落黑霧，三層金鐘抵禦來擊,梵鐘長鳴、三層金音,沿用構想,已重製
+P03,已接入實戰,劍仙真君,一劍開天,絕招,,class/sword/sword_heaven,一柄長劍自下挑開雲層，天隙透出晨光,拔劍長吟、雲裂高鳴,沿用構想,已重製
+P03,已接入實戰,鏈甲真君,鎖天反陣,絕招,,class/chain/chain_array,鎖柱立陣，三次受擊各由鎖鏈反抽敵方,鎖柱落地、三次反抽,沿用構想,已重製
+P03,已接入實戰,靈智真君,頓悟天機,絕招,,class/spirit/sage_revelation,天書翻頁清空冷卻，留下一枚悟印；無主動技時天眼降下星矛,翻頁、靈磬與悟印釋放；天眼穿星,沿用構想,已重製
+P03,已接入實戰,雲霄真君,九霄天幕,絕招,,class/cloud/cloud_canopy,九道流光垂成天幕，破裂後織成飛虹反擊,九聲天籟、簾碎、破空回響,沿用構想,已重製
+P03,已接入實戰,護法真君,玄錘叩甲,普攻,,normal/class/guardian,玄錘叩甲　玉錘平送、六角震紋,短錘撞甲,沿用構想,已重製
+P03,已接入實戰,狂戰真君,赤斧劈落,普攻,,normal/class/berserker,赤斧劈落　重斧斜劈、殘火貼地,斧風接低震,沿用構想,已重製
+P03,已接入實戰,影殺真君,影匕交錯,普攻,,normal/class/shadow,影匕交錯　雙匕一前一後交剪,雙刃短切,沿用構想,已重製
+P03,已接入實戰,道法真君,青符破空,普攻,,normal/class/dao,青符破空　紙符貼近迸出朱砂篆印,符紙振動、點印,沿用構想,已重製
+P03,已接入實戰,鐵壁真君,鐵拳寸勁,普攻,,normal/class/iron,鐵拳寸勁　鐵拳直擊、方形氣浪,拳甲頓擊,沿用構想,已重製
+P03,已接入實戰,劍仙真君,飛劍點星,普攻,,normal/class/sword,飛劍點星　飛劍直刺、劍尖迸星,清脆劍吟,沿用構想,已重製
+P03,已接入實戰,鏈甲真君,鎖槍直貫,普攻,,normal/class/chain,鎖槍直貫　鏈節逐段繃緊再收回,鎖節回抽,沿用構想,已重製
+P03,已接入實戰,靈智真君,靈珠彈指,普攻,,normal/class/spirit,靈珠彈指　靈目開合，光珠循弧命中,玉珠彈響,沿用構想,已重製
+P03,已接入實戰,雲霄真君,流雲拂袖,普攻,,normal/class/cloud,流雲拂袖　袖風推動雲卷掃向敵人,柔風掠過,沿用構想,已重製
+P04,已接入實戰,九職業共用,劍心通明,被動,,shared/jian-xin-tong-ming/*,心口亮起一線劍光，沿手臂通到兵刃,細長清澈劍鳴,重新設計,已重製
+P04,已接入實戰,九職業共用,鐵骨,被動,,shared/tie-gu/*,身形內透出鐵灰骨架，一閃後沉入體內,骨節扣緊的悶鐵聲,重新設計,已重製
+P04,已接入實戰,九職業共用,強健體魄,被動,,shared/qiang-jian-ti-po/*,肩背肌理亮起紅潤血氣，身形微微撐大,厚實心跳兩拍,重新設計,已重製
+P04,已接入實戰,九職業共用,靈巧身法,被動,,shared/ling-qiao-shen-fa/*,腳尖連點三下，留下三個輕巧殘步,三聲漸快輕踏,重新設計,已重製
+P04,已接入實戰,九職業共用,洞察先機,被動,,shared/dong-cha-xian-ji/*,雙目一亮，敵人下一步的淡影先一步浮現,極短高音、氣息收住,重新設計,已重製
+P04,已接入實戰,九職業共用,致命直覺,被動,,shared/zhi-ming-zhi-jue/*,視野中敵人要害閃出一點紅光,心跳漏一拍、尖銳點音,重新設計,已重製
+P04,已接入實戰,九職業共用,會心之力,被動,,shared/hui-xin-zhi-li/*,力量由心口傳到拳鋒，末端炸出加倍的重擊裂光,兩段疊加重音,重新設計,已重製
+P04,已接入實戰,九職業共用,連環攻勢,被動,,shared/lian-huan-gong-shi/*,第一擊餘影未散，第二擊沿同一軌跡補上,兩聲緊接的揮擊,重新設計,已重製
+P04,已接入實戰,九職業共用,穿甲勁,被動,,shared/chuan-jia-jin/*,一縷勁力透過甲片，從背面透出，甲面只留小孔,悶點、背面透出的氣聲,重新設計,已重製
+P04,已接入實戰,九職業共用,護體罡氣,被動,,shared/hu-ti-gang-qi/*,貼身一層透明罡氣流動，來力在表面滑開,氣流環身、滑擦聲,重新設計,已重製
+P04,已接入實戰,九職業共用,飲血,被動,,shared/yin-xue/*,兵刃上的血被刃身吸乾，刃口轉紅,細微吸吮、低鳴,重新設計,已重製
+P04,已接入實戰,九職業共用,生生不息,被動,,shared/sheng-sheng-bu-xi/*,胸口綠芽開落再開，微光循環一周,柔和循環上行音,重新設計,已重製
+P04,已接入實戰,九職業共用,先發制人,被動,,shared/xian-fa-zhi-ren/*,開戰瞬間身前拉出一道搶步疾影,起步爆聲,重新設計,已重製
+P04,已接入實戰,九職業共用,愈戰愈勇,被動,,shared/yu-zhan-yu-yong/*,每層戰意在身後燃高一截，最多三截,逐層升高的戰鼓,重新設計,已重製
+P04,已接入實戰,九職業共用,以守為攻,被動,,shared/yi-shou-wei-gong/*,格擋姿勢吸住來力，刃口隨即蓄亮,格擋悶響、蓄力上揚,重新設計,已重製
+P04,已接入實戰,九職業共用,絕境反擊,被動,,shared/jue-jing-fan-ji/*,低血時裂痕透出紅光，猛然挺身,急促心跳、爆發吐氣,重新設計,已重製
+P04,已接入實戰,九職業共用,不屈意志,被動,,shared/bu-qu-yi-zhi/*,身形跪落又撐起，胸口最後一點火光不滅,心跳將停、重拍站起,重新設計,已重製
+P04,已接入實戰,九職業共用,乘勝追擊,被動,,shared/cheng-sheng-zhui-ji/*,勝利餘勢化為前衝氣流，帶進下一場首擊,短促號音、疾衝風聲,重新設計,已重製
+P04,已接入實戰,九職業共用,靈力回響,被動,,shared/ling-li-hui-xiang/*,方才施放的靈光倒流一小段，回到手中,原音的反向回聲,重新設計,已重製
+P04,已接入實戰,九職業共用,法術專注,被動,,shared/fa-shu-zhuan-zhu/*,掌中散光收成穩定一點，邊緣由抖動轉清晰,雜音收束成純音,重新設計,已重製
+P04,已接入實戰,九職業共用,靜心調息,被動,,shared/jing-xin-tiao-xi/*,一吸一吐兩道白氣，氣息漸勻,兩次平穩呼吸,重新設計,已重製
+P04,已接入實戰,九職業共用,元素共鳴,被動,,shared/yuan-su-gong-ming/*,隨身元素色光與四周同色微粒同頻閃動,兩個相同音高疊成共鳴,重新設計,已重製
+P04,已接入實戰,九職業共用,趨吉避凶,被動,,shared/qu-ji-bi-xiong/*,危險的紅影掠過前，身形先向亮處挪開半步,危音掠過、輕巧側步,重新設計,已重製
+P04,已接入實戰,九職業共用,天命眷顧,被動,,shared/tian-ming-juan-gu/*,一縷天光落在肩頭，隨出招融入掌心,高遠單音緩落,重新設計,已重製
+P05,已接入實戰,天火龍,全屬性加成,隨從技,passive,companion/dragon/0,五氣朝元　五色龍珠沿龍身盤旋，匯成全屬性印,五聲玉磬合鳴,沿用構想,已重製
+P05,已接入實戰,天火龍,減傷,隨從技,passive,companion/dragon/1,逆鱗卸勢　赤金龍鱗交疊，將來襲的刀光卸向兩側,鱗甲翻動後滑刃,沿用構想,已重製
+P05,已接入實戰,天火龍,真實傷害,隨從技,passive,companion/dragon/2,貫甲龍芒　白金龍牙穿過雙層護甲，直透敵心,尖銳穿刺接低沉心振,沿用構想,已重製
+P05,已接入實戰,天火龍,靈石加成,隨從技,passive,companion/dragon/3,龍爪攬寶　金爪托起靈石，碎玉向上聚合,玉石落掌與清脆泛音,沿用構想,已重製
+P05,已接入實戰,戰鷹雞,命中提升,隨從技,passive,companion/rooster/0,鷹目定星　羽翼引導瞄星向內合攏，中央鷹瞳聚焦,短哨與瞄準扣響,沿用構想,已重製
+P05,已接入實戰,戰鷹雞,破甲,隨從技,passive,companion/rooster/1,羽鋒透甲　金色羽尖穿過完整盾牌，標明無視部分防禦,細羽破風與穿透金屬聲,沿用構想,已重製
+P05,已接入實戰,毒牙蛇,毒素傷害,隨從技,passive,companion/snake/0,毒牙滴翠　雙牙刺下，毒液濺開後留下一枚毒印,蛇嘶接濕潤滴落,沿用構想,已重製
+P05,已接入實戰,毒牙蛇,閃避提升,隨從技,passive,companion/snake/1,靈蛇蛻影　蛇影沿彎道避開飛針，留下菱紋蛻皮,鱗片摩擦與飛針掠過,沿用構想,已重製
+P05,已接入實戰,毒牙蛇,毒素加倍,隨從技,passive,companion/snake/2,雙毒相融　兩滴毒珠合成紫色毒焰，亮出雙倍記號,雙滴匯成低沉沸響,沿用構想,已重製
+P05,已接入實戰,狂戰猴,暴擊提升,隨從技,passive,companion/monkey/0,火眼凝神　一雙火眼由窄轉亮，瞳中凝出金星,短促戰吼接雙音明鳴,沿用構想,已重製
+P05,已接入實戰,狂戰猴,攻擊加成,隨從技,passive,companion/monkey/1,金棍振威　金箍長棍斜向伸展，赤綾隨勢揚起,棍身伸長與金箍撞響,沿用構想,已重製
+P05,已接入實戰,狂戰猴,隨機增益,隨從技,passive,companion/monkey/2,靈籤擇福　三道符籤輪轉，本次抽出攻符,翻籤三響接木魚,沿用構想,已重製
+P05,已接入實戰,疾風兔,閃避提升,隨從技,passive,companion/rabbit/0,風兔掠步　三枚兔足印踏著青風斜躍，雙耳殘影上翻,輕快連跳與高風聲,沿用構想,已重製
+P05,已接入實戰,疾風兔,HP回復,隨從技,passive,companion/rabbit/1,月兔凝露　月牙盛起露珠，滴下時浮現青色回復十字,月鈴與清露滴答,沿用構想,已重製
+P05,已接入實戰,虎啸王,攻擊加成,隨從技,passive,companion/tiger/0,虎威振刃　虎紋軍旗升起，金劍直立增強攻勢,虎嘯起勢與拔劍聲,沿用構想,已重製
+P05,已接入實戰,虎啸王,暴傷加成,隨從技,passive,companion/tiger/1,虎牙烈心　雙虎牙夾住赤星，暴傷光芒向外爆開,低吼加重後雙層爆響,沿用構想,已重製
+P05,已接入實戰,虎啸王,破甲,隨從技,passive,companion/tiger/2,虎爪裂甲　三爪撕開護甲，碎甲下方浮現降防箭頭,利爪刮甲接碎片落地,沿用構想,已重製
+P05,已接入實戰,重裝豬,靈石加成,隨從技,passive,companion/pig/0,聚寶納石　青色靈石逐枚落入金邊聚寶囊,碎玉落袋與錢扣聲,沿用構想,已重製
+P05,已接入實戰,重裝豬,歷練加成,隨從技,passive,companion/pig/1,行旅增悟　竹簡向兩側展開，金色歷練刻度逐階上升,竹簡開合與階梯音,沿用構想,已重製
+P05,已接入實戰,鋼鐵羊,HP回復,隨從技,passive,companion/sheep/0,羊角回春　雙羊角捲出嫩芽，治療光點循環上升,木笛雙音與循環柔響,沿用構想,已重製
+P05,已接入實戰,鋼鐵羊,戰後治療,隨從技,passive,companion/sheep/1,戰歇安魂　收起的戰旗垂下，白羊托出一朵金色療花,戰鼓收束後長鐘舒展,沿用構想,已重製
+P05,已接入實戰,鐵甲牛,防禦加成,隨從技,passive,companion/ox/0,牛角鐵壁　雙角撐開六角鐵甲，鎖住盾心,鋼片靠攏後重扣,沿用構想,已重製
+P05,已接入實戰,鐵甲牛,HP加成,隨從技,passive,companion/ox/1,厚土增元　一對牛角托起赤玉，兩端延伸出額外血量刻度,沉穩心跳與上行玉磬,沿用構想,已重製
+P05,已接入實戰,鐵衛犬,防禦加成,隨從技,passive,companion/dog/0,忠犬鎮盾　雙耳立起，犬首護盾鎖合,兩側鋼甲合攏與厚盾回聲,沿用構想,已重製
+P05,已接入實戰,鐵衛犬,死亡抵抗,隨從技,passive,companion/dog/1,命燈復燃　殘燈熄滅後重燃，守住最後一點生命,低心跳接回燃聲,沿用構想,已重製
+P05,已接入實戰,鐵衛犬,反傷,隨從技,passive,companion/dog/2,逆鋒回敬　來箭撞上護壁，反向化作紅色利鏃射回,來箭、彈簧反振與回擊,沿用構想,已重製
+P05,已接入實戰,鐵衛犬,減傷,隨從技,passive,companion/dog/3,層障卸力　三層弧障逐層消解衝擊，重箭縮成碎光,逐層衰減的三次悶擊,沿用構想,已重製
+P05,已接入實戰,閃電馬,暴擊提升,隨從技,passive,companion/horse/0,電蹄聚鋒　金蹄鐵吸引電弧，火花向內聚焦,電流碎響接馬蹄鏗鳴,沿用構想,已重製
+P05,已接入實戰,閃電馬,暴傷加成,隨從技,passive,companion/horse/1,雷霆增幅　落雷劈開赤晶，迸出分岔雷芒,裂晶爆音接雷鳴,沿用構想,已重製
+P05,已接入實戰,閃電馬,首回必暴,隨從技,passive,companion/horse/2,一騎先發　三步奔蹄衝出，首擊落下壹字朱印,疾蹄三拍與落印重音,沿用構想,已重製
+P05,已接入實戰,鼠影者,暴擊提升,隨從技,passive,companion/rat/0,子鼠點鋒　兩道金色鼠鬚向刀尖聚攏，紅色暴擊星亮起,細鈴聚焦接清亮刃鳴,沿用構想,已重製
+P05,已接入實戰,鼠影者,閃避提升,隨從技,passive,companion/rat/1,鼠影遁步　紫色鼠影分向左右，尾跡捲成兩道避擊弧,雙重短促滑步與尾音,沿用構想,已重製
+P06,已接入實戰,仙府守護,靈炮轟擊,靈寵技,damage,pet/fortress_golem/0,玄炮穿城　重炮後坐，赤金炮丸拋射撞裂甲片,機括上膛、沉炮和碎甲聲,沿用構想,已重製
+P06,已接入實戰,仙府守護,護盾生成,靈寵技,shield,pet/fortress_golem/1,玄關護壁　厚重盾板由下嵌合，兩扇銅門鎖住盾心,升閘摩擦和雙鎖扣合,沿用構想,已重製
+P06,已接入實戰,仙府守護,仙府鳴鐘,普攻,,normal/pet/fortress_golem,仙府鳴鐘　重簷銅鐘從塔頂顯形，鐘槌橫敲震出環浪,鐘槌木叩接深沉梵鐘,沿用構想,已重製
+P06,已接入實戰,巨龍,煉獄火海,靈寵技,damage,pet/elder_dragon/0,熔潮裂地　地裂沿敵腳蔓延，熔岩火浪向兩側湧出,地鳴後岩漿翻湧,沿用構想,已重製
+P06,已接入實戰,巨龍,上古龍威,靈寵技,debuff,pet/elder_dragon/1,巨龍身影在背後放大展翼，陰影蓋住敵人，敵身護甲下沉龜裂,低沉龍息、壓迫低頻,重新設計,已重製
+P06,已接入實戰,巨龍,蒼龍盤雷,普攻,,normal/pet/elder_dragon,蒼龍盤雷　蒼龍沿雲帶盤升，雷光沿龍脊竄至雙角落下,長龍低吟與沿脊滾雷,沿用構想,已重製
+P06,已接入實戰,幼龍,小火花,靈寵技,damage,pet/drake_hatchling/0,初燃星火　幼龍吐出一粒小火星，跳動後迸成火花,短噴氣接細碎爆豆聲,沿用構想,已重製
+P06,已接入實戰,幼龍,幼龍吐燄,普攻,,normal/pet/drake_hatchling,幼龍吐燄　幼龍鼓起一口金焰，火團在落點爆出三枚小火星,幼龍短吟接一聲輕火爆,沿用構想,已重製
+P06,已接入實戰,戰甲傀儡,靈彈連射,靈寵技,multi_hit,pet/assault_mech/0,三疊靈彈　三顆靈彈循錯開的軌跡接連命中,三發逐步升高的彈音,沿用構想,已重製
+P06,已接入實戰,戰甲傀儡,導彈齊射,靈寵技,multi_hit,pet/assault_mech/1,雙翼追星　雙枚帶尾翼的導彈分走上下弧線，交叉爆破,雙軌推進與兩聲爆破,沿用構想,已重製
+P06,已接入實戰,戰甲傀儡,戰甲雙鋒,普攻,,normal/pet/assault_mech,戰甲雙鋒　金甲兩側臂刃依次彈出，一刺一挑,左右臂甲扣響接兩次金刃切風,沿用構想,已重製
+P06,已接入實戰,暗影獵手,暗影突襲,靈寵技,damage,pet/shadow_stalker/0,潛影瞬殺　暗影鑽入地面，從敵背後挑出交錯爪痕,匿蹤低風接兩下急斬,沿用構想,已重製
+P06,已接入實戰,暗影獵手,虛空汲取,靈寵技,damage,pet/shadow_stalker/1,逆流奪魄　血珠沿雙股絲線逆流，凝入獵手身前,黏連抽吸與回復脈搏,沿用構想,已重製
+P06,已接入實戰,暗影獵手,幽豹伏襲,普攻,,normal/pet/shadow_stalker,幽豹伏襲　豹影沿地伏行，躍起時前爪向斜上方撕出紫痕,匍匐腳步、喉音與上挑爪響,沿用構想,已重製
+P06,已接入實戰,深淵魔尊,深淵波動,靈寵技,damage,pet/abyss_lord/0,冥潮回湧　深紫浪峰推過敵人，紅色回流貼地退去,深潮拍擊和低頻退浪,沿用構想,已重製
+P06,已接入實戰,深淵魔尊,虛空囚籠,靈寵技,debuff,pet/abyss_lord/1,鎖魂鐵獄　四方鎖鏈拉緊，鐵欄落下扣住中央封印,鎖鏈滑行、落閘重扣,沿用構想,已重製
+P06,已接入實戰,深淵魔尊,魔尊御魂,普攻,,normal/pet/abyss_lord,魔尊御魂　四枚紫魂從魔尊背後飛出，循弧線交替墜擊,四道魂嘯逐拍落下,沿用構想,已重製
+P06,已接入實戰,混沌奇點,深淵波動,靈寵技,damage,pet/chaos_singularity/0,引力漣漪　奇點扭曲空間，偏斜波環逐圈擴散，氣血回捲,三層錯位低鳴與倒吸尾音,沿用構想,已重製
+P06,已接入實戰,混沌奇點,虛空囚籠,靈寵技,debuff,pet/chaos_singularity/1,折界晶牢　上下晶錐對合，旋成封閉的八面晶牢,晶面相碰後高音急停,沿用構想,已重製
+P06,已接入實戰,混沌奇點,混沌崩塌,靈寵技,true_damage,pet/chaos_singularity/2,萬象歸墟　碎岩與符印沿螺旋塌入黑核，暗紅精氣回流,碎岩內吸、瞬間靜止與低沉崩響,沿用構想,已重製
+P06,已接入實戰,混沌奇點,奇點坍縮,普攻,,normal/pet/chaos_singularity,奇點坍縮　星塵沿傾斜軌道旋入黑核，收至一點後放出星芒,旋轉低頻收束後短暫靜止再爆開,沿用構想,已重製
+P06,已接入實戰,虛空靈眼,虛空凝視,靈寵技,damage,pet/void_gazer/0,蝕魂邪瞳　虛空眼睜開，細瞳鎖定後牽回一縷氣血,幽聲開眼後細流回吸,沿用構想,已重製
+P06,已接入實戰,虛空靈眼,虛瞳凝視,普攻,,normal/pet/void_gazer,虛瞳凝視　紫色豎瞳在目標上方睜開，瞳孔收窄刺出冷光,逆吸氣音接尖細裂響,沿用構想,已重製
+P06,已接入實戰,造化核心,靈炮轟擊,靈寵技,damage,pet/genesis_core/0,星軌合炮　兩束星流繞行匯成一枚青白炮核，撞開護甲,環繞雙音收束成破甲脈衝,沿用構想,已重製
+P06,已接入實戰,造化核心,護盾生成,靈寵技,shield,pet/genesis_core/1,核心分出六片光板，在我方身前拼成透明護盾,機芯運轉、六片合攏,重新設計,已重製
+P06,已接入實戰,造化核心,創世光束,靈寵技,true_damage,pet/genesis_core/2,開天一線　造化輪展開，金白光柱由天而降劈開防線,法輪升調與光柱震鳴,沿用構想,已重製
+P06,已接入實戰,造化核心,造化演卦,普攻,,normal/pet/genesis_core,造化演卦　核心旋出八卦爻片，陰陽二氣合成向前推進的太極,八枚玉片依次落位接雙音合鳴,沿用構想,已重製
+P06,已接入實戰,靈眼傀儡,靈光射擊,靈寵技,damage,pet/scout_drone/0,靈瞳一線　靈眼校準後射出一束纖細青光,聚焦微鳴接光束脆響,沿用構想,已重製
+P06,已接入實戰,靈眼傀儡,靈眼點射,普攻,,normal/pet/scout_drone,靈眼點射　銅鏡葉片旋開，綠光穿過逐一對準的瞄環,機括轉動與短促玉光點射,沿用構想,已重製
+P06,已接入實戰,飛龍,烈焰噴射,靈寵技,damage,pet/wyvern/0,熾息焚風　扇形龍息由細轉寬，白熱火舌捲過敵身,長吐息與烈焰轟流,沿用構想,已重製
+P06,已接入實戰,飛龍,龍之咆哮,靈寵技,debuff,pet/wyvern/1,飛龍張口，環狀聲浪一圈圈推過敵人，塵土被掀起,高亢龍吼,重新設計,已重製
+P06,已接入實戰,飛龍,飛翼破風,普攻,,normal/pet/wyvern,飛翼破風　赤翼向內拍合，兩道翼形風刃一高一低掠過,雙翼鼓風接高低兩道破空聲,沿用構想,已重製
+P06,已接入實戰,龍神,煉獄火海,靈寵技,damage,pet/dragon_god/0,天隕焚海　炎日裂開，流火如雨落成金焰之海,高空嘯音接密集火雨,沿用構想,已重製
+P06,已接入實戰,龍神,上古龍威,靈寵技,debuff,pet/dragon_god/1,金龍盤身俯視，金色威壓自天落下，敵人被壓低一截,莊嚴龍吟、重壓落定,重新設計,已重製
+P06,已接入實戰,龍神,星辰寂滅,靈寵技,true_damage,pet/dragon_god/2,星落歸寂　星宿與增益符光被暗星吞沒，留下一線白芒,星鈴倒吸後短暫靜默,沿用構想,已重製
+P06,已接入實戰,龍神,龍神鎮珠,普攻,,normal/pet/dragon_god,龍神鎮珠　雙角拱起金龍珠，珠落時雲紋向兩側舒展,玉磬和鳴接金珠沉落,沿用構想,已重製
+P07,已接入實戰,古松樹靈,古根盤鎖,怪物技,playerDebuff,monster/azure-ancient-pine-spirit/azure-pineroot-prison,粗根圍攏，鎖鏈合扣後維持到解除,木節開裂與鏈扣鎖定,沿用構想,已重製
+P07,已接入實戰,古松樹靈,松髓回生,怪物技,healEnemy,monster/azure-ancient-pine-spirit/azure-ancient-sap-renewal,地氣沿樹幹上升，金色松髓融入本體,上行撥弦與玉音回響,沿用構想,已重製
+P07,已接入實戰,古松樹靈,松針三疊,普攻,,normal/monster/azure-ancient-pine-spirit,松針三疊　三束長針分路穿入,三聲松針破風,沿用構想,已重製
+P07,已接入實戰,尋寶鼠,迅影撲咬,怪物技,damage,monster/azure-treasure-rat/azure-shadow-pounce,低身撲出，殘影追隨，齒列急合,碎步加速與兩聲齒碰,沿用構想,已重製
+P07,已接入實戰,尋寶鼠,金牙急咬,普攻,,normal/monster/azure-treasure-rat,金牙急咬　門牙夾擊、銅錢彈出,牙齒啃咬與錢響,沿用構想,已重製
+P07,已接入實戰,山賊斥候,伏徑斬,怪物技,damage,monster/azure-bandit-scout/azure-ambush-cleave,潛入草叢，從玩家身後上挑,草動後拔刀上揚,沿用構想,已重製
+P07,已接入實戰,山賊斥候,反手短斬,普攻,,normal/monster/azure-bandit-scout,反手短斬　短刀反手橫割、鐵屑飛出,短刀刮擦,沿用構想,已重製
+P07,已接入實戰,斷崖石衛,斷崖墜擊,怪物技,damage,monster/azure-cliff-guard/azure-clifffall-crush,石衛躍起後砸地，岩塊追落，地表震裂,上升風聲與兩次低震,沿用構想,已重製
+P07,已接入實戰,斷崖石衛,崖壁護陣,怪物技,enemyShield,monster/azure-cliff-guard/azure-cliff-bulwark,六面刻紋崖壁依序升起，護陣留至解除,六次石節扣合後鳴鐘,沿用構想,已重製
+P07,已接入實戰,斷崖石衛,崖岩下壓,普攻,,normal/monster/azure-cliff-guard,崖岩下壓　石掌從上拍落，崩出岩片,落岩重拍與碎礫,沿用構想,已重製
+P07,已接入實戰,流寇箭手,穿雲箭,怪物技,damage,monster/azure-bandit-archer/azure-cloudpiercer-arrow,弓弦釋放，箭矢貫穿三層雲氣,弓弦回彈與尖銳飛鳴,沿用構想,已重製
+P07,已接入實戰,流寇箭手,竹矢穿風,普攻,,normal/monster/azure-bandit-archer,竹矢穿風　羽箭平射、箭尾輕顫,弓弦回彈、箭鏃命中,沿用構想,已重製
+P07,已接入實戰,苔背山猿,苔岩重砸,怪物技,damage,monster/azure-moss-ape/azure-mossstone-smash,舉臂拋落苔石，碎岩與苔葉彈散,拔石摩擦與低沉落石,沿用構想,已重製
+P07,已接入實戰,苔背山猿,苔拳擂地,普攻,,normal/monster/azure-moss-ape,苔拳擂地　重拳落地、碎石跳起,石拳悶震,沿用構想,已重製
+P07,已接入實戰,鐵鬃野狼,鐵鬃撕裂,怪物技,dotPlayer,monster/azure-iron-wolf/azure-ironmane-rend,狼鬃豎起後猛撲，留下三道持續裂傷,低吼與三段撕裂,沿用構想,已重製
+P07,已接入實戰,鐵鬃野狼,鐵鬃合牙,普攻,,normal/monster/azure-iron-wolf,鐵鬃合牙　鋼鬃倒豎，狼牙上下合攏,低吼接鋼牙磕響,沿用構想,已重製
+P07,已接入實戰,靈脈甲蟲,靈脈蝕液,怪物技,playerDebuff,monster/azure-spirit-borer/azure-vein-spit,弧線噴液，蝕斑與氣泡附體至解除,噴吐聲接氣泡腐蝕,沿用構想,已重製
+P07,已接入實戰,靈脈甲蟲,靈脈滾撞,普攻,,normal/monster/azure-spirit-borer,靈脈滾撞　金甲捲成碧旋撞入,旋鳴轉為玉響,沿用構想,已重製
+P07,已接入實戰,靈草山兔,靈草蹬擊,怪物技,damage,monster/azure-herb-hare/azure-herb-kick,躍起轉身後蹬，草葉沿跳躍弧線散開,雙撥弦接草葉與蹬擊,沿用構想,已重製
+P07,已接入實戰,靈草山兔,靈草蹬踢,普攻,,normal/monster/azure-herb-hare,靈草蹬踢　兔足飛蹬、嫩葉飄落,輕蹬與草葉摩擦,沿用構想,已重製
+P07,已接入實戰,青藤花妖,青藤纏足,怪物技,playerDebuff,monster/azure-vine-sprite/azure-vine-snare,青藤從地面攀住腳踝，纏繞至解除,葉片窸窣與收緊弦音,沿用構想,已重製
+P07,已接入實戰,青藤花妖,藤梢輕鞭,普攻,,normal/monster/azure-vine-sprite,藤梢輕鞭　藤梢甩出、花瓣散開,藤條抽響,沿用構想,已重製
+P07,已接入實戰,青角山君,山君震嘯,怪物技,playerDebuff,monster/azure-greenhorn-king/azure-mountain-roar,虎口張開，肉眼可見的聲浪掀起草木，直撲面前,虎嘯、林木震顫,重新設計,已重製
+P07,已接入實戰,青角山君,青角崩山,怪物技,damage,monster/azure-greenhorn-king/azure-greenhorn-charge,本體低頭前衝，青角刺穿山石,青角共鳴與崩石撞擊,沿用構想,已重製
+P07,已接入實戰,青角山君,山脊靈障,怪物技,enemyShield,monster/azure-greenhorn-king/azure-ridge-barrier,連峰升起，青色屏障合攏,山石隆起與持續清鳴,沿用構想,已重製
+P07,已接入實戰,青角山君,亂岩傾落,怪物技,damage,monster/azure-greenhorn-king/azure-rockfall-barrage,多處落點預警，七塊岩石錯落砸地,不規則落石與碎片彈響,沿用構想,已重製
+P07,已接入實戰,青角山君,地脈復甦,怪物技,healEnemy,monster/azure-greenhorn-king/azure-earthpulse-renewal,地氣循脈回流，草葉向上生長,大地脈動與回升玉音,沿用構想,已重製
+P07,已接入實戰,青角山君,青角挑月,普攻,,normal/monster/azure-greenhorn-king,青角挑月　雙角自低處向上挑起,虎嘯與上揚角鳴,沿用構想,已重製
+P07,已接入實戰,黑風刀客,黑風瞬斬,怪物技,damage,monster/azure-blackwind-swordsman/azure-blackwind-flash,刀客化為黑影穿身，留下一線紫刃,先收風再瞬斬留金屬尾韻,沿用構想,已重製
+P07,已接入實戰,黑風刀客,罡風橫斬,怪物技,damage,monster/azure-blackwind-swordsman/azure-gale-cleave,原地揮刀，橫向風刃挾葉向前推進,多層風壓與低頻撞擊,沿用構想,已重製
+P07,已接入實戰,黑風刀客,黑風掠刀,普攻,,normal/monster/azure-blackwind-swordsman,黑風掠刀　墨風裹刀由下撩起,風嘯接薄刃吟,沿用構想,已重製
+P07,已接入實戰,黑風寨主,寨主奔襲,怪物技,damage,monster/azure-blackwind-chief/azure-chief-blade-raid,寨主帶殘影奔近，揮刀斜劈,連續腳步與沉刀破風,沿用構想,已重製
+P07,已接入實戰,黑風寨主,黑風箭雨,怪物技,damage,monster/azure-blackwind-chief/azure-bandit-volley,箭矢穿出暗風陣，分批落向玩家,弓弦齊放與疏密落箭,沿用構想,已重製
+P07,已接入實戰,黑風寨主,聚眾戰吼,怪物技,enemyBuff,monster/azure-blackwind-chief/azure-blackwind-rally,兩面戰旗展開，號令波向外擴散,鼓點與多聲應和,沿用構想,已重製
+P07,已接入實戰,黑風寨主,寨主劈山,普攻,,normal/monster/azure-blackwind-chief,寨主劈山　金環厚刃當頭劈落,刀環連震與沉斬,沿用構想,已重製
+P08,已接入實戰,回聲岩蝠,岩窟震音,怪物技,playerDebuff,monster/blackstone-echo-bat/blackstone-resonance-shock,岩蝠音波反射，雙耳出現降攻波紋,尖鳴與錯時回聲,沿用構想,已重製
+P08,已接入實戰,回聲岩蝠,蝠翼回聲,普攻,,normal/monster/blackstone-echo-bat,蝠翼回聲　翼尖振出扇形聲紋,短鳴與兩次回聲,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,地脈龍嘯,怪物技,damage,monster/blackstone-vein-dragon/blackstone-vein-roar,地底晶脈抬升，青龍循脈張口,雙重龍吟與低頻震響,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,晶龍蓄崩,怪物技,charge,monster/blackstone-vein-dragon/blackstone-crystal-dragon-charge,十二晶片聚能後射出崩裂光束,加速晶鳴與崩裂,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,深脈晶甲,怪物技,enemyShield,monster/blackstone-vein-dragon/blackstone-deepvein-armor,背晶展開，腹部晶鱗依序扣合,五枚晶鱗降調,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,地磁禁域,怪物技,playerDebuff,monster/blackstone-vein-dragon/blackstone-geomagnetic-prison,六極環繞交織成磁場,高低音交替與低頻拍音,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,龍核再生,怪物技,healEnemy,monster/blackstone-vein-dragon/blackstone-core-regeneration,生氣回流，雙龍護核,逐級上行撥弦與心跳,沿用構想,已重製
+P08,已接入實戰,地脈龍獸,地脈龍脊,普攻,,normal/monster/blackstone-vein-dragon,地脈龍脊　地脈游走，龍脊岩刺接連隆起,低頻滾動與逐段裂岩,沿用構想,已重製
+P08,已接入實戰,斷層巨蜥,斷層尾擊,怪物技,damage,monster/blackstone-fault-lizard/blackstone-fault-tail,巨蜥甩動節甲長尾，地層依序錯開,尾節連響與地面裂開,沿用構想,已重製
+P08,已接入實戰,斷層巨蜥,裂隙岩甲,怪物技,enemyShield,monster/blackstone-fault-lizard/blackstone-rift-armor,岩甲沿身側合攏，金光沿裂隙流動,雙扣與岩縫嘶聲,沿用構想,已重製
+P08,已接入實戰,斷層巨蜥,斷層踏爪,普攻,,normal/monster/blackstone-fault-lizard,斷層踏爪　巨爪踏落，岩層錯開,石節摩擦與地裂聲,沿用構想,已重製
+P08,已接入實戰,晶洞岩蛛,晶絲縛足,怪物技,playerDebuff,monster/blackstone-crystal-spider/blackstone-crystal-thread,晶絲連成蛛網，晶錨鎖定腳踝,高音撥弦與晶絲收緊,沿用構想,已重製
+P08,已接入實戰,晶洞岩蛛,晶絲結網,普攻,,normal/monster/blackstone-crystal-spider,晶絲結網　晶絲拉出稜網，紫晶收束,絲弦撥動與晶響,沿用構想,已重製
+P08,已接入實戰,洞府巡守,洞府符雷,怪物技,damage,monster/blackstone-cavern-warden/blackstone-rune-thunder,三符懸頂降下分岔雷擊,符紙與三段響雷,沿用構想,已重製
+P08,已接入實戰,洞府巡守,禁制石牢,怪物技,playerDebuff,monster/blackstone-cavern-warden/blackstone-seal-prison,石柱圍身，禁符封口,石柱隆起與上鎖,沿用構想,已重製
+P08,已接入實戰,洞府巡守,巡守穿刺,普攻,,normal/monster/blackstone-cavern-warden,巡守穿刺　碧晶長矛從盾側直刺,矛柄滑動與矛尖叩響,沿用構想,已重製
+P08,已接入實戰,玄甲岩王,玄甲衝城,怪物技,damage,monster/blackstone-shell-king/blackstone-shell-ram,犀角撞開城門,重甲踏地與木門迸裂,沿用構想,已重製
+P08,已接入實戰,玄甲岩王,黑曜反擊,怪物技,counterStance,monster/blackstone-shell-king/blackstone-obsidian-rebound,黑曜鏡接住攻擊並反射,鏡鳴與回彈碎響,沿用構想,已重製
+P08,已接入實戰,玄甲岩王,地層護壁,怪物技,enemyShield,monster/blackstone-shell-king/blackstone-strata-ward,五層沉岩堆疊成壁,低磨聲與逐層落岩,沿用構想,已重製
+P08,已接入實戰,玄甲岩王,岩角上挑,普攻,,normal/monster/blackstone-shell-king,岩角上挑　金角貼地向上挑起碎石,重蹄踏地與角撞,沿用構想,已重製
+P08,已接入實戰,玄石妖狼,玄牙奔襲,怪物技,damage,monster/blackstone-stone-wolf/blackstone-stonefang-rush,妖狼貼地奔襲，玄牙近身咬合,加速踏地與裂晶咬擊,沿用構想,已重製
+P08,已接入實戰,玄石妖狼,玄石裂爪,普攻,,normal/monster/blackstone-stone-wolf,玄石裂爪　三道石爪斜拖出青痕,粗石刮擦,沿用構想,已重製
+P08,已接入實戰,玄鐵甲蟲,玄鐵反震,怪物技,counterStance,monster/blackstone-iron-beetle/blackstone-iron-counter,玄鐵甲片擋下攻擊，震波反推,金屬扣合與鋼殼回彈,沿用構想,已重製
+P08,已接入實戰,玄鐵甲蟲,玄鉗絞剪,普攻,,normal/monster/blackstone-iron-beetle,玄鉗絞剪　兩片鉗刃錯身交剪,棘輪收緊扣合,沿用構想,已重製
+P08,已接入實戰,石殼蠍,地火尾針,怪物技,dotPlayer,monster/blackstone-shell-scorpion/blackstone-earthfire-sting,蠍尾彎刺落地，足下地火持續燃燒,尾節喀響與火舌噴發,沿用構想,已重製
+P08,已接入實戰,石殼蠍,蠍尾點刺,普攻,,normal/monster/blackstone-shell-scorpion,蠍尾點刺　節尾高彎，毒針回鉤,甲節彈動、針尖短刺,沿用構想,已重製
+P08,已接入實戰,磁岩戰傀,磁岩壓碎,怪物技,damage,monster/blackstone-magnet-golem/blackstone-magnetic-crush,異色磁岩相向夾擊,雙音匯聚後重壓,沿用構想,已重製
+P08,已接入實戰,磁岩戰傀,磁極牽引,怪物技,gaugeModifier,monster/blackstone-magnet-golem/blackstone-weapon-pull,兩極磁線把玩家的力道與鐵砂一起扯偏,電磁嗡鳴、鐵砂簌動,重新設計,已重製
+P08,已接入實戰,磁岩戰傀,磁極合擊,普攻,,normal/monster/blackstone-magnet-golem,磁極合擊　雙磁臂吸攏鐵砂，電弧跳接,雙頻磁鳴與金屬扣擊,沿用構想,已重製
+P08,已接入實戰,礦脈傀儡,礦甲固化,怪物技,enemyBuff,monster/blackstone-ore-golem/blackstone-oreplate-fortification,礦晶從背後長出，甲片逐層固化,結晶敲響轉低頻共振,沿用構想,已重製
+P08,已接入實戰,礦脈傀儡,礦拳突進,普攻,,normal/monster/blackstone-ore-golem,礦拳突進　晶簇包覆拳鋒直衝,礦錘重撞與晶石餘音,沿用構想,已重製
+P08,已接入實戰,符紋石偶,符紋岩矢,怪物技,damage,monster/blackstone-rune-construct/blackstone-rune-bolt,三道符紋引出石製箭矢,三弦起手與岩矢破風,沿用構想,已重製
+P08,已接入實戰,符紋石偶,符紋掌印,普攻,,normal/monster/blackstone-rune-construct,符紋掌印　石掌推出回紋方印,石印落下接空腔共鳴,沿用構想,已重製
+P08,已接入實戰,黑曜泥靈,黑曜濺射,怪物技,damage,monster/blackstone-obsidian-slime/blackstone-obsidian-splash,黑泥分股拋出，落點濺起黑曜碎晶,濕黏拍擊與碎晶細響,沿用構想,已重製
+P08,已接入實戰,黑曜泥靈,黑曜濺泥,普攻,,normal/monster/blackstone-obsidian-slime,黑曜濺泥　泥浪貼地翻起，黑曜珠飛散,泥泡迸裂與濕拍,沿用構想,已重製
+P09,已接入實戰,古樹寄生妖,寄生蝕液,怪物技,damage,monster/scarlet-tree-parasite/scarlet-tree-parasite-sap,寄生液拋落，地面冒泡,液滴翻滾與蝕響,沿用構想,已重製
+P09,已接入實戰,古樹寄生妖,寄根噬合,普攻,,normal/monster/scarlet-tree-parasite,寄根噬合　鬚根破土，木顎從下方咬合,根鬚鑽土與枯木咬響,沿用構想,已重製
+P09,已接入實戰,毒火祭司,毒焰咒矢,怪物技,damage,monster/scarlet-venomfire-priest/scarlet-venomfire-priest-bolt,符紙附箭，紫綠焰尾穿刺,符鈴與毒箭穿刺,沿用構想,已重製
+P09,已接入實戰,毒火祭司,毒火咒印,怪物技,damage,monster/scarlet-venomfire-priest/scarlet-venomfire-priest-hex,八方毒焰匯聚引爆毒印,八聲咒鈴與爆燃,沿用構想,已重製
+P09,已接入實戰,毒火祭司,毒火杖擊,普攻,,normal/monster/scarlet-venomfire-priest,毒火杖擊　獸骨杖頭點地，綠焰沿地竄起,骨杖頓地接毒火嘶響,沿用構想,已重製
+P09,已接入實戰,毒藤蛇,毒藤絞纏,怪物技,damage,monster/scarlet-vine-serpent/scarlet-vine-serpent-coil,帶刺毒藤沿身纏緊,六段木響接緊繃聲,沿用構想,已重製
+P09,已接入實戰,毒藤蛇,藤牙滴毒,普攻,,normal/monster/scarlet-vine-serpent,藤牙滴毒　花萼開張，雙牙垂毒刺下,蛇嘶與兩滴毒液,沿用構想,已重製
+P09,已接入實戰,火葉花妖,火葉花粉,怪物技,damage,monster/scarlet-fireleaf-sprite/scarlet-fireleaf-sprite-pollen,花瓣綻放，金粉散向角色,上行玉音和細碎沙聲,沿用構想,已重製
+P09,已接入實戰,火葉花妖,火葉旋花,普攻,,normal/monster/scarlet-fireleaf-sprite,火葉旋花　六片火葉旋開，花心迸光,葉片旋切與花心脆鳴,沿用構想,已重製
+P09,已接入實戰,炎甲蜥,炎甲吐息,怪物技,damage,monster/scarlet-lava-lizard/scarlet-lava-lizard-breath,蜥口吐出扇形火浪,低鳴接持續噴火,沿用構想,已重製
+P09,已接入實戰,炎甲蜥,炎甲崩鱗,普攻,,normal/monster/scarlet-lava-lizard,炎甲崩鱗　熔岩甲縫亮起，熱鱗向前崩出,熱岩鼓泡與甲片爆裂,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,朱雀焚空,怪物技,damage,monster/scarlet-burning-sky-vermilion/scarlet-burning-sky-vermilion-plunge,朱雀舒翼焚過天際,高鳴與天火轟響,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,焚天蓄墜,怪物技,damage,monster/scarlet-burning-sky-vermilion/scarlet-burning-sky-vermilion-charge,聚翎升空，垂直墜地,晶鳴蓄勢與重墜,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,不滅翎盾,怪物技,enemyShield,monster/scarlet-burning-sky-vermilion/scarlet-burning-sky-vermilion-shield,赤金翎片環身合攏,羽片扣合與和弦,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,天火禁域,怪物技,playerDebuff,monster/scarlet-burning-sky-vermilion/scarlet-burning-sky-vermilion-prison,七道天火落地封域,逐道火響與封印低鳴,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,浴火回生,怪物技,healEnemy,monster/scarlet-burning-sky-vermilion/scarlet-burning-sky-vermilion-renewal,火繭破開，雙翼上揚,上行玉音與鳳鳴,沿用構想,已重製
+P09,已接入實戰,焚天朱雀,朱雀擒日,普攻,,normal/monster/scarlet-burning-sky-vermilion,朱雀擒日　金爪自上扣下，爪心燃起日輪,鳥鳴下滑接金爪扣擊,沿用構想,已重製
+P09,已接入實戰,焚林蟒妖,焚林噬咬,怪物技,damage,monster/scarlet-burning-python/scarlet-burning-python-strike,蟒蛇騰躍突咬，沿途燃起烈焰,蛇嘶與火舌咬合,沿用構想,已重製
+P09,已接入實戰,焚林蟒妖,焦木盤鎖,怪物技,damage,monster/scarlet-burning-python/scarlet-burning-python-coil,焦根交纏收緊,根鬚摩擦與扣合,沿用構想,已重製
+P09,已接入實戰,焚林蟒妖,焚尾甩火,普攻,,normal/monster/scarlet-burning-python,焚尾甩火　鱗尾從側面甩出一線火鞭,蟒鱗擦動與甩尾爆響,沿用構想,已重製
+P09,已接入實戰,燼羽妖禽,燼羽俯衝,怪物技,damage,monster/scarlet-ember-bird/scarlet-ember-bird-dive,妖禽高飛俯衝，焦羽旋落,振翅與俯衝尖鳴,沿用構想,已重製
+P09,已接入實戰,燼羽妖禽,燼羽側斬,普攻,,normal/monster/scarlet-ember-bird,燼羽側斬　火翼側劈，羽尖化燼,振翅聲與餘燼細響,沿用構想,已重製
+P09,已接入實戰,赤焰狐,赤焰撲殺,怪物技,damage,monster/scarlet-flame-fox/scarlet-flame-fox-pounce,火狐騰空撲落，三道爪焰交錯,狐鳴與三重裂風,沿用構想,已重製
+P09,已接入實戰,赤焰狐,狐尾拂火,普攻,,normal/monster/scarlet-flame-fox,狐尾拂火　狐尾反卷，火星沿毛尖散開,細火掠動與狐鳴,沿用構想,已重製
+P09,已接入實戰,赤紋毒蛛,赤紋毒絲,怪物技,damage,monster/scarlet-striped-spider/scarlet-striped-spider-venom,紅絲結網，毒珠沿絲滑落,七弦撥動接毒珠破裂,沿用構想,已重製
+P09,已接入實戰,赤紋毒蛛,赤紋毒彈,普攻,,normal/monster/scarlet-striped-spider,赤紋毒彈　赤絲裹毒珠，落點濺出紫液,繃絲彈放與毒泡破裂,沿用構想,已重製
+P09,已接入實戰,赤羽妖侯,赤羽穿雲,怪物技,damage,monster/scarlet-crimson-feather-marquis/scarlet-crimson-feather-marquis-lance,赤羽穿開雲霧,破風尖嘯與羽尖穿刺,沿用構想,已重製
+P09,已接入實戰,赤羽妖侯,焰翎風暴,怪物技,damage,monster/scarlet-crimson-feather-marquis/scarlet-crimson-feather-marquis-storm,焰翎盤旋捲起火柱,加速旋風與飛火,沿用構想,已重製
+P09,已接入實戰,赤羽妖侯,羽族戰吼,怪物技,enemyShield,monster/scarlet-crimson-feather-marquis/scarlet-crimson-feather-marquis-rally,群鳥應和凝聚護徽,眾鳥啼鳴與戰鼓,沿用構想,已重製
+P09,已接入實戰,赤羽妖侯,赤羽短刺,普攻,,normal/monster/scarlet-crimson-feather-marquis,赤羽短刺　翎穗短刃反旋刺出,短刃轉風與清亮刺響,沿用構想,已重製
+P09,已接入實戰,赤霞樹妖,赤霞重枝,怪物技,damage,monster/scarlet-redmist-treant/scarlet-redmist-treant-smash,楓葉重枝高舉下砸,枝幹彎折與重落,沿用構想,已重製
+P09,已接入實戰,赤霞樹妖,焦木護皮,怪物技,damage,monster/scarlet-redmist-treant/scarlet-redmist-treant-bark,焦木覆身，三道弧刃震出,甲片扣合與三段破空,沿用構想,已重製
+P09,已接入實戰,赤霞樹妖,赤霞楓扇,普攻,,normal/monster/scarlet-redmist-treant,赤霞楓扇　楓葉排成扇面，隨風拂落,枝條折響與落葉沙聲,沿用構想,已重製
+P09,已接入實戰,霞林火靈,霞火飛矢,怪物技,damage,monster/scarlet-forest-fire-spirit/scarlet-forest-fire-spirit-bolt,霞光化弓，金焰矢穿出,雙鈴與飛矢嘯聲,沿用構想,已重製
+P09,已接入實戰,霞林火靈,霞心火湧,普攻,,normal/monster/scarlet-forest-fire-spirit,霞心火湧　火芯閃動，從落點竄起霞焰,火芯升鳴接輕爆,沿用構想,已重製
+P10,已接入實戰,亡骨巫師,骨粉冥矢,怪物技,damage,monster/nether-bone-mage/nether-bone-mage-bolt,骨粉凝聚成骨箭,細粉聚攏與箭嘯,沿用構想,已重製
+P10,已接入實戰,亡骨巫師,亡骨護壁,怪物技,damage,monster/nether-bone-mage/nether-bone-mage-ward,鬼角肋骨壁向前撞擊,骨節扣合與推撞,沿用構想,已重製
+P10,已接入實戰,亡骨巫師,巫骨探手,普攻,,normal/monster/nether-bone-mage,巫骨探手　白骨指節從地底向上抓合,指骨逐節扣動,沿用構想,已重製
+P10,已接入實戰,冥土屍將,冥土斷斬,怪物技,damage,monster/nether-earth-corpse-general/nether-earth-corpse-general-cleave,屍將躍斬裂開冥土,飛躍風切與地裂,沿用構想,已重製
+P10,已接入實戰,冥土屍將,屍將肩撞,普攻,,normal/monster/nether-earth-corpse-general,屍將肩撞　鬼面肩甲橫撞，紫纓回擺,甲片摩擦與沉撞,沿用構想,已重製
+P10,已接入實戰,冥河屍鴉,冥河啄擊,怪物技,damage,monster/nether-river-crow/nether-river-crow-peck,沿冥河低飛啄擊,鴉鳴與水滴濺落,沿用構想,已重製
+P10,已接入實戰,冥河屍鴉,冥羽拍浪,普攻,,normal/monster/nether-river-crow,冥羽拍浪　烏羽掠過冥河，拍起幽藍水花,拍翼與水面濺響,沿用構想,已重製
+P10,已接入實戰,噬魂鬼火,噬魂冥焰,怪物技,damage,monster/nether-soul-eater-flame/nether-soul-eater-flame-burn,冥焰抽離魂影,雙音拍頻與回吸,沿用構想,已重製
+P10,已接入實戰,噬魂鬼火,鬼火吞光,普攻,,normal/monster/nether-soul-eater-flame,鬼火吞光　骷髏鬼面張口吸入靈火,倒吸氣流與低沉吞音,沿用構想,已重製
+P10,已接入實戰,墓穴冥蟲,墓穴噬咬,怪物技,damage,monster/nether-tomb-beetle/nether-tomb-beetle-bite,鑽地破土，雙鉗咬合,碎土翻動與雙鉗扣擊,沿用構想,已重製
+P10,已接入實戰,墓穴冥蟲,冥蟲鑽土,普攻,,normal/monster/nether-tomb-beetle,冥蟲鑽土　甲背頂開墳土，六足撥開砂石,砂土窸窣與破土聲,沿用構想,已重製
+P10,已接入實戰,奪魂鬼將,奪魂鬼槍,怪物技,damage,monster/nether-soul-stealing-general/nether-soul-stealing-general-lance,鬼槍刺入扯出魂影,穿刺與抽魂,沿用構想,已重製
+P10,已接入實戰,奪魂鬼將,鎖魂連擊,怪物技,damage,monster/nether-soul-stealing-general/nether-soul-stealing-general-chain,三道鉤鏈先後抽擊,三次鎖鏈扣擊,沿用構想,已重製
+P10,已接入實戰,奪魂鬼將,鬼將軍令,怪物技,enemyShield,monster/nether-soul-stealing-general/nether-soul-stealing-general-command,雙旗護將，軍徽凝結,戰鼓與號角,沿用構想,已重製
+P10,已接入實戰,奪魂鬼將,鬼將戟鐏,普攻,,normal/monster/nether-soul-stealing-general,鬼將戟鐏　倒轉長兵，以鎏金尾鐏突擊,長柄迴旋接金鐏撞甲,沿用構想,已重製
+P10,已接入實戰,幽冥判官,幽冥判槌,怪物技,damage,monster/nether-underworld-judge/nether-underworld-judge-gavel,鎏金重槌斜落,木槌與銅鈴,沿用構想,已重製
+P10,已接入實戰,幽冥判官,冥律判決,怪物技,damage,monster/nether-underworld-judge/nether-underworld-judge-sentence,判書展開，朱印落下,筆劃與蓋印,沿用構想,已重製
+P10,已接入實戰,幽冥判官,判筆點墨,普攻,,normal/monster/nether-underworld-judge,判筆點墨　判筆斜點，墨痕飛白散開,筆鋒擦紙與墨滴落下,沿用構想,已重製
+P10,已接入實戰,幽冥帝魄,帝魄冥詔,怪物技,damage,monster/nether-emperor-wraith/nether-emperor-wraith-edict,金詔展開，詔令落向角色,紙卷聲與五音,沿用構想,已重製
+P10,已接入實戰,幽冥帝魄,幽冥帝臨,怪物技,damage,monster/nether-emperor-wraith/nether-emperor-wraith-charge,巨型帝魄自冥門降臨,冥門低鳴與威壓,沿用構想,已重製
+P10,已接入實戰,幽冥帝魄,帝意冥障,怪物技,enemyShield,monster/nether-emperor-wraith/nether-emperor-wraith-barrier,帝者抬手，一面沉黑冥氣立成屏障，表面緩慢流動,威嚴低鳴、屏障落定,重新設計,已重製
+P10,已接入實戰,幽冥帝魄,冥皇裁決,怪物技,playerDebuff,monster/nether-emperor-wraith/nether-emperor-wraith-judgment,五刃降下留下斬印,連續劍嘯與裁決重音,沿用構想,已重製
+P10,已接入實戰,幽冥帝魄,帝魄復生,怪物技,revive,monster/nether-emperor-wraith/nether-emperor-wraith-revive,九魂回聚，帝冠重現,上行魂音與心跳,沿用構想,已重製
+P10,已接入實戰,幽冥帝魄,冥燈墜火,普攻,,normal/monster/nether-emperor-wraith,冥燈墜火　帝魄翻盞，青色冥火沿弧墜落,銅盞低鳴接冷焰悶爆,沿用構想,已重製
+P10,已接入實戰,幽火遊魂,幽火飛襲,怪物技,damage,monster/nether-ghostflame-wisp/nether-ghostflame-wisp-bolt,三團幽火分路追擊,三聲遊魂滑音,沿用構想,已重製
+P10,已接入實戰,幽火遊魂,幽掌拂魂,普攻,,normal/monster/nether-ghostflame-wisp,幽掌拂魂　青焰五指從側面掠過,氣聲掃過與空靈尾音,沿用構想,已重製
+P10,已接入實戰,斷魂無常,斷魂鐮斬,怪物技,damage,monster/nether-soul-reaper/nether-soul-reaper-scythe,紫月鉤鐮扯出魂影,鐮鳴與回吸,沿用構想,已重製
+P10,已接入實戰,斷魂無常,無常封魂,怪物技,damage,monster/nether-soul-reaper/nether-soul-reaper-seal,黑白符交疊封魂,雙符紙響與封印清鳴,沿用構想,已重製
+P10,已接入實戰,斷魂無常,引魂燈擺,普攻,,normal/monster/nether-soul-reaper,引魂燈擺　冥燈循弧盪出，燈穗帶過幽光,提環顫響與燈鈴餘韻,沿用構想,已重製
+P10,已接入實戰,腐骨骷髏,腐骨斬,怪物技,damage,monster/nether-rotted-skeleton/nether-rotted-skeleton-slash,腐蝕骨刃近身斬落,碎骨碰擊與劈斬,沿用構想,已重製
+P10,已接入實戰,腐骨骷髏,腐骨肘擊,普攻,,normal/monster/nether-rotted-skeleton,腐骨肘擊　骨肘前頂，碎骨彈散,骨節磕碰接乾脆撞響,沿用構想,已重製
+P10,已接入實戰,鎖魂骨犬,鎖魂撕咬,怪物技,damage,monster/nether-chain-bone-hound/nether-chain-bone-hound-rend,骨犬拖鏈撕扯,鎖鏈顫響與噬咬,沿用構想,已重製
+P10,已接入實戰,鎖魂骨犬,骨犬甩鏈,普攻,,normal/monster/nether-chain-bone-hound,骨犬甩鏈　頸鏈甩出，鎖環回扣,鏈節由遠而近再收緊,沿用構想,已重製
+P10,已接入實戰,陰煞夜叉,陰煞夜叉戟,怪物技,damage,monster/nether-yinsha-yaksha/nether-yinsha-yaksha-strike,三叉戟平刺,三重金屬刺鳴,沿用構想,已重製
+P10,已接入實戰,陰煞夜叉,夜叉踢煞,普攻,,normal/monster/nether-yinsha-yaksha,夜叉踢煞　尖甲戰靴自下踢出紫煞,踏步風切與厚甲頓擊,沿用構想,已重製
+P11,已接入實戰,仙墟監工傀,監工落槌,普攻,,normal/monster/tribulation-ruin-foreman,監工落槌　機輪帶動方槌下砸，槌面朱紋亮起,齒輪卡榫與厚重槌聲,沿用構想,已重製
+P11,已接入實戰,仙墟砂傀,砂傀聚拳,普攻,,normal/monster/tribulation-sand-puppet,砂傀聚拳　砂粒逆卷聚成石拳，擊中後崩散,砂礫摩擦接碎石拳響,沿用構想,已重製
+P11,已接入實戰,劫火戰傀,劫刃橫斷,普攻,,normal/monster/tribulation-fire-war-puppet,劫刃橫斷　熔紋寬刃低位橫掃，灑下火屑,重刃風壓接熔岩爆裂,沿用構想,已重製
+P11,已接入實戰,劫火殘焰,劫心迸燼,普攻,,normal/monster/tribulation-ember,劫心迸燼　焦黑火核裂開，殘焰向外飛散,炭裂與零星火爆,沿用構想,已重製
+P11,已接入實戰,劫雷石獸,雷尾擺錘,普攻,,normal/monster/tribulation-lightning-stone-beast,雷尾擺錘　紫晶尾錘由下甩起，落點迸出短雷,鏈尾掠風接雷石撞響,沿用構想,已重製
+P11,已接入實戰,墜仙殘魂,殘魂拂袖,普攻,,normal/monster/tribulation-fallen-immortal-wisp,殘魂拂袖　破袖沿弧拂過，魂絲逐縷消散,布袖拂動與空洞氣音,沿用構想,已重製
+P11,已接入實戰,墮落真仙,墮仙拔劍,普攻,,normal/monster/tribulation-fallen-immortal,墮仙拔劍　赤黑劍身斜拔，撕開一道金紅劍痕,出鞘擦響與短促刃鳴,沿用構想,已重製
+P11,已接入實戰,天域雲鹿,踏雲雙蹄,普攻,,normal/monster/celestial-cloud-deer,踏雲雙蹄　雙蹄先後踏出金色雲蹄印,兩下蹄音與玉鈴,沿用構想,已重製
+P11,已接入實戰,天罡風伯,風伯開扇,普攻,,normal/monster/celestial-wind-elder,風伯開扇　折扇逐骨展開，扇面送出清風,扇骨滑開與風壓,沿用構想,已重製
+P11,已接入實戰,巡天金甲,金戟勾月,普攻,,normal/monster/celestial-golden-patrol,金戟勾月　金甲反勾月牙戟，刃背帶回金弧,戟刃刮擦接金鐵回響,沿用構想,已重製
+P11,已接入實戰,巡天雷將,雷鋒三疊,普攻,,normal/monster/celestial-thunder-patrol-general,雷鋒三疊　雷將三尖槍平送，三鋒依次放電,槍桿震顫與三次放電,沿用構想,已重製
+P11,已接入實戰,斷碑殘靈,殘碑拓印,普攻,,normal/monster/tribulation-stela-wisp,殘碑拓印　斷碑傾落，碑上篆紋浮出青光,石板擦動與幽遠磬聲,沿用構想,已重製
+P11,已接入實戰,星風飛梭,星梭穿隙,普攻,,normal/monster/celestial-starwind-skiff,星梭穿隙　飛梭循星點折轉，拖出金線,星點三連音接梭尖穿空,沿用構想,已重製
+P11,已接入實戰,流雲風靈,流雲捲風,普攻,,normal/monster/celestial-cloud-wind-spirit,流雲捲風　如意雲頭捲成三層風旋,柔風繞轉與短促氣旋,沿用構想,已重製
+P11,已接入實戰,浮空靈鯨,靈鯨噴潮,普攻,,normal/monster/celestial-skywhale,靈鯨噴潮　鯨息成拱，水花從落點濺起,鯨吟與潮水落響,沿用構想,已重製
+P11,已接入實戰,燼土戰偶,燼土沉步,普攻,,normal/monster/tribulation-ash-golem,燼土沉步　戰偶重足踏落，餘燼從土縫翻起,重踏與灰燼噴散,沿用構想,已重製
+P11,已接入實戰,破碎仙兵,仙兵續鋒,普攻,,normal/monster/tribulation-broken-immortal-arm,仙兵續鋒　殘劍碎刃在飛行中拼合，劍尖點刺,碎刃拼合與清亮劍嘯,沿用構想,已重製
+P11,已接入實戰,萬劫古尊,古尊叩杖,普攻,,normal/monster/tribulation-ancient-venerable,古尊叩杖　杖首金輪緩轉，杖底敲出同心金波,杖底點地與低音銅鐘,沿用構想,已重製
+P11,已接入實戰,萬劫焰靈,雙焰纏流,普攻,,normal/monster/tribulation-eternal-flame,雙焰纏流　兩股劫焰交纏，於掌前匯成焰尖,交錯火嘯與聚焰爆音,沿用構想,已重製
+P11,已接入實戰,蒼穹鯤鵬,鯤鵬垂天,普攻,,normal/monster/celestial-sky-kunpeng,鯤鵬垂天　雙翼向下合攏，長翎掀起雲浪,大翼下壓與長風回湧,沿用構想,已重製
+P11,已接入實戰,雲階守衛,雲盾推擊,普攻,,normal/monster/celestial-cloudstep-guard,雲盾推擊　圓盾迎面推出，盾心雲紋震開,盾面悶撞與銅邊顫音,沿用構想,已重製
+P11,已接入實戰,雷劫碎片,碎晶接雷,普攻,,normal/monster/tribulation-lightning-shard,碎晶接雷　三片紫晶依次接通折線雷光,三聲晶鳴串接電裂聲,沿用構想,已重製
+P11,已接入實戰,雷翼天隼,雷隼閃喙,普攻,,normal/monster/celestial-thunder-falcon,雷隼閃喙　天隼俯衝，喙尖帶出折線電芒,隼鳴下切接電擊脆響,沿用構想,已重製
+P11,已接入實戰,雷雲戰禽,雷雲爪落,普攻,,normal/monster/celestial-storm-warbird,雷雲爪落　戰禽雙爪壓下雷雲，短雷垂落,重振翅與滾雷,沿用構想,已重製
+P11,已接入實戰,霆角雷獸,霆角引電,普攻,,normal/monster/celestial-thunderhorn-beast,霆角引電　彎角前頂，雙角間電弧跳接,蓄電嗡聲與角撞雷鳴,沿用構想,已重製
+P11,已接入實戰,風刃巡鷹,巡鷹風刃,普攻,,normal/monster/celestial-windblade-eagle,巡鷹風刃　翼尖甩出一高一低兩道弧刃,雙弧破風與薄刃顫音,沿用構想,已重製
+P12,已接入實戰,仙庭執法使,執法朱令,普攻,,normal/monster/void-court-law-enforcer,執法朱令　劍鋒平劃朱線，令牌翻落點印,劍擦與木令落印,沿用構想,已重製
+P12,已接入實戰,仙庭殘兵,殘兵挑劍,普攻,,normal/monster/void-court-remnant-soldier,殘兵挑劍　斷穗舊劍貼地上挑，碎穗飄散,劍鋒擦地後上揚,沿用構想,已重製
+P12,已接入實戰,仙庭遺侍,遺盤流光,普攻,,normal/monster/void-court-relic-attendant,遺盤流光　金盤托起一縷玉煙，凝作流光彈出,瓷盤輕鳴與靈珠彈響,沿用構想,已重製
+P12,已接入實戰,仙庭遺皇,遺皇冕旒,普攻,,normal/monster/void-court-relic-emperor,遺皇冕旒　冠前珠旒垂落，聚光於御劍劍尖,珠玉依次碰響與低沉劍鳴,沿用構想,已重製
+P12,已接入實戰,吞星天獸,吞星噬日,普攻,,normal/monster/stellar-star-devourer,吞星噬日　金牙咬住星體，日光向內塌縮,獸吼與星核收縮,沿用構想,已重製
+P12,已接入實戰,天庭巡卒,巡卒架盾,普攻,,normal/monster/void-court-heaven-patrol,巡卒架盾　長方雲盾斜架，以盾角向前頂擊,甲帶繃緊與盾角硬撞,沿用構想,已重製
+P12,已接入實戰,太虛法衛,法環鎮落,普攻,,normal/monster/void-court-law-guard,法環鎮落　杖首法環投下三道金色律紋,法杖環響與三聲低振,沿用構想,已重製
+P12,已接入實戰,太虛鎮界將,鎮界金柵,普攻,,normal/monster/void-court-boundary-general,鎮界金柵　巨盾落地，界樁從兩側收攏,盾底頓響與石樁扣合,沿用構想,已重製
+P12,已接入實戰,失序丹爐,丹爐逆火,普攻,,normal/monster/void-court-chaotic-furnace,丹爐逆火　爐蓋震開，三粒火丹沿不同弧線飛出,爐蓋顫動接三下丹火爆響,沿用構想,已重製
+P12,已接入實戰,失控飛劍,飛劍亂迴,普攻,,normal/monster/void-court-runaway-sword,飛劍亂迴　紅纓飛劍急轉兩次，逆折刺落,兩道變調劍嘯與急停,沿用構想,已重製
+P12,已接入實戰,幽空渡鴉,渡鴉掩月,普攻,,normal/monster/stellar-void-raven,渡鴉掩月　黑羽合攏掩住彎月，散作羽影,沙啞鴉鳴與羽毛抖落,沿用構想,已重製
+P12,已接入實戰,斷界行者,斷界開隙,普攻,,normal/monster/stellar-rift-walker,斷界開隙　杖珠牽出縱向裂隙，兩側錯位收合,細弦繃緊與裂隙合響,沿用構想,已重製
+P12,已接入實戰,星塵傀儡,星塵機關,普攻,,normal/monster/stellar-stardust-puppet,星塵機關　傀儡肩輪轉動，星核沿臂節彈出,齒輪嚙合與核心彈射,沿用構想,已重製
+P12,已接入實戰,星河擺渡使,星河撐渡,普攻,,normal/monster/stellar-ferryman,星河撐渡　長槳斜撥，槳葉拖出一彎星河,木槳入水與船燈輕響,沿用構想,已重製
+P12,已接入實戰,星砂靈獸,星砂拂尾,普攻,,normal/monster/stellar-sand-beast,星砂拂尾　蓬尾掃出金砂，星點連成彎月,細砂流瀉與星鈴輕響,沿用構想,已重製
+P12,已接入實戰,星軌巡衛,星軌引槍,普攻,,normal/monster/stellar-orbit-guard,星軌引槍　盾面星軌引出藍晶槍尖，星芒沿軌迴旋,星軌旋鳴與槍尖叩響,沿用構想,已重製
+P12,已接入實戰,星門守將,星門鎮關,普攻,,normal/monster/stellar-gate-general,星門鎮關　雙扇星門閉合，守將槍尖從門縫刺出,門軸低響與金槍穿刺,沿用構想,已重製
+P12,已接入實戰,流星獵犬,流星追獵,普攻,,normal/monster/stellar-meteor-hound,流星追獵　獵犬帶著彗尾飛撲，金爪落地,短吠與彗尾破風,沿用構想,已重製
+P12,已接入實戰,玄穹天將,玄穹劈嶽,普攻,,normal/monster/void-court-sky-general,玄穹劈嶽　雙手重劍從高處直劈，震出兩翼金芒,沉劍破風與撞地震音,沿用構想,已重製
+P12,已接入實戰,玉階仙傀,玉階連震,普攻,,normal/monster/void-court-jade-puppet,玉階連震　玉傀踏步，青玉石階逐級拱起,三記由低至高的玉石敲響,沿用構想,已重製
+P12,已接入實戰,璇璣星獸,璇璣列宿,普攻,,normal/monster/stellar-xuanji-beast,璇璣列宿　星角點亮北斗七星，斗柄掃向目標,七聲星點與角鳴,沿用構想,已重製
+P12,已接入實戰,虛空掠奪者,掠影雙鉤,普攻,,normal/monster/stellar-void-raider,掠影雙鉤　雙鉤一上一下反向回拉,兩記錯開的鉤刃刮響,沿用構想,已重製
+P12,已接入實戰,虛空旅蟲,虛隙穿行,普攻,,normal/monster/stellar-void-worm,虛隙穿行　星甲蟲身鑽入裂隙，從另一端探出晶角,空間收縮與甲節彈出,沿用構想,已重製
+P12,已接入實戰,銀河鯨影,星鯨躍河,普攻,,normal/monster/stellar-galaxy-whale,星鯨躍河　星鯨沿銀河躍起，俯衝後化作星砂,滑音鯨鳴、低沉潮擊與星砂餘音,沿用構想,已重製
+P12,已接入實戰,雲闕劍侍,雲闕劍花,普攻,,normal/monster/void-court-cloud-sword-attendant,雲闕劍花　劍尖繞出雲頭劍花，再向前點刺,薄劍迴吟接清脆點刺,沿用構想,已重製
+P12,已接入實戰,靈寶殘片,靈寶迴璧,普攻,,normal/monster/void-court-treasure-fragment,靈寶迴璧　玉璧碎片逆旋歸位，玉光從中心透出,碎玉相扣與清越餘韻,沿用構想,已重製
+P13,已接入實戰,九霄應龍,應龍行雨,普攻,,normal/monster/nine-heavens-responsive-dragon,應龍行雨　金翼張開，青雨從羽隙斜落,展翼長風接密集雨點,沿用構想,已重製
+P13,已接入實戰,九霄神卒,九霄迴槍,普攻,,normal/monster/nine-heavens-divine-soldier,九霄迴槍　短槍由圓盾側旋出，挑起雲氣,槍柄轉動接雲氣上揚,沿用構想,已重製
+P13,已接入實戰,九霄神衛,神衛擲盾,普攻,,normal/monster/nine-heavens-divine-guard,神衛擲盾　金龍圓盾旋飛擦過目標，再折返手邊,盾緣旋鳴與回收扣響,沿用構想,已重製
+P13,已接入實戰,九霄羽衛,羽衛穿翎,普攻,,normal/monster/nine-heavens-feather-guard,羽衛穿翎　雙翼展開，金羽隨短劍斜射,展翅聲接羽鏃連響,沿用構想,已重製
+P13,已接入實戰,古神戰骸,戰骸旋錐,普攻,,normal/monster/chaos-ancient-warframe,戰骸旋錐　臂甲鎖緊，螺旋骨錐向前鑽刺,甲節卡合接旋鑽重響,沿用構想,已重製
+P13,已接入實戰,古神碎影,古神裂面,普攻,,normal/monster/chaos-ancient-shadow,古神裂面　古神面甲從暗影浮現，碎成錯位殘片,空腔低吟與面甲崩裂,沿用構想,已重製
+P13,已接入實戰,天罰化身,天罰雷裁,普攻,,normal/monster/nine-heavens-punishment-avatar,天罰雷裁　寬劍斜落，金色雷紋從劍身分裂,雷聲蓄起與劍身震裂,沿用構想,已重製
+P13,已接入實戰,天罰靈槍,天罰貫霆,普攻,,normal/monster/nine-heavens-punishment-spear,天罰貫霆　纓槍從天直落，雷絲沿槍桿迸散,高空呼嘯接落雷,沿用構想,已重製
+P13,已接入實戰,太古殘骨,殘骨合肋,普攻,,normal/monster/chaos-ancient-remains,殘骨合肋　脊椎從地面隆起，兩列肋骨往內合攏,脊骨連響與肋骨扣合,沿用構想,已重製
+P13,已接入實戰,斷界寄生體,寄生尾刺,普攻,,normal/monster/chaos-rift-parasite,寄生尾刺　甲節拱起，尾端倒鉤突刺後抽離,甲殼逐節繃緊與倒鉤回抽,沿用構想,已重製
+P13,已接入實戰,法則光靈,法光折射,普攻,,normal/monster/nine-heavens-law-light,法光折射　菱鏡展開，三束折光交會一點,晶鏡高鳴與聚光短音,沿用構想,已重製
+P13,已接入實戰,海眼巨魷,海眼捲鬚,普攻,,normal/monster/chaos-seaeye-squid,海眼捲鬚　觸腕從海眼翻出，吸盤沿彎鉤逐顆收緊,水渦翻湧與吸盤彈響,沿用構想,已重製
+P13,已接入實戰,混沌幼獸,幼獸撲爪,普攻,,normal/monster/chaos-young-beast,幼獸撲爪　幼獸躍起，雙爪前後踩出紫色獸印,幼獸短吼與兩記落爪,沿用構想,已重製
+P13,已接入實戰,混沌潮主,潮主分浪,普攻,,normal/monster/chaos-tide-lord,潮主分浪　三叉戟平推，兩道墨青浪頭向外翻捲,三叉戟低鳴與浪花裂響,沿用構想,已重製
+P13,已接入實戰,混沌祖龍,祖龍裂空,普攻,,normal/monster/chaos-progenitor-dragon,祖龍裂空　紫翼振下，龍爪撕開黑紫裂空,龍吼、重翼與撕裂聲,沿用構想,已重製
+P13,已接入實戰,混沌霧妖,霧妖迴瘴,普攻,,normal/monster/chaos-mist-demon,霧妖迴瘴　青紫霧團交錯翻捲，凝成一對獸瞳,兩道氣流交錯接短促嘶聲,沿用構想,已重製
+P13,已接入實戰,無面旅者,無面掠影,普攻,,normal/monster/chaos-faceless-traveler,無面掠影　空白兜帽沿地移形，衣襬拂出暗痕,低風移動與布幔甩響,沿用構想,已重製
+P13,已接入實戰,界外邪靈,邪眸凝視,普攻,,normal/monster/chaos-outer-spirit,邪眸凝視　豎瞳收細，兩側骨鉤夾住紫色視線,高頻顫音收束與骨鉤合響,沿用構想,已重製
+P13,已接入實戰,界海守墓人,墓燈引魂,普攻,,normal/monster/chaos-sea-tombkeeper,墓燈引魂　提燈升起，三縷幽火沿燈光聚向目標,提燈銅響與空靈低吟,沿用構想,已重製
+P13,已接入實戰,神域玄龜,玄甲震地,普攻,,normal/monster/nine-heavens-divine-tortoise,玄甲震地　龜甲六角紋依次亮起，沿地推出甲浪,厚甲共鳴與逐層地震,沿用構想,已重製
+P13,已接入實戰,神律執行者,神律衡裁,普攻,,normal/monster/nine-heavens-law-executor,神律衡裁　天秤左右傾斜，金砝碼壓下玉盤,秤鏈輕顫與兩盤高低錯響,沿用構想,已重製
+P13,已接入實戰,神紋戰偶,神紋旋鎚,普攻,,normal/monster/nine-heavens-rune-puppet,神紋旋鎚　棘鎚自側面旋入，鎚心亮起螺旋神紋,棘輪轉動與青銅重擊,沿用構想,已重製
+P13,已接入實戰,邪神眷屬,邪角咒珠,普攻,,normal/monster/chaos-evil-god-scion,邪角咒珠　雙角聚攏暗紫咒珠，珠心金紋迸裂,雙音共振與咒珠爆裂,沿用構想,已重製
+P13,已接入實戰,金鱗龍將,龍鱗偃月,普攻,,normal/monster/nine-heavens-golden-dragon-general,龍鱗偃月　偃月刀挑起，金鱗沿刀背逐片展開,鱗片翻動與長刀上挑,沿用構想,已重製
+P13,已接入實戰,雲龍使徒,雲龍探首,普攻,,normal/monster/nine-heavens-cloud-dragon-envoy,雲龍探首　杖端雲氣化成帶角靈龍，探首向前,雲氣盤旋與悠長龍吟,沿用構想,已重製
+P13,已接入實戰,雷部龍裔,龍角吐雷,普攻,,normal/monster/nine-heavens-thunder-drake,龍角吐雷　龍角蓄電，口中迸出分岔雷息,低吼轉雷鳴與電弧裂響,沿用構想,已重製
+P14,已接入實戰,怨念殘影,怨氣侵蝕,怪物技,attack,monster/怨念殘影/dungeon-02-01,怨氣由腳底沿身體輪廓向上蔓延,嘶聲滲入細碎侵蝕聲,沿用構想,已重製
+P14,已接入實戰,怨念殘影,怨魂纏身,怪物技,attack,monster/怨念殘影/dungeon-02-02,三道怨魂貼身繞行，靈絲逐漸收緊,三聲怨吟收束為緊弦,沿用構想,已重製
+P14,已接入實戰,怨念殘影,怨念回流,怪物技,attack,monster/怨念殘影/dungeon-02-03,怨氣先擊中玩家，光點循原路回到殘影,升降反向魂音,沿用構想,已重製
+P14,已接入實戰,怨念殘影,怨鎖纏腕,普攻,,normal/monster/怨念殘影,怨鎖纏腕　銅鏈自袖間甩出，末端鎖銬在目標身前扣合,鏈節依序撞響接鎖扣脆響,沿用構想,已重製
+P14,已接入實戰,恐懼殘影,恐懼凝視,怪物技,control,monster/恐懼殘影/dungeon-04-01,邪眼睜開鎖定，縮小後維持到解除,異頻長音驟停後低鳴,沿用構想,已重製
+P14,已接入實戰,恐懼殘影,驚魂尖嘯,怪物技,attack,monster/恐懼殘影/dungeon-04-02,殘影張口尖嘯，震波直逼玩家,急升雙聲尖嘯,沿用構想,已重製
+P14,已接入實戰,恐懼殘影,噩夢侵襲,怪物技,attack,monster/恐懼殘影/dungeon-04-03,夢魘自玩家背後浮出，利指向兩側太陽穴合攏,低語逼近後驟降,沿用構想,已重製
+P14,已接入實戰,恐懼殘影,驚懼掩目,普攻,,normal/monster/恐懼殘影,驚懼掩目　兩隻暗影鬼手從兩側探出，黑指遮住視線,左右逼近的細嘶與急促心跳,沿用構想,已重製
+P14,已接入實戰,憤怒殘影,怒魂重擊,怪物技,attack,monster/憤怒殘影/dungeon-03-01,燃燒的魂拳從上方重砸，震地擴散,低吼接短促重砸,沿用構想,已重製
+P14,已接入實戰,憤怒殘影,怒意累積,怪物技,attack,monster/憤怒殘影/dungeon-03-02,赤紅氣流逐層聚入怪物體內後釋出,逐漸加快的心跳接怒氣爆發,沿用構想,已重製
+P14,已接入實戰,憤怒殘影,暴怒衝擊,怪物技,attack,monster/憤怒殘影/dungeon-03-03,怪物本體帶著焰狀殘像橫衝,交疊咆哮與衝撞,沿用構想,已重製
+P14,已接入實戰,憤怒殘影,怒魂崩拳,普攻,,normal/monster/憤怒殘影,怒魂崩拳　碧焰沿臂向前翻湧，四節拳鋒直擊,怒氣上湧接短而重的拳震,沿用構想,已重製
+P14,已接入實戰,泰坦魔像,泰坦重拳,怪物技,attack,monster/泰坦魔像/dungeon-13-01,方形符石拳自側下方上揮,雙節石響接上揮重擊,沿用構想,已重製
+P14,已接入實戰,泰坦魔像,巨神踐踏,怪物技,attack,monster/泰坦魔像/dungeon-13-02,本體起跳，巨足壓地震出裂紋,重落與延遲砂石聲,沿用構想,已重製
+P14,已接入實戰,泰坦魔像,泰坦壁壘,怪物技,defense,monster/泰坦魔像/dungeon-13-03,岩牆由中央向外堆起，側板合攏,三組砌石與重鎖音,沿用構想,已重製
+P14,已接入實戰,泰坦魔像,泰坦落槌,普攻,,normal/monster/泰坦魔像,泰坦落槌　長柄巨石槌劃弧砸落，地面裂開兩道斷層,厚重揮槌風聲接低頻地震,沿用構想,已重製
+P14,已接入實戰,白金寶箱巨獸,白金衝撞,怪物技,attack,monster/白金寶箱巨獸/dungeon-08-01,箱體先後縮再挾白金衝角向前撞,白金擦鳴接沉重撞擊,沿用構想,已重製
+P14,已接入實戰,白金寶箱巨獸,貴金反射,怪物技,defense,monster/白金寶箱巨獸/dungeon-08-02,入射光打在金面後沿來路反彈,銳音到達鏡面再反向滑音,沿用構想,已重製
+P14,已接入實戰,白金寶箱巨獸,巨箱吞噬,怪物技,attack,monster/白金寶箱巨獸/dungeon-08-03,箱口擴大，將角色虛影吸入後閉合,吸氣下沉後巨口闔響,沿用構想,已重製
+P14,已接入實戰,白金寶箱巨獸,白金獠突,普攻,,normal/monster/白金寶箱巨獸,白金獠突　一對白金角沿箱緣前伸，巨獸低頭挑擊,重甲滑動與雙角刮擊,沿用構想,已重製
+P14,已接入實戰,神話寶箱神,神藏鎮壓,怪物技,control,monster/神話寶箱神/dungeon-10-01,成堆珍寶自天傾落，把玩家埋壓在寶山下,寶物傾瀉聲漸厚、重壓悶響,重新設計,已重製
+P14,已接入實戰,神話寶箱神,萬寶神光,怪物技,attack,monster/神話寶箱神/dungeon-10-02,金幣元寶與寶石展開，光芒匯聚攻擊,九段撥弦聚成亮音,沿用構想,已重製
+P14,已接入實戰,神話寶箱神,神箱再生,怪物技,healing,monster/神話寶箱神/dungeon-10-03,箱體裂片合攏，翠光由下往上修復,回升和弦接柔和水滴,沿用構想,已重製
+P14,已接入實戰,神話寶箱神,神羽拂金,普攻,,normal/monster/神話寶箱神,神羽拂金　金翼展開扇出一列長短交錯的翎羽,羽翼拍風接五聲金翎,沿用構想,已重製
+P14,已接入實戰,符文魔像,火符爆破,怪物技,attack,monster/符文魔像/dungeon-12-01,火符飛抵玩家，符心引爆向外噴焰,紙響與引燃聲接短爆,沿用構想,已重製
+P14,已接入實戰,符文魔像,護體符文,怪物技,defense,monster/符文魔像/dungeon-12-02,六枚青色符文依序點亮環繞魔像,六段撥弦接玉鳴,沿用構想,已重製
+P14,已接入實戰,符文魔像,衰弱符文,怪物技,playerDebuff,monster/符文魔像/dungeon-12-03,紫色符印下壓並縮小，下行紋持續,逐級下滑音接低鳴,沿用構想,已重製
+P14,已接入實戰,符文魔像,符紋旋印,普攻,,normal/monster/符文魔像,符紋旋印　石臂的青金回紋逐筆點亮，方印翻轉拍出,刻石摩擦與方印叩響,沿用構想,已重製
+P14,已接入實戰,絕望殘影,絕望降臨,怪物技,attack,monster/絕望殘影/dungeon-05-01,巨影沉降，玩家剪影逐漸暗去,多層音高共同下沉,沿用構想,已重製
+P14,已接入實戰,絕望殘影,靈魂崩解,怪物技,attack,monster/絕望殘影/dungeon-05-02,角色魂魄離體，碎裂向外飄散,高頻張力斷裂後碎響,沿用構想,已重製
+P14,已接入實戰,絕望殘影,無盡哀嚎,怪物技,attack,monster/絕望殘影/dungeon-05-03,七道遊魂遠近交替，聲波此起彼落,七道錯開的長嚎,沿用構想,已重製
+P14,已接入實戰,絕望殘影,絕望凋零,普攻,,normal/monster/絕望殘影,絕望凋零　紫蓮在頭頂倒懸，花瓣逐片墜成黑淚,哀音逐階下沉接水滴迴響,沿用構想,已重製
+P14,已接入實戰,貪婪的寶箱怪,金幣噴射,怪物技,attack,monster/貪婪的寶箱怪/dungeon-06-01,箱口沿多條拋物線噴出旋轉金幣,密集撞幣接落點叮響,沿用構想,已重製
+P14,已接入實戰,貪婪的寶箱怪,吞金護體,怪物技,defense,monster/貪婪的寶箱怪/dungeon-06-02,金幣吸入箱口後凝成金盾,下行幣聲接盾甲扣合,沿用構想,已重製
+P14,已接入實戰,貪婪的寶箱怪,貪婪撕咬,怪物技,attack,monster/貪婪的寶箱怪/dungeon-06-03,寶箱躍向目標，獠牙急合後退開,張口摩擦接雙段咬擊,沿用構想,已重製
+P14,已接入實戰,貪婪的寶箱怪,貪舌捲金,普攻,,normal/monster/貪婪的寶箱怪,貪舌捲金　長舌纏住方孔錢，猛然彈向目標再捲回,濕潤彈舌與銅錢短響,沿用構想,已重製
+P14,已接入實戰,遠古魔像,石拳,怪物技,attack,monster/遠古魔像/dungeon-11-01,石節伸展，巨拳平擊後收回,三段石節摩擦接拳擊,沿用構想,已重製
+P14,已接入實戰,遠古魔像,古甲,怪物技,defense,monster/遠古魔像/dungeon-11-02,雙肩甲片就位，胸甲閉合發亮,四次甲片咬合及古銅餘音,沿用構想,已重製
+P14,已接入實戰,遠古魔像,震地,怪物技,attack,monster/遠古魔像/dungeon-11-03,魔像躍起重落，震波穿過地面,低頻落地接碎石彈跳,沿用構想,已重製
+P14,已接入實戰,遠古魔像,古岩滾擂,普攻,,normal/monster/遠古魔像,古岩滾擂　青苔巨岩沿地翻滾，裂縫抖落碎石與綠葉,粗岩滾動接碎礫落地,沿用構想,已重製
+P14,已接入實戰,鑽石寶箱主宰,鑽晶風暴,怪物技,attack,monster/鑽石寶箱主宰/dungeon-09-01,鑽晶環繞角色捲成上升風柱,旋風與密集高低晶響,沿用構想,已重製
+P14,已接入實戰,鑽石寶箱主宰,鑽石壁壘,怪物技,defense,monster/鑽石寶箱主宰/dungeon-09-02,八面晶柱依次升起環繞寶箱,逐柱敲晶接合鳴,沿用構想,已重製
+P14,已接入實戰,鑽石寶箱主宰,折射光束,怪物技,attack,monster/鑽石寶箱主宰/dungeon-09-03,光束穿過鑽晶分成五束色光,聚能後分化五音,沿用構想,已重製
+P14,已接入實戰,鑽石寶箱主宰,鑽光折射,普攻,,normal/monster/鑽石寶箱主宰,鑽光折射　箱心投出切面鑽石，一束白光分折成三色晶芒,玻璃清鳴分成三道泛音,沿用構想,已重製
+P14,已接入實戰,靈魂殘影,靈體衝擊,怪物技,attack,monster/靈魂殘影/dungeon-01-01,靈體脫離原身，沿弧線撞向玩家,上揚魂音穿風後撞擊,沿用構想,已重製
+P14,已接入實戰,靈魂殘影,殘念干擾,怪物技,attack,monster/靈魂殘影/dungeon-01-02,角色頭部多重錯位，靈識波紋斷續交錯,六段錯音與短促雜訊,沿用構想,已重製
+P14,已接入實戰,靈魂殘影,虛影閃避,怪物技,attack,monster/靈魂殘影/dungeon-01-03,怪物錯位淡出，殘像掠過後反擊,急促掠風與三道切音,沿用構想,已重製
+P14,已接入實戰,靈魂殘影,游魂撲面,普攻,,normal/monster/靈魂殘影,游魂撲面　青白魂火拖著薄紗般的尾焰，化作兜帽幽影迎面掠過,空靈氣音滑入一聲魂鈴,沿用構想,已重製
+P14,已接入實戰,黃金寶箱怪王,黃金重壓,怪物技,attack,monster/黃金寶箱怪王/dungeon-07-01,整塊金錠般的箱身躍起砸落，地面壓出方坑,沉重金屬落地、碎土,重新設計,已重製
+P14,已接入實戰,黃金寶箱怪王,金甲護身,怪物技,defense,monster/黃金寶箱怪王/dungeon-07-02,六片扣合，留下金邊,六次扣合與金鳴,沿用構想,已重製
+P14,已接入實戰,黃金寶箱怪王,財寶誘惑,怪物技,attack,monster/黃金寶箱怪王/dungeon-07-03,錢串環飛，幻光收束,錢串加速，和音輕顫,沿用構想,已重製
+P14,已接入實戰,黃金寶箱怪王,金王擲冠,普攻,,normal/monster/黃金寶箱怪王,金王擲冠　鑲玉金冠離箱翻飛，尖角擦出金芒,黃金共振與王冠落撞,沿用構想,已重製
+P15,已接入實戰,乙太元素神,元素輪轉,怪物技,attack,monster/乙太元素神/dungeon-20-01,岩水火風輪轉進擊,四種音色依序接替,沿用構想,已重製
+P15,已接入實戰,乙太元素神,乙太爆裂,怪物技,attack,monster/乙太元素神/dungeon-20-02,紫核內縮破裂，晶片放射,雙頻蓄壓後爆裂,沿用構想,已重製
+P15,已接入實戰,乙太元素神,元素歸一,怪物技,attack,monster/乙太元素神/dungeon-20-03,四股元素收成一點再射出,多頻匯成同音再落擊,沿用構想,已重製
+P15,已接入實戰,乙太元素神,乙太織光,普攻,,normal/monster/乙太元素神,乙太織光　火、水、風、土四色靈絲向中央編合，凝出一枚白星,四個音高交織後合為清音,沿用構想,已重製
+P15,已接入實戰,創世泰坦,創世之拳,怪物技,attack,monster/創世泰坦/dungeon-15-01,星光由胸口匯成拳，帶星軌出擊,逐層星音與低頻衝擊,沿用構想,已重製
+P15,已接入實戰,創世泰坦,大地重構,怪物技,attack,monster/創世泰坦/dungeon-15-02,地表升起分離，再合攏接縫發亮,先升後合的兩組石響,沿用構想,已重製
+P15,已接入實戰,創世泰坦,滅世震波,怪物技,attack,monster/創世泰坦/dungeon-15-03,核心收束，三道震波由本體向外推進,三段掃頻與長尾低震,沿用構想,已重製
+P15,已接入實戰,創世泰坦,創世開天,普攻,,normal/monster/創世泰坦,創世開天　雙掌分開天地兩弧，金色初陽在山海之間迸光,低沉和聲展開接日出鐘鳴,沿用構想,已重製
+P15,已接入實戰,墮天魔尊,墮天之翼,怪物技,attack,monster/墮天魔尊/dungeon-23-01,振翅躍起，俯衝後散落黑羽,兩次拍翼接俯衝風壓,沿用構想,已重製
+P15,已接入實戰,墮天魔尊,黑羽護體,怪物技,defense,monster/墮天魔尊/dungeon-23-02,黑羽逐片交疊，從兩側包覆施術者,羽片摩挲與沉穩鐘聲,沿用構想,已重製
+P15,已接入實戰,墮天魔尊,墮落聖光,怪物技,dispelPlayer,monster/墮天魔尊/dungeon-23-03,斷裂光環降下黑金光束，護符剝落,和音中斷後碎響下行,沿用構想,已重製
+P15,已接入實戰,墮天魔尊,墮翼穿心,普攻,,normal/monster/墮天魔尊,墮翼穿心　折斷的光環下張開暗紅雙翼，長矛斜落貫穿,折環碎響、振翼與尖銳落矛聲,沿用構想,已重製
+P15,已接入實戰,大地精靈王,地脈重擊,怪物技,attack,monster/大地精靈王/dungeon-19-01,地脈由腳下傳遞，在目標處隆起碎岩,連續地鳴接破土重擊,沿用構想,已重製
+P15,已接入實戰,大地精靈王,岩層護甲,怪物技,defense,monster/大地精靈王/dungeon-19-02,岩層逐片包覆雙肩,三層岩片閉合,沿用構想,已重製
+P15,已接入實戰,大地精靈王,地脈回春,怪物技,healing,monster/大地精靈王/dungeon-19-03,地脈回流，枝葉向上生長,上行撥弦接柔和玉響,沿用構想,已重製
+P15,已接入實戰,大地精靈王,地王起岳,普攻,,normal/monster/大地精靈王,地王起岳　地面隆起三座青苔岩峰，最高峰戴上金色山冠,地鳴逐層隆起接岩峰崩響,沿用構想,已重製
+P15,已接入實戰,暗影魔尊,暗影斬,怪物技,attack,monster/暗影魔尊/dungeon-21-01,單道黑紫刃斜斬,低鳴拔刃與短斬,沿用構想,已重製
+P15,已接入實戰,暗影魔尊,影遁,怪物技,attack,monster/暗影魔尊/dungeon-21-02,本體沉入地影，從玩家背後現身突襲,下潛悶響與背刺破風,沿用構想,已重製
+P15,已接入實戰,暗影魔尊,暗蝕,怪物技,attack,monster/暗影魔尊/dungeon-21-03,暗輪遮光，黑絲侵蝕目標,緩降低鳴與細碎蝕音,沿用構想,已重製
+P15,已接入實戰,暗影魔尊,影刃錯身,普攻,,normal/monster/暗影魔尊,影刃錯身　暗影從背後反向掠過，赤刃與墨色殘影先後切入,低沉移形聲與一前一後的刃響,沿用構想,已重製
+P15,已接入實戰,死亡魔尊,死亡鐮斬,怪物技,attack,monster/死亡魔尊/dungeon-22-01,長柄鐮刀帶動青色鉤刃旋斬,金屬摩擦接冷冽刃鳴,沿用構想,已重製
+P15,已接入實戰,死亡魔尊,死氣侵蝕,怪物技,attack,monster/死亡魔尊/dungeon-22-02,死氣由腳底攀升，黑斑爬上身軀,低頻氣流與細小蝕響,沿用構想,已重製
+P15,已接入實戰,死亡魔尊,亡魂索命,怪物技,attack,monster/死亡魔尊/dungeon-22-03,三道亡魂拖鏈追索，命中後收緊,幽魂滑音與逐節鏈響,沿用構想,已重製
+P15,已接入實戰,死亡魔尊,死鐮渡魂,普攻,,normal/monster/死亡魔尊,死鐮渡魂　骷髏懸在血鐮柄端，鐮刃由下勾起灰白魂火,骨節顫動接喪鐘與勾鐮聲,沿用構想,已重製
+P15,已接入實戰,毀滅魔尊,毀滅重擊,怪物技,attack,monster/毀滅魔尊/dungeon-24-01,熔岩巨拳砸落，地面迸裂,沉重拳擊與碎石落地,沿用構想,已重製
+P15,已接入實戰,毀滅魔尊,破滅波動,怪物技,attack,monster/毀滅魔尊/dungeon-24-02,赤紅波鋒接連向外震盪,逐波推進的脈衝與低震,沿用構想,已重製
+P15,已接入實戰,毀滅魔尊,末日蓄能,怪物技,charge,monster/毀滅魔尊/dungeon-24-03,火核在施術者上方蓄能後射向目標,漸密撥弦停頓後重擊,沿用構想,已重製
+P15,已接入實戰,毀滅魔尊,毀滅碎星,普攻,,normal/monster/毀滅魔尊,毀滅碎星　帶焰棘球隨鏈甩下，落地震出放射狀熔痕,沉重鏈響與碎裂爆震,沿用構想,已重製
+P15,已接入實戰,洪流精靈,水流衝擊,怪物技,attack,monster/洪流精靈/dungeon-17-01,水流橫向奔射碰撞濺水,湧流加碎水珠,沿用構想,已重製
+P15,已接入實戰,洪流精靈,潮濕侵蝕,怪物技,playerDebuff,monster/洪流精靈/dungeon-17-02,濕痕沿角色滴落，留下腐蝕斑點,下行水滴與潮濕嘶聲,沿用構想,已重製
+P15,已接入實戰,洪流精靈,水幕,怪物技,attack,monster/洪流精靈/dungeon-17-03,水幕自上而下籠罩玩家，落地散開,高頻落水轉低頻拍地,沿用構想,已重製
+P15,已接入實戰,洪流精靈,洪流躍鯉,普攻,,normal/monster/洪流精靈,洪流躍鯉　藍鯉自水帶躍出，甩尾拍下弧形浪花,湧泉泛泡、破水與甩尾聲,沿用構想,已重製
+P15,已接入實戰,烈焰精靈,火花飛射,怪物技,attack,monster/烈焰精靈/dungeon-16-01,密集火星沿短弧射出,火星連爆與短掠風,沿用構想,已重製
+P15,已接入實戰,烈焰精靈,灼熱附體,怪物技,dotPlayer,monster/烈焰精靈/dungeon-16-02,火種附在玩家身上持續燃燒,火舌嘶聲與三次灼響,沿用構想,已重製
+P15,已接入實戰,烈焰精靈,火焰躍動,怪物技,attack,monster/烈焰精靈/dungeon-16-03,精靈連跳三次，足跡依次燃起,三段滑音與落地火爆,沿用構想,已重製
+P15,已接入實戰,烈焰精靈,焰心開蓮,普攻,,normal/monster/烈焰精靈,焰心開蓮　一點赤焰沿地奔走，命中時翻開三層金紅火瓣,引火輕嘶接連續綻焰聲,沿用構想,已重製
+P15,已接入實戰,終焉魔尊,終焉斬,怪物技,attack,monster/終焉魔尊/dungeon-25-01,一線橫斷，空間碎片上下分離,寂靜後瞬斬與單音餘鳴,沿用構想,已重製
+P15,已接入實戰,終焉魔尊,虛無領域,怪物技,defense,monster/終焉魔尊/dungeon-25-02,暗色星渦包覆本體，星環持續轉動,低頻拍音與內收氣流,沿用構想,已重製
+P15,已接入實戰,終焉魔尊,末世降臨,怪物技,attack,monster/終焉魔尊/dungeon-25-03,天穹裂開，隕雨與主星墜地,喪鐘與群星墜落後地鳴,沿用構想,已重製
+P15,已接入實戰,終焉魔尊,終焉一線,普攻,,normal/monster/終焉魔尊,終焉一線　黑日壓至地平線，血色細縫橫向切開後熄滅,逆向低鳴突然收斷接一記裂響,沿用構想,已重製
+P15,已接入實戰,聖殿守護神,聖殿裁決,怪物技,attack,monster/聖殿守護神/dungeon-14-01,殿影成形，金矛直落裁決,雙鐘接落矛金鳴,沿用構想,已重製
+P15,已接入實戰,聖殿守護神,神聖屏障,怪物技,defense,monster/聖殿守護神/dungeon-14-02,花紋光罩沿本體閉合，屏障留至解除,和聲展開後高音合攏,沿用構想,已重製
+P15,已接入實戰,聖殿守護神,守護反擊,怪物技,counterStance,monster/聖殿守護神/dungeon-14-03,架盾格擋後出矛，留盾提示反擊架勢,先盾擊再刺矛,沿用構想,已重製
+P15,已接入實戰,聖殿守護神,聖槍穿盾,普攻,,normal/monster/聖殿守護神,聖槍穿盾　方盾金紋向兩側分開，聖槍穿盾疾刺,盾閂開合與長槍破空,沿用構想,已重製
+P15,已接入實戰,颶風精靈,風刃連射,怪物技,attack,monster/颶風精靈/dungeon-18-01,五道月牙風刃交錯射出,五次短促切風,沿用構想,已重製
+P15,已接入實戰,颶風精靈,疾風加速,怪物技,attack,monster/颶風精靈/dungeon-18-02,本體加速前衝，沿途留下殘像,加速掠風後衝擊,沿用構想,已重製
+P15,已接入實戰,颶風精靈,旋風牽引,怪物技,control,monster/颶風精靈/dungeon-18-03,旋風捲入飛葉並留在玩家身上,循環下沉的風壓,沿用構想,已重製
+P15,已接入實戰,颶風精靈,颶眼旋切,普攻,,normal/monster/颶風精靈,颶眼旋切　青白風帶由寬收窄，捲成中空風眼橫向鑽入,旋風掃頻收束成尖嘯,沿用構想,已重製
+P16,已接入實戰,木行妖獸,藤蔓抽擊,怪物技,attack,monster/木行妖獸/element-2-1-01,兩次曲線抽擊，葉片迴旋收散,兩段竹鞭回彈與葉響,沿用構想,已重製
+P16,已接入實戰,木行妖獸,毒刺,怪物技,attack,monster/木行妖獸/element-2-1-02,背後彈出一排帶倒鉤的毒刺，釘入處擴散紫斑,彈射細響、毒液滋聲,重新設計,已重製
+P16,已接入實戰,木行妖獸,吸生藤,怪物技,healing,monster/木行妖獸/element-2-1-03,細藤扎進目標，綠色生氣一節節沿藤身抽回,藤刺入、逐節吸流聲,重新設計,已重製
+P16,已接入實戰,木行妖獸,木角生枝,普攻,,normal/monster/木行妖獸,木角生枝　青木鹿角向前抽枝，嫩葉沿分岔綻開並刺出木芽,枝節生長、木刺彈出與葉片窸窣,沿用構想,已重製
+P16,已接入實戰,木行妖王,荊棘纏繞,怪物技,control,monster/木行妖王/element-2-2-01,藤圈攀升束緊，留刺至結束,密集木節扣響後沉弦,沿用構想,已重製
+P16,已接入實戰,木行妖王,生機回流,怪物技,attack,monster/木行妖王/element-2-2-02,葉脈張開，折返帶回光點,往返撥弦接玉響,沿用構想,已重製
+P16,已接入實戰,木行妖王,毒花綻放,怪物技,attack,monster/木行妖王/element-2-2-03,花冠翻開，飛散螢色孢子,升調嗡鳴接孢子連爆,沿用構想,已重製
+P16,已接入實戰,木行妖王,老根翻掌,普攻,,normal/monster/木行妖王,老根翻掌　樹王掌根沒入地面，盤根從腳邊翻起五指,粗根扭動、破土與木掌悶擊,沿用構想,已重製
+P16,已接入實戰,木行守護者,世界樹根,怪物技,attack,monster/木行守護者/element-2-4-01,左右破土，碎石拋起,低頻震地與碎木爆裂,沿用構想,已重製
+P16,已接入實戰,木行守護者,青木重生,怪物技,revive,monster/木行守護者/element-2-4-02,焦黑枯木裂開，內裡抽出嫩枝撐回原形,枯木裂、新枝抽長,重新設計,已重製
+P16,已接入實戰,木行守護者,萬葉風暴,怪物技,attack,monster/木行守護者/element-2-4-03,葉群螺旋升空，三道風切,七陣漸高風聲,沿用構想,已重製
+P16,已接入實戰,木行守護者,年輪震盾,普攻,,normal/monster/木行守護者,年輪震盾　圓木盾側身頂出，金綠年輪從盾心逐圈震開,空心木盾撞響與三重回音,沿用構想,已重製
+P16,已接入實戰,木行魔尊,萬木噬心,怪物技,attack,monster/木行魔尊/element-2-3-01,木牙左右咬合，紅心迸裂,低吟和兩聲錯拍咬擊,沿用構想,已重製
+P16,已接入實戰,木行魔尊,古木護體,怪物技,defense,monster/木行魔尊/element-2-3-02,樹冠撐開，垂鬚與護弧保留,四弦疊起接木磬,沿用構想,已重製
+P16,已接入實戰,木行魔尊,生命汲取,怪物技,healing,monster/木行魔尊/element-2-3-03,目標身上的綠光一縷縷剝離，匯入施術者胸口,低緩抽離聲、心跳轉強,重新設計,已重製
+P16,已接入實戰,木行魔尊,杖花散瓣,普攻,,normal/monster/木行魔尊,杖花散瓣　枝杖小花旋開，五瓣白花沿不同弧線割過,枝杖輕叩接五道花瓣拂風,沿用構想,已重製
+P16,已接入實戰,水行妖獸,水箭,怪物技,attack,monster/水行妖獸/element-3-1-01,水流壓成細長箭形射出，穿過後散成水花,水壓噴射、濺散,重新設計,已重製
+P16,已接入實戰,水行妖獸,寒流,怪物技,playerDebuff,monster/水行妖獸/element-3-1-02,白色寒氣貼地捲過，經過處結霜，目標動作變慢,低沉寒風、薄霜爬行聲,重新設計,已重製
+P16,已接入實戰,水行妖獸,水膜,怪物技,attack,monster/水行妖獸/element-3-1-03,球面裹住目標，水珠外散,泡音逐級升高後低音破泡,沿用構想,已重製
+P16,已接入實戰,水行妖獸,沫珠連彈,普攻,,normal/monster/水行妖獸,沫珠連彈　小獸吐出大小不一的水泡，最後一顆鼓脹破裂,三聲水泡彈跳接清脆爆沫,沿用構想,已重製
+P16,已接入實戰,水行妖王,巨浪衝擊,怪物技,attack,monster/水行妖王/element-3-2-01,浪冠翻下，多層水線衝散,分層浪湧加低頻拍岸,沿用構想,已重製
+P16,已接入實戰,水行妖王,潮汐護體,怪物技,defense,monster/水行妖王/element-3-2-02,兩道潮水一漲一落繞身，形成流動水牆,潮來潮去的規律水聲,重新設計,已重製
+P16,已接入實戰,水行妖王,水靈回復,怪物技,healing,monster/水行妖王/element-3-2-03,水珠自地面浮起，融進傷口，水面盪開,水珠上浮、柔和滴音,重新設計,已重製
+P16,已接入實戰,水行妖王,龍鬚引潮,普攻,,normal/monster/水行妖王,龍鬚引潮　水王雙鬚曳出兩條潮線，龍首踏浪直撲,獸吟漸近接浪頭拍岸,沿用構想,已重製
+P16,已接入實戰,金行妖獸,金刃爪,怪物技,attack,monster/金行妖獸/element-1-1-01,爪尖化成金屬薄刃，交叉抓出帶金屑的四道切口,利刃刮金的短促連聲,重新設計,已重製
+P16,已接入實戰,金行妖獸,銳金穿刺,怪物技,attack,monster/金行妖獸/element-1-1-02,地面金氣凝成一根細長金錐，斜向貫穿,金屬拉尖、貫穿聲,重新設計,已重製
+P16,已接入實戰,金行妖獸,金光蓄勢,怪物技,charge,monster/金行妖獸/element-1-1-03,金砂自地面吸附全身，體表愈來愈亮，等待下一擊,金砂聚附、持續升高的嗡鳴,重新設計,已重製
+P16,已接入實戰,金行妖獸,金鱗飛刺,普攻,,normal/monster/金行妖獸,金鱗飛刺　背部金鱗依次豎起，五枚尖鱗交錯飛射,甲片掀動與五次細短破風,沿用構想,已重製
+P16,已接入實戰,金行妖王,萬刃斬,怪物技,attack,monster/金行妖王/element-1-2-01,刀扇逐片展開，三道刀光橫掃,九段短刃展開後刃風橫掃,沿用構想,已重製
+P16,已接入實戰,金行妖王,破甲金印,怪物技,playerDebuff,monster/金行妖王/element-1-2-02,甲殼向兩側裂開，赤印縮至肩側,三記敲印與碎甲聲,沿用構想,已重製
+P16,已接入實戰,金行妖王,金甲反光,怪物技,counterStance,monster/金行妖王/element-1-2-03,甲面把來襲的光斜斜彈開，光斑掃過地面,清脆彈折金屬音,重新設計,已重製
+P16,已接入實戰,金行妖王,金虎甩尾,普攻,,normal/monster/金行妖王,金虎甩尾　虎紋長尾繞背橫掃，尾端金焰抽出弧光,虎吼壓低接長尾鞭響,沿用構想,已重製
+P16,已接入實戰,金行守護者,萬劍歸宗,怪物技,attack,monster/金行守護者/element-1-4-01,飛劍自施術者展陣，多道劍氣交匯,劍群疊鳴收成單擊,沿用構想,已重製
+P16,已接入實戰,金行守護者,不破金身,怪物技,attack,monster/金行守護者/element-1-4-02,皮膚由胸口向外轉為實心金色，攻擊落點只濺火花,金屬硬化聲、鈍擊不入,重新設計,已重製
+P16,已接入實戰,金行守護者,庚金神罰,怪物技,attack,monster/金行守護者/element-1-4-03,無數兵刃殘鋒在高空聚成一柄巨戈直落,兵刃匯聚交鳴、巨戈落地,重新設計,已重製
+P16,已接入實戰,金行守護者,金盾反挑,普攻,,normal/monster/金行守護者,金盾反挑　盾緣先向前格開，短劍從盾側向上挑起,盾緣鏗聲後接短劍上挑,沿用構想,已重製
+P16,已接入實戰,金行魔尊,天金裁決,怪物技,attack,monster/金行魔尊/element-1-3-01,兩端秤盤校平，律劍垂降,低鑼起音後沉鐘判落,沿用構想,已重製
+P16,已接入實戰,金行魔尊,金煞入體,怪物技,attack,monster/金行魔尊/element-1-3-02,煞針向心穿入，沿經脈旋繞,七道細針遞降接暗振,沿用構想,已重製
+P16,已接入實戰,金行魔尊,金行領域,怪物技,defense,monster/金行魔尊/element-1-3-03,由左向右升柱，收為繞足金環,五音共鳴後低弦延音,沿用構想,已重製
+P16,已接入實戰,金行魔尊,金鋒劈岳,普攻,,normal/monster/金行魔尊,金鋒劈岳　金甲重劍高舉下劈，雙面劍脊迎光翻轉,重劍蓄鳴、斬風與金石交擊,沿用構想,已重製
+P17,已接入實戰,土行妖獸,岩爪,怪物技,attack,monster/土行妖獸/element-5-1-01,兩側石指向內扣合,三下岩擦接重扣,沿用構想,已重製
+P17,已接入實戰,土行妖獸,厚土皮甲,怪物技,defense,monster/土行妖獸/element-5-1-02,五層厚岩自下而上披覆至狀態結束,五次石片咬合接沉磬,沿用構想,已重製
+P17,已接入實戰,土行妖獸,碎石衝撞,怪物技,attack,monster/土行妖獸/element-5-1-03,岩球翻滾撞碎，石塊彈落,滾石加速後碎屑散落,沿用構想,已重製
+P17,已接入實戰,土行妖獸,岩牙犁地,普攻,,normal/monster/土行妖獸,岩牙犁地　石甲野豬以雙牙鏟起兩列翻飛土塊,蹄音加速接砂土刨掘,沿用構想,已重製
+P17,已接入實戰,土行妖王,地裂擊,怪物技,attack,monster/土行妖王/element-5-2-01,地縫由怪物腳下延伸至目標，金氣向上迸發,細碎裂聲逐段下沉接重扣,沿用構想,已重製
+P17,已接入實戰,土行妖王,岩甲反震,怪物技,defense,monster/土行妖王/element-5-2-02,受擊的岩甲整片震動，裂開的岩屑反噴回去,岩石悶響、碎屑彈射,重新設計,已重製
+P17,已接入實戰,土行妖王,山嶽鎮壓,怪物技,control,monster/土行妖王/element-5-2-03,一座山影自上落下，山腳合攏把目標壓在底下,風壓、山體落地長震,重新設計,已重製
+P17,已接入實戰,土行妖王,山熊拍地,普攻,,normal/monster/土行妖王,山熊拍地　岩熊高舉寬掌向下拍落，五枚爪印陷入地面,熊掌落地與砂礫餘震,沿用構想,已重製
+P17,已接入實戰,土行守護者,五嶽鎮魂,怪物技,attack,monster/土行守護者/element-5-4-01,五座形狀各異的山峰依序落在五方，中央魂影被壓住,五聲不同厚度落地、魂音止息,重新設計,已重製
+P17,已接入實戰,土行守護者,不動神山,怪物技,attack,monster/土行守護者/element-5-4-02,本體與山岩連成一體，任衝擊撞上紋絲不動,厚重落定、外力撞上只剩悶聲,重新設計,已重製
+P17,已接入實戰,土行守護者,天崩地裂,怪物技,attack,monster/土行守護者/element-5-4-03,上下岩層對撞，裂光向四方迸發,兩道反向滑音收束後雷裂,沿用構想,已重製
+P17,已接入實戰,土行守護者,磐盾合嶺,普攻,,normal/monster/土行守護者,磐盾合嶺　石盾直插地面，斜立的兩片岩壁從左右合擊,立盾重扣接兩側岩壁擠壓,沿用構想,已重製
+P17,已接入實戰,土行魔尊,大地崩裂,怪物技,attack,monster/土行魔尊/element-5-3-01,七道斷層依序隆起外翻,七次錯落岩擊接砂礫滑落,沿用構想,已重製
+P17,已接入實戰,土行魔尊,玄岩壁壘,怪物技,defense,monster/土行魔尊/element-5-3-02,城牆升起，雙塔合圍至解除,三段砌築聲接玉閂扣合,沿用構想,已重製
+P17,已接入實戰,土行魔尊,地脈吸收,怪物技,attack,monster/土行魔尊/element-5-3-03,地面脈絡亮起，土黃靈氣沿腳底往上吸入身體,地底流動聲、沉穩匯入,重新設計,已重製
+P17,已接入實戰,土行魔尊,層岩擂錘,普攻,,normal/monster/土行魔尊,層岩擂錘　方錘平推出擊，錘面石層逐節錯開再撞合,石節推移與方錘短震,沿用構想,已重製
+P17,已接入實戰,水行守護者,滄海領域,怪物技,defense,monster/水行守護者/element-3-4-01,海水漫過整個地面，水位升到膝間，波紋持續,海水湧入、廣闊低浪,重新設計,已重製
+P17,已接入實戰,水行守護者,玄水天幕,怪物技,attack,monster/水行守護者/element-3-4-02,黑色水簾自天垂落，隔開兩側，簾面緩緩流動,厚重瀑流,重新設計,已重製
+P17,已接入實戰,水行守護者,海嘯天災,怪物技,attack,monster/水行守護者/element-3-4-03,海水先退去露出地面，再以整面水牆壓來,退潮靜默、遠方轟鳴、巨浪拍碎,重新設計,已重製
+P17,已接入實戰,水行守護者,月斧回潮,普攻,,normal/monster/水行守護者,月斧回潮　藍月斧旋出半輪水刃，回身收斧時水流倒捲,斧身旋響與回吸水流,沿用構想,已重製
+P17,已接入實戰,水行魔尊,深海重壓,怪物技,attack,monster/水行魔尊/element-3-3-01,四周轉為深藍，氣泡上升，水壓把目標由外向內壓縮,深水低鳴、氣泡、擠壓聲,重新設計,已重製
+P17,已接入實戰,水行魔尊,怒濤連擊,怪物技,attack,monster/水行魔尊/element-3-3-02,三道浪頭一道高過一道，接連拍下,三聲漸強浪擊,重新設計,已重製
+P17,已接入實戰,水行魔尊,海潮吞噬,怪物技,attack,monster/水行魔尊/element-3-3-03,七道渦流捲入暗心,水泡加速下沉接悶吸,沿用構想,已重製
+P17,已接入實戰,水行魔尊,海戟挑浪,普攻,,normal/monster/水行魔尊,海戟挑浪　三叉戟從低處向上挑起一道扇形白浪,金戟低鳴與水幕上揚,沿用構想,已重製
+P17,已接入實戰,火行妖獸,火爪,怪物技,attack,monster/火行妖獸/element-4-1-01,前爪燃起火焰，抓出三道會繼續燃燒的爪痕,火焰裹爪、撕抓、餘火,重新設計,已重製
+P17,已接入實戰,火行妖獸,火星附著,怪物技,dotPlayer,monster/火行妖獸/element-4-1-02,幾粒火星黏在衣角，慢慢燒出紅邊,細小火星劈啪、悶燃,重新設計,已重製
+P17,已接入實戰,火行妖獸,燃血,怪物技,attack,monster/火行妖獸/element-4-1-03,血珠逆流後赤霞外擴,低鼓雙跳後悶燃,沿用構想,已重製
+P17,已接入實戰,火行妖獸,焰狼撲咬,普攻,,normal/monster/火行妖獸,焰狼撲咬　炎狼飛撲，火焰凝成兩排尖牙猛然合攏,狼喉短吼接咬合爆火,沿用構想,已重製
+P17,已接入實戰,火行妖王,烈焰連爪,怪物技,attack,monster/火行妖王/element-4-2-01,三輪爪痕交錯掃過,連續三次撕風與火星,沿用構想,已重製
+P17,已接入實戰,火行妖王,爆炎,怪物技,attack,monster/火行妖王/element-4-2-02,火球在接觸點膨脹後炸開，黑煙翻起,吸氣般收縮、爆炸,重新設計,已重製
+P17,已接入實戰,火行妖王,火焰護身,怪物技,defense,monster/火行妖王/element-4-2-03,貼身火牆由腳捲到肩，靠近者被燒灼,火焰環捲、持續燃燒,重新設計,已重製
+P17,已接入實戰,火行妖王,炎獅吼鬃,普攻,,normal/monster/火行妖王,炎獅吼鬃　雄獅張口，放射狀焰鬃向外震出赤金聲波,獅吼向下滑落接厚重氣浪,沿用構想,已重製
+P17,已接入實戰,火行守護者,火神降臨,怪物技,attack,monster/火行守護者/element-4-4-01,火神法相顯形，雙杖鎮地,疊鐘與雙杖合鳴,沿用構想,已重製
+P17,已接入實戰,火行守護者,天火流星,怪物技,attack,monster/火行守護者/element-4-4-02,五顆流星錯落轟擊,五段尖嘯接碎落,沿用構想,已重製
+P17,已接入實戰,火行守護者,焚世炎爆,怪物技,attack,monster/火行守護者/element-4-4-03,地平線先燒紅，火牆由四面向中央合攏後沖天,遠處火海逼近、巨大爆燃,重新設計,已重製
+P17,已接入實戰,火行守護者,日盾彈焰,普攻,,normal/monster/火行守護者,日盾彈焰　圓盾聚成太陽紋，劍尖彈出一枚帶尾火種,銅盾蓄鳴與火種彈射,沿用構想,已重製
+P17,已接入實戰,火行魔尊,煉獄魔火,怪物技,attack,monster/火行魔尊/element-4-3-01,地面裂出暗紅火口，黑紅魔火由下噴出,地裂、低吼般噴火,重新設計,已重製
+P17,已接入實戰,火行魔尊,焚天斬,怪物技,attack,monster/火行魔尊/element-4-3-02,長刀轉落，斜斬開天,金刃長嘯後鏗鳴,沿用構想,已重製
+P17,已接入實戰,火行魔尊,浴火狂暴,怪物技,attack,monster/火行魔尊/element-4-3-03,全身著火，火色由橙轉白，氣焰一波波炸開,火勢竄升、粗重吼息,重新設計,已重製
+P17,已接入實戰,火行魔尊,熔刃橫斷,普攻,,normal/monster/火行魔尊,熔刃橫斷　赤黑彎刀橫斬，刀口熔漿拖成一條火線,熱刃擦鳴接熔漿迸濺,沿用構想,已重製
+P18,已接入實戰,土石巨人,巨岩震擊,怪物技,damage,monster/土石巨人/region-normal-23-skill,巨岩墜地震起兩翼石筍,落岩、地鳴、碎石迸飛,沿用構想,已重製
+P18,已接入實戰,土石巨人,巨人掀土,普攻,,normal/monster/土石巨人,巨人掀土　石掌自下翻起，將一整片土層掀向前方,土層斷裂與落石滾動,沿用構想,已重製
+P18,已接入實戰,妖狼,妖風連爪,怪物技,damage,monster/妖狼/region-normal-10-skill,妖風挾三輪爪刃交替掃擊,三段風切與爪擊,沿用構想,已重製
+P18,已接入實戰,妖狼,妖狼疾影,普攻,,normal/monster/妖狼,妖狼疾影　青焰狼影貼地疾奔，躍起撞向目標,低風滑行接獸影撲撞,沿用構想,已重製
+P18,已接入實戰,尋寶鼠,迅影撲咬,怪物技,damage,monster/尋寶鼠/region-normal-02-skill,貼地連跳，殘影接門牙咬擊,碎步、鼠鳴與雙齒咬合,沿用構想,已重製
+P18,已接入實戰,尋寶鼠,寶鼠彈玉,普攻,,normal/monster/尋寶鼠,寶鼠彈玉　前爪彈出碧玉珠，觸地跳起撞擊,玉珠兩次彈跳與清鳴,沿用構想,已重製
+P18,已接入實戰,小靈蟲,靈液噴吐,怪物技,damage,monster/小靈蟲/spirit-slime-spit,翠色靈液分股噴吐，落地濺出水珠,水流與五聲滴落,沿用構想,已重製
+P18,已接入實戰,小靈蟲,靈蟲牽絲,普攻,,normal/monster/小靈蟲,靈蟲牽絲　彈出青色靈絲，絲梢成環後迅速回抽,細絲彈放與回抽顫音,沿用構想,已重製
+P18,已接入實戰,山賊嘍囉,兇狠劈砍,怪物技,damage,monster/山賊嘍囉/region-normal-05-skill,山賊揮厚刃沿弧劈落,揮刀與金屬重擊,沿用構想,已重製
+P18,已接入實戰,山賊嘍囉,山賊柄撞,普攻,,normal/monster/山賊嘍囉,山賊柄撞　反握短刀，刀柄銅環向前頓擊,刀環晃動與鈍擊,沿用構想,已重製
+P18,已接入實戰,山野小妖,妖氣飛石,怪物技,damage,monster/山野小妖/region-normal-04-skill,妖氣托起四塊飛石，錯時落地,低弦與四次岩擊,沿用構想,已重製
+P18,已接入實戰,山野小妖,野妖戲火,普攻,,normal/monster/山野小妖,野妖戲火　妖氣盤成鬼臉，吐出一串碧色火星,妖氣嘶響與火星迸裂,沿用構想,已重製
+P18,已接入實戰,岩甲魔蟹,鉗甲反擊,怪物技,counterStance,monster/岩甲魔蟹/region-normal-21-skill,雙鉗護甲格擋，再向對手交剪,甲殼扣合、撞甲、雙鉗剪擊,沿用構想,已重製
+P18,已接入實戰,岩甲魔蟹,岩鉗夾擊,普攻,,normal/monster/岩甲魔蟹,岩鉗夾擊　單側巨螯橫探，鋸齒岩鉗猛然閉合,砂礫摩擦與蟹鉗扣響,沿用構想,已重製
+P18,已接入實戰,強弩盜匪,破城弩矢,怪物技,damage,monster/強弩盜匪/region-normal-22-skill,棘輪張弩，重矢貫穿城磚,機簧、重弦與磚牆崩落,沿用構想,已重製
+P18,已接入實戰,強弩盜匪,勁弩機發,普攻,,normal/monster/強弩盜匪,勁弩機發　棘輪拉緊弩臂，方頭重矢直貫,上弦卡榫接弩矢重擊,沿用構想,已重製
+P18,已接入實戰,影殺刺客,暗影突襲,怪物技,damage,monster/影殺刺客/region-normal-11-skill,隱身繞背，暗影眼中斜刺,隱去、刃鳴、回身,沿用構想,已重製
+P18,已接入實戰,影殺刺客,影殺擲匕,普攻,,normal/monster/影殺刺客,影殺擲匕　短匕翻轉穿過暗影，落點留下一縷黑綢,旋刃顫鳴與短匕入鞘聲,沿用構想,已重製
+P18,已接入實戰,暗影殺手,影蝕刃,怪物技,damage,monster/暗影殺手/region-normal-18-skill,彎刃劃出月蝕，暗影向刃心塌縮,逆弦收束與金刃回鳴,沿用構想,已重製
+P18,已接入實戰,暗影殺手,暗影剪殺,普攻,,normal/monster/暗影殺手,暗影剪殺　兩把黑刃自上下交剪，刃口收出一線紫光,兩道短刃錯響與剪切聲,沿用構想,已重製
+P18,已接入實戰,洞中蝙蝠,回音擾亂,怪物技,playerDebuff,monster/洞中蝙蝠/region-normal-03-skill,回音向目標擴散，耳側殘留擾亂波,高頻回聲降調,沿用構想,已重製
+P18,已接入實戰,洞中蝙蝠,蝠翼剪風,普攻,,normal/monster/洞中蝙蝠,蝠翼剪風　雙翼倒掛收折，剪出兩片青綠風痕,兩拍皮翼與短促風切,沿用構想,已重製
+P18,已接入實戰,流寇箭手,穿雲箭,怪物技,damage,monster/流寇箭手/region-normal-06-skill,箭矢拋射穿越雲層,弓弦與破雲嘯聲,沿用構想,已重製
+P18,已接入實戰,流寇箭手,流寇拋射,普攻,,normal/monster/流寇箭手,流寇拋射　雙羽箭高低錯開，從上方斜落,兩聲弦振與箭鏃落響,沿用構想,已重製
+P18,已接入實戰,深淵巨蝠,深淵吸髓,怪物技,damage,monster/深淵巨蝠/region-normal-20-skill,雙獠牙刺入，精髓沿血絲倒流,雙針刺入與抽吸,沿用構想,已重製
+P18,已接入實戰,深淵巨蝠,深蝠尖嘯,普攻,,normal/monster/深淵巨蝠,深蝠尖嘯　倒懸巨蝠張口，紫色聲錐一節節向外展開,短促蝠鳴與洞窟回音,沿用構想,已重製
+P18,已接入實戰,火靈學徒,聚火術,怪物技,damage,monster/火靈學徒/region-normal-12-skill,八縷火焰聚成火核後投出,引燃與爆破,沿用構想,已重製
+P18,已接入實戰,火靈學徒,火靈彈燼,普攻,,normal/monster/火靈學徒,火靈彈燼　一簇燈芯火旋成小火雀，擦過目標散作餘燼,細焰升調接火星碎響,沿用構想,已重製
+P18,已接入實戰,玄鐵甲蟲,玄鐵反震,怪物技,counterStance,monster/玄鐵甲蟲/region-normal-09-skill,甲片格擋後三路反彈,鎖甲、接擊與三音回震,沿用構想,已重製
+P18,已接入實戰,玄鐵甲蟲,玄甲飛稜,普攻,,normal/monster/玄鐵甲蟲,玄甲飛稜　背殼張開，三枚墨青甲稜扇形飛出,甲殼開合接三道脆響,沿用構想,已重製
+P18,已接入實戰,石傀儡,岩甲護體,怪物技,enemyShield,monster/石傀儡/region-normal-13-skill,岩石升起，兩翼鎧甲護身,石塊隆起與甲片扣合,沿用構想,已重製
+P18,已接入實戰,石傀儡,石傀擂臂,普攻,,normal/monster/石傀儡,石傀擂臂　三段方岩沿臂滑出，拳面岩紋亮起,石塊錯動與空心岩撞,沿用構想,已重製
+P18,已接入實戰,迷霧箭手,霧隱毒箭,怪物技,dotPlayer,monster/迷霧箭手/region-normal-16-skill,毒箭穿霧現形，毒珠沿衣襟滑落,氣霧、撥弦、毒液鼓泡,沿用構想,已重製
+P18,已接入實戰,迷霧箭手,霧中一矢,普攻,,normal/monster/迷霧箭手,霧中一矢　霧幕向兩側分開，一支白羽箭貼霧掠出,霧氣輕嘶與短弦回彈,沿用構想,已重製
+P18,已接入實戰,重甲妖兵,盾擊,怪物技,playerDebuff,monster/重甲妖兵/region-normal-15-skill,舉盾推撞後留下減速印,厚盾撞擊與低鳴,沿用構想,已重製
+P18,已接入實戰,重甲妖兵,重甲迎撞,普攻,,normal/monster/重甲妖兵,重甲迎撞　層疊肩鎧前傾，撞出鉚釘火星,甲片收緊與厚金屬悶震,沿用構想,已重製
+P18,已接入實戰,野狼,撕裂爪擊,怪物技,dotPlayer,monster/野狼/region-normal-07-skill,第二稿金色靈爪撕開四道裂痕，收束成持續傷痕,狼吼、撲擊與四道撕裂聲,沿用構想,已重製
+P18,已接入實戰,野狼,野狼側咬,普攻,,normal/monster/野狼,野狼側咬　狼首從側面探出，長吻急咬後撤,狼喉短吼與咬合聲,沿用構想,已重製
+P18,已接入實戰,鐵甲蟲,硬殼衝撞,怪物技,damage,monster/鐵甲蟲/region-normal-08-skill,甲殼旋轉突進,硬殼滾動接重撞,沿用構想,已重製
+P18,已接入實戰,鐵甲蟲,鐵足連點,普攻,,normal/monster/鐵甲蟲,鐵足連點　三對甲足輪流探出，足尖敲出鐵星,三記甲足交替敲擊,沿用構想,已重製
+P18,已接入實戰,骨靈法師,亡骨詛咒,怪物技,playerDebuff,monster/骨靈法師/region-normal-19-skill,碎骨飛來貼上玩家手臂，像枷一樣讓招式變重,骨片喀響、陰沉低語,重新設計,已重製
+P18,已接入實戰,骨靈法師,骨杖引靈,普攻,,normal/monster/骨靈法師,骨杖引靈　杖頭骷髏亮起魂火，眼窩放出雙縷靈光,骨杖叩響與雙音幽鳴,沿用構想,已重製
+P18,已接入實戰,骷髏兵,亡骨斬,怪物技,damage,monster/骷髏兵/region-normal-14-skill,碎骨連成白骨劍斜斬,骨節拼接與斬裂,沿用構想,已重製
+P18,已接入實戰,骷髏兵,骸兵突刺,普攻,,normal/monster/骷髏兵,骸兵突刺　骷髏反腕送出裂紋骨短劍,骨節磕動與短刃刺響,沿用構想,已重製
+P18,已接入實戰,黑風妖狼,黑風獵殺,怪物技,damage,monster/黑風妖狼/region-normal-17-skill,黑風捲狼影穿身而過，留下一雙赤瞳,狼嚎、掠風和低沉撲擊,沿用構想,已重製
+P18,已接入實戰,黑風妖狼,黑風疾踏,普攻,,normal/monster/黑風妖狼,黑風疾踏　狼足踏下，墨黑旋風貼地捲向目標,狼足落地與低旋風,沿用構想,已重製
+P19,已接入實戰,亡靈射手,冥火箭,怪物技,dotPlayer,monster/亡靈射手/region-normal-24-skill,引魂火矢高拋墜下，青焰附身,幽笛下墜與冷焰嘶鳴,沿用構想,已重製
+P19,已接入實戰,亡靈射手,魂弓骨矢,普攻,,normal/monster/亡靈射手,魂弓骨矢　幽青骨弓彎曲蓄力，骨箭留下飄散魂尾,骨弓呻吟與幽冷箭嘯,沿用構想,已重製
+P19,已接入實戰,地獄魔犬,煉獄撕咬,怪物技,damage,monster/地獄魔犬/region-normal-25-skill,火獄獸顎咬合後斜向撕扯,犬吼、咬合與火舌爆裂,沿用構想,已重製
+P19,已接入實戰,地獄魔犬,獄犬焰足,普攻,,normal/monster/地獄魔犬,獄犬焰足　魔犬奔過，三枚熔火爪印依序燃起,急促爪步與燃燒爆音,沿用構想,已重製
+P19,已接入實戰,寒冰魔靈,冰魂禁錮,怪物技,playerDebuff,monster/寒冰魔靈/region-normal-32-skill,六瓣雪晶合攏冰牢，霜鎖扣住魂魄,逐瓣凝冰、冰鎖脆響,沿用構想,已重製
+P19,已接入實戰,寒冰魔靈,寒晶綻雪,普攻,,normal/monster/寒冰魔靈,寒晶綻雪　六瓣霜晶由點結花，冰棱向外綻裂,冰層細裂接六音晶響,沿用構想,已重製
+P19,已接入實戰,幻影弓手,幻矢散射,怪物技,damage,monster/幻影弓手/region-normal-30-skill,鏡中一矢分七路扇形散射,玻璃泛音、七支幻矢分奏,沿用構想,已重製
+P19,已接入實戰,幻影弓手,幻影疊射,普攻,,normal/monster/幻影弓手,幻影疊射　三支半透明箭影從不同高度收束成一矢,弦聲三疊與輕羽穿風,沿用構想,已重製
+P19,已接入實戰,幽冥骷髏,冥骨復起,怪物技,revive,monster/幽冥骷髏/region-normal-27-skill,散骨從冥土歸位，魂火點亮眼窩,逐節接骨與還魂長音,沿用構想,已重製
+P19,已接入實戰,幽冥骷髏,冥骨探爪,普攻,,normal/monster/幽冥骷髏,冥骨探爪　幽綠骨手自地底翻出，五指逐節向內扣住,指骨連扣與陰風低吟,沿用構想,已重製
+P19,已接入實戰,星光劍客,星芒破,怪物技,damage,monster/星光劍客/region-elite-04-skill,引星入劍尖，平刺炸裂八角星芒,星點聚音、穿刺與碎星,沿用構想,已重製
+P19,已接入實戰,星光劍客,星芒點劍,普攻,,normal/monster/星光劍客,星芒點劍　星點連成劍路，一劍平刺點亮北斗,清亮劍鳴與星點碎音,沿用構想,已重製
+P19,已接入實戰,星界法師,星界轉化,怪物技,healEnemy,monster/星界法師/region-elite-11-skill,身體輪廓化為星空，受傷處由星光填回,星點流動、和緩填補音,重新設計,已重製
+P19,已接入實戰,星界法師,星軌流光,普攻,,normal/monster/星界法師,星軌流光　兩道星軌交旋，紫金星核飛離法杖,環繞星音接流光滑奏,沿用構想,已重製
+P19,已接入實戰,暗夜妖王,夜幕獵場,怪物技,enemyBuff,monster/暗夜妖王/region-elite-12-skill,夜幕覆下，血月下獸瞳與獵牙守陣,暮風吹林、遠獸應和,沿用構想,已重製
+P19,已接入實戰,暗夜妖王,夜叉破月,普攻,,normal/monster/暗夜妖王,夜叉破月　夜色彎月中刺出烏金三叉戟,夜風低哨與三股戟鳴,沿用構想,已重製
+P19,已接入實戰,暗影劍仙,無影反劍,怪物技,counterStance,monster/暗影劍仙/region-elite-07-skill,空鞘接擊後劍身隱去，劍尖在對手身側反刺,收鞘、格擋、短促拔劍,沿用構想,已重製
+P19,已接入實戰,暗影劍仙,墨影御劍,普攻,,normal/monster/暗影劍仙,墨影御劍　三柄墨劍懸空列陣，依次斜掠穿過目標,三劍錯落破空與幽遠回鳴,沿用構想,已重製
+P19,已接入實戰,暗黑法師,黑暗侵蝕,怪物技,dotPlayer,monster/暗黑法師/region-normal-31-skill,墨潮自足下滲入，暗脈沿身攀升,倒吸墨滴、暗潮脈搏,沿用構想,已重製
+P19,已接入實戰,暗黑法師,黑曜吞光,普攻,,normal/monster/暗黑法師,黑曜吞光　暗日懸起，金色咒紋被吸入漆黑核心,倒吸氣流與低沉法鐘,沿用構想,已重製
+P19,已接入實戰,火靈君主,火靈召來,怪物技,enemyBuff,monster/火靈君主/region-elite-06-skill,火種孵出三隻火靈，環繞護主,三聲火靈鳴叫與火苗跳動,沿用構想,已重製
+P19,已接入實戰,火靈君主,炎君擲槍,普攻,,normal/monster/火靈君主,炎君擲槍　冠焰凝成金紅長槍，直落刺地留下火印,火勢聚攏接長槍鏗震,沿用構想,已重製
+P19,已接入實戰,烈焰狂徒,狂焰斬,怪物技,damage,monster/烈焰狂徒/region-elite-03-skill,持焰大刀踏前斜劈，餘火沿刃迸開,猛踏、火刃破風與爆燃,沿用構想,已重製
+P19,已接入實戰,烈焰狂徒,狂焰撩刀,普攻,,normal/monster/烈焰狂徒,狂焰撩刀　厚背彎刀從下向上撩起，刃背拖出火舌,拔刀摩擦接烈焰上揚,沿用構想,已重製
+P19,已接入實戰,煉獄魔君,煉獄焚城,怪物技,dotPlayer,monster/煉獄魔君/region-elite-13-skill,烽火沿城樓逐段蔓延，城門崩落後留下獄火,戰鼓、木梁崩裂與火海,沿用構想,已重製
+P19,已接入實戰,煉獄魔君,獄焰飛輪,普攻,,normal/monster/煉獄魔君,獄焰飛輪　赤焰環刃翻滾而出，鋸齒迸出火星,輪刃旋鳴接火星爆響,沿用構想,已重製
+P19,已接入實戰,熔岩巨魔,熔核重擊,怪物技,damage,monster/熔岩巨魔/region-normal-28-skill,熔核包覆巨拳橫擊，岩漿飛濺,熔池翻湧、重拳、焦灼,沿用構想,已重製
+P19,已接入實戰,熔岩巨魔,熔岩墜拳,普攻,,normal/monster/熔岩巨魔,熔岩墜拳　熔岩裹拳斜墜，拳縫濺出赤金岩漿,沉重破風接熔岩爆裂,沿用構想,已重製
+P19,已接入實戰,石靈守衛,磐石鎮壓,怪物技,playerDebuff,monster/石靈守衛/region-elite-08-skill,山形石印沉降，鎮符和石鎖定身,山石磨動、印落沉鐘,沿用構想,已重製
+P19,已接入實戰,石靈守衛,石衛推壁,普攻,,normal/monster/石靈守衛,石衛推壁　刻紋方盾自地面升起，整面前推震落碎石,岩板升起刮擦與沉重盾撞,沿用構想,已重製
+P19,已接入實戰,虛空行刑者,虛空處決,怪物技,damage,monster/虛空行刑者/region-elite-09-skill,空間撕成兩半，異界刑刃從裂隙剪合,真空抽離、雙刃剪斷與斷響,沿用構想,已重製
+P19,已接入實戰,虛空行刑者,虛空斷刑,普攻,,normal/monster/虛空行刑者,虛空斷刑　黑紫裂隙垂直張開，巨型月斧自裂隙劈落,空間撕裂與巨斧斷響,沿用構想,已重製
+P19,已接入實戰,雷電追蹤者,追魂雷鏈,怪物技,playerDebuff,monster/雷電追蹤者/region-elite-01-skill,雷鏈追魂轉折，電環束足減速,金屬鏈節、電流回跳,沿用構想,已重製
+P19,已接入實戰,雷電追蹤者,追雷鎖跡,普攻,,normal/monster/雷電追蹤者,追雷鎖跡　三枚雷標逐一鎖定，折線雷光循跡追擊,逐級雷鳴與短促落雷,沿用構想,已重製
+P19,已接入實戰,雷電魔王,九霄雷獄,怪物技,playerDebuff,monster/雷電魔王/region-elite-14-skill,九道雷柱由天頂垂落，電索鎖成牢籠,九次電擊、鎖籠轟鳴,沿用構想,已重製
+P19,已接入實戰,雷電魔王,雷王貫鋒,普攻,,normal/monster/雷電魔王,雷王貫鋒　金雷纏繞長鋒，螺旋電弧隨劍突進,電流蓄勢與劍尖震爆,沿用構想,已重製
+P19,已接入實戰,雷電魔蜥,雷尾掃蕩,怪物技,playerDebuff,monster/雷電魔蜥/region-normal-29-skill,帶電節尾貼地掃過，腳踝殘留電縛,電荷蓄積、鞭響和短促電弧,沿用構想,已重製
+P19,已接入實戰,雷電魔蜥,雷蜥吐信,普攻,,normal/monster/雷電魔蜥,雷蜥吐信　蜥舌帶著電荷彈出，末端分岔放電,細嘶吐信與雙脈電擊,沿用構想,已重製
+P19,已接入實戰,雷霆執法者,天律雷罰,怪物技,damage,monster/雷霆執法者/region-elite-10-skill,天門展開，金色律令引落一道主雷,法磬、驚雷與遠雷,沿用構想,已重製
+P19,已接入實戰,雷霆執法者,雷律裁決,普攻,,normal/monster/雷霆執法者,雷律裁決　金秤傾落，秤盤引下一道青白刑雷,秤鈴輕碰接清脆雷裂,沿用構想,已重製
+P19,已接入實戰,靈石守護者,靈晶壁壘,怪物技,enemyShield,monster/靈石守護者/region-elite-02-skill,靈晶錯落升起結成多面護牆,玉石升階、晶體共鳴,沿用構想,已重製
+P19,已接入實戰,靈石守護者,靈石鳴陣,普攻,,normal/monster/靈石守護者,靈石鳴陣　三枚玉石懸成三角，玉心共鳴射出青光,三聲玉磬與共鳴尾音,沿用構想,已重製
+P19,已接入實戰,風暴行者,疾風迴刃,怪物技,damage,monster/風暴行者/region-elite-05-skill,雙翼風刃旋切，繞弧回到施術者手中,往返風切、歸刃扣響,沿用構想,已重製
+P19,已接入實戰,風暴行者,風扇捲雲,普攻,,normal/monster/風暴行者,風扇捲雲　摺扇急展，三道白色風浪貼地翻捲,扇骨開合與三重風浪,沿用構想,已重製
+P19,已接入實戰,鬼影刺客,鬼影絕殺,怪物技,damage,monster/鬼影刺客/region-normal-26-skill,鬼影左右夾攻，本體瞬落刺下,左右兩次殘響與落刺,沿用構想,已重製
+P19,已接入實戰,鬼影刺客,鬼影折步,普攻,,normal/monster/鬼影刺客,鬼影折步　兩道鬼面殘影錯位閃現，窄刃從背側刺入,兩步移形與背刺收刃,沿用構想,已重製
+P20,已接入實戰,守山靈獸,山靈震地,怪物技,damage,monster/守山靈獸/boss-mountain-01,靈獸躍起踏地，裂波從蹄下傳向對手,蹄落、地裂及碎石回彈,沿用構想,已重製
+P20,已接入實戰,守山靈獸,靈角衝鋒,怪物技,damage,monster/守山靈獸/boss-mountain-02,靈角凝成金色枝鋒，低頭直線衝鋒,刨地、角鳴、突進撞擊,沿用構想,已重製
+P20,已接入實戰,守山靈獸,護山靈障,怪物技,enemyShield,monster/守山靈獸/boss-mountain-03,青山展開，金紋穹頂護住靈獸,玉磬相和、結界成形,沿用構想,已重製
+P20,已接入實戰,守山靈獸,大地咆哮,怪物技,playerDebuff,monster/守山靈獸/boss-mountain-04,吼聲使地面波浪般起伏，震得玩家握不住力,獸吼夾帶地鳴,重新設計,已重製
+P20,已接入實戰,守山靈獸,碎岩飛射,怪物技,damage,monster/守山靈獸/boss-mountain-05,岩石升空分裂成五塊尖岩，交錯飛射,裂石、五次破空與落石,沿用構想,已重製
+P20,已接入實戰,守山靈獸,山脈回響,怪物技,enemyBuff,monster/守山靈獸/boss-mountain-06,山峰依次應鳴，回波繞身形成增益,三層山鐘遙相應答,沿用構想,已重製
+P20,已接入實戰,守山靈獸,地脈復甦,怪物技,healEnemy,monster/守山靈獸/boss-mountain-07,地脈匯入泉眼，雙流托起回復靈珠,泉眼湧動、雙流匯合與珠鳴,沿用構想,已重製
+P20,已接入實戰,守山靈獸,守山威壓,怪物技,playerDebuff,monster/守山靈獸/boss-mountain-08,巨靈鹿首俯視，壓力沉降後足下留減速環,深鼓、下沉氣壓與沉重足音,沿用構想,已重製
+P20,已接入實戰,守山靈獸,鹿角撼岳,普攻,,normal/monster/守山靈獸,鹿角撼岳　金色枝角前頂，山形靈紋沿地脈浮起,蹄聲踏地與山谷迴響,沿用構想,已重製
+P20,已接入實戰,寒冰魔君,永凍領域,怪物技,playerDebuff,monster/寒冰魔君/region-elite-16-skill,雪原從地面擴散，霜藤凍結雙足,冰面蔓裂、風雪與低頻凝結,沿用構想,已重製
+P20,已接入實戰,寒冰魔君,冰戟凝潮,普攻,,normal/monster/寒冰魔君,冰戟凝潮　三稜冰戟下壓，冰刺循地逐根隆起,冰戟頓地與冰柱接連凍裂,沿用構想,已重製
+P20,已接入實戰,死神使者,死亡刻印,怪物技,playerDebuff,monster/死神使者/region-elite-15-skill,黑色指痕按上胸口，刻痕向外延伸使護甲風化,刻劃聲、甲片剝落,重新設計,已重製
+P20,已接入實戰,死神使者,引魂回鐮,普攻,,normal/monster/死神使者,引魂回鐮　長柄骨鐮回勾，帶走一縷青色魂煙,鐮刃回嘯與幽魂抽離,沿用構想,已重製
+P20,已接入實戰,洞府守護者,洞府天雷,怪物技,damage,monster/洞府守護者/boss-cavern-01,洞頂岩縫蓄電，紫白天雷劈落碎石,洞穴低鳴、岩裂與單次重雷,沿用構想,已重製
+P20,已接入實戰,洞府守護者,靈眼射線,怪物技,damage,monster/洞府守護者/boss-cavern-02,額前靈眼開瞳聚焦，翠色光束貫穿,開瞳泛音、聚焦尖鳴與穿透,沿用構想,已重製
+P20,已接入實戰,洞府守護者,禁制鎖鏈,怪物技,playerDebuff,monster/洞府守護者/boss-cavern-03,四方符釘牽出玄鐵鏈，交叉扣鎖定身,四路鐵鏈拖動、重鎖扣合,沿用構想,已重製
+P20,已接入實戰,洞府守護者,護府法陣,怪物技,enemyShield,monster/洞府守護者/boss-cavern-04,八卦逐爻亮起，陣旗與府門結界護身,八聲法磬、結陣長鳴,沿用構想,已重製
+P20,已接入實戰,洞府守護者,五雷連環,怪物技,damage,monster/洞府守護者/boss-cavern-05,五行雷珠環繞，依序引雷匯向中心,五種音色的雷爆依序接力,沿用構想,已重製
+P20,已接入實戰,洞府守護者,洞察破綻,怪物技,playerDebuff,monster/洞府守護者/boss-cavern-06,目光掃過玩家，甲縫處依序亮起細線後定在最弱一點,掃視滑音、鎖定一響,重新設計,已重製
+P20,已接入實戰,洞府守護者,靈脈汲取,怪物技,healEnemy,monster/洞府守護者/boss-cavern-07,洞壁靈礦剝離，精華雙螺旋流入守護者胸玉,礦晶剝裂、雙向吸流與玉心脈動,沿用構想,已重製
+P20,已接入實戰,洞府守護者,禁制反噬,怪物技,counterStance,monster/洞府守護者/boss-cavern-08,玩家的招式撞上禁制紋，紋路逆轉把力量噴回,封住的悶響、逆轉、反噴,重新設計,已重製
+P20,已接入實戰,洞府守護者,鎮府封門,普攻,,normal/monster/洞府守護者,鎮府封門　石門兩扇合攏，金色門環扣住靈印,厚石滑合接門環銅響,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,深淵魔斬,怪物技,damage,monster/深淵魔尊/boss-abyss-01,魔鐮拖出赤黑刃光，由深淵裂口上挑,鐮柄重扣、上挑破空與裂地,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,幽冥連襲,怪物技,damage,monster/深淵魔尊/boss-abyss-02,三道幽冥殘影由左右及上方接連襲入,三次錯開的鬼嘯與短刃命中,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,深淵凝視,怪物技,playerDebuff,monster/深淵魔尊/boss-abyss-03,深淵巨瞳鎖定玩家，瞳紋收束定身,逆向吸氣與心跳停頓,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,魔魂吞噬,怪物技,healEnemy,monster/深淵魔尊/boss-abyss-04,魔尊胸口裂開大口，把目標扯出的魂影一口吞下,魂嘯、吞嚥、悶聲,重新設計,已重製
+P20,已接入實戰,深淵魔尊,幽界封脈,怪物技,playerDebuff,monster/深淵魔尊/boss-abyss-05,幽界冥針穿過影子，紫絲封住雙足減速,幽弦、落針與纏絲,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,深淵護體,怪物技,enemyShield,monster/深淵魔尊/boss-abyss-06,深淵甲片依序覆肩合胸，鬼面護心,重甲逐片嵌合與沉鐘,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,魔氣爆發,怪物技,enemyBuff,monster/深淵魔尊/boss-abyss-07,魔氣壓縮後爆開成焰翼，餘焰環身增益,魔氣鼓動、爆燃與雙翼展開,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,終末黑潮,怪物技,damage,monster/深淵魔尊/boss-abyss-08,黑潮從魔尊腳下湧出，浪頭捲起吞沒對手後退去,深海湧流、浪峰崩落與回潮,沿用構想,已重製
+P20,已接入實戰,深淵魔尊,深淵噬口,普攻,,normal/monster/深淵魔尊,深淵噬口　腳下黑潮裂成紫色巨口，兩列幽牙咬合,深水湧起與低吼咬擊,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,魔焰重斬,怪物技,attack,monster/狂暴魔尊/special-rage-01,巨焰刀自頭頂直劈，劈出灼熱地縫,重刃摩擦、墜斬與火星,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,煉獄連斬,怪物技,attack,monster/狂暴魔尊/special-rage-02,雙爪凝刃交替斜切，以橫掃收尾,三次交錯刀風與金屬斷響,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,血焰爆發,怪物技,attack,monster/狂暴魔尊/special-rage-03,血滴落入血池，地底血焰向上爆發,沸血氣泡、升焰爆鳴與火星,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,嗜血魔刃,怪物技,attack,monster/狂暴魔尊/special-rage-04,彎刃上撩，魔眼沿刀脊吞血,拔刃掠風、金屬泛音與吞血聲,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,狂怒戰吼,怪物技,playerDebuff,monster/狂暴魔尊/special-rage-05,仰頭狂吼，赤色氣浪由胸口擴開，玩家氣勢被壓低,由低到爆的怒吼,重新設計,已重製
+P20,已接入實戰,狂暴魔尊,魔火纏身,怪物技,dotPlayer,monster/狂暴魔尊/special-rage-06,雙股魔火沿身盤纏，餘焰隨狀態持續,旋繞風焰、燃燒劈啪,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,破魂威壓,怪物技,control,monster/狂暴魔尊/special-rage-07,鎮魂陣壓裂離體魂影，留下封印,降調和聲、沉震與魂裂清響,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,暴虐踐踏,怪物技,attack,monster/狂暴魔尊/special-rage-08,魔尊躍起以戰靴踏地，裂地掀岩,蹬地風切、靴底重擊與落石回響,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,焚盡護體,怪物技,defense,monster/狂暴魔尊/special-rage-09,烈焰燒盡符紙，餘燼熔成護盾,符紙焚燒、熔盾合攏,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,魔血再生,怪物技,healing,monster/狂暴魔尊/special-rage-10,魔血逆流回心，血脈點亮後傷口縫合,血流回湧與心跳復甦,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,末路狂暴,怪物技,attack,monster/狂暴魔尊/special-rage-11,崩斷枷鎖，狂衝穿身留下赤黑爪風,鎖鏈斷裂、急促奔襲與衝撞,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,毀滅蓄勢,怪物技,charge,monster/狂暴魔尊/special-rage-12,雙角上方聚成毀滅魔核，釋放後轟向目標,低鳴加速、短暫靜止與魔核轟鳴,沿用構想,已重製
+P20,已接入實戰,狂暴魔尊,狂怒撕爪,普攻,,normal/monster/狂暴魔尊,狂怒撕爪　赤紅魔爪猛力下撕，留下四道灼痕,沙啞怒吼與四道撕裂聲,沿用構想,已重製
+P20,已接入實戰,秘境之主,秘境星落,怪物技,damage,monster/秘境之主/boss-realm-01,星幕開裂，七星脫離星軌斜墜，主星最後落地,七道星鳴滑落、主星墜地,沿用構想,已重製
+P20,已接入實戰,秘境之主,金丹震爆,怪物技,damage,monster/秘境之主/boss-realm-02,單顆金丹壓縮後震爆，環形衝擊波橫推,低頻聚壓、單次爆鳴與震波,沿用構想,已重製
+P20,已接入實戰,秘境之主,靈脈封鎖,怪物技,playerDebuff,monster/秘境之主/boss-realm-03,沿經脈封住三處穴位，靈流停滯留下減速印,三道封穴指音與靈流滯止,沿用構想,已重製
+P20,已接入實戰,秘境之主,秘法剝離,怪物技,dispelPlayer,monster/秘境之主/boss-realm-04,金色護紋從身上分層揭起，化作碎符消散,絲帛抽離、符片碎響,沿用構想,已重製
+P20,已接入實戰,秘境之主,丹火侵蝕,怪物技,dotPlayer,monster/秘境之主/boss-realm-05,青白丹火貼身蔓延，由外向內燒蝕，火邊緩慢爬行,細密燃蝕、低溫火鳴,重新設計,已重製
+P20,已接入實戰,秘境之主,星界屏障,怪物技,enemyShield,monster/秘境之主/boss-realm-06,星座相連織成半透明球形護幕，星軌環繞,星點撥弦、合幕和聲,沿用構想,已重製
+P20,已接入實戰,秘境之主,秘境置換,怪物技,gaugeModifier,monster/秘境之主/boss-realm-07,日月秘門交錯換位，逆行刻度示意行動條倒退,雙門交錯、逆撥刻度與空間閉合,沿用構想,已重製
+P20,已接入實戰,秘境之主,金丹裂變,怪物技,damage,monster/秘境之主/boss-realm-08,一丹分二再裂成四丹，由四方錯時引爆,兩次分裂脆響、四道連爆,沿用構想,已重製
+P20,已接入實戰,秘境之主,秘境丹引,普攻,,normal/monster/秘境之主,秘境丹引　御劍引動金丹，丹珠循曲線飛過秘境之門,丹珠彈鳴接劍氣清音,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,不滅魔刃,怪物技,attack,monster/不滅魔尊/special-immortal-01,冠玉點亮斷刃，碎片重鑄成金邊彎刀橫掃,碎鋼回組、刀鋒長鳴,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,死滅連斬,怪物技,attack,monster/不滅魔尊/special-immortal-02,冷焰雙刃交替切入，第三斬收成黑月,左右雙切、低沉斷尾,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,奪魂一擊,怪物技,attack,monster/不滅魔尊/special-immortal-03,魔尊近身寸擊，魂魄被一擊震出身外,短促悶擊與離魂高音,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,魔魂吸噬,怪物技,attack,monster/不滅魔尊/special-immortal-04,魔口張開，將目標逸出的魂火捲入獠牙間,逆流低嘯、獠牙咬合,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,不滅復生,怪物技,revive,monster/不滅魔尊/special-immortal-05,散落的灰燼倒流聚回，軀體由骨到甲重新長成,灰燼倒捲、心跳復起,重新設計,重製
+P21,已接入實戰,不滅魔尊,星界魔威,怪物技,attack,monster/不滅魔尊/special-immortal-06,北斗七星連線，星冠壓下七道星芒,七顆星依次鳴響、威壓落下,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,致命魔眼,怪物技,attack,monster/不滅魔尊/special-immortal-07,赤金魔眼懸在目標上方，縮瞳後垂直劈裂,低鳴開眼、鎖定三音與裂空脆響,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,鋼鐵魔軀,怪物技,attack,monster/不滅魔尊/special-immortal-08,鋼化從腳底覆至頭冠，全身撞破氣壁,逐層淬鋼、低頻衝撞和鋼片迴響,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,靈魂封鎖,怪物技,control,monster/不滅魔尊/special-immortal-09,四枚鎮魂釘定住離體魂魄，紅線縫合魂印,四次釘響、絲線繃緊,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,時空追擊,怪物技,attack,monster/不滅魔尊/special-immortal-10,魔尊穿梭時隙，先後從空中和背後追斬,逆向短音、跨界雙擊,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,終焉魔域,怪物技,attack,monster/不滅魔尊/special-immortal-11,色彩由邊緣向中央褪盡，地面化為無光黑土,環境聲被抽空、低頻壓迫,重新設計,重製
+P21,已接入實戰,不滅魔尊,不滅終式,怪物技,attack,monster/不滅魔尊/special-immortal-12,金藍雙刃繞行合璧，交剪斬落後逆旋歸位,雙刃交鳴、合斬爆音與收刃,沿用構想,已重製
+P21,已接入實戰,不滅魔尊,不滅雙刃,普攻,,normal/monster/不滅魔尊,不滅雙刃　雙月刃相向迴旋，交會後沿金色雙環回返,左右雙刃和鳴與回旋尾音,沿用構想,已重製
+P21,已接入實戰,永恆石靈,永恆重拳,怪物技,attack,monster/永恆石靈/special-eternal-01,巨岩拳套蓄力直轟，金紋自拳峰震開,磨石蓄力、厚重拳震,沿用構想,已重製
+P21,已接入實戰,永恆石靈,晶岩連擊,怪物技,attack,monster/永恆石靈/special-eternal-02,三枚晶岩依次從右上、側面與地面撞擊,三段高低錯落的晶岩撞擊,沿用構想,已重製
+P21,已接入實戰,永恆石靈,地晶突刺,怪物技,attack,monster/永恆石靈/special-eternal-03,地脈裂開，長短晶簇斜向破土,地裂隆響與晶尖破土,沿用構想,已重製
+P21,已接入實戰,永恆石靈,永恆壁壘,怪物技,defense,monster/永恆石靈/special-eternal-04,石城雙闕拔地，金磚合攏護身,磚石層疊、城門鎖合,沿用構想,已重製
+P21,已接入實戰,永恆石靈,水晶反射,怪物技,counterStance,monster/永恆石靈/special-eternal-05,稜鏡接住來光，反折穿回攻擊者,鏡面成形、受擊與折返亮音,沿用構想,已重製
+P21,已接入實戰,永恆石靈,石靈再生,怪物技,healing,monster/永恆石靈/special-eternal-06,碎石回填，裂紋癒合，嫩葉抽芽,碎礫回攏、枝葉舒展與玉音,沿用構想,已重製
+P21,已接入實戰,永恆石靈,潮汐硬化,怪物技,defense,monster/永恆石靈/special-eternal-07,兩側潮頭捲起，水紋凝成層狀岩殼,潮水合流、岩殼凝結,沿用構想,已重製
+P21,已接入實戰,永恆石靈,晶化封印,怪物技,control,monster/永恆石靈/special-eternal-08,透明六面晶棺合攏，朱砂封符落鎮,結晶蔓延、符印落定,沿用構想,已重製
+P21,已接入實戰,永恆石靈,大地引力,怪物技,attack,monster/永恆石靈/special-eternal-09,巨岩先浮起，再被重力扯向地面,懸浮低鳴、重物墜地,沿用構想,已重製
+P21,已接入實戰,永恆石靈,碎晶風暴,怪物技,attack,monster/永恆石靈/special-eternal-10,多層晶片捲成旋風，風眼過境後飛散,環繞風嘯與細碎晶雨,沿用構想,已重製
+P21,已接入實戰,永恆石靈,不滅核心,怪物技,revive,monster/永恆石靈/special-eternal-11,石瓣展露雙脈動靈核，餘火在環中復燃,雙重心跳、復燃長鳴,沿用構想,已重製
+P21,已接入實戰,永恆石靈,永恆崩解,怪物技,attack,monster/永恆石靈/special-eternal-12,目標腳下的地面與身形輪廓逐塊剝落成石灰,持續剝落、最後一聲塌陷,重新設計,重製
+P21,已接入實戰,永恆石靈,永恆晶核,普攻,,normal/monster/永恆石靈,永恆晶核　石環圍繞藍晶核心旋轉，晶片飛出後回歸,石環滾動接水晶往返音,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,虛空穿刺,怪物技,attack,monster/虛空魔靈/special-void-01,墨縫吐出一柄通透的三稜長槍,裂帛、銳嘯與穿透尾鳴,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,裂空連閃,怪物技,attack,monster/虛空魔靈/special-void-02,魔靈三次換位，留下三道鋸裂閃痕,三記錯落的短促裂響,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,蝕甲幽光,怪物技,defense,monster/虛空魔靈/special-void-03,幽綠鱗甲沿背脊覆身，蝕紋亮起形成護弧,鱗甲連扣、蝕刻嘶聲與鎖甲低鳴,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,靈魂汲取,怪物技,healing,monster/虛空魔靈/special-void-04,魂影沿三股靈流入體，回復光點升起,漸強吸氣、三聲回靈和音,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,虛化,怪物技,attack,monster/虛空魔靈/special-void-05,魔靈化為流煙，穿過目標後重聚,氣流化散再收束,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,空間錯位,怪物技,dispelPlayer,monster/虛空魔靈/special-void-06,玩家身影錯層橫移，增益符紙剝落,左右滑音、撕符聲,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,時序斷裂,怪物技,playerDebuff,monster/虛空魔靈/special-void-07,日晷刻度斷開，晷針折落留下止時印,木魚走拍驟停、斷針脆響,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,虛空禁錮,怪物技,control,monster/虛空魔靈/special-void-08,四角靈柱升起，鎖鏈交叉扣住符鎖,靈柱拔起、鎖鏈收緊落扣,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,幽界回響,怪物技,attack,monster/虛空魔靈/special-void-09,同一道幽波先後三次穿過玩家，一次比一次淡,一聲低鳴與兩次漸遠回聲,重新設計,重製
+P21,已接入實戰,虛空魔靈,魔靈分身,怪物技,attack,monster/虛空魔靈/special-void-10,兩具魔靈鏡身分出，由上下夾攻後合一,雙聲分離、合擊低鳴,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,虛空坍縮,怪物技,attack,monster/虛空魔靈/special-void-11,星軌、碎岩和星光向黑核內塌成一線,逐漸加速的內吸低頻與驟停,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,無相遁界,怪物技,attack,monster/虛空魔靈/special-void-12,魔靈化墨遁入界隙，從背後破界突襲,入界低滑音、散墨與破界斬擊,沿用構想,已重製
+P21,已接入實戰,虛空魔靈,虛空躍襲,普攻,,normal/monster/虛空魔靈,虛空躍襲　紫色獸影從一處裂口躍入，從另一處撲出,短促移形聲與獸爪落地,沿用構想,已重製

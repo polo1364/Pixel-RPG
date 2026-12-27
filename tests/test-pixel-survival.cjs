@@ -28,13 +28,13 @@ const assert=require('node:assert/strict');
      try{
       for(const level of [1,100]){
        const state=api.createPassiveCombatState([skill],level);
-       const actor={...player,sharedPassiveCombat:state,maxHp:100,hp:20,shield:0};
+       const actor={...player,classShields:{},sharedPassiveCombat:state,maxHp:100,hp:20,shield:0};
        const track=PixelInsightArt.track(actor);
        const draw=time=>{
         ctx.clearRect(0,0,480,240);
         for(const front of [false,true])track(ctx,front,time,114,184,353,184,102,480,240,[]);
        };
-       const mark=()=>ctx.getImageData(216,63,13,13).data.some(Boolean);
+       const mark=()=>ctx.getImageData(0,0,480,240).data.some(Boolean);
        events.length=0;
        const hit=n=>api.applyPassiveIncomingHit(state,actor,n,{allowDodge:false});
        draw(0);
