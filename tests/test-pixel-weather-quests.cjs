@@ -22,6 +22,8 @@ const DAY=864e5,now=Date.UTC(2027,0,5,4);
     ok(low.exp<=50&&high.gold>low.gold&&high.exp<=1e12*.04&&high.count===4,'rewards follow the level');
     ok(Object.values(S.QUESTS).every(q=>q.goals.length===q.steps&&q.memento&&q.material&&q.report)&&new Set(Object.values(S.QUESTS).map(q=>q.map)).size===9,'nine errands, one to a map');
     for(const [id,q]of Object.entries(S.QUESTS)){const e={player:{level:60,expToNext:9000}};ok(S.apply(e,{type:'accept',id,weather:q.weather[0]},now),id+' accepts');for(let i=0;i<q.steps;i++)S.apply(e,{type:'step',id,step:i},now);ok(S.view(e,id,now).ready&&S.apply(e,{type:'claim',id},now)&&S.view(e,id,now).keepsake,id+' finishes');}
+    // A comparator that draws random numbers gave the same seed different places from one visit to the next.
+    ok(!/\.sort\(\(\)\s*=>/.test(require('fs').readFileSync(__dirname+'/../js/pixel-weather-quest-system.js','utf8')),'places never depend on a random comparator');
     ok(S.gusting(0)&&!S.gusting(3)&&S.ashore(0)&&!S.ashore(2),'wind and waves');
     ok(S.good(0)&&S.good(S.PERIOD-.2)&&!S.good(S.PERIOD/2),'drum timing');
 }
@@ -34,7 +36,7 @@ async function through(browser,mode,size){
     await p.evaluate(()=>{const W=PixelWeather;window.sky='clear';window.PixelWeather={...W,scene:()=>({period:'day',weather:sky,next:null,mix:0,until:Date.now()+9e5,force:1,rainbow:0}),cover:()=>/snow|bliz/.test(sky)?.95:0,litter:()=>({kind:null,amount:0}),label:id=>W.name(sky,id)};PixelTreasure.boxes=()=>[];PixelNpcPatrol.setEnabled(false);
         // Wandering animals would take the button in the moments when an errand has nothing to press.
         const folk=PixelLife.npcs;PixelLife.npcs=m=>/^village/.test(m)?folk(m):folk(m).filter(n=>!n.id.startsWith('ambient:'));gameState.player.ap=0;gameState.player.level=150;
-        window.go=(id,x,y)=>{PixelJourney.close();PixelLife.close();PixelWorld.leave();gameState.pixelWorld={version:1,mapId:id,position:{x,y},facing:'down'};PixelWorld.enter();};
+        window.go=(id,x,y)=>{gameState.player.ap=0;gameState.apRegenTime=Date.now();PixelJourney.close();PixelLife.close();PixelWorld.leave();gameState.pixelWorld={version:1,mapId:id,position:{x,y},facing:'down'};PixelWorld.enter();};
         window.beside=n=>{const v=PixelLife.npcs(gameState.pixelWorld.mapId||PixelWorld.getSnapshot().mapId).find(k=>k.id===n);const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),id=PixelWorld.getSnapshot().mapId,m=D.makeMap(c.get(id),c);for(const[dx,dy]of[[0,34],[34,0],[-34,0],[0,-34]]){const x=(v.x+.5)*32+dx,y=(v.y+.5)*32+dy;if(D.canStand(m,x,y))return go(id,x,y);}};});
     const run=async ms=>{for(let t=0;t<ms;t+=100)await p.clock.fastForward(100);};
     const view=id=>p.evaluate(id=>PixelWeatherQuestSystem.view(gameState,id),id);
@@ -51,6 +53,8 @@ async function through(browser,mode,size){
         // Walks a line at the ordinary pace, through the game's own movement.
         const walk=async(line,speed=1)=>{await p.evaluate(([line,speed])=>{const D=PixelWorldData,W=PixelWeatherQuestSystem;window.move0||=D.move;const total=W.lengthOf(line);let d=0;window.walked=false;D.move=(m,at,dir,sec)=>{if(sec>=.02)d=Math.min(total,d+sec*125*speed);if(d>=total)window.walked=true;const n=W.along(line,d);return {x:n.x,y:n.y};};},[line,speed]);
             await p.keyboard.down('ArrowDown');for(let i=0;i<260&&!await p.evaluate(()=>walked);i++)await run(100);await p.keyboard.up('ArrowDown');await p.evaluate(()=>{PixelWorldData.move=move0;});await run(100);};
+        // 整套連跑時一天只能做三件；每件之間清掉當日次數，等於換了一天。
+        if(!part)await p.evaluate(()=>{if(gameState.pixelWeatherQuests)gameState.pixelWeatherQuests.done=[];});
         await p.evaluate(([m,w])=>{sky=w;go(m,400,400);},[q.map,q.weather[0]]);await run(300);
         ok(await p.evaluate(([m,g])=>PixelQuestMarkers.forMap(gameState,m)[g]?.some(k=>k.kind==='weather'),[q.map,q.giver]),mode+' '+id+' mark');
         await talk(q.giver,title,'答應幫忙');ok((await view(id)).accepted,mode+' '+id+' accepted');
@@ -61,16 +65,23 @@ async function through(browser,mode,size){
             await run(3500);await shot(id+'-home');
         }
         if(id==='letters')for(let i=0;i<3;i++){
-            const until=async(want)=>{for(let k=0;k<60&&await p.evaluate(w=>{const n=performance.now()/1000,G=PixelWeatherQuestSystem.gusting;return !(G(n)===w&&G(n+.9)===w);},want);k++)await run(100);};
+            const until=async(want)=>{for(let k=0;k<60&&await p.evaluate(w=>{const n=performance.now()/1000,G=PixelWeatherQuestSystem.gusting;return !(G(n)===w&&G(n+1.5)===w&&G(n+.75)===w);},want);k++)await run(100);};
             await until(true);await put(plan.stages[i].rests[0],20);const flown=await look();ok(flown.p.hops>=1,mode+' the wind takes the letter '+i);await tap();ok(await step()===i,mode+' nothing to pick up in the wind');await run(200);await shot(id+'-fly'+i);
             await until(false);await put(plan.stages[i].rests[0],20);if(i===1)await shot(id+'-still');await tap();ok(await step()===i+1,mode+' letter '+i);await run(400);await shot(id+i);
         }
         if(id==='embers')for(let i=0;i<3;i++){
             await put(plan.stages[i].cell,20);if(!i)await shot(id+'-spot');await tap();ok((await look()).p.held,mode+' ember in hand '+i);
             if(!i){await run((await look()).p.held.life*1000+400);ok(!(await look()).p.held&&await step()===0,mode+' a slow ember goes cold');await shot(id+'-cold');await tap();}
+            if(!i){
+                const before=(await look()).p.held.left;await p.evaluate(()=>{window.fight=PixelBattle;window.PixelBattle=new Proxy(fight,{get:(t,k)=>k==='active'?true:t[k]});});await run(5000);
+                ok(Math.abs((await look()).p.held.left-before)<.25,mode+' an ember waits while a battle is on');await p.evaluate(()=>{window.PixelBattle=fight;});
+            }
             await walk(plan.stages[i].carry);const l=await look();ok(l.p.held&&l.p.held.left/l.p.held.life>.12,mode+' an ordinary walk is quick enough '+i+' '+JSON.stringify(l.p.held));await shot(id+'-carry'+i);await tap();ok(await step()===i+1,mode+' forge '+i);await run(400);await shot(id+i);
         }
         if(id==='stars'){
+            // A star that lands beside someone can still be caught.
+            await p.evaluate(()=>go('stellar_road',343,576));await run(300);const beside=await p.evaluate(()=>PixelWorld.getSnapshot().nearNpc);
+            await p.evaluate(()=>{const n=performance.now()/1000,w=PixelWorld.getSnapshot().position;PixelWeatherQuests.trip.p.star={x:w.x,y:w.y,at:n,land:n+9,done:null};});await run(200);ok(beside&&(await look()).verb.includes('接星'),mode+' a star beside someone keeps the button');
             await put([12,20]);let early=false,got=0;
             for(let i=0;i<30&&!(await view(id)).ready;i++){
                 let l=await look();for(let k=0;k<40&&!(l.p.star&&!l.p.star.done&&l.p.star.land-l.now>2.4);k++){await run(100);l=await look();}
@@ -146,6 +157,7 @@ async function through(browser,mode,size){
     ok(await p.evaluate(()=>{const raw=JSON.parse(JSON.stringify(gameState.pixelWeatherQuests));return raw.keepsakes.includes('drum')&&Object.keys(raw.active).length===0;}),mode+' record');
     }
     for(const id of LATER)if(!part||part===id)await later(id);
+    if(part&&part!=='tracks')ok(await p.evaluate(t=>PixelActivity.entries.some(e=>e.title==='天氣見聞 · '+t&&e.gains.length),S.QUESTS[part].title),mode+' reward is in the activity log');
     assert.deepEqual(errors,[],mode+' page errors');await context.close();
 }
 (async()=>{if(process.env.SHOTS)fs.mkdirSync(process.env.SHOTS,{recursive:true});const b=await chromium.launch();const watch=await b.newBrowserCDPSession();await watch.send('Target.setDiscoverTargets',{discover:true});watch.on('Target.targetCrashed',e=>console.error('CRASH',JSON.stringify(e)));

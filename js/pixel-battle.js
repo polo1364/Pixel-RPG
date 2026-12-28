@@ -78,6 +78,7 @@
         const foot=node('footer','pb-footer');ui.note=node('p');ui.note.setAttribute('role','status');ui.actions=node('div');foot.append(ui.note,ui.actions);panel.append(head,ui.arena,bottom,foot);document.body.append(panel);
         ui.affixInfo=node('dialog','pb-affix-info');ui.affixInfo.id='pb-affix-info';ui.affixInfo.setAttribute('aria-labelledby','pb-affix-title');ui.affixTitle=node('h2');ui.affixTitle.id='pb-affix-title';ui.affixTitle.tabIndex=-1;ui.affixTitle.setAttribute('autofocus','');ui.affixList=node('ul');ui.affixClose=button('返回戰鬥',()=>ui.affixInfo.close());ui.affixInfo.append(ui.affixTitle,node('p','pb-affix-legend','紅橘：攻擊　藍：防禦　綠：恢復　紫：特殊／混合'),ui.affixList,ui.affixClose);ui.affixInfo.addEventListener('keydown',e=>e.stopPropagation());panel.append(ui.affixInfo);
         panel.addEventListener('cancel',e=>e.preventDefault());
+        for(const type of ['pointerdown','wheel','touchmove','keydown'])panel.addEventListener(type,e=>{if(countdown&&!e.repeat&&!ui.actions.contains(e.target))stopCountdown(true);},{passive:true,capture:true});
         panel.addEventListener('keydown',e=>{if(record()?.challenge?.kind==='tower')root.PixelTower.handleKey(e);});
     }
     // Build the closed dialog before the encounter competes with the first canvas upload.
@@ -198,7 +199,7 @@
         else ui.outcome.append(node('p','',r.challengeResult?.refunded ? `已退還 ${r.challengeResult.refunded} 體力，恢復一成氣血，野外進度重置。` : '依原五行戰敗規則恢復一成氣血，野外進度重置；入場體力不退還。'));
         ui.note.textContent=saved?'結算已保存，返回不會再次發獎。':'結算尚未寫入存檔，請重試保存；成功前不可離開。';
         showDailyGold(r);
-        ui.actions.replaceChildren(button(saved?'返回五行秘境':'重試保存',()=>{if(!saved){saveResult();renderElementResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.actions.replaceChildren(button(saved?'返回五行秘境':'重試保存',()=>{if(!saved){saveResult();renderElementResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function renderTimeResult(){
         const r=record(),result=r.challengeResult;phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;ui.title.textContent=r.outcome==='victory'?'秘境告捷':'暫別秘境';ui.status.textContent='秘境結束';ui.location.textContent=`仙途行旅 / ${r.challenge.dungeonId}時 · ${TIME_CYCLE_DUNGEONS[r.challenge.dungeonId].name}`;
@@ -207,7 +208,7 @@
         else ui.outcome.append(node('p','',`已退還 ${result.refunded} 體力，不增加每日次數、不重置野外進度。氣血歸零，請先休息或補給。`));
         ui.note.textContent=saved?'結算已保存，返回不會再次發獎。':'結算尚未寫入存檔，請重試保存；成功前不可離開。';
         showDailyGold(r);
-        ui.actions.replaceChildren(button(saved?'返回時辰秘境':'重試保存',()=>{if(!saved){saveResult();renderTimeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.actions.replaceChildren(button(saved?'返回時辰秘境':'重試保存',()=>{if(!saved){saveResult();renderTimeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function summarizeEnemyInfo(){
         const text=ui.rank.textContent;if(text.length>40||text.split(' · ').length>2){ui.enemyDetails.textContent=text;ui.rank.textContent=text.split(' · ')[0];}ui.rank.title=ui.enemyDetails.textContent||text;
@@ -230,7 +231,7 @@
         else ui.outcome.append(node('p','',`已退還 ${result.refunded} 體力，不增加每日次數、不重置野外進度。氣血歸零，請回村休息或使用藥品。`));
         ui.note.textContent=saved?'結算已保存；返回副本頁可再次準備，不會重發獎勵。':'結算尚未寫入存檔，請重試保存；保存前不可離開。';
         showDailyGold(r);
-        ui.actions.replaceChildren(button(saved?'返回副本頁':'重試保存',()=>{if(!saved){saveResult();renderDungeonResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.actions.replaceChildren(button(saved?'返回副本頁':'重試保存',()=>{if(!saved){saveResult();renderDungeonResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function askSurrender(){if(phase!=='combat')return;const refund=record().challenge?.kind==='fiveElement'&&root.ClassTalentSystems?.refund(gameState,record().challenge.apCost);ui.note.textContent=record().challenge?.kind==='longform'?'退出保留已保存的調查與證物，恢復少量氣血，可稍後重試。':record().challenge?.kind==='tower'?'退出按登塔戰敗結算：結束本次挑戰、恢復滿血，不退體力，今日不能再次進入。':record().challenge?.kind==='fiveElement'?`退出按原五行戰敗規則結算：${refund?'退還 '+refund+' 體力':'不退還體力'}，恢復一成氣血、重置野外進度。`:['dungeon','timeDungeon'].includes(record().challenge?.kind)?'退出按副本戰敗結算：氣血歸零，退還入場體力，不增加每日次數、不重置野外進度。':record().challenge?'放棄按試煉戰敗結算：氣血歸零，損失修為，不重置區域進度。':'認輸會按戰敗規則結算：恢復少量氣血、區域進度重置並返回青禾村。';ui.actions.replaceChildren(button('繼續戰鬥',()=>{showChallenge();ui.actions.replaceChildren(button(['dungeon','timeDungeon','fiveElement','tower'].includes(record().challenge?.kind)?'退出挑戰':record().challenge?'放棄試煉':'認輸回村',askSurrender));ui.note.textContent=root.PixelATB?.active?'繼續戰鬥':'自動戰鬥持續進行中。';}),button('確認認輸',()=>{if(phase==='combat')surrenderBattle();}));}
     function showLoss(bar,target,previous,hp,max,source){
@@ -322,7 +323,7 @@
         try{settlementSound=captureSound(()=>{if(record().challenge){record().challengeResult=challengeSystem(record().challenge).settle(outcome,record().challenge,value,stats);}else if(outcome==='victory'){victory(value,stats);root.PixelStory?.victory(record());root.PixelMounts?.victory(gameState,record());}else{defeat();root.PixelWorld?.returnToVillage();}});}
         finally{settling=false;}
         if(battleEndCallback){const done=battleEndCallback;battleEndCallback=null;done();}
-        root.PixelStory?.refreshTracker();record().logs=lines.slice(-40);saveResult();
+        root.PixelStory?.refreshTracker();record().logs=lines.slice(-40);root.PixelActivity?.battle(record());saveResult();
         if(ending){
             const receipt=record();
             root.PixelBattleVfx.playVictory(()=>{
@@ -330,6 +331,28 @@
             },receipt.rewards);
         }else renderResult();
         return true;
+    }
+    // 結算倒數：停手 5 秒就自動返回；點按、捲動或按鍵表示還在看，便停下來等玩家自己返回。
+    let countdown=0;
+    function stopCountdown(byPlayer){
+        if(!countdown)return;clearInterval(countdown);countdown=0;
+        ui.actions.querySelector('.pb-countdown')?.remove();
+        if(byPlayer)ui.note.textContent='已停止自動返回，看完再按按鈕即可。';
+    }
+    function startCountdown(){
+        clearInterval(countdown);countdown=0;
+        const r=record(),target=ui.actions.firstChild;
+        // 登塔途中要選增益或決定是否續戰，不能替玩家決定；只有已結束的才倒數。
+        if(phase!=='result'||!saved||!target||r?.challenge?.kind==='tower'&&!r.challengeResult?.exited)return;
+        let left=5;const label=node('span','pb-countdown',`(${left})`);label.setAttribute('aria-hidden','true');target.append(label);
+        // 主題樣式會把按鈕內的文字改成淺色，倒數要跟按鈕文字一樣看得清楚。
+        label.style.setProperty('color',getComputedStyle(target).color,'important');
+        countdown=setInterval(()=>{
+            if(phase!=='result'||record()!==r||!label.isConnected){clearInterval(countdown);countdown=0;return;}
+            if(document.hidden)return;
+            if(--left>0){label.textContent=`(${left})`;return;}
+            clearInterval(countdown);countdown=0;target.click();
+        },1000);
     }
     function rewardArt(reward){if(reward.item)return PixelUIArt.itemPath(reward.item);const name=reward.name||'';return name==='歷練'?'assets/ui-icons/cultivation.png':PixelUIArt.resourcePath(name==='靈石'?'gold':name==='裝備碎片'?'shards':name.endsWith('卡牌碎片')?'cardShard':'');}
     function renderResult(){
@@ -339,7 +362,7 @@
         const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=PixelUIArt.rewardTone(node('div','pb-reward'),reward.name,reward.rarity||reward.item?.rarity?(reward.type==='card'?getCardRarityColor:getEquipmentRarityColor)(reward.rarity||reward.item.rarity):'');const art=rewardArt(reward);if(art)card.append(PixelUIArt.icon(art,'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.rarityLabel)card.append(node('small','',reward.rarityLabel));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
         if(r.outcome!=='victory')ui.outcome.append(node('p','','已依原戰敗規則恢復少量氣血，區域戰鬥進度歸零。返回青禾村後，可到藥鋪補給。'));
         ui.note.textContent=saved?'結算已保存；返回地圖不會再次發獎。':'結算尚未寫入存檔。請重試保存，成功前不會離開此頁。';
-        ui.actions.replaceChildren(button(saved?(r.outcome==='victory'?'返回原地':'返回青禾村'):'重試保存',()=>{if(!saved){saveResult();renderResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.actions.replaceChildren(button(saved?(r.outcome==='victory'?'返回原地':'返回青禾村'):'重試保存',()=>{if(!saved){saveResult();renderResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function renderChallengeResult(){
         const r=record(),result=r.challengeResult;phase='result';panel.dataset.phase='result';panel.dataset.outcome=r.outcome;
@@ -349,13 +372,13 @@
             const rewards=node('div','pb-rewards');for(const reward of r.rewards||[]){const card=PixelUIArt.rewardTone(node('div','pb-reward'),reward.name,reward.rarity||reward.item?.rarity?(reward.type==='card'?getCardRarityColor:getEquipmentRarityColor)(reward.rarity||reward.item.rarity):'');const art=rewardArt(reward);if(art)card.append(PixelUIArt.icon(art,'物'));card.append(node('strong','',`${reward.name||reward.item?.name||'戰利品'}${reward.amount?` ×${reward.amount}`:''}`));if(reward.note)card.append(node('small','',reward.note));rewards.append(card);}ui.outcome.append(rewards);
         }
         ui.note.textContent=saved?(r.challenge.kind==='longform'?'結算已保存；返回續作不會再次推進。':'結算已保存；確認後返回修行頁，不會再次結算。'):'結算尚未寫入存檔，請重試保存；保存前不可離開。';
-        ui.actions.replaceChildren(button(saved?(r.challenge.kind==='longform'?'返回續作記事':'返回修行頁'):'重試保存',()=>{if(!saved){saveResult();renderChallengeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        ui.actions.replaceChildren(button(saved?(r.challenge.kind==='longform'?'返回續作記事':'返回修行頁'):'重試保存',()=>{if(!saved){saveResult();renderChallengeResult();}else complete();},'pb-primary'));ui.actions.firstChild.focus();startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function complete(){
         if(phase!=='result'||!saved)return;
         const receipt=record();gameState.pixelBattle=null;
         if(!persistGameSnapshot({recordOfflineTime:true,silent:true})){gameState.pixelBattle=receipt;saved=false;renderResult();return;}
-        hide();
+        hide();root.PixelActivity?.resume();
         const page={tower:'tower',fiveElement:'elements',timeDungeon:'timeDungeons',dungeon:'dungeons',longform:'longform'}[receipt.challenge?.kind]||(receipt.challenge?'cultivation':null);
         const resume=()=>{if(receipt.challenge?.kind==='tower')root.PixelTower.open();else if(receipt.challenge?.kind==='fiveElement')root.PixelElements.open(receipt.challenge.realmId,root.PixelElements.floors(receipt.challenge.realmId).find(f=>f.constellationId===receipt.challenge.constellationId&&f.floorIndex===receipt.challenge.floorIndex).floor.floor);else if(receipt.challenge?.kind==='timeDungeon')root.PixelTimeDungeons.open(receipt.challenge.dungeonId);else if(receipt.challenge?.kind==='dungeon')root.PixelDungeons.open(receipt.challenge.dungeonId,receipt.challenge.difficulty);else if(receipt.challenge?.kind==='longform')root.PixelLongform.openQuest(receipt.challenge.questId);else if(receipt.challenge)root.PixelJourney.open('cultivation');};
         if(page&&root.PixelServiceAccess)root.PixelServiceAccess.withContinuation(page,resume);else resume();
@@ -374,7 +397,7 @@
         gameState.pixelBattle=null;clearActiveEncounter();return false;
     }
     function renderTowerResult(){
-        phase='result';panel.dataset.phase='result';panel.dataset.outcome=record().outcome;root.PixelTower.decorateBattle(ui,record().challenge);ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;root.PixelTower.renderResult(ui,{saved,retry:()=>{saveResult();renderTowerResult();},refresh:renderTowerResult});updatePlayer(gameState.player.hp,gameState.player.maxHp);
+        phase='result';panel.dataset.phase='result';panel.dataset.outcome=record().outcome;root.PixelTower.decorateBattle(ui,record().challenge);ui.enemyCard.hidden=true;ui.figure.hidden=true;ui.outcome.hidden=false;root.PixelTower.renderResult(ui,{saved,retry:()=>{saveResult();renderTowerResult();},refresh:renderTowerResult});startCountdown();updatePlayer(gameState.player.hp,gameState.player.maxHp);
     }
     function nextTower(value,context,before){
         if(phase!=='result'||!saved||record()?.challenge?.kind!=='tower')return false;phase='closed';const ok=challenge(value,context,before);if(!ok){phase='result';renderTowerResult();}return ok;

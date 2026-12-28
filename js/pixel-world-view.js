@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const D = root.PixelWorldData, R = root.PixelWorldRenderer;
-    const FADE_CONTROLS = '.pw-header nav,.pw-location,.pw-minimap,.pw-dpad,.pw-stick,.pw-action,#pw-message';
+    const FADE_CONTROLS = '.pw-header nav,.pw-location,.pw-minimap,.pw-dpad,.pw-stick,.pw-action,#pw-message,.pac-window';
     const KEY_DIRECTIONS = {arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right'};
     const REGION_PINS = [[34, 64], [22, 49], [38, 40], [10, 30], [15, 16], [36, 15], [51, 16], [66, 18], [80, 18], [93, 15]];
 
@@ -34,6 +34,7 @@
                 <div id="pw-loading" role="status" hidden>載入地圖中…</div>
                 <div class="pw-minimap" id="pw-minimap" role="button" tabindex="0" aria-label="開啟完整地圖" title="開啟完整地圖"><span class="pw-north" aria-hidden="true">北</span><canvas id="pw-mini" width="150" height="150" aria-label="目前地圖小地圖"></canvas><span id="pw-coordinates"></span></div>
                 <div id="pw-message" role="status" aria-live="polite"></div>
+                <section id="pw-activity"></section>
                 <div class="pw-controls">
                     <div class="pw-stick" aria-label="移動搖桿：按住並拖往要走的方向"><span class="pw-stick-knob" aria-hidden="true"></span><span data-direction="up" aria-hidden="true">▲</span><span data-direction="left" aria-hidden="true">◀</span><span data-direction="right" aria-hidden="true">▶</span><span data-direction="down" aria-hidden="true">▼</span></div>
                     <div class="pw-action"><button id="pw-mount" type="button">上坐騎</button><button id="pw-inspect" hidden aria-label="查看附近物件資訊">查看資訊</button><span id="pw-near"></span><button id="pw-interact" disabled>互動</button></div>
@@ -383,7 +384,7 @@
             viewport?.setAttribute('content', 'width=device-width, initial-scale=1.0');
             document.getElementById('app-root').inert = true;
             document.body.classList.add('pixel-world-active');
-            panel.hidden = false; active = true; returnAnchor = null;
+            panel.hidden = false; active = true; returnAnchor = null;root.PixelActivity?.mount(el('pw-activity'));
             root.PixelCharacterArt?.sprite(bridge.state().player.class);
             restorePosition(); announceCurios(true); resize(); canvas.focus({preventScroll: true});
             lastFrame = performance.now(); frame = requestAnimationFrame(tick);
@@ -437,7 +438,7 @@
             nearStation = (currentNode && map.stations?.find(s=>s.nodeId===currentNode&&stationNearby(s))) || map.stations?.find(stationNearby) || null;
             nearStation = root.PixelWeatherQuests ? root.PixelWeatherQuests.station(map,position,nearStation) : nearStation;
             // An animal wandering past must not take the button away from the errand.
-            if(nearStation?.service==='weather'&&nearNpc?.id.startsWith('ambient:'))nearNpc=null;
+            if(nearStation?.service==='weather')nearNpc=null;
             nearTreasure = (root.PixelTreasure?.boxes(map)||[]).filter(b=>!b.opened&&Math.hypot(position.x-(b.x+.5)*D.TILE,position.y-(b.y+.5)*D.TILE)<54).sort((a,b)=>Math.hypot(position.x-(a.x+.5)*32,position.y-(a.y+.5)*32)-Math.hypot(position.x-(b.x+.5)*32,position.y-(b.y+.5)*32))[0] || null;
             // Pets are always close by, so they only offer themselves once the player stands still with nothing else to do.
             if(moving)stoodAt=performance.now();
@@ -553,7 +554,7 @@
                     finished=true;
                     // Stage only position and fare. Publish the new scene after their single save succeeds.
                     map=destination;position=landing;facing='down';returnAnchor=entry.chronicle||!['town','village','region','interior'].includes(entry.kind)?{id:source,position:{...oldPosition}}:null;
-                    bridge.state().player.gold-=latest.cost;
+                    bridge.state().player.gold-=latest.cost;root.PixelActivity?.because('傳送至 '+entry.name);
                     try{if(!bridge.save())throw Error('存檔失敗');}
                     catch(error){gameState=JSON.parse(before);map=oldMap;position=oldPosition;facing=oldFacing;returnAnchor=oldAnchor;finished=false;summary.textContent='傳送未完成：存檔失敗，靈石與位置已還原，可重試。';return;}
                     setMap(entry,landing);capturePosition();showTeleport(shot);root.PixelBattle?.updateMapHUD();message(`已抵達 ${entry.name} · 傳送花費 ${latest.cost} 靈石`);

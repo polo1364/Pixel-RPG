@@ -72,7 +72,7 @@
                 if(r.penalty){const p=gameState.player,{stat,amount}=r.penalty;const loss=Math.min(amount,Math.max(0,p[stat]-(stat==='hp'&&p.hp>0?1:0)));p[stat]-=loss;r.penalty.actual=loss;}
                 s.opened[r.id]=r.mapId;s.pending=null;s.history.unshift(r);s.history=s.history.slice(0,40);
             }
-            if(!save())throw Error('存檔失敗，本次獎勵與扣款已還原；結果保留，可重試。');
+            root.PixelActivity?.because('開啟寶箱');if(!save())throw Error('存檔失敗，本次獎勵與扣款已還原；結果保留，可重試。');
             return newlyOpened;
             });
             if(audible&&sound.value)root.PixelAudio?.release(sound,'chest_open');else root.PixelAudio?.discard(sound);
@@ -88,7 +88,7 @@
             const sound=captureSound(()=>{
             const s=gameState.pixelTreasure,index=s.held.findIndex(r=>r.id===id);if(index<0)return false;
             if(!addToInventory(clone(s.held[index].item),false,true))throw Error('行囊仍放不下，物品繼續保留。');
-            s.held.splice(index,1);if(!save())throw Error('存檔失敗，領取已還原，物品仍保留。');lastError='';return true;
+            s.held.splice(index,1);root.PixelActivity?.because('領回寄存物品');if(!save())throw Error('存檔失敗，領取已還原，物品仍保留。');lastError='';return true;
             });
             if(sound.value)root.PixelAudio?.release(sound,'reward');else root.PixelAudio?.discard(sound);
         }catch(e){gameState=JSON.parse(before);lastError=e.message;}

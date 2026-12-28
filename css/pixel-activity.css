@@ -1,0 +1,62 @@
+/* 行動日誌。電腦：右下角半透明小視窗；手機：左側一顆小鈕，點開才展開。 */
+#pixel-world .pac-log {position:absolute;z-index:4;right:20px;bottom:24px;width:340px;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px;pointer-events:none;color:#fff1da;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;text-shadow:none;}
+#pixel-world .pac-log[hidden] {display:none;}
+#pixel-world .pac-toggle {position:relative;display:flex;align-items:center;gap:6px;min-width:44px;min-height:44px;margin:0;padding:0 14px;background:#261d33f0;color:#fff1da;border:1px solid #ddb57c;border-radius:22px;box-shadow:none;font-size:14px;line-height:1.2;pointer-events:auto;cursor:pointer;}
+#pixel-world .pac-toggle:hover {background:#3a2c4c;}
+#pixel-world .pac-toggle svg {width:18px;height:18px;fill:none;stroke:#ffe4a6;stroke-width:1.6;stroke-linejoin:round;}
+#pixel-world .pac-badge {position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#c8503f;color:#fff;font-size:12px;font-style:normal;line-height:18px;text-align:center;}
+#pixel-world .pac-badge[hidden] {display:none;}
+#pixel-world .pac-window {box-sizing:border-box;width:100%;height:210px;display:none;flex-direction:column;background:#1d1628d9;border:1px solid #ddb57c99;border-radius:12px;overflow:hidden;pointer-events:auto;}
+#pixel-world .pac-log[data-open=true] .pac-window {display:flex;}
+#pixel-world .pac-tabs {display:flex;flex:none;border-bottom:1px solid #ddb57c55;}
+#pixel-world .pac-tabs button {flex:1;min-width:0;min-height:36px;margin:0;padding:0;background:transparent;color:#cdbfae;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;font-size:14px;line-height:1.2;cursor:pointer;}
+#pixel-world .pac-tabs button:hover {color:#fff1da;background:#ffffff12;}
+#pixel-world .pac-tabs button[aria-pressed=true] {color:#ffe4a6;border-bottom-color:#ffd37a;font-weight:700;}
+#pixel-world .pac-log :is(button,.pac-list):focus-visible {outline:2px solid #ffd37a;outline-offset:-3px;}
+#pixel-world .pac-list {flex:1;min-height:0;margin:0;padding:2px 10px 6px;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a7560 transparent;}
+#pixel-world .pac-row {padding:5px 0;border-bottom:1px solid #ffffff14;font-size:13px;line-height:1.45;}
+#pixel-world .pac-line {display:flex;gap:6px;align-items:baseline;}
+#pixel-world .pac-line time {flex:none;color:#a99c92;font-size:12px;font-variant-numeric:tabular-nums;}
+#pixel-world .pac-tag {flex:none;font-size:12px;font-weight:700;color:#9fd8a8;}
+#pixel-world .pac-row[data-kind=salvage] .pac-tag {color:#c9b6e6;}
+#pixel-world .pac-row[data-kind=battle] .pac-tag {color:#ffb27a;}
+#pixel-world .pac-row[data-won=false] .pac-tag {color:#ff8d84;}
+#pixel-world .pac-row[data-kind=other] .pac-tag {color:#9cc6ee;}
+#pixel-world .pac-title {min-width:0;overflow-wrap:anywhere;}
+#pixel-world .pac-amounts {display:flex;flex-wrap:wrap;gap:0 10px;}
+#pixel-world .pac-amount {color:#e9dcc8;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#pixel-world .pac-amount[data-tone=item] {color:color-mix(in srgb,var(--pac-rarity,#e9dcc8) 55%,#fff);}
+#pixel-world .pac-amount[data-tone=gold] {color:#ffd766;}
+#pixel-world .pac-amount[data-tone=exp] {color:#8fe0b0;}
+#pixel-world .pac-amount[data-tone=shard] {color:#a9c8ff;}
+#pixel-world .pac-amount[data-tone=cost] {color:#b8a9a0;}
+#pixel-world .pac-empty {padding:26px 0;text-align:center;color:#cdbfae;font-size:13px;}
+#pixel-world .pac-ticker {max-width:100%;display:flex;gap:8px;padding:4px 12px;box-sizing:border-box;background:#1d1628cc;border-radius:14px;font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;}
+#pixel-world .pac-ticker[data-show=true] {opacity:1;visibility:visible;}
+#pixel-world .pac-ticker .pac-title {overflow:hidden;text-overflow:ellipsis;}
+@media(max-width:1180px) {#pixel-world .pac-log {bottom:96px;}}
+/* 手機與小視窗：收起時只佔 44px；展開時停在搖桿上方，仍可邊走邊看。 */
+@media not all and (min-width:901px) and (min-height:561px) {
+ #pixel-world .pac-log {right:auto;left:10px;top:182px;bottom:auto;width:min(300px,calc(100vw - 70px));flex-direction:row;align-items:flex-start;}
+ #pixel-world .pac-toggle {flex:none;width:44px;height:44px;flex-direction:column;justify-content:center;gap:0;padding:0;border-radius:50%;font-size:12px;}
+ #pixel-world .pac-toggle svg {width:15px;height:15px;}
+ #pixel-world .pac-ticker {margin-top:8px;font-size:12px;}
+}
+@media(orientation:landscape) {
+ html[data-px-phone] #pixel-world .pac-log {left:var(--ph-l);right:auto;top:calc(var(--ph-top) - var(--pw-announcement-height,0px) + 58px);bottom:auto;width:330px;flex-direction:row;align-items:flex-start;}
+ html[data-px-phone] #pixel-world .pac-window {height:calc(100dvh - var(--ph-top) - var(--ph-b) - 58px - 130px);min-height:128px;flex:1;width:auto;}
+ html[data-px-phone] #pixel-world .pac-tabs button {min-height:40px;font-size:13px;}
+ html[data-px-phone] #pixel-world .pac-list {padding:0 8px 4px;}
+ html[data-px-phone] #pixel-world .pac-row {padding:3px 0;font-size:12px;line-height:1.4;}
+}
+#pixel-world .pac-log[data-open=true] .pac-ticker {display:none;}
+/* 展開：看之前的紀錄 */
+#pixel-world .pac-tabs .pac-grow {flex:none;width:52px;color:#ffe4a6;border-left:1px solid #ddb57c55;}
+#pixel-world .pac-log[data-tall=true] .pac-window {height:min(560px,calc(100dvh - 330px));min-height:240px;background:#1d1628f2;}
+@media(orientation:landscape) {
+ html[data-px-phone] #pixel-world .pac-log[data-tall=true] {z-index:7;width:min(460px,58vw);}
+ html[data-px-phone] #pixel-world .pac-log[data-tall=true] .pac-window {height:calc(100dvh - var(--ph-top) - var(--ph-b) - 58px);min-height:0;}
+}
+/* 結算倒數 */
+#pb-screen .pb-actions .pb-countdown,#pb-screen .pb-footer button .pb-countdown {display:inline-block;min-width:1.6em;margin-left:6px;font-weight:700;font-variant-numeric:tabular-nums;}
+@media(prefers-reduced-motion:reduce) {#pixel-world .pac-ticker {transition:none;}}

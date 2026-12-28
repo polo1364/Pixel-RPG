@@ -103,6 +103,9 @@
         }
         return {...line[0],a:0};
     }
+    // Each item draws its own number first. A comparator that draws numbers itself gives no fixed order:
+    // the same seed then moved the hiding places between two visits to one map.
+    const shuffled=(items,next)=>items.map(item=>({item,n:next()})).sort((a,b)=>a.n-b.n).map(d=>d.item);
     // Draws open cells from boxes, clear of doors, stations and people, and only ones that can be walked to.
     function picker(D,map,q,seed){
         const next=random(seed*2654435761),keep=[...map.portals,...(map.stations||[]),...map.landmarks||[],...(q.avoid||[]).map(([x,y])=>({x,y}))];
@@ -110,7 +113,7 @@
         const hidden=(x,y)=>map.props.some(p=>{const s=Number(p.size)||1;return p.y>=y-.2&&p.y+.85-s<y+.4&&Math.abs(p.x-x)<s/2+.3;});
         const pick=(boxes,from,min,fits)=>search(boxes,from,min,fits,true)||search(boxes,from,min,fits,false);
         const search=(boxes,from,min,fits,seen)=>{
-            for(const box of [...boxes].sort(()=>next()-.5)){
+            for(const box of shuffled(boxes,next)){
                 const list=[];for(let y=box[1];y<=box[3];y++)for(let x=box[0];x<=box[2];x++)if(D.canStand(map,(x+.5)*T,(y+.5)*T,13)&&Math.hypot(x-from[0],y-from[1])>=min&&!keep.some(k=>Math.hypot(k.x-x,k.y-y)<3)&&!(seen&&hidden(x,y))&&(!fits||fits(x,y)))list.push([x,y]);
                 while(list.length){const cell=list.splice(Math.floor(next()*list.length),1)[0],line=route(D,map,from,cell);if(line)return {cell,line};}
             }
@@ -128,7 +131,7 @@
         const q=QUESTS[id],{next,pick}=picker(D,map,q,seed),stages=[];let from=q.from;
         if(id==='blossoms'){
             for(const boxes of q.heaps){
-                const kinds=[0,1,2].sort(()=>next()-.5),heaps=boxes.map((b,i)=>({kind:kinds[i],...pick([b],from,3)}));
+                const kinds=shuffled([0,1,2],next),heaps=boxes.map((b,i)=>({kind:kinds[i],...pick([b],from,3)}));
                 if(heaps.some(h=>!h.cell))return null;
                 stages.push({heaps,cell:heaps.find(h=>h.kind===stages.length).cell});
             }

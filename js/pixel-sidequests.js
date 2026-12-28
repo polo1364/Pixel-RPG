@@ -37,6 +37,7 @@
                     busy=true;root.PixelWorld.capturePosition();const before=JSON.stringify(gameState);let message;
                     try{
                         if(!S.apply(gameState,{questId:S.id,type,npcId:npc.id,mapId:S.people[npc.id],choice}))throw Error('委託狀態已變動，請重新交談。');
+                        root.PixelActivity?.because({accept:'接下支線委託',clue:'記下支線證言',claim:'完成支線委託'}[type]||'支線有新進展');
                         if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('存檔失敗，支線進度已還原，可重新確認。');
                         message=type==='claim'?'已結案，青禾客舍謝箋已收入支線記事。':'支線進度已保存。';if(type==='claim'||type==='accept')root.playSound?.(type==='claim'?'quest_complete':'ui_confirm');
                     }catch(error){gameState=JSON.parse(before);message=error.message;}

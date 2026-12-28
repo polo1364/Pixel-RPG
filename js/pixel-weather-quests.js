@@ -130,7 +130,8 @@
     }
 
     // ---- Drawing -----------------------------------------------------------------------
-    function step(t){const now=clock(),dt=Math.min(.1,Math.max(0,now-t.time));t.time=now;return dt;}
+    // The map keeps being painted behind a battle; whatever is cooling or walking waits until it is over.
+    function step(t){const now=clock(),dt=root.PixelBattle?.active?0:Math.min(.1,Math.max(0,now-t.time));t.time=now;return dt;}
     function girlAt(t,h){
         const line=h.home,total=S.lengthOf(line);
         return t.walk?S.along(line,t.walk.done):h.v.ready||S.view(state(),'tracks').ready?S.along(line,total):{x:(h.stages[2].cell[0]+.5)*T,y:(h.stages[2].cell[1]+.5)*T,a:0};
@@ -243,7 +244,7 @@
         const before=JSON.stringify(gameState),save=root.saveGame;busy=true;
         try{
             root.PixelWorld.capturePosition();root.saveGame=()=>{};let r=null;
-            const run=()=>{if(event.type==='claim')r=pay(event.id);if(!S.apply(gameState,event))throw Error('任務狀態已變動，請重新交談。');if(event.type==='claim')checkTitleUnlocks();root.saveGame=save;if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('存檔失敗，任務進度已還原，可重新確認。');};
+            const run=()=>{if(event.type==='claim'){r=pay(event.id);root.PixelActivity?.because('天氣見聞 · '+S.QUESTS[event.id].title);}if(!S.apply(gameState,event))throw Error('任務狀態已變動，請重新交談。');if(event.type==='claim')checkTitleUnlocks();root.saveGame=save;if(!persistGameSnapshot({recordOfflineTime:false,silent:true}))throw Error('存檔失敗，任務進度已還原，可重新確認。');};
             const sound=root.PixelAudio?.capture?root.PixelAudio.capture(run):{value:run()};root.PixelAudio?.release?.(sound);
             updateUI();return {ok:true,reward:r};
         }catch(error){gameState=JSON.parse(before);recalculateStats();updateUI();return {ok:false,message:error.message};}
