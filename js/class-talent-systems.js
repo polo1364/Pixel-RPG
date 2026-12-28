@@ -11,7 +11,8 @@
         return { ...rule, ap:Math.max(1, rule.ap - reduction), dailyLimit:rule.dailyLimit + Number(extra) };
     }
     function refund(state, cost) {
-        const pct = [0,15,30,50][rank(state, 'defense-09')];
+        // 五行秘境戰敗基礎退一半體力；「秘境餘力」往上加到全退。
+        const pct = [50,65,80,100][rank(state, 'defense-09')];
         return pct && cost > 0 ? Math.max(1, Math.floor(cost * pct / 100)) : 0;
     }
     const materials = ['herb','spirit_stone','monster_core','rare_herb','iron','rare_metal'];

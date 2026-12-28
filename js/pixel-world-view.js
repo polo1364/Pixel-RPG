@@ -605,11 +605,16 @@
             if(!Number.isFinite(player.maxHp)||player.maxHp<=0||!Number.isFinite(previousHp)){
                 message('目前氣血資料異常，無法休息。');return;
             }
-            if(previousHp>=player.maxHp){message('氣血已滿，無須休息。');return;}
+            // 客舍每天第一次休息另回 30 點體力（不超過上限）；體力已滿時不佔用當天這一次。
+            const state=bridge.state(), today=new Date().setHours(0,0,0,0), previousAp=player.ap, previousDay=state.innApRestDay;
+            const apGain=previousDay!==today&&Number.isFinite(previousAp)&&previousAp<player.maxAp?Math.min(30,Math.ceil(player.maxAp-previousAp)):0;
+            if(previousHp>=player.maxHp&&!apGain){message(previousDay===today&&previousAp<player.maxAp?'氣血已滿，今天已在客舍養過體力。':'氣血已滿，無須休息。');return;}
             player.hp=player.maxHp;
+            if(apGain){player.ap=Math.min(player.maxAp,previousAp+apGain);state.innApRestDay=today;}
             capturePosition();
-            if(bridge.save())message(`免費休息完成，回復 ${Math.ceil(player.hp-previousHp)} 點氣血，進度已保存。`);
-            else{player.hp=previousHp;message('休息未完成：存檔失敗，請重試或先匯出備份。');}
+            const healed=Math.ceil(player.hp-previousHp), parts=[healed>0?`回復 ${healed} 點氣血`:'', apGain?`回復 ${apGain} 點體力（每日一次）`:''].filter(Boolean).join('、');
+            if(bridge.save())message(`免費休息完成，${parts}，進度已保存。`);
+            else{player.hp=previousHp;player.ap=previousAp;state.innApRestDay=previousDay;message('休息未完成：存檔失敗，請重試或先匯出備份。');}
             root.PixelBattle?.updateMapHUD();
         }
         function interact() {
@@ -928,7 +933,9 @@
             const entered=travelled>0&&!modalOpen()&&contact&&contact.id!==portalLatch&&(!contact.road||facing===contact.edge);
             if(entered){portalLatch=contact.id;walkTarget=null;walkPath=null;usePortal(contact);}
             if (!entered && travelled > 0 && map.entry.kind === 'region' && !near && !nearNpc
-                && bridge.state().player.ap >= 1 && bridge.state().player.hp > 0) {
+                && bridge.state().player.hp > 0) {
+                // 體力耗盡仍會遇敵（疲憊）；走動時提示規則。
+                if (bridge.state().player.ap < 1 && el('pw-message').textContent === '') message('體力耗盡，已進入疲憊：仍會遇敵且不扣體力，但歷練、靈石與掉落減半。');
                 encounterRemaining -= travelled;
                 if (encounterRemaining <= 0) {
                     resetEncounters();
@@ -938,7 +945,6 @@
                 // Encounters pause silently without stamina or HP; tell the walking player why.
                 const p = bridge.state().player;
                 if (p.hp <= 0) message('氣血已盡，野外不會遇敵；請先休息或服藥恢復。');
-                else if (p.ap < 1) message('體力不足，野外暫時不會遇敵；體力會隨時間恢復。');
             }
             // The desktop command layout also fills wide screens at 561px and taller.
             // Keep simulation above running, including timers and encounter transitions.

@@ -129,25 +129,27 @@
         if(phase!=='closed'||isBattleInProgress||isExploreEncounterPending||battleEndCallback||root.PixelLife?.active||root.PixelSlotsUI?.active||root.PixelJourney?.active)return false;
         const world=root.PixelWorld?.getSnapshot(),r=world?.active&&region(world.mapId),index=RegionWorldSystem.regions.indexOf(r);
         if(!r||world.menuOpen||!isRuntimeRegionUnlocked(index)||gameState.endlessMode?.active)return false;
-        if(gameState.player.ap<1||gameState.player.hp<=0)return false;
+        if(gameState.player.hp<=0)return false;
+        // 體力耗盡＝疲憊：照常遇敵但不扣體力，獎勵減半（見 game.js 的 fieldFatigueMultiplier），paidAp 0 也讓每日勝場獎勵不計這一場。
+        const fatigued=gameState.player.ap<1;
         regionId=r.id;
         root.PixelWorld.capturePosition();const rollback=JSON.stringify(gameState);root.PixelWorldBridge.stopIdle();preparing=true;
         try{
             if(gameState.region!==index)changeRegion(index,true);
             gameState.currentZodiacFloor=null;normalizeBattleProgressState();
             if(gameState.player.ap>=gameState.player.maxAp||!gameState.apRegenTime)gameState.apRegenTime=Date.now();
-            gameState.player.ap--;
+            if(!fatigued)gameState.player.ap--;
             // A pending main-story fight in this region keeps the original monster strength.
             const story=root.PixelStorySystem?.view(gameState),storyStep=story&&story.started&&!story.complete&&!story.locked?story.route.steps[story.step]:null;
             enemy=generateEnemy(REGIONS[index],RegionExpeditionSystem.isFinalBattle(gameState.battleProgress,index),!!storyStep?.battle&&storyStep.regionId===regionId);
             root.PixelGameDifficulty.applyEnemy(enemy,gameState.gameDifficulty);
             gameState.activeEncounter=createActiveEncounterSnapshot(enemy,{});
             if(!gameState.activeEncounter)throw new Error('敵人戰鬥資料無法保存。');
-            gameState.pixelBattle={version:1,paidAp:1,phase:'combat',gameDifficulty:enemy.gameDifficulty,regionId,enemyId:enemy.catalogId,enemyName:enemy.name,origin:cloneEncounterValue(gameState.pixelWorld),rewards:[],logs:[]};
+            gameState.pixelBattle={version:1,paidAp:fatigued?0:1,...(fatigued?{fatigued:true}:{}),phase:'combat',gameDifficulty:enemy.gameDifficulty,regionId,enemyId:enemy.catalogId,enemyName:enemy.name,origin:cloneEncounterValue(gameState.pixelWorld),rewards:[],logs:[]};
         }catch(e){gameState=JSON.parse(rollback);root.PixelWorld.clearInput();root.PixelWorld.message(e.message);return false;}
         finally{preparing=false;}
         if(!persistGameSnapshot({recordOfflineTime:true,silent:true})){gameState=JSON.parse(rollback);enemy=null;root.PixelWorld.clearInput();root.PixelWorld.message('存檔失敗，尚未開始戰鬥，也未扣除體力。請釋出儲存空間後重試。');return false;}
-        root.playSound?.(enemy.isBoss||enemy.isSpecialBoss?'boss':'encounter');battle(enemy);return true;
+        root.playSound?.(enemy.isBoss||enemy.isSpecialBoss?'boss':'encounter');battle(enemy);if(fatigued)log('疲憊','體力耗盡，本場不扣體力，但歷練、靈石與掉落減半，也不計每日勝場獎勵。');return true;
     }
     function challenge(value,context,before){
         if(phase!=='closed'||isBattleInProgress)return false;
@@ -405,6 +407,14 @@
     function updateMapHUD(){
         const hp=document.getElementById('pw-hp'),ap=document.getElementById('pw-ap'),name=document.getElementById('pw-player-name');if(!hp||!gameState.player.class)return;
         hp.textContent=`${Math.max(0,Math.floor(gameState.player.hp))} / ${gameState.player.maxHp}`;ap.textContent=`${Math.floor(gameState.player.ap)} / ${gameState.player.maxAp}`;name.textContent=`${gameState.player.name} · Lv.${gameState.player.level}`;
+        // 野外體力耗盡時，區域標籤改寫疲憊規則（遇敵不扣體力、獎勵減半）。
+        const safety=document.getElementById('pw-safety'),fieldMap=root.PixelWorld?.getSnapshot?.();if(safety&&fieldMap?.active&&region(fieldMap.mapId))safety.textContent=gameState.player.ap<1?'戰鬥區 · 疲憊減半':'戰鬥區 · 每戰 1 體力';
+        // 體力未滿時顯示下一點的倒數（每 120 秒回 1 點，與 checkAndRecoverResources 一致）；桌機接在「體力」標籤後，手機放在名字列右端。
+        // 體力已滿時改顯示餘力存量（滿了之後的回復存在餘力，體力低於上限時自動補回）。
+        const apInterval=typeof getApRegenInterval==='function'?getApRegenInterval():120000,apReserve=Math.floor(Number(gameState.apReserve)||0);
+        const apLeft=gameState.player.ap<gameState.player.maxAp?Math.max(0,apInterval-(Date.now()-(gameState.apRegenTime||Date.now()))):-1,apTimer=apLeft<0?(apReserve>0?`餘${apReserve}`:''):`${Math.floor(apLeft/60000)}:${String(Math.floor(apLeft%60000/1000)).padStart(2,'0')}`;
+        for(const node of [ap.parentElement.querySelector('span'),ap.closest('.pw-vitals')]){if(!node)continue;if(apTimer)node.dataset.apTimer=apTimer;else delete node.dataset.apTimer;}
+        ap.parentElement.title=apLeft>=0?`下一點體力 ${apTimer}`:apReserve>0?`餘力 ${apReserve} / 100：體力低於上限時自動補回`:'';
         const label=document.querySelector('.pw-traveller-label');if(label)label.textContent=root.PixelHonors?.primaryName()||'行旅之人';
         document.getElementById('pw-hp-bar').value=gameState.player.hp/Math.max(1,gameState.player.maxHp)*100;
         document.getElementById('pw-ap-bar').value=gameState.player.ap/Math.max(1,gameState.player.maxAp)*100;

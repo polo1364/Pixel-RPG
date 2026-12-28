@@ -349,11 +349,16 @@
         if(!item)return;
         detail.append(root.PixelUIArt.icon(root.PixelUIArt.itemPath(item),'物','pj-detail-art'),el('h3','',item.name),el('p','',item.desc),el('p','',`單價 ${item.price} 靈石`));
         if(item.maxPurchase){const bought=gameState.player.shopPurchases?.[item.type+'_'+item.name],today=new Date().setHours(0,0,0,0);const count=item.resetDaily?(bought&&new Date(bought.lastReset).setHours(0,0,0,0)>=today?Number(bought.count)||0:0):Number(bought)||0;detail.append(el('p','',`${item.resetDaily?'每日':'總共'}限購 ${item.maxPurchase} 次 · 剩餘 ${Math.max(0,item.maxPurchase-count)} 次`));}
+        // 體力藥每日限購：以可回復的體力點數合計（見 game.js 的 SHOP_AP_DAILY_LIMIT）。
+        const apPoints=typeof getShopItemApValue==='function'?getShopItemApValue(item):0,apLeft=apPoints?getShopApRemaining():0,apMax=apPoints?Math.floor(apLeft/apPoints):Infinity;
+        if(apPoints)detail.append(el('p','pj-ap-limit',`體力藥每日限購合計 ${SHOP_AP_DAILY_LIMIT} 點體力 · 今日剩餘 ${apLeft} 點${apMax?`，此商品還可買 ${apMax} 個`:'，此商品今日已買不了'}`));
         const label=el('label','pj-quantity','購買數量'),input=el('input');input.id='pj-buy_quantity';input.type='number';input.min='1';input.max=item.maxPurchase||item.single?'1':String(Number.MAX_SAFE_INTEGER);input.value='1';input.setAttribute('aria-label','購買數量');label.append(input);detail.append(label);
-        if(!item.maxPurchase&&!item.single){const amounts=el('div','pj-filters');for(const amount of [1,5,10,'最大'])amounts.append(button(String(amount),()=>{input.value=String(amount==='最大'?Math.max(1,Math.floor(gameState.player.gold/item.price)):amount);input.dispatchEvent(new Event('input'));}));detail.append(amounts);} 
+        if(!item.maxPurchase&&!item.single){const amounts=el('div','pj-filters');for(const amount of [1,5,10,'最大'])amounts.append(button(String(amount),()=>{input.value=String(amount==='最大'?Math.max(1,Math.min(Math.floor(gameState.player.gold/item.price),apMax)):amount);input.dispatchEvent(new Event('input'));}));detail.append(amounts);} 
         const total=el('strong','pj-total',`合計 ${item.price} 靈石`);detail.append(total);
         const buy=button('確認購買',()=>{
             const quantity=Number(input.value);if(!Number.isInteger(quantity)||quantity<1||quantity>Number(input.max)){feedback('請輸入有效的整數數量。');return;}
+            const apNow=apPoints?getShopApRemaining():0,apNowMax=apPoints?Math.floor(apNow/apPoints):Infinity;
+            if(quantity>apNowMax){feedback(apNowMax?`體力藥今日限購剩餘 ${apNow} 點體力，此商品最多還能買 ${apNowMax} 個。`:`體力藥今日限購已滿（合計 ${SHOP_AP_DAILY_LIMIT} 點體力），明日重置。`);return;}
             const cost=item.price*quantity;
             if(cost>gameState.player.gold){feedback(`靈石不足：需要 ${cost}，目前持有 ${gameState.player.gold}。`);return;}
             confirm(detail,`購買「${item.name}」× ${quantity}，合計 ${cost} 靈石。`,()=>transact(()=>{input.value=String(quantity);const before=gameState.player.gold;buyGeneralItemBatch(item,'pj-buy');if(before===gameState.player.gold)feedback('未完成購買，請確認靈石、行囊空間或限購次數。');}));

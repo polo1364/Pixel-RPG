@@ -224,7 +224,7 @@
                 if (m.id === snapshot.selectedId && kind !== 'interior') actions.append(button(snapshot.riding ? '下坐騎' : '上坐騎','toggle',null,'pj-primary'));}
             card.append(actions); grid.append(card);
         }
-        host.append(grid,el('p','pmount-rule','村鎮與野外可騎乘；進入室內自動下坐騎，離開後須自行上坐騎。副本與試煉暫停騎乘。坐騎不增加戰鬥能力、不額外消耗體力；低空御劍仍沿可通行道路。'));
+        host.append(grid,el('p','pmount-rule','村鎮與野外可騎乘；進入室內自動下坐騎，離開後須自行上坐騎。副本與試煉暫停騎乘。坐騎不增加戰鬥能力、不額外消耗體力；已擁有的坐騎加快體力回復（行旅馬 5%、青角妖獸 10%、行旅飛劍 15%，取最高者，試用坐騎不計）；低空御劍仍沿可通行道路。'));
         if (snapshot.starterTrial && snapshot.starterTrial.expiresAt > Date.now()) {
             expiryTimer = setInterval(() => {
                 if (!host?.isConnected || !root.PixelJourney?.active || host.closest('#pj-panel')?.dataset.screen !== 'mounts') {clearInterval(expiryTimer); return;}

@@ -38,6 +38,9 @@
 #pixel-world .pw-meter {grid-template-columns:30px minmax(0,1fr);gap:6px;margin-top:7px;}
 #pixel-world .pw-meter>span {font-size:14px;line-height:1.4;color:var(--hud-muted);}
 #pixel-world .pw-meter>b {right:5px;top:50%;transform:translateY(-50%);font-size:14px;line-height:1.4;font-weight:700;color:#fff5e5;text-shadow:0 1px #30211c;font-variant-numeric:tabular-nums;white-space:nowrap;}
+/* 體力未滿時，「體力」標籤後接下一點體力的倒數（由 PixelBattle.updateMapHUD 寫入 data-ap-timer）。 */
+#pixel-world .pw-meter-ap>span[data-ap-timer] {white-space:nowrap;}
+#pixel-world .pw-meter-ap>span[data-ap-timer]::after {content:" " attr(data-ap-timer);font-size:12px;color:#9fdfe8;font-variant-numeric:tabular-nums;}
 #pixel-world .pw-meter progress {height:21px;margin:0;background:#0e1311;border:1px solid #6a6f50;border-radius:0;}
 #pixel-world .pw-meter progress::-webkit-progress-bar {background:#0e1311;}
 #pixel-world .pw-meter progress::-webkit-progress-value {background:#ad5548;}

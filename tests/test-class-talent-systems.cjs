@@ -115,14 +115,14 @@ test('藥理、秘境餘力、行旅與製作上限',()=>{
     const c=runtime(),s=c.gameState;
     assert.equal(systems.dailyGold(s),0);
     assert.equal(c.getPotionRecovery(100),100);
-    assert.equal(systems.refund(s,20),0);
+    assert.equal(systems.refund(s,20),10);
     Object.assign(s.classTalents.ranks,{'support-06':5,'support-08':3,'support-10':5,'support-15':5});
     assert.equal(c.getPotionRecovery(100),120);
     assert.equal(systems.craft(s),6);
     assert.equal(systems.enhancement(s,80),82.5);
     assert.equal(systems.enhancement(s,100),100);
     assert.equal(systems.dailyGold(s),10);
-    for(const [rank,expected] of [[1,3],[2,6],[3,10]]){
+    for(const [rank,expected] of [[1,13],[2,16],[3,20]]){
         s.classTalents.ranks['defense-09']=rank;
         assert.equal(systems.refund(s,20),expected);
     }

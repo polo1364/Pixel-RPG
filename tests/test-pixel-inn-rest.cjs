@@ -19,7 +19,7 @@ async function wounded(p){return p.evaluate(()=>{gameState.player.hp=7;gameState
  await p.evaluate(()=>{window.innNearby=PixelLife.nearby;PixelLife.nearby=()=>null;});
  for(const bedIndex of [0,1]){
   await approach(p,cdp,'interior/village/inn',bedIndex);const before=await wounded(p);await interact(p,cdp);
-  check(await p.evaluate(()=>gameState.player.hp===gameState.player.maxHp&&gameState.player.gold===0&&gameState.player.ap===31),mode+' bed '+bedIndex+' fully heals without gold or AP change');
+  check(await p.evaluate(ap=>gameState.player.hp===gameState.player.maxHp&&gameState.player.gold===0&&gameState.player.ap===ap,bedIndex===0?61:31),mode+' bed '+bedIndex+' fully heals without gold; only the first rest of the day restores 30 AP');
   check(await p.evaluate(b=>JSON.stringify(gameState.inventory)===b.inventory&&gameState.player.exp===b.exp&&PixelWorld.getSnapshot().mapId===b.map,before),mode+' rest does not grant items/XP or teleport');
   check(await p.locator('#pw-message').innerText().then(t=>t.includes('免費休息完成')&&t.includes('進度已保存')),mode+' rest success visible');
   check(await p.locator('#pw-hp-bar').evaluate(n=>n.value===100),mode+' HP bar refreshes immediately');

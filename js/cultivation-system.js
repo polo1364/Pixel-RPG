@@ -145,7 +145,10 @@
         Object.entries(recipe.materials).forEach(([id,count]) => {state[kind].materials[id] -= count;});
         const roll = resolveCraftRoll(recipe,options);
         state[kind].exp = normalizeNumber(state[kind].exp) +(roll.success ? 10 * recipe.tier :3 * recipe.tier);
-        const consumed = {ap:recipe.apCost,materials:clone(recipe.materials)};
+        // 製作失敗退還一半體力（向下取整），材料照扣。
+        const apRefund = roll.success ? 0 : Math.floor(recipe.apCost / 2);
+        state.ap += apRefund;
+        const consumed = {ap:recipe.apCost - apRefund,materials:clone(recipe.materials)};
         const granted = roll.success ? {item:{recipeId,quality:roll.quality,result:clone(recipe.result)}} :{};
         return {ok:true,state,consumed,granted,roll,events:[{type:roll.success ? 'craft_success' :'craft_failure',kind,recipeId,quality:roll.quality}]};
     }

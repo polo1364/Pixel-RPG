@@ -37,6 +37,10 @@ html[data-px-phone] #pixel-world .pw-meter {display:grid!important;grid-template
 /* 三格數值靠顏色條分辨（紅＝氣血、藍＝體力、金＝歷練），標籤文字收起。 */
 html[data-px-phone] #pixel-world .pw-meter > span {display:none!important;font-size:14px!important;}
 html[data-px-phone] #pixel-world .pw-meter b {font:700 14px/1.15 var(--ui-sans)!important;white-space:nowrap!important;max-width:none!important;overflow:visible!important;}
+/* 手機不顯示「體力」標籤，倒數放在名字那一列的右端：不佔數值列的寬度，狀態條不會變寬去擠地點列。 */
+html[data-px-phone] #pixel-world .pw-vitals[data-ap-timer] {position:relative!important;}
+html[data-px-phone] #pixel-world .pw-vitals[data-ap-timer]::after {content:"體力 " attr(data-ap-timer)!important;position:absolute!important;top:0!important;right:0!important;font:400 12px/18px var(--ui-sans)!important;color:#9fdfe8!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;}
+html[data-px-phone] #pixel-world .pw-vitals[data-ap-timer] #pw-player-name {box-sizing:border-box!important;padding-right:66px!important;}
 html[data-px-phone] #pixel-world .pw-meter progress {height:4px!important;width:0!important;min-width:100%!important;}
 /* 收合鈕：獨立一顆圓鈕，接在狀態條右邊。 */
 html[data-px-phone] #pixel-world #pw-compact {

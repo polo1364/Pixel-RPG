@@ -344,6 +344,8 @@ html:not([data-px-phone]) #pj-panel[open][data-screen=reward] .pvp-dock {margin-
 /* 行囊：裝備與道具格依品階上色，和手機版一致。 */
 html:not([data-px-phone]) #pj-panel .pj-bag-grid .pj-bag-cell[data-rarity]:not([hidden]) {border:2px solid var(--item-rarity)!important;background:linear-gradient(color-mix(in srgb,var(--item-rarity) 14%,#fff5df),color-mix(in srgb,var(--item-rarity) 42%,#f3e2c4))!important;box-shadow:inset 0 0 0 1px #2b1f38,0 0 5px color-mix(in srgb,var(--item-rarity) 55%,transparent)!important;}
 html:not([data-px-phone]) #pj-panel .pj-bag-cell:has(.pj-bag-grade)::before {display:none!important;}
+/* 品階底色下緣較深，部位小字原本的 #654254 在稀有、史詩、世界品階只有約 4.1:1；加深到各品階都超過 6:1。 */
+html:not([data-px-phone]) #pj-panel .pj-bag-grid .pj-bag-cell[data-rarity] .pj-bag-type {color:#452a3a!important;}
 /* ── 留白整理（2026-12-27 逐頁盤點）：內容少的頁縮窄視窗，長短不一的左右欄改成填滿。 */
 html:not([data-px-phone]) #pj-panel[open]:has(.pj-content:is(.plf-journal,.pql-list,.pql-journal)) {width:min(860px,calc(100vw - 40px))!important;}
 html:not([data-px-phone]) #pj-panel[open]:has(.pj-content.psu-supplies), html:not([data-px-phone]) #pj-panel[open]:has(.pj-content.psq-notebook) {width:min(960px,calc(100vw - 40px))!important;}
@@ -371,6 +373,16 @@ html:not([data-px-phone]) #pj-panel .pf-workshop .pf-layout:not(:has(> .pf-stati
 /* 商店：六欄，高度跟著商品數。 */
 html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-workspace {min-height:0!important;}
 html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pvp-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+/* 六欄時每格很窄：商品改上圖下字，名稱與價格橫排置中，不再被擠成直排斷字。 */
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pj-product:not([hidden]) {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:10px 6px!important;text-align:center!important;}
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pj-product > span {display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;min-width:0!important;width:100%!important;}
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pj-product :is(strong,small) {margin:0!important;line-height:1.35!important;text-align:center!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;}
+/* 購買明細的「購買數量」標籤不要被兩端對齊拆成兩段。 */
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-order .pj-quantity {justify-content:flex-start!important;gap:0!important;white-space:nowrap!important;}
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-order .pj-quantity input {margin-left:auto!important;}
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pj-product .pj-art {flex:0 0 58px!important;width:58px!important;height:58px!important;margin:0!important;}
+/* 圖片要完整縮進圖框（別的樣式把它定成 58px 又帶位移，會超出框被切掉右下角）。 */
+html:not([data-px-phone]) #pj-panel[open][data-screen=shop] .pj-shop-shelves .pj-product .pj-art img {position:static!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;inset:auto!important;transform:none!important;object-fit:contain!important;}
 /* 五行：掉落與說明移到關卡清單下方，左右不再一長一短。 */
 html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-expedition:has(> .pe5-preparation) {align-items:stretch!important;gap:8px 10px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pe5-realm .pe5-expedition > .pe5-preparation {display:contents!important;}

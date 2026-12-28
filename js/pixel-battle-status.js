@@ -31,7 +31,7 @@
         }
         const timed=(key,name,kind,value,unit,field,extra)=>{if(value)add(key,name,kind,value,unit,value[field],extra);};
         const list=(values,key,kind,unit,field)=>{if(Array.isArray(values))values.forEach(value=>{if(value)timed(key+':'+(value.name||value.type||''),value.name||names[value.type]||'持續效果',kind,value,unit,field);});};
-        if(Array.isArray(entity.buffs))entity.buffs.forEach(value=>{if(value)timed('buff:'+(value.name||value.type||''),value.name||'持續效果',Number(value.value)<0?'debuff':'buff',value,value.type==='battle_buff'?'battle':'round','duration');});
+        if(Array.isArray(entity.buffs))entity.buffs.forEach(value=>{if(value)timed('buff:'+(value.name||value.type||''),value.name||'持續效果',Number(value.value)<0?'debuff':'buff',value,value.type==='battle_buff'||value.type==='both_regen_potion'?'battle':'round','duration');});
         if(side==='player'){
             list(entity.zodiacBuffs,'zodiac','buff','round','remainingTurns');list(entity.companionBuffs,'companion','buff','round','remainingTurns');
             list(entity.monsterSkillDebuffs,'monsterDebuff','debuff','player','remainingActions');

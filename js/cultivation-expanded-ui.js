@@ -277,7 +277,7 @@
         applyCraftResult(kind,result,options);
         // Layer breakthroughs award technique points before the crafted snapshot is committed.
         result.state.cultivationPoints = getPlayer().cultivationPoints;
-        commit(result.state,result.roll.success ? `${kind === 'alchemy'?'煉製':'打造'}成功，品質：${result.roll.quality}` :'製作失敗，已獲得少量經驗');
+        commit(result.state,result.roll.success ? `${kind === 'alchemy'?'煉製':'打造'}成功，品質：${result.roll.quality}` :'製作失敗，退還一半體力，已獲得少量經驗');
         if(!options.native) render(kind);
         return result;
     }
