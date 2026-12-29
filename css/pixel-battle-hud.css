@@ -1,6 +1,6 @@
 /* 戰鬥主畫面（交戰中）的版面：上方對戰列、中央回合區、下方指令臺。
    必須是第一個載入的樣式：先宣告的 @layer，層內 !important 會蓋過後面所有層與未分層的 !important。
-   只在 data-phase="combat" 生效；結算畫面沿用原本的樣式。層內每條宣告都要 !important。 */
+   交戰中（data-phase="combat"）與結算（data-phase="result"）各有一段；結算所得的格子排法仍在 css/pixel-battle-result.css。層內每條宣告都要 !important。 */
 @layer pxbattle {
 #pb-screen[data-phase="combat"]{
   --h-ink:#0a0e12;--h-panel:rgba(8,12,16,.92);--h-line:#3d4a52;--h-gold:#ffd866;--h-me:#4fd6a6;--h-me-hi:#6ff0c4;--h-foe:#ff7a5c;--h-text:#fff;--h-sub:#cfd8da;
@@ -194,6 +194,23 @@
 #pb-screen>.pbh-tip[data-kind="special"] h4 span{background:#c79bff!important;color:#1b0a3a!important}
 
 /* ── 觸控裝置不顯示快捷鍵 ── */
+/* 多隻敵人：面板下方的小血條列（點一下切換面板）與場上選中標記 */
+#pb-screen[data-phase="combat"] .pbh-foes{position:absolute!important;z-index:6!important;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:4px!important;box-sizing:border-box!important}
+#pb-screen[data-phase="combat"] .pbh-foes[hidden]{display:none!important}
+#pb-screen[data-phase="combat"] .pbh-foe{all:unset!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;gap:3px 5px!important;min-height:36px!important;padding:4px 6px 5px!important;background:rgba(13,19,26,.92)!important;border:1px solid #3a4654!important;border-bottom:3px solid #3a4654!important;color:#dfe6ee!important;font-size:12px!important;font-weight:700!important;line-height:1.15!important;cursor:pointer!important}
+#pb-screen[data-phase="combat"] .pbh-foe>b{display:grid!important;place-items:center!important;width:16px!important;height:16px!important;background:#3a4654!important;color:#fff!important;font-size:11px!important;font-weight:900!important}
+#pb-screen[data-phase="combat"] .pbh-foe>span{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#pb-screen[data-phase="combat"] .pbh-foe>i{grid-column:1/-1!important;display:block!important;height:6px!important;background:#05080b!important;border:1px solid #8793a1!important}
+#pb-screen[data-phase="combat"] .pbh-foe>i>u{display:block!important;height:100%!important;background:linear-gradient(90deg,#c23a2a,#ff7a5c)!important;text-decoration:none!important}
+#pb-screen[data-phase="combat"] .pbh-foe[data-state="danger"]>i>u{background:#ffd866!important}
+#pb-screen[data-phase="combat"] .pbh-foe[data-state="down"]{opacity:.5!important}
+#pb-screen[data-phase="combat"] .pbh-foe[aria-pressed="true"]{border-color:#ff7a5c!important;border-bottom-color:#ff7a5c!important;background:#2a1612!important;color:#fff!important}
+#pb-screen[data-phase="combat"] .pbh-foe[aria-pressed="true"]>b{background:#ff7a5c!important;color:#1a0f04!important}
+#pb-screen[data-phase="combat"] .pbh-foe:focus-visible{outline:2px solid #fff!important;outline-offset:1px!important}
+#pb-screen[data-phase="combat"] .pbh-pick{position:absolute!important;z-index:5!important;transform:translateX(-50%)!important;pointer-events:none!important;color:#ff7a5c!important;font-size:18px!important;line-height:1!important;text-shadow:0 2px 0 #1a0f04,2px 0 0 #1a0f04,-2px 0 0 #1a0f04,0 -2px 0 #1a0f04!important;animation:pbh-pick .9s ease-in-out infinite alternate!important}
+#pb-screen[data-phase="combat"] .pbh-pick[hidden]{display:none!important}
+#pb-screen[data-phase="combat"] .pb-arena.pbh-foe-hot{cursor:pointer!important}
+@keyframes pbh-pick{to{translate:0 4px}}
 @media (hover:none){
   #pb-screen[data-phase="combat"]>.atb-actions>button::before{display:none!important}
   #pb-screen[data-phase="combat"]>.atb-actions>button[data-command="attack"]{padding-left:8px!important;justify-content:center!important}
@@ -290,6 +307,83 @@
   #pb-screen[data-phase="combat"] .pb-arena>.pb-damage[data-heavy]{font-size:42px!important}
 }
 @media (prefers-reduced-motion:reduce){
+  #pb-screen[data-phase="combat"] .pbh-pick{animation:none!important}
   #pb-screen[data-phase="combat"] .pbh-tok,#pb-screen[data-phase="combat"] .pb-floating-card progress::-webkit-progress-value{transition:none!important}
+}
+
+/* ───────── 結算畫面：場景壓暗當背景，中央一塊緊湊面板（標題列／所得／角色氣血／按鈕列） ───────── */
+#pb-screen[data-phase="result"]{
+  --r-tone:#f3c95b;--r-gold:#f3c95b;--r-line:#3a4654;--r-ink:rgba(13,19,26,.96);
+  display:grid!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;overflow:hidden!important;box-sizing:border-box!important;
+  padding:12px max(12px,calc((100vw - 860px)/2))!important;background:#0b1016!important;color:#f4f1e6!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto minmax(0,auto) auto!important;align-content:center!important;
+}
+#pb-screen[data-phase="result"][data-outcome="defeat"]{--r-tone:#ff7a5c}
+#pb-screen[data-phase="result"]::before{content:''!important;display:block!important;position:absolute!important;inset:0!important;z-index:0!important;background:var(--pbh-scene,none) center/cover no-repeat!important;filter:brightness(.5) saturate(.8)!important;image-rendering:pixelated!important;pointer-events:none!important}
+#pb-screen[data-phase="result"]::after{content:''!important;display:block!important;position:relative!important;z-index:1!important;grid-column:1/-1!important;grid-row:3!important;background:#0a0f14!important;border:1px solid var(--r-line)!important;border-top:2px solid var(--r-gold)!important;box-shadow:0 8px 0 rgba(0,0,0,.35)!important;pointer-events:none!important}
+#pb-screen[data-phase="result"]>.pbh-round,#pb-screen[data-phase="result"]>.pbh-msg,#pb-screen[data-phase="result"]>.pbh-tip,#pb-screen[data-phase="result"]>.atb-actions,#pb-screen[data-phase="result"]>.pb-bottom{display:none!important}
+/* 標題列 */
+#pb-screen[data-phase="result"]>.pb-header{all:unset!important;box-sizing:border-box!important;position:relative!important;z-index:2!important;grid-column:1/-1!important;grid-row:1!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;padding:9px 14px!important;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--r-tone) 18%,transparent),transparent 60%),var(--r-ink)!important;border:1px solid var(--r-line)!important;border-top:3px solid var(--r-tone)!important}
+#pb-screen[data-phase="result"]>.pb-header::before,#pb-screen[data-phase="result"]>.pb-header::after,#pb-screen[data-phase="result"]>.pb-header *::before,#pb-screen[data-phase="result"]>.pb-header *::after{all:unset!important;display:none!important}
+#pb-screen[data-phase="result"]>.pb-header>div{display:contents!important}
+#pb-screen[data-phase="result"]>.pb-header h1{all:unset!important;grid-column:1!important;grid-row:1!important;font-size:30px!important;line-height:1.1!important;font-weight:900!important;letter-spacing:.12em!important;color:var(--r-tone)!important;text-shadow:0 2px 0 #1a0f04,2px 0 0 #1a0f04,-2px 0 0 #1a0f04,0 -2px 0 #1a0f04!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#pb-screen[data-phase="result"]>.pb-header small{all:unset!important;grid-column:2!important;grid-row:1!important;padding:3px 9px!important;border:1px solid var(--r-line)!important;background:#0a0f14!important;color:#cfd8e3!important;font-size:12.5px!important;line-height:1.3!important;white-space:nowrap!important;max-width:44vw!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#pb-screen[data-phase="result"]>.pb-header>.pb-status,#pb-screen[data-phase="result"]>.pb-header>button{display:none!important}
+/* 中段：所得與角色氣血 */
+#pb-screen[data-phase="result"]>.pb-arena{all:unset!important;box-sizing:border-box!important;position:relative!important;z-index:2!important;grid-column:1/-1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;background:var(--r-ink)!important;border:1px solid var(--r-line)!important;border-width:0 1px!important}
+#pb-screen[data-phase="result"]>.pb-arena::before,#pb-screen[data-phase="result"]>.pb-arena::after{display:none!important}
+#pb-screen[data-phase="result"]>.pb-arena>*:not(.pb-outcome):not(.pbh-me){display:none!important}
+html body #pb-screen[data-phase="result"] .pb-outcome:not([hidden]){flex:0 1 auto!important;width:100%!important;max-height:none!important;min-height:0!important;margin:0!important;padding:10px 14px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#pb-screen[data-phase="result"] .pb-outcome h2{color:var(--r-tone)!important;font-size:19px!important}
+#pb-screen[data-phase="result"] .pb-outcome .pb-eyebrow{color:#fff!important;font-weight:700!important}
+#pb-screen[data-phase="result"] .pb-outcome p{color:#dfe6ee!important}
+#pb-screen[data-phase="result"] .pb-outcome :is(.pb-reward,.pz-rewards > div,.py-reward,.pe5-receipt > div,.py-materials){background:#161f29!important;border-radius:0!important}
+#pb-screen[data-phase="result"] .pb-outcome :is(.pj-art,.pe5-art){border-radius:0!important;background-color:#0a0f14!important}
+#pb-screen[data-phase="result"] .pb-outcome .pr-tone:not([data-tone=rarity]) > small{color:#c6d0db!important}
+#pb-screen[data-phase="result"] .pb-outcome .tw-choices > button{border-radius:0!important;background:#161f29!important;border:1px solid var(--r-line)!important;border-top:3px solid var(--r-gold)!important;cursor:pointer!important}
+#pb-screen[data-phase="result"] .pbh-me{display:grid!important;grid-template-columns:34px auto minmax(0,1fr)!important;align-items:center!important;gap:10px!important;flex:none!important;padding:8px 14px!important;border-top:1px solid var(--r-line)!important;box-sizing:border-box!important}
+#pb-screen[data-phase="result"] .pbh-me>span{display:block!important;width:34px!important;height:34px!important;border:2px solid #4fd1a5!important;background:#0a0f14!important;overflow:hidden!important;box-sizing:border-box!important}
+#pb-screen[data-phase="result"] .pbh-me>span>img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 0!important;transform:scale(1.9)!important;transform-origin:50% 8%!important;image-rendering:pixelated!important}
+#pb-screen[data-phase="result"] .pbh-me>p{margin:0!important;padding:0!important;font-size:14px!important;font-weight:800!important;color:#fff!important;white-space:nowrap!important;background:none!important}
+#pb-screen[data-phase="result"] .pbh-me>p>b{margin-left:6px!important;padding:1px 6px!important;background:var(--r-gold)!important;color:#1a1204!important;font-size:12px!important;font-weight:800!important}
+#pb-screen[data-phase="result"] .pbh-me>div{position:relative!important;height:18px!important;background:#0a0f14!important;border:1px solid #fff!important;box-sizing:border-box!important;overflow:hidden!important}
+#pb-screen[data-phase="result"] .pbh-me>div>i{position:absolute!important;inset:0 auto 0 0!important;background:linear-gradient(90deg,#1f9d73,#4fd1a5)!important}
+#pb-screen[data-phase="result"] .pbh-me>div>em{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;font-style:normal!important;font-size:12.5px!important;font-weight:800!important;color:#fff!important;white-space:nowrap!important;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000!important}
+/* 按鈕列：左邊提示，右邊交戰紀錄與返回 */
+#pb-screen[data-phase="result"]>.pvp-battle-tools,#pb-screen[data-phase="result"]>.pb-footer{display:contents!important}
+#pb-screen[data-phase="result"]>.pvp-battle-tools>select,#pb-screen[data-phase="result"]>.pvp-battle-tools>button:nth-of-type(1){display:none!important}
+#pb-screen[data-phase="result"]>.pb-footer>p{all:unset!important;box-sizing:border-box!important;position:relative!important;z-index:2!important;grid-column:1!important;grid-row:3!important;align-self:center!important;padding:8px 10px 8px 14px!important;font-size:13px!important;line-height:1.35!important;color:#dfe6ee!important}
+#pb-screen[data-phase="result"]>.pvp-battle-tools>button,#pb-screen[data-phase="result"]>.pb-footer>div>button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:44px!important;padding:0 14px!important;background:#1a2430!important;border:1px solid var(--r-line)!important;color:#fff!important;font-size:13.5px!important;font-weight:700!important;white-space:nowrap!important;cursor:pointer!important}
+#pb-screen[data-phase="result"]>.pvp-battle-tools>button::before,#pb-screen[data-phase="result"]>.pvp-battle-tools>button::after,#pb-screen[data-phase="result"]>.pb-footer>div>button::before,#pb-screen[data-phase="result"]>.pb-footer>div>button::after{display:none!important}
+#pb-screen[data-phase="result"]>.pvp-battle-tools>button:nth-of-type(2){position:relative!important;z-index:2!important;grid-column:2!important;grid-row:3!important;align-self:center!important;margin:8px 6px 8px 0!important}
+#pb-screen[data-phase="result"]>.pb-footer>div{all:unset!important;box-sizing:border-box!important;position:relative!important;z-index:2!important;grid-column:3!important;grid-row:3!important;align-self:center!important;display:flex!important;gap:6px!important;padding:8px 14px 8px 0!important}
+#pb-screen[data-phase="result"]>.pb-footer>div>button.pb-primary,#pb-screen[data-phase="result"]>.pb-footer>div>button:only-child{min-width:170px!important;background:var(--r-gold)!important;border-color:#fff3c4!important;color:#1a1204!important;font-size:16px!important;font-weight:900!important;letter-spacing:.08em!important}
+#pb-screen[data-phase="result"]>.pb-footer>div>button:disabled{opacity:.5!important;cursor:default!important}
+#pb-screen[data-phase="result"]>.pvp-battle-tools>button:focus-visible,#pb-screen[data-phase="result"]>.pb-footer>div>button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+#pb-screen[data-phase="result"] .pb-countdown{font-variant-numeric:tabular-nums!important;font-size:14px!important;letter-spacing:0!important}
+@media (max-height:560px){
+  /* 手機橫式高度有限：不放角色氣血列，上下都收緊，讓所得一屏看完 */
+  #pb-screen[data-phase="result"]{padding:4px max(10px,env(safe-area-inset-right),calc((100vw - 860px)/2)) 4px max(10px,env(safe-area-inset-left),calc((100vw - 860px)/2))!important}
+  #pb-screen[data-phase="result"]::after{box-shadow:none!important}
+  #pb-screen[data-phase="result"]>.pb-header{padding:3px 12px!important}
+  #pb-screen[data-phase="result"]>.pb-header h1{font-size:21px!important}
+  html body #pb-screen[data-phase="result"] .pb-outcome:not([hidden]){padding:5px 12px!important}
+  #pb-screen[data-phase="result"] .pbh-me{display:none!important}
+  #pb-screen[data-phase="result"]>.pb-footer>p{padding:2px 8px 2px 12px!important;font-size:12.5px!important}
+  #pb-screen[data-phase="result"]>.pvp-battle-tools>button:nth-of-type(2){margin:3px 6px 3px 0!important}
+  #pb-screen[data-phase="result"]>.pb-footer>div{padding:3px 12px 3px 0!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+  #pb-screen[data-phase="result"]{padding:10px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,auto) auto auto!important}
+  #pb-screen[data-phase="result"]::after{grid-row:3/5!important}
+  #pb-screen[data-phase="result"]>.pb-header{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+  #pb-screen[data-phase="result"]>.pb-header small{grid-column:1!important;grid-row:2!important;justify-self:start!important;max-width:100%!important}
+  #pb-screen[data-phase="result"]>.pb-footer>p{grid-column:1/-1!important;padding:8px 12px 0!important}
+  #pb-screen[data-phase="result"]>.pvp-battle-tools>button:nth-of-type(2){grid-column:1!important;grid-row:4!important;margin:8px 0 10px 12px!important}
+  #pb-screen[data-phase="result"]>.pb-footer>div{grid-column:2!important;grid-row:4!important;padding:8px 12px 10px 6px!important}
+  #pb-screen[data-phase="result"]>.pb-footer>div>button{flex:1 1 0!important;min-width:0!important}
+  #pb-screen[data-phase="result"]>.pb-footer>div>button.pb-primary,#pb-screen[data-phase="result"]>.pb-footer>div>button:only-child{min-width:0!important}
 }
 }

@@ -2,7 +2,7 @@
 // 只讀既有戰鬥介面的內容來顯示，不改戰鬥規則與結算；樣式在 css/pixel-battle-hud.css。
 (function(root){
     'use strict';
-    let panel=null,round,place,turn,track,meTok,foeTok,msg,lines,now,tip,queued=false,ticking=false,touch=false,tipFor=null;
+    let panel=null,round,place,turn,track,meTok,foeTok,msg,lines,now,tip,foeBar,pick,meRow,queued=false,ticking=false,touch=false,tipFor=null;
     const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     const set=(n,text)=>{if(n.textContent!==text)n.textContent=text;};
     const combat=()=>!!panel&&panel.open&&panel.dataset.phase==='combat';
@@ -15,6 +15,8 @@
         msg=node('div','pbh-msg');msg.setAttribute('aria-hidden','true');lines=node('ol');now=node('p','pbh-now');msg.append(lines,now);
         tip=node('div','pbh-tip');tip.hidden=true;tip.setAttribute('role','tooltip');
         panel.append(round,msg,tip);
+        foeBar=node('nav','pbh-foes');foeBar.setAttribute('aria-label','切換敵人面板');foeBar.hidden=true;
+        pick=node('span','pbh-pick','▼');pick.setAttribute('aria-hidden','true');pick.hidden=true;
     }
     // 把紀錄裡的數字標出來，一眼看到傷害量。
     // 紀錄每行開頭的「戰鬥 · 」之類分類字在這裡用不到；存檔通知不算戰況。
@@ -37,6 +39,7 @@
     function sync(){
         queued=false;
         const ui=root.PixelBattle?.controls;
+        if(panel&&panel.open&&panel.dataset.phase==='result')syncResult(panel.querySelector(':scope>.pb-arena'));
         if(!panel||!ui||panel.dataset.phase!=='combat'){hideTip();return;}
         if(!round)build();
         // 回合區：上面一行是地點與輪次，下面一行是現在輪到誰
@@ -65,8 +68,72 @@
         // 多隻敵人時，沒選到敵人就顯示第一隻
         const select=panel.querySelector(':scope>.pvp-battle-tools>select'),foe=!select||select.value==='0'?'main':'picked';
         if(panel.dataset.pbhFoe!==foe)panel.dataset.pbhFoe=foe;
+        syncFoes(ui);
         if(tipFor&&!tipFor.isConnected)hideTip();
         if(!ticking){ticking=true;requestAnimationFrame(tick);}
+    }
+    // ── 結算畫面：把場景交給整個畫面當背景，並在所得下面放一列角色氣血 ──
+    function syncResult(arena){
+        if(!arena)return;
+        let scene=arena.style.backgroundImage;
+        const r=typeof gameState==='undefined'?null:gameState?.pixelBattle,bg=root.PixelBattleBackgrounds;
+        if(!scene&&r&&bg){try{scene='url("'+bg.path(bg.select(r.regionId,r.challenge))+'")';}catch(e){scene='';}}
+        // 樣式檔在 css/ 底下，相對路徑要先換成完整網址才找得到圖
+        const file=scene&&scene.match(/url\(["']?([^"')]+)["']?\)/);if(file)scene='url("'+new URL(file[1],document.baseURI).href+'")';
+        if(scene&&panel.style.getPropertyValue('--pbh-scene')!==scene)panel.style.setProperty('--pbh-scene',scene);
+        const p=typeof gameState==='undefined'?null:gameState?.player;if(!p)return;
+        if(!meRow){meRow=node('div','pbh-me');meRow.setAttribute('aria-hidden','true');const box=node('span'),img=new Image();img.alt='';box.append(img);const bar=node('div');bar.append(node('i'),node('em'));meRow.append(box,node('p'),bar);meRow.children[1].append(node('span'),node('b'));}
+        if(meRow.parentNode!==arena)arena.append(meRow);
+        const src=(typeof PixelCharacterArt==='undefined'?null:PixelCharacterArt.get(p.class))?.portrait||'',img=meRow.firstChild.firstChild;
+        if(img.getAttribute('src')!==src){if(src)img.src=src;else img.removeAttribute('src');}
+        const max=Math.max(1,Math.floor(p.maxHp)||1),hp=Math.max(0,Math.min(max,Math.floor(p.hp)||0)),name=meRow.children[1],bar=meRow.lastChild;
+        set(name.firstChild,p.name||'');set(name.lastChild,'Lv.'+(p.level||1));
+        const width=(hp/max*100).toFixed(1)+'%';if(bar.firstChild.style.width!==width)bar.firstChild.style.width=width;
+        set(bar.lastChild,'氣血 '+hp.toLocaleString('en-US')+' / '+max.toLocaleString('en-US'));
+    }
+    // ── 多隻敵人：右上面板下方一排小血條，點小血條或直接點場上的怪物都能切換面板 ──
+    const foeCards=ui=>[ui.enemyCard,...ui.arena.querySelectorAll('.pb-extra-hud')];
+    const shownFoe=ui=>foeCards(ui).find(card=>!card.classList.contains('pvp-actor-hidden'))||ui.enemyCard;
+    function pickFoe(card){
+        const select=panel.querySelector(':scope>.pvp-battle-tools>select'),index=[...panel.querySelectorAll('.pb-floating-card')].indexOf(card);
+        if(!select||select.disabled||index<0||select.value===String(index))return;
+        select.value=String(index);select.dispatchEvent(new Event('change'));
+    }
+    function syncFoes(ui){
+        const cards=foeCards(ui),many=cards.length>1;
+        if(foeBar.parentNode!==ui.arena)ui.arena.append(foeBar,pick);
+        if(foeBar.hidden===many)foeBar.hidden=!many;
+        if(!many){pick.hidden=true;return;}
+        const current=shownFoe(ui);
+        while(foeBar.children.length>cards.length)foeBar.lastChild.remove();
+        cards.forEach((card,i)=>{
+            let chip=foeBar.children[i];
+            if(!chip){chip=node('button','pbh-foe');chip.type='button';chip.append(node('b','',String(i+1)),node('span'),node('i'));chip.lastChild.append(node('u'));chip.onclick=()=>pickFoe(foeCards(root.PixelBattle.controls)[i]);foeBar.append(chip);}
+            const name=(card.querySelector('.pb-name-base')||card.querySelector('h2'))?.textContent||'敵人',hp=Math.max(0,Math.min(100,Number(card.querySelector('.pb-enemy-hp')?.value)||0));
+            set(chip.children[1],name);
+            const width=hp.toFixed(1)+'%',fill=chip.lastChild.firstChild;if(fill.style.width!==width)fill.style.width=width;
+            const state=hp<=0?'down':hp<=25?'danger':'';if(chip.dataset.state!==state)chip.dataset.state=state;
+            const on=String(card===current);if(chip.getAttribute('aria-pressed')!==on)chip.setAttribute('aria-pressed',on);
+            const label=`第 ${i+1} 隻 ${name}，${card.querySelector('.pb-hp-text')?.textContent||''}`;if(chip.getAttribute('aria-label')!==label)chip.setAttribute('aria-label',label);
+        });
+        // 貼在目前面板的正下方，寬度跟面板一樣
+        const top=current.offsetTop+current.offsetHeight+4+'px',left=current.offsetLeft+'px',width=current.offsetWidth+'px';
+        if(foeBar.dataset.at!==top+left+width){foeBar.dataset.at=top+left+width;foeBar.style.setProperty('top',top,'important');foeBar.style.setProperty('left',left,'important');foeBar.style.setProperty('width',width,'important');}
+    }
+    // 場上每隻敵人的可點範圍（腳底中心往上一個身高）
+    function foeAt(ui,x,y){
+        const boxes=root.PixelBattleVfx?.foeBoxes||[];
+        for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];if(b&&Math.abs(x-b[0])<=Math.max(28,b[2]*.7)&&y<=b[1]+10&&y>=b[1]-Math.max(44,b[2]*1.1))return i;}
+        return -1;
+    }
+    function markPick(ui){
+        const cards=foeCards(ui);if(cards.length<2){if(!pick.hidden)pick.hidden=true;return;}
+        const box=(root.PixelBattleVfx?.foeBoxes||[])[cards.indexOf(shownFoe(ui))];
+        if(!box){if(!pick.hidden)pick.hidden=true;return;}
+        if(pick.hidden)pick.hidden=false;
+        const left=box[0].toFixed(0)+'px',top=(box[1]-box[2]*1.05-18).toFixed(0)+'px';
+        if(pick.style.left!==left)pick.style.setProperty('left',left,'important');
+        if(pick.style.top!==top)pick.style.setProperty('top',top,'important');
     }
     // 行動軌：雙方標記依速度條往右邊的出手線推進
     function tick(){
@@ -75,6 +142,7 @@
         const me=Math.max(0,Math.min(100,Number(ui.floatingGauge.value)||0)).toFixed(1)+'%',foe=Math.max(0,Math.min(100,Number(ui.enemyGauge.value)||0)).toFixed(1)+'%';
         if(meTok.style.left!==me)meTok.style.left=me;
         if(foeTok.style.left!==foe)foeTok.style.left=foe;
+        markPick(ui);
         requestAnimationFrame(tick);
     }
     function queue(){if(!queued){queued=true;requestAnimationFrame(sync);}}
@@ -127,7 +195,20 @@
             if(tipFor===target)hideTip();else showTip(target);
         },true);
         panel.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();},true);
-        root.addEventListener('resize',hideTip);
+        // 點場上的怪物：切到那一隻的面板
+        panel.addEventListener('click',e=>{
+            const ui=root.PixelBattle?.controls;
+            if(!combat()||!ui||!ui.arena.contains(e.target)||e.target.closest('button,select,a,.pb-floating-card,.pbh-foes'))return;
+            const cards=foeCards(ui);if(cards.length<2)return;
+            const box=ui.arena.getBoundingClientRect(),index=foeAt(ui,e.clientX-box.left,e.clientY-box.top);
+            if(index>=0&&cards[index])pickFoe(cards[index]);
+        });
+        panel.addEventListener('pointermove',e=>{
+            const ui=root.PixelBattle?.controls;if(e.pointerType==='touch'||!combat()||!ui||!round)return;
+            const box=ui.arena.getBoundingClientRect(),hot=foeCards(ui).length>1&&!e.target.closest?.('button,select,.pb-floating-card')&&foeAt(ui,e.clientX-box.left,e.clientY-box.top)>=0;
+            if(ui.arena.classList.contains('pbh-foe-hot')!==hot)ui.arena.classList.toggle('pbh-foe-hot',hot);
+        });
+        root.addEventListener('resize',()=>{hideTip();queue();});
         new MutationObserver(queue).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-phase','data-actor','hidden','src','open','class']});
         queue();
     }

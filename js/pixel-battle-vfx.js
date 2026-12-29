@@ -1056,6 +1056,8 @@
             const [dx,dy]=hit?camera(impactMs,move.critical,w):[0,0];
             if(dx||dy)ctx.translate(dx,dy);
             const anchors=positions(foes.length),height=atb&&foes.length===1?Math.min(220,h*.30,w*.34,Math.max(40,anchors[0].y*h-(hud[0]?.offsetHeight||0)-20)):foes.length>1&&w<=600?54:figure?.dataset.monsterId?Math.min(135,h*.28,w*.46*48/112):Math.min(135,Math.max(70,h*.30));
+            // 記下每隻敵人在場上的位置，讓介面可以點怪物切換面板、標出選中的那隻。
+            foes.forEach((foe,i)=>{const a=anchors[i];if(a)foe.hit=[a.x*w,a.y*h,i?Math.min(height,100,(1-a.x)*w*1.42):height];});
             // The cards and static fallback are hidden. Lay them out before
             // the pullback starts at 76%, when the size begins to interpolate.
             const closeup=atb?.intro&&visualAge<atb.intro.duration*.75;
@@ -1436,5 +1438,5 @@
         warm();
     });
     root.PixelBattleVfx={sharedArt,battleSounds,spiritMove,start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,zodiacGear,resolve,positions,ready,
-        get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||performance.now()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
+        get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||performance.now()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get foeBoxes(){return foes.map(foe=>foe.hit||null);},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
 })(window);
