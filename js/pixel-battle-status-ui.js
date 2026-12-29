@@ -44,12 +44,13 @@
         const ordered=[...rows.filter(r=>r.kind==='debuff'),...rows.filter(r=>r.kind!=='debuff')];
         const limit=narrow.matches?2:3;
         const label=ordered.map(r=>r.name+(r.stacks>1?'×'+r.stacks:'')+' · '+r.label).join('、');
-        if(button.title===label&&button.childElementCount&&button.dataset.limit===String(limit))return;
-        button.title=label;button.dataset.limit=limit;button.setAttribute('aria-label','查看狀態：'+label);
+        // 詳細內容由提示框顯示（pixel-battle-hud.js），這裡不再放瀏覽器內建的 title。
+        if(button.dataset.summary===label&&button.childElementCount&&button.dataset.limit===String(limit))return;
+        button.dataset.summary=label;button.dataset.limit=limit;button.setAttribute('aria-label','查看狀態：'+label);
         button.replaceChildren();
         for(const row of ordered.slice(0,limit)){
             const tag=node('span','pb-status-tag',row.name+(row.stacks>1?'×'+row.stacks:''));
-            tag.dataset.kind=row.kind;
+            tag.dataset.kind=row.kind;tag.dataset.name=row.name;tag.dataset.label=row.label||'';tag.dataset.desc=row.description||'';tag.dataset.detail=row.detail||'';
             tag.style.setProperty('--status-color',root.PixelConditionVfx?.statusColor(row)||'currentColor');
             button.append(tag);
         }

@@ -30,7 +30,7 @@
     }
     function affixTags(foe){
         const affixes=(Array.isArray(foe.affixes)?foe.affixes:[]).filter(Boolean).map(affixData),tags=node('div','pb-affixes');tags.setAttribute('aria-label','怪物詞綴');if(!affixes.length)return tags;
-        affixes.forEach((affix,index)=>{const tag=button(`${affix.icon} ${affix.name}`,()=>showAffixes(affixes,index),'pb-affix-tag');tag.dataset.kind=affix.kind;tag.title=`${affixKinds[affix.kind]} · ${affix.name}：${affix.description}`;tag.setAttribute('aria-label',tag.title);tag.setAttribute('aria-haspopup','dialog');tags.append(tag);});
+        affixes.forEach((affix,index)=>{const tag=button(`${affix.icon} ${affix.name}`,()=>showAffixes(affixes,index),'pb-affix-tag');tag.dataset.kind=affix.kind;tag.dataset.name=affix.name;tag.title=`${affixKinds[affix.kind]} · ${affix.name}：${affix.description}`;tag.setAttribute('aria-label',tag.title);tag.setAttribute('aria-haspopup','dialog');tags.append(tag);});
         const first=affixes[0],more=button(`詞綴 · ${first.name}${affixes.length>1?' ＋'+(affixes.length-1):''}`,()=>showAffixes(affixes),'pb-affix-tag pb-affix-summary');more.dataset.kind=first.kind;more.title=affixes.map(a=>a.name).join('、');more.setAttribute('aria-label','查看全部詞綴：'+more.title);more.setAttribute('aria-haspopup','dialog');tags.append(more);return tags;
     }
     // 詞綴與名稱連在一起：前綴、中綴放名稱前，後綴放名稱後，例如［山門］古松樹靈［之盾］。

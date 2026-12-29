@@ -51,7 +51,7 @@ fs.mkdirSync(out,{recursive:true});
             assert.match(await p.locator('#pb-status-info').innerText(),/破甲/);
             assert.match(await p.locator('#pb-status-info').innerText(),/裝備詞綴 · 劇毒/);
             await p.evaluate(()=>document.querySelector('#pb-status-info').close());
-            await card.locator('.pb-affix-summary').click({timeout:3000});
+            await card.locator('.pb-affix-tag:not(.pb-affix-summary)').first().click({timeout:3000});
             assert.equal(await p.locator('#pb-affix-info li').count(),2);
             await p.evaluate(()=>{
                 document.querySelector('#pb-affix-info').close();

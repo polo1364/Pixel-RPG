@@ -28,8 +28,9 @@
             if(count===1)return [{x:.76,y:(ending||root.PixelATB?.active)&&host.clientHeight<345 ? .81 : .68}]; // short landscape arenas: keep tall foes under the nameplate band
             // Phone nameplates sit along the arena's top edge; stand every foe below them.
             if(host.clientWidth<=600)return (count===2?[{x:.84,y:.46},{x:.84,y:.74}]:[{x:.84,y:.42},{x:.84,y:.62},{x:.84,y:.82}]);
-            if(host.clientHeight<300&&count===3)return [{x:.51,y:.66},{x:.71,y:.82},{x:.88,y:.94}];
-            return count===2?(host.clientHeight<300?[{x:.62,y:.86},{x:.84,y:.9}]:[{x:.64,y:.56},{x:.86,y:.85}]):host.clientWidth<1100?[{x:.51,y:.35},{x:.72,y:.66},{x:.88,y:.95}]:[{x:.51,y:.35},{x:.72,y:.62},{x:.88,y:.89}];
+            // 上方中央有回合區與查看對象選單，三隻時最上面那隻要站在它們下面。
+            if(host.clientHeight<345&&count===3)return [{x:.51,y:.66},{x:.71,y:.82},{x:.88,y:.94}];
+            return count===2?(host.clientHeight<300?[{x:.62,y:.86},{x:.84,y:.9}]:[{x:.64,y:.56},{x:.86,y:.85}]):host.clientWidth<1100?[{x:.51,y:.47},{x:.72,y:.68},{x:.88,y:.95}]:[{x:.51,y:.45},{x:.72,y:.64},{x:.88,y:.89}];
         }
         return count===1?[{x:host?.clientHeight<280?.85:.76,y:.59}]:host?.clientWidth<=600?[{x:.87,y:.32},{x:.87,y:.50},{x:.87,y:.68}].slice(0,count):count===2?[{x:.64,y:.56},{x:.86,y:.77}]:[{x:.55,y:.43},{x:.74,y:.62},{x:.86,y:.81}];
     };
