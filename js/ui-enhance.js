@@ -255,7 +255,23 @@
         tower:['b',12,'jade'], spirit:['b',13,'frost'], plated:['b',14,'frost'], eternal:['b',15,'gold'],
         magical:['c',0,'void'], shadow:['c',1,'void'], frenzy:['c',2,'ember'], colossus:['c',3,'jade'],
         void:['c',4,'void'], temporal:['c',5,'frost'], apocalypse:['c',7,'ember'], cursed:['c',8,'void'],
-        berserk:['a',0,'ember'], tough:['a',6,'jade'], regenerative_dungeon:['a',9,'jade']
+        berserk:['a',0,'ember'], tough:['a',6,'jade'], regenerative_dungeon:['a',9,'jade'],
+        // 區域專屬詞綴：圖案挑最接近的，色調沿用所屬區域。
+        mountain_guard:['b',4,'jade'], sword_trace:['c',13,'jade'], azure_cloud:['a',10,'jade'],
+        earth_vein:['a',6,'frost'], black_rock:['c',3,'frost'], mountain_seal:['b',12,'frost'],
+        pill_flame:['c',15,'ember'], golden_aegis:['c',14,'ember'], scarlet_glow:['a',13,'ember'],
+        nether_blood:['c',12,'void'], void_erosion:['c',4,'void'], nether_return:['c',8,'void'],
+        wind_patrol:['c',10,'prismatic'], thunder_judgment:['b',3,'prismatic'], heavenly_might:['b',11,'prismatic'],
+        tribulation_flame:['a',0,'ember'], fallen_immortal:['c',9,'ember'], ten_thousand_tribulations:['a',4,'ember'],
+        stellar_radiance:['a',2,'frost'], stellar_stride:['a',15,'frost'], falling_star:['c',7,'frost'],
+        immortal_armor:['a',7,'jade'], immortal_law:['c',6,'jade'], grand_void:['b',13,'jade'],
+        dragon_blood:['c',11,'gold'], divine_law:['b',10,'gold'], nine_heavens:['b',1,'gold'],
+        chaos_current:['a',14,'void'], world_devourer:['b',15,'void'], primordial_chaos:['b',0,'void']
+    };
+    // 戰鬥畫面的詞綴標籤與說明框共用同一套圓章。網址要給完整的：寫進樣式變數的相對路徑會改以樣式檔位置為準。
+    window.getMonsterAffixArt = function (id, name) {
+        var art = AFFIX_ART[id] || AFFIX_ART[name];
+        return art ? { image:'url("' + new URL('assets/affixes/monster-affix-atlas-' + art[0] + '.png', document.baseURI).href + '")', position:((art[1] % 4) * 100 / 3) + '% ' + (Math.floor(art[1] / 4) * 100 / 3) + '%' } : null;
     };
 
     function describeAffixEffect(effect) {

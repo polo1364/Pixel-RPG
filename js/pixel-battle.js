@@ -16,21 +16,25 @@
     function affixData(value){
         const pool=[...(typeof PREFIX_AFFIXES==='undefined'?[]:PREFIX_AFFIXES),...(typeof INFIX_AFFIXES==='undefined'?[]:INFIX_AFFIXES),...(typeof SUFFIX_AFFIXES==='undefined'?[]:SUFFIX_AFFIXES),...(typeof REGIONAL_MONSTER_AFFIXES==='undefined'?[]:REGIONAL_MONSTER_AFFIXES)];
         const source=typeof value==='string'?(typeof affixEffects==='undefined'?null:affixEffects[value])||pool.find(a=>a.id===value):value;
+        const art=(typeof value==='string'||source?.id)&&typeof getMonsterAffixArt==='function'?getMonsterAffixArt(typeof value==='string'?value:source.id,source?.name):null;
         if(!source||typeof source!=='object')return {name:'未知詞綴',icon:'◇',kind:'special',description:'此詞綴尚無對應的效果說明。'};
         const known=pool.find(a=>a.id===source.id&&(!source.name||a.name===source.name)),e=source.effect||known?.effect||{};
         const attack=['atkMultiplier','critRate','critDamage','armorPen','doubleAttackChance','damageVariance','stackingAtk','lowHpAtkBonus'].some(key=>Number(e[key])>0),defense=['defMultiplier','hpMultiplier','damageReduction','reflect','dodge','dodgeChance','lowHpDefMultiplier'].some(key=>Number(e[key])>0),recovery=Number(e.regen)>0||Number(e.lifeSteal)>0;
         const special=e.elementalAttack||e.allStatsMultiplier||e.revive||e.resetChance||Number(attack)+Number(defense)+Number(recovery)>1;
         const kind=special?'special':recovery?'recovery':attack?'attack':defense?'defense':source.type==='offensive'?'attack':source.type==='defensive'?'defense':'special';
-        return {name:plain(source.name||known?.name)||'未知詞綴',icon:plain(source.icon||known?.icon)||'◇',kind,description:plain(source.description||source.desc||known?.description)||'此詞綴尚無對應的效果說明。'};
+        return {name:plain(source.name||known?.name)||'未知詞綴',icon:plain(source.icon||known?.icon)||'◇',kind,description:plain(source.description||source.desc||known?.description)||'此詞綴尚無對應的效果說明。',actual:plain(source.actualNote||''),art};
     }
+    function sealArt(el,art){el.dataset.art='1';el.style.setProperty('--affix-art',art.image);el.style.setProperty('--affix-pos',art.position);}
     function showAffixes(affixes,selected=0){
         if(phase!=='combat')return;ui.affixTitle.textContent=affixes[selected].name+' · '+affixKinds[affixes[selected].kind];ui.affixList.replaceChildren();
-        for(const affix of [affixes[selected],...affixes.filter((_,index)=>index!==selected)]){const row=node('li');row.dataset.kind=affix.kind;row.append(node('strong','',`${affix.icon} ${affix.name}`),node('small','',affixKinds[affix.kind]),node('p','',affix.description));ui.affixList.append(row);}
+        for(const affix of [affixes[selected],...affixes.filter((_,index)=>index!==selected)]){const row=node('li');row.dataset.kind=affix.kind;if(affix.art){const seal=node('i','pb-affix-seal');sealArt(seal,affix.art);row.append(seal);}row.append(node('strong','',affix.art?affix.name:`${affix.icon} ${affix.name}`),node('small','',affixKinds[affix.kind]),node('p','',affix.description));if(affix.actual)row.append(node('p','pb-affix-actual',affix.actual));ui.affixList.append(row);}
+        if(affixes.note){const row=node('li','pb-affix-total');row.append(node('p','',affixes.note));ui.affixList.append(row);}
         if(!ui.affixInfo.open)ui.affixInfo.showModal();ui.affixTitle.focus();ui.affixInfo.scrollTop=0;
     }
     function affixTags(foe){
         const affixes=(Array.isArray(foe.affixes)?foe.affixes:[]).filter(Boolean).map(affixData),tags=node('div','pb-affixes');tags.setAttribute('aria-label','怪物詞綴');if(!affixes.length)return tags;
-        affixes.forEach((affix,index)=>{const tag=button(`${affix.icon} ${affix.name}`,()=>showAffixes(affixes,index),'pb-affix-tag');tag.dataset.kind=affix.kind;tag.dataset.name=affix.name;tag.title=`${affixKinds[affix.kind]} · ${affix.name}：${affix.description}`;tag.setAttribute('aria-label',tag.title);tag.setAttribute('aria-haspopup','dialog');tags.append(tag);});
+        affixes.note=plain(foe.affixStatNote||'');
+        affixes.forEach((affix,index)=>{const tag=button(`${affix.icon} ${affix.name}`,()=>showAffixes(affixes,index),'pb-affix-tag');tag.dataset.kind=affix.kind;tag.dataset.name=affix.name;if(affix.art)sealArt(tag,affix.art);tag.title=`${affixKinds[affix.kind]} · ${affix.name}：${affix.description}${affix.actual?' '+affix.actual:''}`;tag.setAttribute('aria-label',tag.title);tag.setAttribute('aria-haspopup','dialog');tags.append(tag);});
         const first=affixes[0],more=button(`詞綴 · ${first.name}${affixes.length>1?' ＋'+(affixes.length-1):''}`,()=>showAffixes(affixes),'pb-affix-tag pb-affix-summary');more.dataset.kind=first.kind;more.title=affixes.map(a=>a.name).join('、');more.setAttribute('aria-label','查看全部詞綴：'+more.title);more.setAttribute('aria-haspopup','dialog');tags.append(more);return tags;
     }
     // 詞綴與名稱連在一起：前綴、中綴放名稱前，後綴放名稱後，例如［山門］古松樹靈［之盾］。

@@ -100,6 +100,9 @@
 #pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag[data-kind="defense"]::before{content:'防'!important}
 #pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag[data-kind="recovery"]{--c:#6fe08f;--bg:#103a1e}
 #pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag[data-kind="recovery"]::before{content:'復'!important}
+/* 有圓章的詞綴：圓章取代左邊的類別字塊，類別仍由外框顏色表示。 */
+#pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag[data-art]{align-items:center!important;padding-left:2px!important;border-radius:999px 4px 4px 999px!important}
+#pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag[data-art]::before{content:''!important;width:1.9em!important;height:1.9em!important;margin:-3px 0!important;border-radius:50%!important;background:var(--affix-art) var(--affix-pos)/400% 400% no-repeat!important;filter:drop-shadow(0 1px 1px #000a)!important}
 #pb-screen[data-phase="combat"] .pb-floating-card .pb-affix-tag:is(:focus-visible,.pbh-hot){outline:2px solid #fff!important;outline-offset:1px!important}
 
 /* ── 中央回合區與行動軌 ── */

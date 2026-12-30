@@ -109,6 +109,11 @@
 #pb-affix-info ul { margin:14px 0; padding:0; list-style:none; }
 #pb-affix-info li { margin:8px 0; padding:10px 12px; border-left:3px solid var(--affix-border); background:var(--affix-bg); overflow-wrap:anywhere; }
 #pb-affix-info li strong { color:var(--affix-color); font-size:14px; }
+#pb-affix-info li:has(> .pb-affix-seal) { display:grid; grid-template-columns:44px auto 1fr; column-gap:10px; align-items:center; }
+#pb-affix-info .pb-affix-seal { grid-row:1 / span 3; width:44px; height:44px; background:var(--affix-art) var(--affix-pos) / 400% 400% no-repeat; filter:drop-shadow(0 2px 2px #0008); }
+#pb-affix-info li:has(> .pb-affix-seal) p { grid-column:2 / -1; }
+#pb-affix-info li .pb-affix-actual { margin-top:4px; color:#ffe9a8; font-size:12px; }
+#pb-affix-info li.pb-affix-total { border-left-color:#c1d2a3; background:transparent; color:#dfe8c8; font-size:12px; }
 #pb-affix-info li small { margin-left:10px; color:var(--affix-color); font-size:11px; }
 #pb-screen #pb-affix-info li p { margin-top:6px; color:#fff6e4; font-size:13px; }
 #pb-screen #pb-affix-info > button { min-height:44px; width:100%; }
