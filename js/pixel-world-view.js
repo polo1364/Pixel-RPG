@@ -74,7 +74,9 @@
         hud.append(compact);
         // Ground canvases are 13-66 MB each; free the old backing store at once instead of waiting for GC (long sessions crashed after ~30 map changes).
         function replaceGround(next){if(ground&&ground!==next&&'width' in ground){ground.width=0;ground.height=0;}ground=next;}
-        [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) replaceGround(R.createGround(map));}));
+        // 先放掉舊地面再建新的，免得新舊兩張整張地圖大小的畫布同時存在。
+        function rebuildGround(){replaceGround(null);replaceGround(R.createGround(map));}
+        [R.terrain,R.interiorTiles,R.interiorProps].forEach(image=>image.addEventListener('load', () => {if (map) rebuildGround();}));
         const access = entry => D.checkAccess(entry, bridge.state(), bridge.context());
         const mountSnapshot = () => root.PixelMounts.getSnapshot(bridge.state(), map?.entry.kind, !!root.PixelBattle?.active);
         const stateSnapshot = () => ({active, view: {width: viewWidth, height: viewHeight, insetTop: viewInsetTop, avoid: viewAvoid}, mapId: map?.id || null, mapKind: map?.entry.kind || null, position: position && {...position}, facing, moving,
@@ -104,15 +106,19 @@
         function restorePosition() {
             const saved=bridge.state().pixelWorld;
             let entry=saved && catalog.get(saved.mapId), point=saved?.position;
+            const anchor=saved?.returnAnchor, origin=anchor && catalog.get(anchor.id);
+            const anchorOk=!!(origin && ['town','village','region','interior'].includes(origin.kind) && access(origin).allowed && anchor.position
+                && Number.isFinite(anchor.position.x) && Number.isFinite(anchor.position.y)
+                && D.canStand(D.makeMap(origin,catalog),anchor.position.x,anchor.position.y));
             if (!entry || !access(entry).allowed || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
-                setMap(catalog.get('village')); return;
+                // 所在場景已不能進入（體力、次數或時辰不符）：先回到進場前的位置，沒有才回青禾村。
+                if (anchorOk) {setMap(origin,anchor.position,true); returnAnchor=null; capturePosition();}
+                else setMap(catalog.get('village'));
+                return;
             }
             setMap(entry,point,true);
             facing=['down','left','right','up'].includes(saved.facing)?saved.facing:'down';
-            const anchor=saved.returnAnchor, origin=anchor && catalog.get(anchor.id);
-            if(origin && ['town','village','region','interior'].includes(origin.kind) && access(origin).allowed && anchor.position
-                && Number.isFinite(anchor.position.x) && Number.isFinite(anchor.position.y)
-                && D.canStand(D.makeMap(origin,catalog),anchor.position.x,anchor.position.y)) returnAnchor=anchor;
+            if(anchorOk) returnAnchor=anchor;
             capturePosition();
         }
 
@@ -148,6 +154,12 @@
                 walkPath.push({x: last.x + dx * 24, y: last.y + dy * 24});
             }
             walkPlan = {target: walkTarget, time: performance.now()};
+        }
+        // 走進入口與切圖要清掉輸入，但拇指還按在搖桿上時保留它，不必抬手重按；鍵盤由按住時的重複訊號接回（見 handleKey）。
+        function clearInputKeepStick() {
+            const knob = panel.querySelector('.pw-stick'), held = stickPointer !== null && knob ? {pointer: stickPointer, aim: analog, at: knob.firstElementChild.style.transform} : null;
+            clearInput();
+            if (held) {stickPointer = held.pointer; analog = held.aim; knob.classList.add('pressed'); knob.firstElementChild.style.transform = held.at;}
         }
         function resetStick() {
             stickPointer = null; analog = null;
@@ -293,7 +305,8 @@
         function resetEncounters() {
             // Distance in world pixels: independent of frame rate and input device.
             const bonus = root.ClassTalents?.rank(bridge.state(), 'support-16') || 0;
-            encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 9)) * (1 + bonus / 10);
+            // 8～32 格：最短仍留兩秒左右的喘息，最長可走八秒多，間隔才不會每次都差不多。
+            encounterRemaining = D.TILE * (8 + Math.floor(Math.random() * 25)) * (1 + bonus / 10);
         }
         // 剛進地圖時，畫面用到的圖還沒到齊就先蓋住，到齊的同一格才掀開；最多等 8 秒，避免斷線時卡住。
         let freshMap = false, freshSince = null;
@@ -344,7 +357,8 @@
             root.PixelMounts.enterScene(bridge.state(), entry.kind);
             updateMountButton();
             position = D.safeLanding(map,landing,root.PixelLife?.npcs(map.id)||[]);
-            replaceGround(R.createGround(map)); near = null; nearStation = null; portalLatch = D.portalAt(map,position,28)?.id || null; clearInput();
+            rebuildGround(); near = null; nearStation = null; portalLatch = D.portalAt(map,position,28)?.id || null;
+            clearInputKeepStick();
             el('pw-title').textContent = entry.name;
             el('pw-task-tracker').open = false;
             el('pw-kind').textContent = entry.group;
@@ -630,10 +644,8 @@
                 if(nearStation.service==='weather'){const said=root.PixelWeatherQuests.use(map,nearStation,position,()=>bridge.save());if(said)message(said);updateNearby();return;}
                 if(nearStation.service==='longform'){root.PixelLongform.interact(nearStation);return;}
                 if(nearStation.service==='feature'){const left=root.PixelMapFeatures.wait(bridge.state(),map.id);if(left){message(`${nearStation.label}：還要 ${root.PixelMapFeatures.waitText(left)}才能再互動。`);return;}const got=root.PixelMapFeatures.use(map,nearStation,()=>bridge.save());if(got)message(got.gain?`${nearStation.label}：獲得 ${got.gain}`:`${nearStation.label}：今天的素材已經領過，明天會再有。`);return;}
-                if(nearStation.service==='tower'){root.PixelServiceAccess?.require('tower');return;}
-                if(nearStation.service==='elements'){root.PixelServiceAccess?.require('elements');return;}
-                if(nearStation.service==='timeDungeons'){root.PixelServiceAccess?.require('timeDungeons');return;}
-                if(nearStation.service==='dungeons'){root.PixelServiceAccess?.require('dungeons');return;}
+                // 場內試煉臺直接開啟該場的挑戰選單，不必再走去找引路人；只開放這一頁。
+                if(['tower','elements','timeDungeons','dungeons'].includes(nearStation.service)){const page=nearStation.service;root.PixelServiceAccess.withContinuation(page,()=>root.PixelJourney.open(page));return;}
                 if(nearStation.service==='rest'){restAtBed();return;}
                 if(nearStation.service==='rest-pending'){message('此處僅提供住宿登記；休養可前往青禾村客舍。');return;}
                 if(nearStation.service==='save'){capturePosition();message(bridge.save()?'進度與室內位置已保存。':'存檔失敗，請從角色名冊匯出備份。');}
@@ -656,7 +668,7 @@
         });
         function usePortal(portal) {
             if(portal.road&&facing!==portal.edge)return;
-            clearInput();
+            clearInputKeepStick();
             if(portal.guardId&&!root.PixelGatekeepers.unlocked(bridge.state(),portal.guardId)){
                 message(`請先與${portal.guardName}完成交談，啟用「${portal.label}」法陣。`);return;
             }
@@ -895,14 +907,17 @@
 
         function tick(now) {
             if (!active) return;
+            // 先排下一幀：這一幀裡任何模組出錯，地圖也不會就此停住。
+            frame = requestAnimationFrame(tick);
             announceCurios();
-            root.PixelMounts.syncExpiration(bridge.state());
+            if (root.PixelMounts.syncExpiration(bridge.state())) message('新手坐騎的三天期限已到，已改為步行。');
             root.PixelTreasure?.sync(map,modalOpen()||document.hidden);
             const delta = Math.min((now - lastFrame) / 1000, 0.1); lastFrame = now;
             moving = false;
             let travelled = 0;
             updateMountButton();
-            if (!modalOpen() && !root.PixelTreasure?.pending && !document.hidden && document.hasFocus()) {
+            // 傳送特效遮著畫面時不走動，免得在看不見的情況下遇敵或踩進別的入口。
+            if (!modalOpen() && !root.PixelTreasure?.pending && !root.PixelTeleportFX?.active && !document.hidden && document.hasFocus()) {
                 const step = (direction, seconds = delta, from = position) => {
                     const next = D.move(map, from, direction, seconds, blockingNpcs(), root.PixelTreasure?.boxes(map) || [], mountSnapshot().multiplier);
                     const crossing = D.portalCrossing(map, from, next, portalLatch, direction);
@@ -950,7 +965,6 @@
             // Keep simulation above running, including timers and encounter transitions.
             if (root.PixelBattle?.phase === 'combat' && (window.innerWidth <= 1440 || window.innerHeight >= 561) &&
                 document.getElementById('pb-screen')?.classList.contains('waiting-atb')) {
-                frame = requestAnimationFrame(tick);
                 return;
             }
             if (labelPixelRatio !== (window.devicePixelRatio || 1)) resize();
@@ -969,11 +983,10 @@
             inspection.update(ctx);
             fadeControls();
             R.minimap(miniCtx, map, position);
-            frame = requestAnimationFrame(tick);
         }
         function handleKey(event) {
             if (!active) return;
-            const key = event.key.toLowerCase();
+            const key = (event.key || '').toLowerCase();
             if (event.type === 'keyup') { inputs.delete(`key:${key}`); return; }
             // Capture before legacy bubbling listeners; native Tab/button activation remain available.
             event.stopImmediatePropagation();
@@ -996,9 +1009,14 @@
             }
             if(key==='escape'&&inspection.active){event.preventDefault();inspection.clear();return;}
             if(key==='escape'&&el('pw-task-tracker').open){event.preventDefault();el('pw-task-tracker').open=false;return;}
-            if (KEY_DIRECTIONS[key]) {
+            // 小地圖聚焦時按 Enter／空白鍵開完整地圖（這裡攔在最前面，小地圖自己的按鍵監聽收不到）。
+            if ((key === 'enter' || key === ' ') && event.target.id === 'pw-minimap') {event.preventDefault(); if (!event.repeat) openLocalMap(); return;}
+            // Ctrl／Alt／Meta 組合鍵（例如 Ctrl+S）不當成移動。
+            if (KEY_DIRECTIONS[key] && !event.altKey && !event.ctrlKey && !event.metaKey) {
                 event.preventDefault();
                 if (!event.repeat) { inputs.delete(`key:${key}`); inputs.set(`key:${key}`, KEY_DIRECTIONS[key]); }
+                // 切圖、關閉對話後輸入會被清掉；鍵還按著時靠重複訊號接回，不必放開重按。
+                else if (!inputs.has(`key:${key}`)) inputs.set(`key:${key}`, KEY_DIRECTIONS[key]);
             } else if ((key === 'b' || key === 'c') && !event.altKey && !event.ctrlKey && !event.metaKey) {
                 event.preventDefault();if(!event.repeat)root.PixelLife.open(key==='b'?'bag':'character');
             } else if ((key === 'r' || key === 'f') && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -1009,7 +1027,8 @@
             } else if (key === 'e' || key === 'escape') {
                 event.preventDefault(); if (event.repeat) return;
                 if (key === 'e') interact(); else openMenu();
-            } else if (key === ' ') event.preventDefault();
+            // 空白鍵只擋頁面捲動；聚焦在按鈕上時要讓它照常觸發按鈕。
+            } else if (key === ' ' && !event.target.closest?.('button,a,input,select,textarea,summary,[role=button]')) event.preventDefault();
         }
         document.addEventListener('keydown', handleKey, true);
         document.addEventListener('keyup', handleKey, true);

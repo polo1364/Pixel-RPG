@@ -218,7 +218,7 @@
             return (active?.selected||[]).map(id=>{
                 const skill=shared.getScaledSkill(id,player.level,active.focusId===id?active.focusRanks:0);
                 const cd=active.cooldowns[id]||0;
-                const reason=cd?'冷卻 '+cd+' 次':shared.isActiveSkillEligible(id,{player,enemy})?'':conditions[id]||'條件未滿';
+                const reason=cd?'再 '+cd+' 次出手後可用':shared.isActiveSkillEligible(id,{player,enemy})?'':conditions[id]||'條件未滿';
                 return {skill,reason};
             });
         }
@@ -252,7 +252,7 @@
                 const name=root.MonsterSkillSystem.getSkill(charge.skillId)?.name||'敵方蓄力';
                 ui.note.textContent=name+(charge.interrupted?'已打斷':charge.interruptible?' · 造成傷害可打斷':' · 無法打斷，可選防禦');
             }else if(ui.actions.childElementCount===1)ui.note.textContent=(enemy.skillRuntime?.charging?'敵方蓄力中　':'')+
-                (clock.guard?'防禦中　':'')+(selecting?'請選擇指令，雙方速度條暫停。':phase==='fill'?'速度條先滿者行動。':'行動完成後繼續累積。');
+                (clock.guard?'防禦中　':'')+(selecting?'請選擇指令，雙方速度條暫停。':phase==='fill'?'速度條滿了就出手。':'行動完成後繼續累積。');
         }
         function openMenu(kind){
             if(phase!=='choose'||menu.open)return;
@@ -271,7 +271,7 @@
                     effect.className='atb-description';
                     effect.textContent=skill.description.split('：').pop();
                     const cooldown=document.createElement('small');
-                    cooldown.textContent='施放後冷卻 '+skill.cooldown+' 次出手';
+                    cooldown.textContent='每 '+skill.cooldown+' 次出手可施放一次';
                     b.append(image,name,status,effect,cooldown);
                     b.disabled=!!reason;menu.append(b);
                 }
@@ -354,7 +354,7 @@
             root.PixelBattle.gauges(bars.player,bars.enemy);
             actors.forEach((side,i)=>{
                 const n=Math.min(100,Math.floor(bars[side]+1e-8));
-                const text=(clock.used===side?'預存':'速度條')+' '+n+'%';
+                const text='速度條 '+n+'%';
                 const label=labels[i];
                 if(!label.firstChild)label.textContent=text;
                 else if(label.firstChild.data!==text)label.firstChild.data=text;
@@ -391,7 +391,7 @@
             }
             if(phase==='choose')return;
             if(phase==='fill'){
-                actor=player.classCombat?.bonusAction?'player':root.CombatTurnRuntime.advanceRound(bars,clock.used,ps,finisher?es*1.2:es,dt);
+                actor=player.classCombat?.bonusAction?'player':root.CombatTurnRuntime.advanceRound(bars,null,ps,finisher?es*1.2:es,dt);
                 if(!player.classCombat?.bonusAction)recover(dt);
                 display();
                 if(!actor)return;
@@ -498,7 +498,7 @@
             move.healed=Math.max(0,Math.floor(player.hp-move.before[0]));
             root.PixelConditionVfx?.impact(move);
             if(move.extra){if(player.classCombat)delete player.classCombat.bonusAction}
-            else if(clock.used){clock.used=null;clock.round++}else clock.used=actor;
+            else if(clock.used&&clock.used!==actor){clock.used=null;clock.round++}else clock.used=actor;
             checkPhase();
             if(enemy.skillRuntime?.charging&&actor==='enemy'){
                 const skill=root.MonsterSkillSystem?.getSkill(enemy.skillRuntime.charging.skillId);

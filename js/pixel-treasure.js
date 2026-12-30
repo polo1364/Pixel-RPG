@@ -22,7 +22,11 @@
             const placed=S.place(s,map,root.PixelLife.npcs(map.id),D);
             if((changed||placed||lastError)&&!save())throw Error('尋寶存檔失敗，暫時不能開箱；請恢復儲存空間後重試。');
             lastError='';
-            if(s.pending){settle(false);root.PixelJourney.open('treasure');}
+            // 讀檔後補上次沒結完的開箱：結算完寶箱已不算「互動中」，要另外放行這一頁，玩家才看得到拿了什麼或被扣了什麼。
+            if(s.pending){
+                if(settle(false)){root.PixelServiceAccess.withContinuation('treasure',()=>root.PixelJourney.open('treasure'));}
+                else root.PixelJourney.open('treasure');
+            }
         }catch(e){lastError=e.message;root.PixelWorld?.message(lastError);}
     }
     function boxes(map){const s=gameState.pixelTreasure;return s&&Array.isArray(s.maps?.[map.id])&&s.opened?S.boxes(s,map):[];}

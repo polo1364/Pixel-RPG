@@ -17,8 +17,10 @@ async function returnVillage(p){await p.getByRole('button',{name:'認輸回村',
   await step(p,'left',false,3000);const wall=await p.evaluate(()=>PixelWorld.getSnapshot().position);await step(p,'left',false,5000);check(await p.evaluate(pos=>!PixelBattle.active&&JSON.stringify(pos)===JSON.stringify(PixelWorld.getSnapshot().position),wall),mode+' held movement against wall does not encounter');
   await field(p);await sample(p,0);const ap=await p.evaluate(()=>gameState.player.ap);const distance=await walk(p,{touch:mode!=='desktop'});check(distance>=256&&distance<276,mode+' sampled minimum triggers after eight actual tiles');check(await p.evaluate(v=>gameState.player.ap===v-1&&PixelBattle.phase==='combat'&&PixelWorld.getSnapshot().inputCount===0,ap),mode+' direct encounter costs once and clears input');
   await p.screenshot({path:path.join(out,mode+'-encounter.png')});await returnVillage(p);
-  await field(p);await sample(p,.999);const longDistance=await walk(p,{touch:mode!=='desktop'});check(longDistance>=512&&longDistance<532,mode+' different random sample triggers after sixteen tiles');await returnVillage(p);
-  await field(p);await p.evaluate(()=>{gameState.player.ap=0;});await walk(p,{limit:60,untilBattle:false});check(await p.evaluate(()=>!PixelBattle.active&&gameState.player.ap===0),mode+' no AP still permits walking home without combat');
+  await field(p);await sample(p,.999);const longDistance=await walk(p,{touch:mode!=='desktop'});check(longDistance>=1024&&longDistance<1044,mode+' different random sample triggers after thirty-two tiles');await returnVillage(p);
+  // 體力耗盡＝疲憊：照常遇敵、不扣體力（獎勵減半由結算測試負責）。
+  await field(p);await p.evaluate(()=>{gameState.player.ap=0;});await walk(p,{touch:mode!=='desktop'});check(await p.evaluate(()=>PixelBattle.phase==='combat'&&gameState.player.ap===0&&gameState.pixelBattle.paidAp===0&&gameState.pixelBattle.fatigued===true),mode+' exhausted stamina still encounters without charging AP');await returnVillage(p);
+  await field(p);
   await p.screenshot({path:path.join(out,mode+'-field.png')});
   if(mode==='desktop'){
    await p.evaluate(()=>{gameState.player.ap=80;gameState.player.level=999;});await field(p,'town');await walk(p,{limit:50,untilBattle:false});check(await p.evaluate(()=>!PixelBattle.active),'town walking stays safe');

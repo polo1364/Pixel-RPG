@@ -32,8 +32,10 @@ async function snapshot(p,mode,state,controls){
  if(count>1)await goToPage(p,'.ptr-ledger',previous);
  results.push(mode+' '+state);console.log(results.at(-1));
 }
-async function main(){const browser=await chromium.launch();try{
+async function main(){let browser;try{
  for(const[mode,width,height]of[['reported',1209,919],['desktop',1440,900],['phone',390,844],['small',320,568],['landscape',844,390]]){
+  // 無頭瀏覽器跑久了分頁偶爾會崩潰；每種版面用全新的瀏覽器，互不累積。
+  browser=await chromium.launch();
   const context=await browser.newContext({viewport:{width,height},hasTouch:width<1000}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await fresh(p);
   for(const type of ['reward','empty','penalty']){
    await setup(p,type,null,'village',type==='reward');await p.keyboard.press('e');
@@ -59,8 +61,8 @@ async function main(){const browser=await chromium.launch();try{
   await p.getByRole('button',{name:'開啟寶箱',exact:true}).click();await snapshot(p,mode,'save-retry',['重試保存與結算']);
   await p.evaluate(()=>storage.setItem=qaPut);await p.getByRole('button',{name:'重試保存與結算',exact:true}).click();await p.locator('.pcs-stage[data-state=opened]:not(.is-playing)').waitFor();await snapshot(p,mode,'saved',['返回地圖']);
   await visitService(p,'treasure');assert.equal(await p.locator('.ptr-history').count(),1,'history retained at NPC');
-  await context.close();
+  await context.close();await browser.close();
  }
  assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({checks:results.length,results,errors},null,2));
-}finally{await browser.close();}}
+}finally{await browser?.close();}}
 main().catch(e=>{console.error(e);process.exitCode=1;});

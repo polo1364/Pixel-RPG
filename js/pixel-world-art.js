@@ -87,12 +87,15 @@
         ctx.setTransform(1,0,0,1,0,0);
         // Rounds the cell steps off a mask before it is enlarged, so banks and road edges read as curves.
         const soften=mask=>{const out=canvasOf(W,H),c=out.getContext('2d');c.filter='blur(.9px)';c.drawImage(mask,0,0);return out;};
-        const layer=(canvas,crisp=false)=>{ctx.imageSmoothingEnabled=!crisp;ctx.drawImage(crisp?canvas:soften(canvas),0,0,pxW,pxH);};
+        // 遮罩都是用一次就丟的：畫完當場歸零，不等瀏覽器回收（每張 2～4 MB，一張地圖會用上二十幾張）。
+        const drop=(...used)=>{for(const c of used)if(c)c.width=c.height=0;};
+        const layer=(canvas,crisp=false)=>{const soft=crisp?null:soften(canvas);ctx.imageSmoothingEnabled=!crisp;ctx.drawImage(soft||canvas,0,0,pxW,pxH);drop(soft,canvas);};
         function stamp(index,mask,filter='none'){
             tempCtx.globalCompositeOperation='source-over';tempCtx.clearRect(0,0,pxW,pxH);tempCtx.filter=filter;
             tempCtx.fillStyle=tempCtx.createPattern(textureCell(terrain,index),'repeat');tempCtx.fillRect(0,0,pxW,pxH);tempCtx.filter='none';
-            tempCtx.globalCompositeOperation='destination-in';tempCtx.imageSmoothingEnabled=true;tempCtx.drawImage(soften(mask),0,0,pxW,pxH);
-            ctx.drawImage(temp,0,0);
+            const soft=soften(mask);
+            tempCtx.globalCompositeOperation='destination-in';tempCtx.imageSmoothingEnabled=true;tempCtx.drawImage(soft,0,0,pxW,pxH);
+            ctx.drawImage(temp,0,0);drop(soft,mask);
         }
         const inside=f=>(_,__,i)=>f(i)?0xffffffff:0;
         ctx.fillStyle=map.palette[0];ctx.fillRect(0,0,pxW,pxH);

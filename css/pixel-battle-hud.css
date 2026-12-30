@@ -343,6 +343,8 @@ html body #pb-screen[data-phase="result"] .pb-outcome:not([hidden]){flex:0 1 aut
 #pb-screen[data-phase="result"] .pb-outcome :is(.pj-art,.pe5-art){border-radius:0!important;background-color:#0a0f14!important}
 #pb-screen[data-phase="result"] .pb-outcome .pr-tone:not([data-tone=rarity]) > small{color:#c6d0db!important}
 #pb-screen[data-phase="result"] .pb-outcome .tw-choices > button{border-radius:0!important;background:#161f29!important;border:1px solid var(--r-line)!important;border-top:3px solid var(--r-gold)!important;cursor:pointer!important}
+/* 我方資訊列只屬於結算畫面；它打完第一場後留在場上，其他階段一律不顯示。 */
+#pb-screen:not([data-phase="result"]) .pbh-me{display:none!important}
 #pb-screen[data-phase="result"] .pbh-me{display:grid!important;grid-template-columns:34px auto minmax(0,1fr)!important;align-items:center!important;gap:10px!important;flex:none!important;padding:8px 14px!important;border-top:1px solid var(--r-line)!important;box-sizing:border-box!important}
 #pb-screen[data-phase="result"] .pbh-me>span{display:block!important;width:34px!important;height:34px!important;border:2px solid #4fd1a5!important;background:#0a0f14!important;overflow:hidden!important;box-sizing:border-box!important}
 #pb-screen[data-phase="result"] .pbh-me>span>img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 0!important;transform:scale(1.9)!important;transform-origin:50% 8%!important;image-rendering:pixelated!important}

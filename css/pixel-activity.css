@@ -43,8 +43,8 @@
  #pixel-world .pac-ticker {margin-top:8px;font-size:12px;}
 }
 @media(orientation:landscape) {
- html[data-px-phone] #pixel-world .pac-log {left:var(--ph-l);right:auto;top:calc(var(--ph-top) - var(--pw-announcement-height,0px) + 58px);bottom:auto;width:330px;flex-direction:row;align-items:flex-start;}
- html[data-px-phone] #pixel-world .pac-window {height:calc(100dvh - var(--ph-top) - var(--ph-b) - 58px - 130px);min-height:128px;flex:1;width:auto;}
+ html[data-px-phone] #pixel-world .pac-log {left:var(--ph-l);right:auto;top:calc(var(--ph-top) - var(--pw-announcement-height,0px) + var(--pac-head,58px));bottom:auto;width:330px;flex-direction:row;align-items:flex-start;}
+ html[data-px-phone] #pixel-world .pac-window {height:calc(100dvh - var(--ph-top) - var(--ph-b) - var(--pac-head,58px) - 130px);min-height:128px;flex:1;width:auto;}
  html[data-px-phone] #pixel-world .pac-tabs button {min-height:40px;font-size:13px;}
  html[data-px-phone] #pixel-world .pac-list {padding:0 8px 4px;}
  html[data-px-phone] #pixel-world .pac-row {padding:3px 0;font-size:12px;line-height:1.4;}

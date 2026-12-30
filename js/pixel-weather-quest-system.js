@@ -51,7 +51,8 @@
             const q=QUESTS[id];if(q.giver!==npcId||q.map!==mapId)continue;
             const v=view(state,id,now);
             if(v.ready)return {id,type:'claim'};
-            if(!v.accepted&&!v.done&&doneToday(state,now).length<DAILY&&q.weather.includes(weather))return {id,type:'accept'};
+            // 每天合計三件：手上進行中的也算，免得先接一堆再一次回報。
+            if(!v.accepted&&!v.done&&doneToday(state,now).length+Object.keys(book(state).active).filter(has).length<DAILY&&q.weather.includes(weather))return {id,type:'accept'};
         }
         return null;
     }

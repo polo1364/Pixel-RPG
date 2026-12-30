@@ -16,6 +16,8 @@ let checks=0;function check(value,message){assert.ok(value,message);checks++;}
    await page.clock.install();if(!page.__openingSkip){page.__openingSkip=true;await page.addLocatorHandler(page.locator('#pixel-opening[open]'),()=>page.locator('#po-film-skip').click());}await page.goto('http://127.0.0.1:8322',{waitUntil:'load'});
    await page.click('#new-game-btn');await page.fill('#character-name','步態隔離驗收');await page.clock.runFor(200);await require('./pixel-pager-helpers.cjs').pickClass(page,character.name);
    await page.click('#confirm-character-btn');await page.getByText('方案一',{exact:true}).click();await page.click('#confirm-skill-btn');await page.waitForFunction(()=>window.PixelWorld?.active);await page.evaluate(name=>PixelCharacterArt.sprite(name).decode(),character.name);
+   // 時鐘只裝不停的話，真實時間也會推進遊戲，每次取樣走的距離忽大忽小，步態會被跳過；停住後只由 runFor 推進。
+   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
    const pixelCheck=await page.evaluate(async({character,entry})=>{
     const load=async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);return c.getContext('2d');};
     const live=await load(PixelCharacterArt.get(character.name).sheet),approved=await load('assets/pixel-characters/source/whole-walk-v4/'+entry.approvedAtlas),idle=await load('assets/pixel-characters/source/whole-walk-v4/'+entry.idle);

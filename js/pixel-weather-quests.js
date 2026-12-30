@@ -296,8 +296,8 @@
     // What an errand is offering right now, for the atlas.
     const offering=mapId=>Object.keys(Q).filter(id=>Q[id].map===mapId&&S.action(state(),Q[id].giver,mapId,skyOf(mapId))?.type==='accept').map(id=>Q[id].title)[0]||null;
     function render(host){
-        const done=S.doneToday(state(),Date.now()).length;
-        const head=el('header','psq-weather');head.append(el('small','','天氣見聞 / 特殊天氣才會遇到'),el('h3','','天氣見聞'),el('p','',`今日已完成 ${done} / ${S.DAILY} 件`));host.append(head);
+        const done=S.doneToday(state(),Date.now()).length,doing=Object.keys(S.book(state()).active).filter(id=>Q[id]).length;
+        const head=el('header','psq-weather');head.append(el('small','','天氣見聞 / 特殊天氣才會遇到'),el('h3','','天氣見聞'),el('p','',`今日已完成 ${done} / ${S.DAILY} 件`+(doing?`，進行中 ${doing} 件（進行中的也算在每日 ${S.DAILY} 件內）`:'')));host.append(head);
         const list=el('div','psq-evidence psq-errands');
         for(const id in Q){
             const q=Q[id],v=S.view(state(),id),card=el('article',v.accepted||v.keepsake?'is-known':'');card.dataset.weatherQuest=id;

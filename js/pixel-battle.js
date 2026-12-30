@@ -167,7 +167,7 @@
         root.PixelAudio?.discard(settlementSound);settlementSound=null;
         enemy=value;regionId=record().regionId;phase='combat';lines=[];show();ui.title.textContent='山野交鋒';ui.status.textContent='自動戰鬥中';panel.dataset.phase='combat';ui.enemyCard.hidden=false;ui.figure.hidden=false;ui.outcome.hidden=true;
         if(ui.affixInfo.open)ui.affixInfo.close();
-        ui.log.replaceChildren();showName(ui.enemyName,enemy);ui.enemyLevel.textContent=`Lv.${enemy.level}`;ui.rank.textContent=enemy.isSpecialBoss?'特殊魔尊':enemy.isBoss?'區域魔尊':enemy.isElite?'精英妖王':'山野妖獸';
+        ui.log.replaceChildren();showName(ui.enemyName,enemy);ui.enemyLevel.textContent=`Lv.${enemy.level}`;ui.rank.textContent=(enemy.isSpecialBoss?'特殊魔尊':enemy.isBoss?'區域魔尊':enemy.isElite?'精英妖王':'山野妖獸')+(enemy.powerScale?' · 強化 +'+enemy.powerScale+'%':'');
         root.PixelMonsterArt?.clear(ui);ui.arena.style.backgroundImage='';ui.figure.classList.remove('pb-dungeon-art','pb-time-art','pb-element-art');ui.enemyImage.style.left='';ui.enemyImage.style.top='';
         const art=RegionMonsterCatalog.getById(enemy.catalogId);ui.enemyImage.hidden=!art?.image;if(art?.image)ui.enemyImage.src=art.image;
         ui.enemyImage.alt=enemy.baseName||enemy.name;ui.figure.dataset.fallback=enemy.icon||'妖';
@@ -321,7 +321,8 @@
         if(!ending)root.PixelBattleVfx?.stop();
         // Defer the original settlement's intermediate saves, then commit rewards and receipt together.
         settling=true;phase='result';record().phase='result';record().outcome=outcome;
-        if(outcome !== 'victory' && gameState.pixelMounts) gameState.pixelMounts.riding = false;
+        // 野外戰敗／認輸回村後步行；副本與試煉只是暫停騎乘，回到戶外照舊。
+        if(outcome !== 'victory' && !record().challenge && gameState.pixelMounts) gameState.pixelMounts.riding = false;
         try{settlementSound=captureSound(()=>{if(record().challenge){record().challengeResult=challengeSystem(record().challenge).settle(outcome,record().challenge,value,stats);}else if(outcome==='victory'){victory(value,stats);root.PixelStory?.victory(record());root.PixelMounts?.victory(gameState,record());}else{defeat();root.PixelWorld?.returnToVillage();}});}
         finally{settling=false;}
         if(battleEndCallback){const done=battleEndCallback;battleEndCallback=null;done();}

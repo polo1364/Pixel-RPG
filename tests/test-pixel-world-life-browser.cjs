@@ -26,9 +26,12 @@ async function fits(page,label){
 }
 async function main(){const browser=await chromium.launch();try{
     for(const [mode,width,height,dpr]of[['desktop',1440,900,2],['portrait',390,844,3],['landscape',844,390,2]]){
-        const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),page=await context.newPage();
-        page.on('pageerror',e=>errors.push(mode+': '+e.message));page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322')&&r.status()>=400)failures.push(r.url());});
-        await fresh(page,'劍仙真君');
+        const open=async()=>{
+            const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,isMobile:mode!=='desktop',hasTouch:mode!=='desktop'}),page=await context.newPage();
+            page.on('pageerror',e=>errors.push(mode+': '+e.message));page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322')&&r.status()>=400)failures.push(r.url());});
+            await fresh(page,'劍仙真君');return {context,page};
+        };
+        let {context,page}=await open(),visited=0;
         const population=await page.evaluate(()=>{
             const c=PixelWorldData.createCatalog(PixelWorldBridge.sources());
             return c.entries.map(e=>({mapId:e.id,npcs:PixelLife.npcs(e.id).map(n=>({id:n.id,name:n.name,ambient:n.ambient,species:n.species}))}));
@@ -38,6 +41,8 @@ async function main(){const browser=await chromium.launch();try{
         const targets=mode==='desktop'?population.flatMap(m=>m.npcs.filter(n=>n.ambient).map(n=>({mapId:m.mapId,...n}))):representatives;
         const photographed=new Set();
         for(const target of targets){
+            // 無頭瀏覽器在同一分頁反覆換圖一百多次後分頁會崩潰（真實瀏覽器 1500 次不會）；每 60 次換新分頁。
+            if(visited&&visited%60===0){await context.close();({context,page}=await open());}visited++;
             const n=await place(page,target.mapId,target.id);await page.clock.runFor(32);
             check(await page.evaluate(id=>PixelWorld.getSnapshot().nearNpc===id,target.id),mode+' nearby '+target.id);
             const before=await page.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp,inventory:gameState.inventory,story:gameState.pixelStory}));

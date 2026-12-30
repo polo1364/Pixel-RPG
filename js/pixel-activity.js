@@ -183,6 +183,9 @@
             host=target;host.classList.add('pac-log');
             toggle=el('button','pac-toggle');toggle.type='button';toggle.setAttribute('aria-controls','pac-window');
             toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span>日誌</span>';
+            // 手機橫式：地名列放不下會換到第二行，日誌鈕跟著整個頂列往下排，才不會蓋住地名。
+            const head=document.querySelector('#pixel-world .pw-header');
+            if(head&&root.ResizeObserver)new ResizeObserver(()=>host.style.setProperty('--pac-head',(head.offsetHeight+8)+'px')).observe(head);
             badge=el('i','pac-badge');badge.hidden=true;badge.setAttribute('aria-hidden','true');toggle.append(badge);
             toggle.onclick=()=>{setOpen(!open);toggle.blur();};
             ticker=el('div','pac-ticker');ticker.setAttribute('aria-hidden','true');

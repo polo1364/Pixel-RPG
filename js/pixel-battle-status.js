@@ -4,7 +4,7 @@
     const count=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):null;
     const names={crit_down:'暴擊率降低',all_down:'全屬性降低',control:'受控',atk_down:'攻擊降低',def_down:'防禦降低',speed_down:'速度降低',spd_down:'速度降低',stun:'暈眩',freeze:'凍結',frost:'寒霜',slow:'緩速',poison:'中毒',bleed:'流血',fire:'灼燒',ice:'冰寒',earth:'石化',defReduce:'防禦降低',curse_damageTaken:'易傷',curse_criticalDamageTaken:'暴擊易傷',nextBurnDamage:'灼燒強化',nextPoisonDamage:'毒傷強化',nextLightningDamage:'雷擊強化',healingReceived:'受療提升',debuffResistance:'減益抵抗',controlDuration:'控制延長',controlAccuracy:'控制命中',followUpChance:'追擊提升'};
     const units={round:'回合',player:'次自身出手',enemy:'次自身出手',hit:'次受擊',trigger:'次觸發',battle:'戰'};
-    const clocks={round:'依原戰鬥回合結算；雙方各自出手都可能推進回合。',player:'依玩家自身出手的原結算時機扣除；不按敵方出手扣除。',enemy:'依此怪物自身出手的原結算時機扣除；不按玩家出手扣除。',hit:'依有效受擊消耗，不是回合倒數。',trigger:'依效果實際觸發消耗，不是回合倒數。',battle:'戰鬥結束時扣除，不按單次出手扣除。'};
+    const clocks={round:'雙方每次出手都算一回合，所以畫面上的一輪通常會扣兩回合。',player:'依玩家自身出手的原結算時機扣除；不按敵方出手扣除。',enemy:'依此怪物自身出手的原結算時機扣除；不按玩家出手扣除。',hit:'依有效受擊消耗，不是回合倒數。',trigger:'依效果實際觸發消耗，不是回合倒數。',battle:'戰鬥結束時扣除，不按單次出手扣除。'};
     function icon(name){
         if(/毒|咒|蠱/.test(name))return 'poison';if(/血|撕裂/.test(name))return 'blood';
         if(/火|焰|灼/.test(name))return 'fire';if(/寒|冰|凍|霜/.test(name))return 'ice';

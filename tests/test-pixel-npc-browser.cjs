@@ -9,14 +9,19 @@ async function createCharacter(p){
 const out=path.resolve(__dirname,'../tmp/npc-world-qa');fs.mkdirSync(out,{recursive:true});
 const results=[],errors=[],http=[];function check(v,m){assert.ok(v,m);results.push(m);}
 (async()=>{const b=await chromium.launch();try{
-    const context=await b.newContext({viewport:{width:1440,height:900}}),p=await context.newPage();
-    p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322/')&&r.status()>=400)http.push(r.url());});
-    await p.clock.install();await createCharacter(p);
+    const open=async()=>{
+        const context=await b.newContext({viewport:{width:1440,height:900}}),p=await context.newPage();
+        p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8322/')&&r.status()>=400)http.push(r.url());});
+        await p.clock.install();await createCharacter(p);return {context,p};
+    };
+    let {context,p}=await open(),visited=0;
     const cases=await p.evaluate(()=>{
         const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),entries=c.entries.filter(e=>['village','town','region','time'].includes(e.kind)||e.kind==='dungeon'&&e.difficulty===Object.keys(c.sources.dungeons[e.sourceId].difficulties)[0]||e.kind==='element'&&e.floor===1||e.kind==='endless');
         return entries.flatMap(e=>PixelLife.npcs(e.id).map(n=>({map:e.id,npc:n.id,name:n.name,art:n.art,kind:e.kind})));
     });
     for(const target of cases){
+        // 無頭瀏覽器在同一分頁反覆換圖一百多次後分頁會崩潰（真實瀏覽器 1500 次不會）；每 60 次換新分頁。
+        if(visited&&visited%60===0){await context.close();({context,p}=await open());}visited++;
         const before=await p.evaluate(t=>{
             PixelLife.close();PixelWorld.leave();
             const D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),entry=c.get(t.map),map=D.makeMap(entry,c),n=PixelLife.npcs(t.map).find(n=>n.id===t.npc);

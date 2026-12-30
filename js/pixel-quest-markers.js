@@ -11,7 +11,8 @@
         if(side)for(const [id,map]of Object.entries(side.people)){const type=side.action(state,id);if(map===mapId&&(type==='accept'||type==='claim'))add(id,'side',type==='claim'?'?':'!');}
         const long=root.PixelLongformSystem,c=long?.campaign(state);
         if(c&&long.unlocked(state))for(const q of c.quests){const view=long.view(state,q.id);if(view.locked||view.complete||view.error)continue;
-            if(!view.accepted){for(const p of long.contacts(state,q.id))if(location(p.npcId,p.mapId)===mapId&&(!p.gate||state.pixelStory?.dialogue?.[p.npcId]===true))add(p.npcId,q.kind,'!');}
+            // 守門人只管放行，對話裡沒有可接的委託，所以不在他們頭上標「!」。
+            if(!view.accepted){for(const p of long.contacts(state,q.id))if(!p.gate&&location(p.npcId,p.mapId)===mapId)add(p.npcId,q.kind,'!');}
             else if(view.node?.type==='report'&&view.node.mapId===mapId)add(q.id+':'+view.node.targetId,q.kind,'?');
         }
         for(const m of root.PixelMounts?.getSnapshot(state,null).available || [])if(m.accepted && !m.owned && m.node?.type==='talk' && m.node.mapId===mapId)add(m.node.npcId,'side','?');
