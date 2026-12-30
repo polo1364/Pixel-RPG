@@ -291,7 +291,7 @@
         if (effect.armorPen) parts.push('破甲 ' + Math.round(effect.armorPen * 100) + '%');
         if (effect.doubleAttackChance) parts.push('連擊 ' + Math.round(effect.doubleAttackChance * 100) + '%');
         if (effect.revive) parts.push('復活並回復 ' + Math.round((effect.revivePercent || 0) * 100) + '% 生命');
-        if (effect.resetChance) parts.push('時空重置 ' + Math.round(effect.resetChance * 100) + '%');
+        if (effect.resetChance) parts.push('出手後再動 ' + Math.round(effect.resetChance * 100) + '%');
         if (effect.elementalAttack) parts.push('攻擊附帶元素效果');
         if (effect.stackingAtk) parts.push('每次攻擊增加 ' + (Math.round(effect.stackingAtk * 1000) / 10) + '% 攻擊，最多 ' + Math.max(0, Math.floor(effect.maxStacks || 0)) + ' 層');
         if (effect.damageVariance) parts.push('傷害波動 ±' + Math.round(effect.damageVariance * 100) + '%');
