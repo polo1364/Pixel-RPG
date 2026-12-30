@@ -129,6 +129,9 @@
 #pb-screen[data-phase="combat"]>.pbh-msg li{margin:0!important;padding:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#dfe8ea!important;font:inherit!important;background:none!important;border:0!important}
 #pb-screen[data-phase="combat"]>.pbh-msg li:not(:last-child){color:#9fadb1!important}
 #pb-screen[data-phase="combat"]>.pbh-msg li b{color:#ff8f75!important;font-weight:800!important}
+#pb-screen[data-phase="combat"]>.pbh-msg li[data-tone="hit"] b{color:#ffd95a!important}
+#pb-screen[data-phase="combat"]>.pbh-msg li[data-tone="heal"] b{color:#7dea9a!important}
+#pb-screen[data-phase="combat"]>.pbh-msg li[data-tone="hurt"] b{color:#ff7a66!important}
 #pb-screen[data-phase="combat"]>.pbh-msg .pbh-now{align-self:flex-start!important;max-width:100%!important;margin:5px 0 0!important;padding:1px 8px!important;background:#27323a!important;color:#fff!important;font-size:14px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #pb-screen[data-phase="combat"]>.pbh-msg .pbh-now:empty{display:none!important}
 #pb-screen[data-phase="combat"][data-atb="choose"]>.pbh-msg .pbh-now{background:var(--h-me-hi)!important;color:#0a0e12!important}

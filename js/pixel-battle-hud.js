@@ -24,7 +24,7 @@
     function logLine(source){
         const li=node('li'),text=clean(source);
         text.split(/(\d[\d,]*(?:\.\d+)?%?)/).forEach((part,i)=>{if(part)li.append(i%2?node('b','',part):part);});
-        li.dataset.text=text;return li;
+        li.dataset.text=text;li.dataset.tone=source.dataset.tone||'';return li;
     }
     function face(card,src,fallback){
         let box=card.querySelector(':scope>.pbh-face');

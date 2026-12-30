@@ -128,3 +128,17 @@
 @media(pointer:coarse) and (max-height:520px) {
  #pb-screen[data-phase=combat] .pb-arena[data-affixes=true][data-foes="1"] { min-height:260px; flex-shrink:0; }
 }
+
+/* 交戰紀錄：類別色標、整行依類別上色，數字依受傷／造成／回復分色。 */
+.pb-log-line { --log:#aab6c4; }
+.pb-log-line[data-family=attack] { --log:#ffb45c; } .pb-log-line[data-family=skill] { --log:#5fd4ff; } .pb-log-line[data-family=affix] { --log:#c79bff; }
+.pb-log-line[data-family=heal] { --log:#6fe08f; } .pb-log-line[data-family=ally] { --log:#ff9ecb; } .pb-log-line[data-family=element] { --log:#5fe0c8; }
+.pb-log-line[data-family=reward] { --log:#ffd95a; } .pb-log-line[data-family=danger],.pb-log-line[data-tone=hurt] { --log:#ff7a66; }
+#pvp-info ol:has(> .pb-log-line) { margin:8px 0; padding:0; list-style:none; }
+#pvp-info .pb-log-line { margin:0 0 3px; padding:5px 8px 5px 9px; border-left:3px solid var(--log); background:color-mix(in srgb,var(--log) 15%,transparent); line-height:1.5; overflow-wrap:anywhere; }
+#pvp-info .pb-log-kind { display:inline-block; margin-right:8px; padding:0 6px; background:var(--log); color:#10151c; font-size:11px; font-weight:800; letter-spacing:.08em; line-height:1.6; vertical-align:1px; }
+#pvp-info .pb-log-sep { display:none; }
+#pvp-info .pb-log-round { margin-right:6px; color:color-mix(in srgb,var(--log) 70%,#fff); font-style:normal; font-weight:700; }
+#pvp-info .pb-log-num { color:#fff; font-weight:800; }
+#pvp-info .pb-log-line[data-tone=hit] .pb-log-num { color:#ffd95a; } #pvp-info .pb-log-line[data-tone=heal] .pb-log-num { color:#7dea9a; } #pvp-info .pb-log-line[data-tone=hurt] .pb-log-num { color:#ff9484; }
+#pvp-info .pb-log-crit { margin-left:4px; padding:0 4px; background:#ffd95a; color:#10151c; font-style:normal; font-size:11px; font-weight:800; }

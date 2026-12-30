@@ -199,7 +199,7 @@
         let bar=panel.querySelector('.pvp-battle-tools');
         if(!bar){bar=node('nav','pvp-battle-tools');const select=node('select');select.setAttribute('aria-label','查看戰鬥對象');
             const details=button('技能與狀態',()=>{const cards=[...panel.querySelectorAll('.pb-floating-card')],card=cards[Number(select.value)];if(!card)return;info(card.querySelector('h2').textContent+' · 當前狀態',(body,dialog)=>{body.append(node('p','',card.querySelector('.pb-hp-text').textContent));const controls=[...card.querySelectorAll('button:not(.pb-live-status)')].filter(n=>!n.hidden);for(const control of controls){const b=button(control.getAttribute('aria-label')||control.title||control.textContent,()=>{dialog.close();control.click();});body.append(b);}if(!controls.length)body.append(node('p','','目前沒有額外技能或效果。'));});});
-            const log=button('交戰紀錄',()=>info('交戰紀錄 · 開啟時的紀錄',body=>{body.append(node('p','',panel.querySelector('.pb-enemy-details').textContent));const list=node('ol');for(const item of [...panel.querySelectorAll('#pb-combat-log>li')].reverse())list.append(node('li','',item.textContent));body.append(list);}));
+            const log=button('交戰紀錄',()=>info('交戰紀錄 · 開啟時的紀錄',body=>{body.append(node('p','',panel.querySelector('.pb-enemy-details').textContent));const list=node('ol');for(const item of [...panel.querySelectorAll('#pb-combat-log>li')].reverse())list.append(item.cloneNode(true));body.append(list);}));
             bar.append(select,details,log);panel.querySelector('.pb-header').after(bar);select.onchange=()=>battleTools();
         }
         const cards=[...panel.querySelectorAll('.pb-floating-card')],select=bar.querySelector('select'),previous=select.value;

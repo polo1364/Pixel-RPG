@@ -62,6 +62,22 @@
         pieces.forEach((piece,index)=>{if(index)host.append(realm,...nameParts(foe));if(piece)host.append(piece);});
         return host;
     }
+    // 交戰紀錄一行：類別做成色標、整行依類別上色、數字依「我方受傷／我方造成／回復」分色；原文裡的 emoji 不顯示。
+    const logEmoji=/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]+\s*/gu;
+    const logFamilies={attack:['戰鬥','遭遇'],skill:['技能','職業','流派','功法','悟道','特殊'],affix:['詞綴','命格','心魔'],heal:['回復','使用','靈丹','增益','護盾'],ally:['隨從','寵物','生肖','卡牌'],element:['元素','靈根','套裝'],reward:['獎勵','掉落','勝利','升級'],danger:['失敗']};
+    function logItem(text,foe){
+        const clean=String(text).replace(logEmoji,''),cut=clean.indexOf(' · '),kind=cut>0&&cut<=6?clean.slice(0,cut):'',body=kind?clean.slice(cut+3):clean,li=node('li','pb-log-line');
+        li.dataset.family=Object.keys(logFamilies).find(key=>logFamilies[key].includes(kind))||'other';
+        li.dataset.tone=/回復/.test(body)?'heal':/玩家受到|反彈了|攻擊被玩家/.test(body)||(kind==='戰鬥'&&/造成/.test(body)&&!/玩家攻擊/.test(body))?'hurt':/造成/.test(body)?'hit':'';
+        if(kind)li.append(node('b','pb-log-kind',kind),node('span','pb-log-sep',' · '));
+        const line=namedText(node('span','pb-log-text'),body,foe);
+        for(const child of [...line.childNodes]){
+            if(child.nodeType!==3)continue;
+            const parts=child.textContent.split(/(第 \d+ 輪|（暴擊）|\d[\d,]*(?:\.\d+)?%?)/);if(parts.length<2)continue;
+            child.replaceWith(...parts.filter(Boolean).map((part,index)=>/^第 \d+ 輪$/.test(part)?node('em','pb-log-round',part):part==='（暴擊）'?node('em','pb-log-crit',part):/^\d/.test(part)?node('b','pb-log-num',part):part));
+        }
+        li.append(line);return li;
+    }
     function ensure(){
         if(panel)return;
         panel=node('dialog','pb-screen');panel.id='pb-screen';panel.setAttribute('aria-labelledby','pb-title');
@@ -308,7 +324,7 @@
         if(!panel||!['combat','result'].includes(phase))return;
         const content=plain(message);
         if(phase==='combat'&&['生肖','隨從'].includes(type))root.PixelBattleVfx?.companion(getActiveCompanion(),content);
-        const li=namedText(node('li'),`${type} · ${content}`,enemy);lines.push(li.textContent);if(lines.length>80)lines.shift();
+        const li=logItem(`${type} · ${content}`,enemy);lines.push(li.textContent);if(lines.length>80)lines.shift();
         ui.log.append(li);while(ui.log.childElementCount>80)ui.log.firstChild.remove();
         if(phase!=='combat'||panel.dataset.journal==='open')ui.log.scrollTop=ui.log.scrollHeight;
     }
@@ -396,7 +412,7 @@
         if(r.challenge&&(!challengeSystem(r.challenge).validChallenge(r.challenge)||(r.phase==='result'&&!r.challengeResult))){gameState.pixelBattle=null;clearActiveEncounter();return false;}
         regionId=r.regionId;
         if(r.phase==='result'){
-            clearActiveEncounter();phase='result';show();lines=Array.isArray(r.logs)?r.logs.slice():[];ui.log.replaceChildren(...lines.map(t=>node('li','',String(t))));saved=!legacy||persistGameSnapshot({recordOfflineTime:true,silent:true});renderResult();return true;
+            clearActiveEncounter();phase='result';show();lines=Array.isArray(r.logs)?r.logs.slice():[];ui.log.replaceChildren(...lines.map(t=>logItem(t,null)));saved=!legacy||persistGameSnapshot({recordOfflineTime:true,silent:true});renderResult();return true;
         }
         if(r.phase==='combat'&&normalizeActiveEncounter(gameState.activeEncounter)){
             if(r.challenge?.kind==='fiveElement')root.PixelElements.prepareContext(r.challenge);resumeActiveEncounter();return true;
