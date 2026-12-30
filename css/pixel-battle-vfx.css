@@ -135,7 +135,7 @@
 .pb-log-line[data-family=heal] { --log:#6fe08f; } .pb-log-line[data-family=ally] { --log:#ff9ecb; } .pb-log-line[data-family=element] { --log:#5fe0c8; }
 .pb-log-line[data-family=reward] { --log:#ffd95a; } .pb-log-line[data-family=danger],.pb-log-line[data-tone=hurt] { --log:#ff7a66; }
 #pvp-info ol:has(> .pb-log-line) { margin:8px 0; padding:0; list-style:none; }
-#pvp-info .pb-log-line { margin:0 0 3px; padding:5px 8px 5px 9px; border-left:3px solid var(--log); background:color-mix(in srgb,var(--log) 15%,transparent); line-height:1.5; overflow-wrap:anywhere; }
+#pvp-info .pb-log-line { margin:0 0 3px; padding:5px 8px 5px 9px; border-left:3px solid var(--log); background:color-mix(in srgb,var(--log) 10%,#12161e); color:#f6f3e8; line-height:1.5; overflow-wrap:anywhere; }
 #pvp-info .pb-log-kind { display:inline-block; margin-right:8px; padding:0 6px; background:var(--log); color:#10151c; font-size:11px; font-weight:800; letter-spacing:.08em; line-height:1.6; vertical-align:1px; }
 #pvp-info .pb-log-sep { display:none; }
 #pvp-info .pb-log-round { margin-right:6px; color:color-mix(in srgb,var(--log) 70%,#fff); font-style:normal; font-weight:700; }

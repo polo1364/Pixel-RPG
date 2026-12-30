@@ -11,3 +11,15 @@
 .pjl-confirm{padding:20px;border:3px double var(--px-muted);background:var(--px-inset);margin:16px 0}.pjl-confirm[hidden]{display:none}#pj-panel .pjl-confirm h4{font-size:20px;color:var(--ink);margin:0 0 10px}.pjl-confirm p{font-size:14px;line-height:1.8}.pjl-confirm button{margin:8px 10px 0 0}.pjl-confirm-clear{background:var(--xy-raised)!important;color:var(--xy-text)!important}
 .pjl-journal button:focus-visible,.pjl-journal select:focus-visible{outline:3px solid var(--px-ink);outline-offset:3px}
 @media(max-width:700px){#pj-panel[data-screen=journal] .pj-content{padding:15px}.pjl-controls>button{flex:1 0 44px;padding:10px 8px}.pjl-other{width:100%;margin-left:0}.pjl-other select{flex:1}.pjl-entries li{grid-template-columns:1fr;gap:10px;padding:16px 8px}.pjl-meta{flex-direction:row;align-items:center;justify-content:space-between}.pjl-toolbar{flex-wrap:wrap}.pjl-toolbar button{width:100%}.pjl-confirm button{width:100%;margin-right:0}}
+
+/* 類別色標＋整行色條；底色壓深、字用亮色，確保對比。 */
+#pj-panel .pjl-entries li[data-family]{--log:#aab6c4;border-left:4px solid var(--log);background:color-mix(in srgb,var(--log) 9%,#12161e);padding-left:10px}
+#pj-panel .pjl-entries li[data-family=attack]{--log:#ffb45c}#pj-panel .pjl-entries li[data-family=skill]{--log:#5fd4ff}#pj-panel .pjl-entries li[data-family=affix]{--log:#c79bff}
+#pj-panel .pjl-entries li[data-family=heal]{--log:#6fe08f}#pj-panel .pjl-entries li[data-family=ally]{--log:#ff9ecb}#pj-panel .pjl-entries li[data-family=element]{--log:#5fe0c8}
+#pj-panel .pjl-entries li[data-family=reward]{--log:#ffd95a}#pj-panel .pjl-entries li[data-family=danger],#pj-panel .pjl-entries li[data-tone=hurt]{--log:#ff8a78}
+#pj-panel .pjl-entries li[data-family] .pjl-type,#pj-panel .pjl-entries li[data-family] .pjl-type *{background:var(--log);border-color:var(--log);color:#0d1117!important;font-weight:800}
+#pj-panel .pjl-entries li[data-family] .pjl-meta time{color:#d5dce4}
+#pj-panel .pjl-entries li[data-family] .pjl-message{color:#f6f3e8}
+#pj-panel .pjl-entries li[data-family] .pjl-message b{color:#fff;font-weight:800}
+#pj-panel .pjl-entries li[data-tone=hit] .pjl-message b,#pj-panel .pjl-entries li[data-family=reward] .pjl-message b{color:#ffe07a}
+#pj-panel .pjl-entries li[data-tone=heal] .pjl-message b{color:#8df0a8}#pj-panel .pjl-entries li[data-tone=hurt] .pjl-message b{color:#ffab9e}

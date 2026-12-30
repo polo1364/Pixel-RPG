@@ -32,7 +32,11 @@
         for(const entry of shown.reverse()){
             const row=el('li'),meta=el('div','pjl-meta');meta.append(el('span','pjl-type',entry.dataset.logType),el('time','',root.PixelCountdown.ago(Number(entry.dataset.logAt||NaN))));
             // Read text only; never copy legacy message markup or handlers into the new page.
-            row.append(meta,el('p','pjl-message',entry.querySelector('.log-text')?.textContent?.trim()||entry.textContent.trim()));fragment.append(row);
+            const style=root.PixelLogStyle,raw=entry.querySelector('.log-text')?.textContent?.trim()||entry.textContent.trim(),text=style?style.strip(raw).trim():raw,message=el('p','pjl-message');
+            // 數字另外標出來，傷害與回復量才看得清楚。
+            text.split(/(\d[\d,]*(?:\.\d+)?%?)/).forEach((part,index)=>{if(part)message.append(index%2?el('b','',part):part);});
+            if(style){row.dataset.family=style.family(entry.dataset.logType);row.dataset.tone=style.tone(entry.dataset.logType,text);}
+            row.append(meta,message);fragment.append(row);
         }
         if(!shown.length)fragment.append(el('li','pjl-empty',all.length?'此分類目前沒有紀錄。':'目前沒有紀錄，繼續行旅後會陸續記下。'));
         list.replaceChildren(fragment);host.querySelector('.pjl-clear').disabled=pending||!all.length;
