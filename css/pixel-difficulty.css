@@ -8,5 +8,8 @@
 #px-legacy-difficulty { width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); box-sizing:border-box; overflow:auto; }
 #px-legacy-difficulty::backdrop { background:#081a13dd; }
 #px-legacy-difficulty-confirm { width:100%; margin-top:12px; }
+/* 首頁主題會把按鈕底色換成近白色，淺色字會看不見；這裡自己指定深底淺字，選中與確認用金底深字。 */
+#px-legacy-difficulty button { background:#2b3947!important; color:#fff!important; -webkit-text-fill-color:currentColor!important; border-color:#6f8496!important; font-weight:700; }
+#px-legacy-difficulty button[aria-pressed="true"],#px-legacy-difficulty #px-legacy-difficulty-confirm { background:#ffe0a6!important; color:#2a1c10!important; border-color:#ffe0a6!important; }
 #px-settings .pxd-panel>p { grid-column:1 / -1; }
 @media (max-width:480px) { .pxd-panel .pxs-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }

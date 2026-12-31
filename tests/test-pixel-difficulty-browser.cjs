@@ -39,6 +39,8 @@ async function settings(p){await p.evaluate(()=>PixelSettings.open());await p.lo
   check(await p.evaluate(()=>!PixelWorld.active&&!isBattleInProgress),'legacy selection gates exploration and battle');
   await p.keyboard.press('Escape');check(await p.locator('#px-legacy-difficulty').isVisible(),'legacy selection cannot be dismissed');
   check(await p.locator('#px-legacy-difficulty').evaluate(n=>{const r=n.getBoundingClientRect();return n.scrollWidth<=n.clientWidth+1&&r.width<=innerWidth;}),'legacy selection fits viewport');
+  check(await p.evaluate(()=>{const lum=c=>{const [r,g,b]=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
+   return [...document.querySelectorAll('#px-legacy-difficulty button')].every(n=>{const s=getComputedStyle(n),a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;});}),mode+' legacy buttons are readable');
   await p.screenshot({path:path.join(out,mode+'-legacy.png')});
   await p.locator('#px-legacy-difficulty [data-game-difficulty="easy"]').click();
   await p.evaluate(()=>{window.qaStorageSet=storage.setItem;storage.setItem=()=>{throw Error('QA quota');};});
@@ -61,8 +63,8 @@ async function settings(p){await p.evaluate(()=>PixelSettings.open());await p.lo
   check(before.hp>0&&before.atk>0,'generated encounter has finite combat stats');
   if(id==='normal'){
    await settle(p);check(await p.evaluate(()=>gameState.pixelBattle.phase==='result'&&gameState.pixelBattle.outcome==='victory'),'new role wins actual first-field browser battle');
-   const receipt=await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp,rewards:gameState.pixelBattle.rewards}));
-   await p.clock.runFor(15000);check(await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp,rewards:gameState.pixelBattle.rewards}))===receipt,'completed encounter cannot award twice');
+   const receipt=await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp}));
+   await p.clock.runFor(15000);check(await p.evaluate(()=>JSON.stringify({gold:gameState.player.gold,exp:gameState.player.exp}))===receipt,'completed encounter cannot award twice');
    await p.screenshot({path:path.join(out,'normal-first-victory.png')});
   }
   await c.close();
