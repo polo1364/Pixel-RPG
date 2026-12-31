@@ -8,9 +8,9 @@
   display:grid!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
   margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;overflow:hidden!important;box-sizing:border-box!important;
   background:#0d1216!important;color:var(--h-text)!important;
-  grid-template-columns:14px 276px 12px minmax(0,1fr) 12px 66px 6px 66px 14px!important;
+  grid-template-columns:14px 276px 12px minmax(0,1fr) 12px 66px 6px 66px 6px 66px 14px!important;
   grid-template-rows:minmax(0,1fr) 14px 48px 6px 48px 12px!important;
-  grid-template-areas:"arena arena arena arena arena arena arena arena arena" ". . . . . . . . ." ". msg . cmd . st . log ." ". msg . cmd . . . . ." ". msg . cmd . tog . flee ." ". . . . . . . . ."!important;
+  grid-template-areas:"arena arena arena arena arena arena arena arena arena arena arena" ". . . . . . . . . . ." ". msg . cmd . . . st . log ." ". msg . cmd . . . . . . ." ". msg . cmd . spd . tog . flee ." ". . . . . . . . . . ."!important;
 }
 /* ── 把舊版面的樣式整塊清掉，再重新排 ── */
 #pb-screen[data-phase="combat"]>.pb-header,#pb-screen[data-phase="combat"]>.pb-header *,
@@ -160,15 +160,17 @@
 #pb-screen[data-phase="combat"]>.atb-actions>button:disabled small{color:#8b989c!important}
 #pb-screen[data-phase="combat"]>.atb-actions>button:disabled::before{background:#3d4a52!important;color:#cfd8da!important}
 /* 右側四顆功能鈕 */
-#pb-screen[data-phase="combat"]>.pvp-battle-tools>button,#pb-screen[data-phase="combat"]>.pb-header>.atb-auto,#pb-screen[data-phase="combat"]>.pb-footer>div>button{display:grid!important;place-items:center!important;min-width:0!important;min-height:44px!important;padding:0 2px!important;border:1px solid #5d6b73!important;background:#1c262e!important;color:#fff!important;font-family:inherit!important;font-size:13.5px!important;font-weight:700!important;line-height:1.25!important;text-align:center!important;white-space:nowrap!important;cursor:pointer!important;overflow:hidden!important}
+#pb-screen[data-phase="combat"]>.pvp-battle-tools>button,#pb-screen[data-phase="combat"]>.pb-header>:is(.atb-auto,.atb-speed),#pb-screen[data-phase="combat"]>.pb-footer>div>button{display:grid!important;place-items:center!important;min-width:0!important;min-height:44px!important;padding:0 2px!important;border:1px solid #5d6b73!important;background:#1c262e!important;color:#fff!important;font-family:inherit!important;font-size:13.5px!important;font-weight:700!important;line-height:1.25!important;text-align:center!important;white-space:nowrap!important;cursor:pointer!important;overflow:hidden!important}
 #pb-screen[data-phase="combat"]>:is(.pvp-battle-tools,.pb-header)>button:hover:not(:disabled),#pb-screen[data-phase="combat"]>.pb-footer>div>button:hover{filter:brightness(1.25)!important}
 #pb-screen[data-phase="combat"]>:is(.pvp-battle-tools,.pb-header)>button:focus-visible,#pb-screen[data-phase="combat"]>.pb-footer>div>button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 #pb-screen[data-phase="combat"]>:is(.pvp-battle-tools,.pb-header)>button:disabled{opacity:.5!important;cursor:default!important}
 #pb-screen[data-phase="combat"]>.pvp-battle-tools>button{white-space:normal!important;text-wrap:balance!important;font-size:12px!important;line-height:1.2!important;word-break:keep-all!important;overflow-wrap:anywhere!important}
 #pb-screen[data-phase="combat"]>.pvp-battle-tools>button:nth-of-type(1){grid-area:st!important}
 #pb-screen[data-phase="combat"]>.pvp-battle-tools>button:nth-of-type(2){grid-area:log!important}
+#pb-screen[data-phase="combat"]>.pb-header>.atb-speed{border-color:#8a7a45!important;color:#e6d9a8!important}
 #pb-screen[data-phase="combat"]>.pb-header>.atb-auto{grid-area:tog!important;border-color:#8a7a45!important;color:#e6d9a8!important}
-#pb-screen[data-phase="combat"]>.pb-header>.atb-auto[aria-pressed="true"]{border-color:var(--h-gold)!important;background:#3a2d08!important;color:var(--h-gold)!important}
+#pb-screen[data-phase="combat"]>.pb-header>.atb-speed{grid-area:spd!important;white-space:pre-line!important}
+#pb-screen[data-phase="combat"]>.pb-header>:is(.atb-auto,.atb-speed)[aria-pressed="true"]{border-color:var(--h-gold)!important;background:#3a2d08!important;color:var(--h-gold)!important}
 #pb-screen[data-phase="combat"]>.pb-footer>div{grid-area:flee!important;display:grid!important;gap:6px!important;min-width:0!important;z-index:2!important}
 #pb-screen[data-phase="combat"]>.pb-footer>div>button{border-color:var(--h-foe)!important;color:#ffb9a8!important;background:#2e120d!important}
 /* 按下認輸後的「繼續戰鬥／確認認輸」：蓋住整塊功能鈕區 */
@@ -223,16 +225,16 @@
 }
 /* ── 中等寬度：訊息框縮窄 ── */
 @media (max-width:1000px) and (min-height:561px){
-  #pb-screen[data-phase="combat"]{grid-template-columns:10px 200px 10px minmax(0,1fr) 10px 60px 6px 60px 10px!important}
+  #pb-screen[data-phase="combat"]{grid-template-columns:10px 200px 10px minmax(0,1fr) 10px 60px 6px 60px 6px 60px 10px!important}
   #pb-screen[data-phase="combat"] .pb-floating-card{width:calc(50% - 112px)!important}
 }
 
 /* ── 手機橫式（高度不足）：對戰列壓成一行，指令臺只有一排，訊息改成浮條 ── */
 @media (max-height:560px){
   #pb-screen[data-phase="combat"]{--h-face:42px;--h-name:14.5px;--h-tag:10.5px;--h-hp:18px;--h-hptext:11.5px;--h-chip:11px;--h-pad:6px;
-    grid-template-columns:max(12px,env(safe-area-inset-left)) minmax(0,1fr) 10px 60px 5px 52px 5px 52px 5px 52px max(12px,env(safe-area-inset-right))!important;
+    grid-template-columns:max(12px,env(safe-area-inset-left)) minmax(0,1fr) 10px 52px 5px 60px 5px 52px 5px 52px 5px 52px max(12px,env(safe-area-inset-right))!important;
     grid-template-rows:minmax(0,1fr) 9px 48px 7px!important;
-    grid-template-areas:"arena arena arena arena arena arena arena arena arena arena arena" ". . . . . . . . . . ." ". cmd . st . log . tog . flee ." ". . . . . . . . . . ."!important}
+    grid-template-areas:"arena arena arena arena arena arena arena arena arena arena arena arena arena" ". . . . . . . . . . . . ." ". cmd . spd . st . log . tog . flee ." ". . . . . . . . . . . . ."!important}
   #pb-screen[data-phase="combat"] .pb-floating-card{width:calc(50% - 100px)!important;max-width:330px!important;column-gap:7px!important;padding:5px 18px 5px 5px!important;background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important}
   #pb-screen[data-phase="combat"] .pb-floating-card:not(.pb-player-card){padding:5px 5px 5px 18px!important;border:0!important;clip-path:none!important}
   #pb-screen[data-phase="combat"] .pb-player-card{border:0!important;clip-path:none!important;left:max(10px,env(safe-area-inset-left))!important}
@@ -268,7 +270,7 @@
   #pb-screen[data-phase="combat"]>.atb-actions>button[data-command="attack"]>span{font-size:16px!important}
   #pb-screen[data-phase="combat"]>.atb-actions>button small{font-size:10.5px!important}
   #pb-screen[data-phase="combat"]>.atb-actions>button::before{display:none!important}
-  #pb-screen[data-phase="combat"]>.pvp-battle-tools>button,#pb-screen[data-phase="combat"]>.pb-header>.atb-auto,#pb-screen[data-phase="combat"]>.pb-footer>div>button{font-size:12px!important}
+  #pb-screen[data-phase="combat"]>.pvp-battle-tools>button,#pb-screen[data-phase="combat"]>.pb-header>:is(.atb-auto,.atb-speed),#pb-screen[data-phase="combat"]>.pb-footer>div>button{font-size:12px!important}
   #pb-screen[data-phase="combat"]>.pvp-battle-tools>button{font-size:11px!important;padding:0!important}
   #pb-screen[data-phase="combat"]>.pb-header>.atb-auto{white-space:normal!important;word-spacing:100vw!important}
   #pb-screen[data-phase="combat"]>.pb-footer>div:has(button+button){grid-area:st/st/flee/flee!important;grid-template-columns:1fr 1fr!important}
@@ -280,9 +282,9 @@
 /* ── 手機直式：回合區在最上，雙方面板並排，指令臺上下堆疊 ── */
 @media (max-width:700px) and (orientation:portrait){
   #pb-screen[data-phase="combat"]{--h-face:38px;--h-name:13.5px;--h-tag:10.5px;--h-hp:18px;--h-hptext:11px;--h-chip:11px;--h-pad:8px;
-    grid-template-columns:10px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 10px!important;
+    grid-template-columns:10px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 10px!important;
     grid-template-rows:minmax(0,1fr) 8px auto 8px 74px 6px 46px max(10px,env(safe-area-inset-bottom))!important;
-    grid-template-areas:"arena arena arena arena arena arena arena arena arena" ". . . . . . . . ." ". msg msg msg msg msg msg msg ." ". . . . . . . . ." ". cmd cmd cmd cmd cmd cmd cmd ." ". . . . . . . . ." ". st . log . tog . flee ." ". . . . . . . . ."!important}
+    grid-template-areas:"arena arena arena arena arena arena arena arena arena arena arena" ". . . . . . . . . . ." ". msg msg msg msg msg msg msg msg msg ." ". . . . . . . . . . ." ". cmd cmd cmd cmd cmd cmd cmd cmd cmd ." ". . . . . . . . . . ." ". st . log . spd . tog . flee ." ". . . . . . . . . . ."!important}
   #pb-screen[data-phase="combat"]>.pbh-round{width:calc(100% - 16px)!important;padding:3px 0 5px!important;display:grid!important;grid-template-columns:minmax(0,1fr) 150px!important;align-items:center!important;text-align:left!important}
   #pb-screen[data-phase="combat"]>.pbh-round small{grid-column:1!important;font-size:11px!important;padding:0 10px!important}
   #pb-screen[data-phase="combat"]>.pbh-round strong{grid-column:1!important;font-size:15px!important;margin:0!important;padding:0 10px!important}

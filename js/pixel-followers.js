@@ -240,7 +240,7 @@
     function action(team,event){
         const member=team.find(m=>m.kind===event.kind&&m.actor.id===event.ownerId);
         if(!member||event.phase==='exit'||reduced())return;
-        member.start=performance.now();
+        member.start=(window.PixelBattleClock?.now()??performance.now());
         member.skill=event.skillIndex!==undefined;
     }
     function battle(ctx,team,w,h,time,intro){

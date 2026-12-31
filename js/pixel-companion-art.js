@@ -65,7 +65,7 @@ function trigger(member,key,event){
  const route=routes.get(key);
  if(!route||member.kind!=='companion'||!key.startsWith('companion/'+member.actor.id+'/'))return false;
  member.spiritArt=key;
- const now=performance.now();
+ const now=(window.PixelBattleClock?.now()??performance.now());
  const casts=member.casts??=new Map();
  const prior=casts.get(key);
  if(prior&&route.entry)return true;

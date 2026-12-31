@@ -2,6 +2,7 @@
     'use strict';
     const actors=['player','enemy'];
     let current=null;
+    const clockNow=()=>root.PixelBattleClock?.now()??performance.now(),clockRate=()=>root.PixelBattleClock?.speed||1;
     function normalize(saved={}){
         const used=actors.includes(saved.used)?saved.used:null;
         return {version:1,round:Math.max(1,Math.floor(Number(saved.round)||1)),used,
@@ -146,6 +147,10 @@
             retrySave();
         });
         auto.className='atb-auto';ui.status.after(auto);
+        // 戰鬥速度：點一下在標準、1.5 倍、2 倍之間輪替，與設定頁連動。
+        const speedLabel=()=>{const value=root.PixelSettings?.getSnapshot().battleSpeed||'1';speed.textContent='速度\n'+value+'倍';speed.setAttribute('aria-pressed',String(value!=='1'));speed.setAttribute('aria-label','戰鬥速度 '+value+' 倍，點擊切換');};
+        const speed=button('',()=>{const steps=['1','1.5','2'],value=root.PixelSettings?.getSnapshot().battleSpeed||'1';root.PixelSettings?.update({battleSpeed:steps[(steps.indexOf(value)+1)%steps.length]});speedLabel();});
+        speed.className='atb-speed';speedLabel();auto.after(speed);
         const labels=[ui.floatingGauge,ui.enemyGauge].map(el=>{
             const label=document.createElement('span');label.className='atb-percent';el.before(label);return label;
         });
@@ -189,9 +194,9 @@
         // Sample between 50 ms simulation steps. Only tick() can cross contact
         // or resolve an action. Keep the same hit stop and critical slow motion.
         function sample(time){
-            if(intro)return {age:intro.elapsed+(paused||!intro.started?0:Math.max(0,Math.min(time-lastStep,50)))};
+            if(intro)return {age:intro.elapsed+(paused||!intro.started?0:Math.max(0,Math.min((time-lastStep)/clockRate(),50)))};
             if(!move)return {age};
-            if(!paused)visualStep=Math.max(visualStep,Math.min(time-lastStep,50));
+            if(!paused)visualStep=Math.max(visualStep,Math.min(time-lastStep,50*clockRate()));
             const dt=visualStep;
             if(move.impactMs!==undefined){
                 const impactMs=move.impactMs+dt;
@@ -283,7 +288,7 @@
         }
         let flame=null,frost=null,vines=null,shieldMark=null,reactive=null,wind=null,focus=null,fracture=null,ward=null;
         function play(command,name,contact,duration){
-            lastStep=performance.now();
+            lastStep=clockNow();
             visualStep=0;
             root.PixelBattleVfx?.prepare?.(command,enemy.catalogId);
             phase='play';age=0;move={command,name,contact,duration,actor,resolved:false};
@@ -372,7 +377,7 @@
             }
         }
         function tick(elapsed,ps,es){
-            const since=performance.now()-lastStep;
+            const since=clockNow()-lastStep;
             lastStep+=since;
             if(document.hidden||ui.actions.childElementCount!==1||panel.querySelector('dialog[open]')||document.querySelector('#pvp-info[open]')){
                 if(!paused)intro?.zoom?.pause();
@@ -380,11 +385,11 @@
             }
             if(paused){paused=false;if(intro?.started)intro.zoom?.play();paint();return}
             visualStep=0;
-            const dt=Math.max(0,Math.min(elapsed,250));
+            const raw=Math.max(0,Math.min(elapsed,250)),dt=raw*clockRate(); // 開場演出維持原速，其餘照戰鬥速度
             if(intro){
                 if(!intro.started)return;
                 // The first step may include time from before the opening was released.
-                intro.elapsed+=intro.elapsed?dt:Math.min(dt,since);
+                intro.elapsed+=intro.elapsed?raw:Math.min(raw,since/clockRate());
                 if(intro.zoom&&Math.abs(intro.zoom.currentTime-intro.elapsed)>50)intro.zoom.currentTime=intro.elapsed;
                 if(intro.elapsed>=intro.duration||root.PixelSettings?.reducedMotion())finishIntro();
                 return;
@@ -447,47 +452,47 @@
             if(move.command.skill?.id==='ji-feng-bu'){
                 const art=root.PixelJifengArt?.route('shared/ji-feng-bu/'+classId);
                 const buff=player.sharedSkillEffects?.dodgeBuff;
-                if(art&&buff)wind={art,buff,started:performance.now(),hitAt:null};
+                if(art&&buff)wind={art,buff,started:clockNow(),hitAt:null};
             }
             if(move.command.skill?.id==='ning-shen-jue'){
                 const art=root.PixelNingshenArt?.route('shared/ning-shen-jue/'+classId);
                 const buff=player.sharedSkillEffects?.precisionBuff;
-                if(art&&buff)focus={art,buff,started:performance.now(),hitAt:null};
+                if(art&&buff)focus={art,buff,started:clockNow(),hitAt:null};
             }
             const shieldId=move.command.skill?.id;
             if(shieldId==='ni-ming-jue'){
                 const art=root.PixelNimingArt?.route('shared/ni-ming-jue/'+classId);
                 const buff=player.sharedSkillEffects?.damageReduction;
-                if(art&&buff)ward={art,buff,started:performance.now(),hitAt:null};
+                if(art&&buff)ward={art,buff,started:clockNow(),hitAt:null};
             }
             if(shieldId==='xuan-jia-fan-zhen'){
                 const art=root.PixelXuanjiaArt?.route('shared/xuan-jia-fan-zhen/'+classId);
                 const guard=player.sharedSkillEffects?.reactiveGuard;
-                if(art&&guard)reactive={art,guard,started:performance.now(),hitAt:null};
+                if(art&&guard)reactive={art,guard,started:clockNow(),hitAt:null};
             }
             if(shieldId==='hou-tu-zhen-ji'||shieldId==='jin-gang-hu-ti'){
                 const art=root.PixelBattleVfx?.sharedArt?.('shared/'+shieldId+'/'+classId);
-                if(art)shieldMark={art,started:performance.now(),remaining:sharedShield(),hitAt:null};
+                if(art)shieldMark={art,started:clockNow(),remaining:sharedShield(),hitAt:null};
             }
             if(move.command.skill?.id==='qing-mu-chan-shen'){
                 const penalty=player.sharedSkillEffects?.enemyAttackDown;
                 const art=root.PixelQingmuArt?.route('shared/qing-mu-chan-shen/'+classId);
-                if(art&&penalty)vines={art,penalty,started:performance.now()};
+                if(art&&penalty)vines={art,penalty,started:clockNow()};
             }
             if(move.command.skill?.id==='po-jia-zhou'){
                 const penalty=player.sharedSkillEffects?.enemyDefenseDown;
                 const art=root.PixelPojiaArt?.route('shared/po-jia-zhou/'+classId);
-                if(art&&penalty)fracture={art,penalty,started:performance.now()};
+                if(art&&penalty)fracture={art,penalty,started:clockNow()};
             }
             if(move.command.skill?.id==='han-shuang-feng-mai'){
                 const penalty=player.sharedSkillEffects?.enemyGaugePenalty;
                 const art=root.PixelHanshuangArt?.route('shared/han-shuang-feng-mai/'+classId);
-                if(art&&penalty)frost={art,penalty,started:performance.now()};
+                if(art&&penalty)frost={art,penalty,started:clockNow()};
             }
             if(move.previousBurns){
                 const burn=enemy.burns?.find(dot=>!move.previousBurns.has(dot));
                 const art=root.PixelLieyanArt?.route('shared/lie-yan-jian-qi/'+classId);
-                const now=performance.now();
+                const now=clockNow();
                 if(art&&burn)flame={burn,index:art.index,started:now,pulse:now,remaining:burn.duration};
             }
             move.hurtPlayer=player.hp<move.before[0];move.hurtEnemy=enemy.hp<move.before[1];
@@ -514,7 +519,7 @@
         function removeControls(){
             if(menu.open)menu.close();
             panel.querySelector('.atb-reveal')?.remove();
-            for(const n of [menu,nav,auto,...labels])n.remove();
+            for(const n of [menu,nav,auto,speed,...labels])n.remove();
             ui.note.removeAttribute('title');
             panel.classList.remove('waiting-atb');delete panel.dataset.atb;delete panel.dataset.warning;delete ui.arena.dataset.actor;
         }
@@ -588,13 +593,13 @@
             if(!shieldMark)return null;
             const remaining=sharedShield();
             if(!remaining){shieldMark=null;return null}
-            if(remaining<shieldMark.remaining)shieldMark.hitAt=performance.now();
+            if(remaining<shieldMark.remaining)shieldMark.hitAt=clockNow();
             shieldMark.remaining=remaining;
             return shieldMark;
         }
         function guardHit(guard,damage){
             if(!reactive||guard!==reactive.guard)return;
-            reactive.hitAt=performance.now();
+            reactive.hitAt=clockNow();
             reactive.reflected=damage>0;
             reactive.lastCounter=guard.hits===0;
             if(reactive.reflected&&!root.PixelSettings.reducedMotion()){
@@ -604,31 +609,31 @@
         function activeReactive(){
             if(!reactive)return null;
             // The rules delete the guard immediately on its last hit. Finish the outgoing wave.
-            if(reactive.lastCounter?performance.now()-reactive.hitAt>550:
+            if(reactive.lastCounter?clockNow()-reactive.hitAt>550:
                 reactive.guard!==player.sharedSkillEffects?.reactiveGuard)reactive=null;
             return reactive;
         }
         function windCheck(buff,dodged){
             if(!wind||wind.buff!==buff||buff.hits>0)return;
-            wind.hitAt=performance.now();
+            wind.hitAt=clockNow();
             wind.dodged=dodged;
         }
         function activeWind(){
             if(!wind)return null;
             if(wind.hitAt==null?wind.buff!==player.sharedSkillEffects?.dodgeBuff:
-                performance.now()-wind.hitAt>470)wind=null;
+                clockNow()-wind.hitAt>470)wind=null;
             return wind;
         }
         function focusHit(critical){
             if(!focus||focus.hitAt!=null)return;
-            focus.hitAt=performance.now();
+            focus.hitAt=clockNow();
             focus.critical=critical;
             if(!root.PixelSettings.reducedMotion())root.playSound?.(focus.art.strike,{trim:focus.art.trim});
         }
         function activeFocus(){
             if(!focus)return null;
             if(focus.hitAt==null?focus.buff!==player.sharedSkillEffects?.precisionBuff:
-                performance.now()-focus.hitAt>410)focus=null;
+                clockNow()-focus.hitAt>410)focus=null;
             return focus;
         }
         function activeFracture(){
@@ -637,13 +642,13 @@
         }
         function wardHit(buff){
             if(!ward||ward.buff!==buff||ward.hitAt!=null)return;
-            ward.hitAt=performance.now();
+            ward.hitAt=clockNow();
             if(!root.PixelSettings.reducedMotion())root.playSound?.(ward.art.ward,{trim:ward.art.trim});
         }
         function activeWard(){
             if(!ward)return null;
             if(ward.hitAt==null?ward.buff!==player.sharedSkillEffects?.damageReduction:
-                performance.now()-ward.hitAt>530)ward=null;
+                clockNow()-ward.hitAt>530)ward=null;
             return ward;
         }
         current={profession:root.PixelProfessionArt?.track(player),tick,resolved,stop,wardHit,activeWard,activeFracture,focusHit,activeFocus,windCheck,activeWind,guardHit,activeReactive,activeFlame,activeFrost,activeVines,activeShield,commandKey,clock,attackSound,sample,get intro(){return intro},get awakened(){return !!finisher},get interrupted(){return !!enemy.skillRuntime?.charging?.interrupted},get charging(){return !!enemy.skillRuntime?.charging},get move(){return move},get age(){return age}};

@@ -22,6 +22,7 @@
     const MAX_IMAGES=8,MAX_PENDING=12,MAX_PLAYING=6;
     let catalog=null,byKey=new Map(),bySkill=new Map(),canvas=null,ctx=null,host=null,figure=null,player=null,foes=[],hud=[],layoutKey='',epoch=0,raf=0,playing=[],pending=[],lastEffect=null,failures=0;
     const images=new Map(),requests=new Map();let serial=0;
+    const clockNow=()=>root.PixelBattleClock?.now()??performance.now();
     const reduced=()=>root.PixelSettings?.reducedMotion()??matchMedia('(prefers-reduced-motion: reduce)').matches;
     const positions=count=>{
         if(host?.dataset.statusHud==='true'){
@@ -246,7 +247,7 @@
             foe:[root.PixelMonsterArt.get(figure?.dataset.monsterId),figure?.querySelector('img')]
         }:null;
         playing.push({key,effect,target,targetIndex,spell,dungeon,actors,persistent,command,offset,
-            owner:spell.monster?event.ownerId:null,start:performance.now()});
+            owner:spell.monster?event.ownerId:null,start:clockNow()});
         lastEffect={key:effect.key,target,name:effect.name,targetIndex};
         // One cue per cast, even if three target markers are drawn.
         if(!event.silent&&event.phase!=='loop'&&!effect.economic){
@@ -282,7 +283,7 @@
                 const {sound,trim,counterAt}=stance.dungeon;
                 stance.persistent=false;
                 stance.released=true;
-                stance.start=performance.now()-counterAt*1000;
+                stance.start=clockNow()-counterAt*1000;
                 root.playSound?.(sound,{trim,counterAt,release:true});
             }else playing=playing.filter(p=>p.key!==key);
             return true;
@@ -314,7 +315,7 @@
                 if(playing.length<MAX_PLAYING){
                     root.PixelConditionVfx?.support(event,effect,!!root.PixelForge?.petNormals);
                     root.playSound?.(petNormal.sound,{trim:petNormal.trim});
-                    playing.push({key,effect,petNormal,pet:member,target:effect.target,targetIndex,start:performance.now()});
+                    playing.push({key,effect,petNormal,pet:member,target:effect.target,targetIndex,start:clockNow()});
                     lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex};
                     return true;
                 }
@@ -325,7 +326,7 @@
                 const targetIndex=Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0));
                 if(playing.length<MAX_PLAYING){
                     root.PixelConditionVfx?.support(event,effect,true);
-                    playing.push({key,effect,member,art,petSkill,target:effect.target,targetIndex,start:performance.now()});
+                    playing.push({key,effect,member,art,petSkill,target:effect.target,targetIndex,start:clockNow()});
                     lastEffect={key:effect.key,target:effect.target,name:effect.name,targetIndex};
                     return true;
                 }
@@ -347,7 +348,7 @@
             const atb=ending||root.PixelATB?.current;
             const command=atb?.move?.resolved?atb.move.command:null;
             const offset=command?Math.max(0,atb.age-atb.move.contact):0;
-            playing.push({key,effect,target,owner:event.kind==='monster'?event.ownerId:null,atlas,persistent,command,offset,start:performance.now(),targetIndex:Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0))});
+            playing.push({key,effect,target,owner:event.kind==='monster'?event.ownerId:null,atlas,persistent,command,offset,start:clockNow(),targetIndex:Math.max(0,Math.min(foes.length-1,Number(event.targetIndex)||0))});
             const animation=playing[playing.length-1];
             if(prepared?.effect===effect&&prepared.source){
                 Object.assign(animation,prepared);
@@ -368,7 +369,7 @@
     }
     function playVictory(done,rewards){
         const scene=ending;
-        scene.start=performance.now();
+        scene.start=clockNow();
         const ally=followers.find(m=>m.kind==='companion');
         if(ally?.actor.id==='sheep'&&!reduced())root.PixelCompanionArt?.trigger(ally,'companion/sheep/1',{});
         let duration=940;
@@ -459,7 +460,7 @@
         const target=art==='tigerSoul'||art==='oxTotem'?'enemy':'player';
         const key='gear/'+art;
         playing=playing.filter(p=>p.key!==key);
-        if(playing.length<MAX_PLAYING)playing.push({key,member,art,target,targetIndex:0,effect:{duration:.86},start:performance.now()});
+        if(playing.length<MAX_PLAYING)playing.push({key,member,art,target,targetIndex:0,effect:{duration:.86},start:clockNow()});
     }
     // Art pivots use original sheet pixels. All positions remain relative to arena feet.
     const atlas=[
@@ -1034,7 +1035,7 @@
     function renderScale(){
         return Math.min(3,root.PixelSettings?.renderRatio(root.devicePixelRatio||1,1)??Math.max(2,Math.min(3,root.devicePixelRatio||1)));
     }
-    function draw(time){
+    function draw(time){const realTime=time;time=root.PixelBattleClock?.at(time)??time; // 之後的動畫一律用戰鬥時鐘，天氣維持原速
         if(!host)return;
         const w=host.clientWidth,h=host.clientHeight,dpr=renderScale();
         if(w&&h){
@@ -1042,7 +1043,7 @@
             ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
             const region = host.dataset.background;
             if (region && !root.PixelWorldBridge?.state()?.pixelBattle?.challenge)
-                root.PixelWeatherFx?.draw(ctx, region, w, h, time, w*.31, h*.74);
+                root.PixelWeatherFx?.draw(ctx, region, w, h, realTime, w*.31, h*.74);
             const atb=ending||root.PixelATB?.current,move=atb?.move;
             if(player.finishWarmup&&(!atb?.intro||atb.intro.elapsed>=player.warmAt))player.finishWarmup();
             if(ending){
@@ -1438,5 +1439,5 @@
         warm();
     });
     root.PixelBattleVfx={sharedArt,battleSounds,spiritMove,start,stop,paintEntrance,holdVictory,playVictory,get ending(){return !!ending},prepare,emit,monster,companion,zodiacGear,resolve,positions,ready,
-        get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||performance.now()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get foeBoxes(){return foes.map(foe=>foe.hit||null);},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
+        get busy(){return requests.size>0||playing.some(p=>!p.persistent&&!p.released&&((!p.dungeon&&!p.petNormal)||clockNow()-p.start<p.effect.duration*1000));},get active(){return !!host;},get spellArt(){return !!spellArt();},get lastEffect(){return lastEffect;},get foeBoxes(){return foes.map(foe=>foe.hit||null);},get snapshot(){return {active:!!host,warming,loaded:!!catalog,enemyCount:foes.length,playing:playing.length,pending:pending.length,cache:images.size,failures,epoch};}};
 })(window);

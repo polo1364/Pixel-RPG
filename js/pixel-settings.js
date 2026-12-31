@@ -1,10 +1,14 @@
 (function(root){
     'use strict';
     const KEY='pixel_rpg_settings';
-    const defaults=Object.freeze({version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,autoBattle:false,autoPotion:40,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'});
+    const defaults=Object.freeze({version:1,quality:'standard',textSize:'standard',motion:'system',landmarks:false,autoBattle:false,battleSpeed:'1',autoPotion:40,masterVolume:1,musicVolume:.4,sfxVolume:.72,openingVolume:.35,nextGameDifficulty:'normal'});
     const volumeKeys=['masterVolume','musicVolume','sfxVolume','openingVolume'];
-    const choices={quality:['eco','standard','clear'],textSize:['standard','large','largest'],motion:['system','reduce','full'],autoPotion:[0,30,40,50,70],nextGameDifficulty:['easy','normal','hard','hell']};
+    const choices={quality:['eco','standard','clear'],textSize:['standard','large','largest'],motion:['system','reduce','full'],battleSpeed:['1','1.5','2'],autoPotion:[0,30,40,50,70],nextGameDifficulty:['easy','normal','hard','hell']};
     const media=root.matchMedia('(prefers-reduced-motion: reduce)');
+    // 戰鬥時鐘：速度條、出手動畫與技能特效都讀這裡，倍速時三者一起變快。標準速度下與系統時間相同。
+    const battleClock=(()=>{let speed=1,real=performance.now(),scaled=real;const at=time=>scaled+(time-real)*speed;
+        return {now:()=>at(performance.now()),at,get speed(){return speed;},set(value){if(value===speed)return;const time=performance.now();scaled=at(time);real=time;speed=value;}};})();
+    root.PixelBattleClock=battleClock;
     let settings={...defaults},temporary=false,dialog,content,status,returnFocus,tab='display',confirmation=null,busy=false;
     function normalize(value){
         const next={...defaults};
@@ -24,6 +28,7 @@
         const doc=document.documentElement;
         doc.style.setProperty('--px-reading-scale',settings.textSize==='large'?'1.15':settings.textSize==='largest'?'1.3':'1');
         doc.dataset.pxText=settings.textSize;doc.dataset.pxMotion=reducedMotion()?'reduce':'full';
+        battleClock.set(Number(settings.battleSpeed)||1);
         root.PixelWorld?.applyDisplaySettings();
         root.PixelAudio?.setVolumes(settings);root.PixelMusic?.setVolumes(settings);root.PixelOpening?.setVolumes(settings);
         if(reducedMotion())document.querySelectorAll('.pb-damage').forEach(node=>node.getAnimations().forEach(animation=>animation.cancel()));
@@ -49,7 +54,7 @@
     }
     function segments(key,labels){
         const node=document.createElement('div');node.className='pxs-choices';node.setAttribute('role','group');
-        node.setAttribute('aria-label',{'quality':'畫質','textSize':'閱讀字體','motion':'動畫效果'}[key]);
+        node.setAttribute('aria-label',{'quality':'畫質','textSize':'閱讀字體','motion':'動畫效果','battleSpeed':'戰鬥速度'}[key]);
         choices[key].forEach((value,index)=>{
             const item=button(labels[index],()=>{update({[key]:value});sound();});item.dataset.preference=key;item.dataset.value=value;node.append(item);
         });return node;
@@ -124,10 +129,11 @@
             const example=document.createElement('div');example.className='pxs-text-controls';example.append(segments('textSize',['標準','大','特大']));
             const sample=document.createElement('p');sample.className='pxs-preview';sample.textContent='走過山河，尋你的修行之路。';example.append(sample);text.append(example);
             const motion=row('動畫效果','調整介面、預覽與戰鬥飄字');motion.append(segments('motion',['跟隨系統','減少動畫','完整動畫']));
+            const speed=row('戰鬥速度','加快出手與技能演出，不影響傷害與機率');speed.append(segments('battleSpeed',['標準','1.5 倍','2 倍']));
             const landmarks=row('地標名稱','顯示地圖上的地名標示');
             const toggle=button('',()=>{update({landmarks:!settings.landmarks});sound();},'pxs-switch');toggle.id='pxs-landmarks';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','地標名稱');landmarks.append(toggle);
             const full=row('全螢幕',document.fullscreenEnabled?'切換為全螢幕顯示':'此瀏覽器未提供全螢幕切換');
-            const action=button('',fullscreen);action.id='pxs-fullscreen';full.append(action);content.append(quality,text,motion,landmarks,full);
+            const action=button('',fullscreen);action.id='pxs-fullscreen';full.append(action);content.append(quality,text,motion,speed,landmarks,full);
         }else if(tab==='sound'){
             for(const[key,title,hint] of [['masterVolume','總音量','同時調整背景音樂、遊戲音效與開場影片'],['musicVolume','背景音樂音量','調整主選單與各場景的循環配樂'],['sfxVolume','音效音量','調整戰鬥、互動與提示音'],['openingVolume','開場音量','調整開場動畫的《仙途初啟》配樂']]){
                 const item=row(title,hint),controls=document.createElement('div');controls.className='pxs-sound-controls';

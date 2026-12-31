@@ -235,7 +235,7 @@
     }
     function pulse(id,key){
         const a=actors.get(id);
-        if(a&&Object.hasOwn(palette,key))a.bursts.set(key,performance.now());
+        if(a&&Object.hasOwn(palette,key))a.bursts.set(key,(window.PixelBattleClock?.now()??performance.now()));
     }
     function damageColor(target,source){
         const key=source==='pet'?actors.get('pet')?.cast||actors.get('pet')?.key:
