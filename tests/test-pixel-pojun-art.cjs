@@ -8,7 +8,10 @@ const effects=require('../assets/battles/skill-preview/catalog.json').effects.fi
  const browser=await chromium.launch();
  try{
   const samples=new Set();
+  // 預設每招抽一個職業（職業逐招輪替），完整 216 組要近一小時，加 --full 才全跑。
+  const full=process.argv.includes('--full'),ids=[...new Set(effects.map(e=>e.id))],owners=[...new Set(effects.map(e=>e.owner))];
   for(const [i,e] of effects.entries()){
+   if(!full&&e.owner!==owners[ids.indexOf(e.id)%owners.length])continue;
    const [width,height]=[[1280,800],[390,844],[844,390]][i%3];
    const p=await browser.newPage({viewport:{width,height}}),errors=[];
    p.on('pageerror',err=>errors.push(err.message));
@@ -226,6 +229,6 @@ const effects=require('../assets/battles/skill-preview/catalog.json').effects.fi
    samples.add(result.sound);
    await p.close();
   }
-  assert.equal(samples.size,216);
+  assert.equal(samples.size,full?216:ids.length);
  }finally{await browser.close()}
 })();

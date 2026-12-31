@@ -157,7 +157,7 @@
       "key": "class/iron/bulwark_stillness",
       "id": "bulwark_stillness",
       "name": "不動如山",
-      "description": "每次完成行動後回復少量氣血。",
+      "description": "每次完成行動後回復 2% 最大氣血。",
       "owner": "鐵壁真君",
       "category": "mechanic",
       "classId": "iron",
@@ -9312,7 +9312,7 @@
       "key": "class/iron/bulwark_stillness",
       "id": "bulwark_stillness",
       "name": "不動如山",
-      "description": "每次完成行動後回復少量氣血。",
+      "description": "每次完成行動後回復 2% 最大氣血。",
       "owner": "鐵壁真君",
       "category": "mechanic",
       "classId": "iron",
@@ -61103,910 +61103,910 @@
       "id": "azure-herb-hare",
       "name": "靈草山兔",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-herb-hare.webp",
+      "image": "assets/battles/monsters-v1/azure-herb-hare.png",
       "icon": "🐇"
     },
     {
       "id": "azure-moss-ape",
       "name": "苔背山猿",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-moss-ape.webp",
+      "image": "assets/battles/monsters-v1/azure-moss-ape.png",
       "icon": "🐒"
     },
     {
       "id": "azure-treasure-rat",
       "name": "尋寶鼠",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-treasure-rat.webp",
+      "image": "assets/battles/monsters-v1/azure-treasure-rat.png",
       "icon": "🐀"
     },
     {
       "id": "azure-vine-sprite",
       "name": "青藤花妖",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-vine-sprite.webp",
+      "image": "assets/battles/monsters-v1/azure-vine-sprite.png",
       "icon": "🌿"
     },
     {
       "id": "azure-bandit-scout",
       "name": "山賊斥候",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-bandit-scout.webp",
+      "image": "assets/battles/monsters-v1/azure-bandit-scout.png",
       "icon": "🏹"
     },
     {
       "id": "azure-bandit-archer",
       "name": "流寇箭手",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-bandit-archer.webp",
+      "image": "assets/battles/monsters-v1/azure-bandit-archer.png",
       "icon": "🎯"
     },
     {
       "id": "azure-iron-wolf",
       "name": "鐵鬃野狼",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-iron-wolf.webp",
+      "image": "assets/battles/monsters-v1/azure-iron-wolf.png",
       "icon": "🐺"
     },
     {
       "id": "azure-spirit-borer",
       "name": "靈脈甲蟲",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-spirit-borer.webp",
+      "image": "assets/battles/monsters-v1/azure-spirit-borer.png",
       "icon": "🪲"
     },
     {
       "id": "azure-cliff-guard",
       "name": "斷崖石衛",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-cliff-guard.webp",
+      "image": "assets/battles/monsters-v1/azure-cliff-guard.png",
       "icon": "🗿"
     },
     {
       "id": "azure-blackwind-swordsman",
       "name": "黑風刀客",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-blackwind-swordsman.webp",
+      "image": "assets/battles/monsters-v1/azure-blackwind-swordsman.png",
       "icon": "⚔️"
     },
     {
       "id": "azure-ancient-pine-spirit",
       "name": "古松樹靈",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-ancient-pine-spirit.webp",
+      "image": "assets/battles/monsters-v1/azure-ancient-pine-spirit.png",
       "icon": "🌲"
     },
     {
       "id": "azure-blackwind-chief",
       "name": "黑風寨主",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-blackwind-chief.webp",
+      "image": "assets/battles/monsters-v1/azure-blackwind-chief.png",
       "icon": "🗡️"
     },
     {
       "id": "azure-greenhorn-king",
       "name": "青角山君",
       "regionId": "azure_foothills",
-      "image": "assets/monsters/regions/azure_foothills/azure-greenhorn-king.webp",
+      "image": "assets/battles/monsters-v1/azure-greenhorn-king.png",
       "icon": "🐯"
     },
     {
       "id": "blackstone-iron-beetle",
       "name": "玄鐵甲蟲",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-iron-beetle.webp",
+      "image": "assets/battles/monsters-v1/blackstone-iron-beetle.png",
       "icon": "🪲"
     },
     {
       "id": "blackstone-crystal-spider",
       "name": "晶洞岩蛛",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-crystal-spider.webp",
+      "image": "assets/battles/monsters-v1/blackstone-crystal-spider.png",
       "icon": "🕷️"
     },
     {
       "id": "blackstone-shell-scorpion",
       "name": "石殼蠍",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-shell-scorpion.webp",
+      "image": "assets/battles/monsters-v1/blackstone-shell-scorpion.png",
       "icon": "🦂"
     },
     {
       "id": "blackstone-stone-wolf",
       "name": "玄石妖狼",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-stone-wolf.webp",
+      "image": "assets/battles/monsters-v1/blackstone-stone-wolf.png",
       "icon": "🐺"
     },
     {
       "id": "blackstone-ore-golem",
       "name": "礦脈傀儡",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-ore-golem.webp",
+      "image": "assets/battles/monsters-v1/blackstone-ore-golem.png",
       "icon": "🗿"
     },
     {
       "id": "blackstone-echo-bat",
       "name": "回聲岩蝠",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-echo-bat.webp",
+      "image": "assets/battles/monsters-v1/blackstone-echo-bat.png",
       "icon": "🦇"
     },
     {
       "id": "blackstone-obsidian-slime",
       "name": "黑曜泥靈",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-obsidian-slime.webp",
+      "image": "assets/battles/monsters-v1/blackstone-obsidian-slime.png",
       "icon": "🫧"
     },
     {
       "id": "blackstone-rune-construct",
       "name": "符紋石偶",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-rune-construct.webp",
+      "image": "assets/battles/monsters-v1/blackstone-rune-construct.png",
       "icon": "🪨"
     },
     {
       "id": "blackstone-fault-lizard",
       "name": "斷層巨蜥",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-fault-lizard.webp",
+      "image": "assets/battles/monsters-v1/blackstone-fault-lizard.png",
       "icon": "🦎"
     },
     {
       "id": "blackstone-magnet-golem",
       "name": "磁岩戰傀",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-magnet-golem.webp",
+      "image": "assets/battles/monsters-v1/blackstone-magnet-golem.png",
       "icon": "🧲"
     },
     {
       "id": "blackstone-cavern-warden",
       "name": "洞府巡守",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-cavern-warden.webp",
+      "image": "assets/battles/monsters-v1/blackstone-cavern-warden.png",
       "icon": "🛡️"
     },
     {
       "id": "blackstone-shell-king",
       "name": "玄甲岩王",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-shell-king.webp",
+      "image": "assets/battles/monsters-v1/blackstone-shell-king.png",
       "icon": "🦏"
     },
     {
       "id": "blackstone-vein-dragon",
       "name": "地脈龍獸",
       "regionId": "blackstone_cavern",
-      "image": "assets/monsters/regions/blackstone_cavern/blackstone-vein-dragon.webp",
+      "image": "assets/battles/monsters-v1/blackstone-vein-dragon.png",
       "icon": "🐉"
     },
     {
       "id": "scarlet-flame-fox",
       "name": "赤焰狐",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-flame-fox.webp",
+      "image": "assets/battles/monsters-v1/scarlet-flame-fox.png",
       "icon": "🦊"
     },
     {
       "id": "scarlet-vine-serpent",
       "name": "毒藤蛇",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-vine-serpent.webp",
+      "image": "assets/battles/monsters-v1/scarlet-vine-serpent.png",
       "icon": "🐍"
     },
     {
       "id": "scarlet-forest-fire-spirit",
       "name": "霞林火靈",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-forest-fire-spirit.webp",
+      "image": "assets/battles/monsters-v1/scarlet-forest-fire-spirit.png",
       "icon": "🔥"
     },
     {
       "id": "scarlet-striped-spider",
       "name": "赤紋毒蛛",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-striped-spider.webp",
+      "image": "assets/battles/monsters-v1/scarlet-striped-spider.png",
       "icon": "🕷️"
     },
     {
       "id": "scarlet-ember-bird",
       "name": "燼羽妖禽",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-ember-bird.webp",
+      "image": "assets/battles/monsters-v1/scarlet-ember-bird.png",
       "icon": "🦅"
     },
     {
       "id": "scarlet-tree-parasite",
       "name": "古樹寄生妖",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-tree-parasite.webp",
+      "image": "assets/battles/monsters-v1/scarlet-tree-parasite.png",
       "icon": "🌳"
     },
     {
       "id": "scarlet-fireleaf-sprite",
       "name": "火葉花妖",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-fireleaf-sprite.webp",
+      "image": "assets/battles/monsters-v1/scarlet-fireleaf-sprite.png",
       "icon": "🌺"
     },
     {
       "id": "scarlet-lava-lizard",
       "name": "炎甲蜥",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-lava-lizard.webp",
+      "image": "assets/battles/monsters-v1/scarlet-lava-lizard.png",
       "icon": "🦎"
     },
     {
       "id": "scarlet-burning-python",
       "name": "焚林蟒妖",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-burning-python.webp",
+      "image": "assets/battles/monsters-v1/scarlet-burning-python.png",
       "icon": "🐍"
     },
     {
       "id": "scarlet-redmist-treant",
       "name": "赤霞樹妖",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-redmist-treant.webp",
+      "image": "assets/battles/monsters-v1/scarlet-redmist-treant.png",
       "icon": "🌲"
     },
     {
       "id": "scarlet-venomfire-priest",
       "name": "毒火祭司",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-venomfire-priest.webp",
+      "image": "assets/battles/monsters-v1/scarlet-venomfire-priest.png",
       "icon": "🔮"
     },
     {
       "id": "scarlet-crimson-feather-marquis",
       "name": "赤羽妖侯",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-crimson-feather-marquis.webp",
+      "image": "assets/battles/monsters-v1/scarlet-crimson-feather-marquis.png",
       "icon": "🦅"
     },
     {
       "id": "scarlet-burning-sky-vermilion",
       "name": "焚天朱雀",
       "regionId": "scarlet_forest",
-      "image": "assets/monsters/regions/scarlet_forest/scarlet-burning-sky-vermilion.webp",
+      "image": "assets/battles/monsters-v1/scarlet-burning-sky-vermilion.png",
       "icon": "🦜"
     },
     {
       "id": "nether-ghostflame-wisp",
       "name": "幽火遊魂",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-ghostflame-wisp.webp",
+      "image": "assets/battles/monsters-v1/nether-ghostflame-wisp.png",
       "icon": "👻"
     },
     {
       "id": "nether-rotted-skeleton",
       "name": "腐骨骷髏",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-rotted-skeleton.webp",
+      "image": "assets/battles/monsters-v1/nether-rotted-skeleton.png",
       "icon": "💀"
     },
     {
       "id": "nether-river-crow",
       "name": "冥河屍鴉",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-river-crow.webp",
+      "image": "assets/battles/monsters-v1/nether-river-crow.png",
       "icon": "🐦"
     },
     {
       "id": "nether-soul-eater-flame",
       "name": "噬魂鬼火",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-soul-eater-flame.webp",
+      "image": "assets/battles/monsters-v1/nether-soul-eater-flame.png",
       "icon": "🔥"
     },
     {
       "id": "nether-chain-bone-hound",
       "name": "鎖魂骨犬",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-chain-bone-hound.webp",
+      "image": "assets/battles/monsters-v1/nether-chain-bone-hound.png",
       "icon": "🐕"
     },
     {
       "id": "nether-yinsha-yaksha",
       "name": "陰煞夜叉",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-yinsha-yaksha.webp",
+      "image": "assets/battles/monsters-v1/nether-yinsha-yaksha.png",
       "icon": "👹"
     },
     {
       "id": "nether-tomb-beetle",
       "name": "墓穴冥蟲",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-tomb-beetle.webp",
+      "image": "assets/battles/monsters-v1/nether-tomb-beetle.png",
       "icon": "🐛"
     },
     {
       "id": "nether-earth-corpse-general",
       "name": "冥土屍將",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-earth-corpse-general.webp",
+      "image": "assets/battles/monsters-v1/nether-earth-corpse-general.png",
       "icon": "🧟"
     },
     {
       "id": "nether-soul-reaper",
       "name": "斷魂無常",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-soul-reaper.webp",
+      "image": "assets/battles/monsters-v1/nether-soul-reaper.png",
       "icon": "☠️"
     },
     {
       "id": "nether-bone-mage",
       "name": "亡骨巫師",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-bone-mage.webp",
+      "image": "assets/battles/monsters-v1/nether-bone-mage.png",
       "icon": "🧙"
     },
     {
       "id": "nether-underworld-judge",
       "name": "幽冥判官",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-underworld-judge.webp",
+      "image": "assets/battles/monsters-v1/nether-underworld-judge.png",
       "icon": "⚖️"
     },
     {
       "id": "nether-soul-stealing-general",
       "name": "奪魂鬼將",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-soul-stealing-general.webp",
+      "image": "assets/battles/monsters-v1/nether-soul-stealing-general.png",
       "icon": "👺"
     },
     {
       "id": "nether-emperor-wraith",
       "name": "幽冥帝魄",
       "regionId": "nether_abyss",
-      "image": "assets/monsters/regions/nether_abyss/nether-emperor-wraith.webp",
+      "image": "assets/battles/monsters-v1/nether-emperor-wraith.png",
       "icon": "👑"
     },
     {
       "id": "celestial-cloud-wind-spirit",
       "name": "流雲風靈",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-cloud-wind-spirit.webp",
+      "image": "assets/battles/monsters-v1/celestial-cloud-wind-spirit.png",
       "icon": "💨"
     },
     {
       "id": "celestial-thunder-falcon",
       "name": "雷翼天隼",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-thunder-falcon.webp",
+      "image": "assets/battles/monsters-v1/celestial-thunder-falcon.png",
       "icon": "🦅"
     },
     {
       "id": "celestial-cloud-deer",
       "name": "天域雲鹿",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-cloud-deer.webp",
+      "image": "assets/battles/monsters-v1/celestial-cloud-deer.png",
       "icon": "🦌"
     },
     {
       "id": "celestial-windblade-eagle",
       "name": "風刃巡鷹",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-windblade-eagle.webp",
+      "image": "assets/battles/monsters-v1/celestial-windblade-eagle.png",
       "icon": "🦅"
     },
     {
       "id": "celestial-thunderhorn-beast",
       "name": "霆角雷獸",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-thunderhorn-beast.webp",
+      "image": "assets/battles/monsters-v1/celestial-thunderhorn-beast.png",
       "icon": "🦬"
     },
     {
       "id": "celestial-cloudstep-guard",
       "name": "雲階守衛",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-cloudstep-guard.webp",
+      "image": "assets/battles/monsters-v1/celestial-cloudstep-guard.png",
       "icon": "🛡️"
     },
     {
       "id": "celestial-skywhale",
       "name": "浮空靈鯨",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-skywhale.webp",
+      "image": "assets/battles/monsters-v1/celestial-skywhale.png",
       "icon": "🐋"
     },
     {
       "id": "celestial-starwind-skiff",
       "name": "星風飛梭",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-starwind-skiff.webp",
+      "image": "assets/battles/monsters-v1/celestial-starwind-skiff.png",
       "icon": "🛸"
     },
     {
       "id": "celestial-wind-elder",
       "name": "天罡風伯",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-wind-elder.webp",
+      "image": "assets/battles/monsters-v1/celestial-wind-elder.png",
       "icon": "🌪️"
     },
     {
       "id": "celestial-storm-warbird",
       "name": "雷雲戰禽",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-storm-warbird.webp",
+      "image": "assets/battles/monsters-v1/celestial-storm-warbird.png",
       "icon": "🦜"
     },
     {
       "id": "celestial-golden-patrol",
       "name": "巡天金甲",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-golden-patrol.webp",
+      "image": "assets/battles/monsters-v1/celestial-golden-patrol.png",
       "icon": "🪖"
     },
     {
       "id": "celestial-thunder-patrol-general",
       "name": "巡天雷將",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-thunder-patrol-general.webp",
+      "image": "assets/battles/monsters-v1/celestial-thunder-patrol-general.png",
       "icon": "⚡"
     },
     {
       "id": "celestial-sky-kunpeng",
       "name": "蒼穹鯤鵬",
       "regionId": "celestial_expanse",
-      "image": "assets/monsters/regions/celestial_expanse/celestial-sky-kunpeng.webp",
+      "image": "assets/battles/monsters-v1/celestial-sky-kunpeng.png",
       "icon": "🦅"
     },
     {
       "id": "tribulation-ember",
       "name": "劫火殘焰",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-ember.webp",
+      "image": "assets/battles/monsters-v1/tribulation-ember.png",
       "icon": "🔥"
     },
     {
       "id": "tribulation-sand-puppet",
       "name": "仙墟砂傀",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-sand-puppet.webp",
+      "image": "assets/battles/monsters-v1/tribulation-sand-puppet.png",
       "icon": "🏜️"
     },
     {
       "id": "tribulation-stela-wisp",
       "name": "斷碑殘靈",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-stela-wisp.webp",
+      "image": "assets/battles/monsters-v1/tribulation-stela-wisp.png",
       "icon": "🪨"
     },
     {
       "id": "tribulation-lightning-shard",
       "name": "雷劫碎片",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-lightning-shard.webp",
+      "image": "assets/battles/monsters-v1/tribulation-lightning-shard.png",
       "icon": "⚡"
     },
     {
       "id": "tribulation-broken-immortal-arm",
       "name": "破碎仙兵",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-broken-immortal-arm.webp",
+      "image": "assets/battles/monsters-v1/tribulation-broken-immortal-arm.png",
       "icon": "⚔️"
     },
     {
       "id": "tribulation-ash-golem",
       "name": "燼土戰偶",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-ash-golem.webp",
+      "image": "assets/battles/monsters-v1/tribulation-ash-golem.png",
       "icon": "🗿"
     },
     {
       "id": "tribulation-fallen-immortal-wisp",
       "name": "墜仙殘魂",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-fallen-immortal-wisp.webp",
+      "image": "assets/battles/monsters-v1/tribulation-fallen-immortal-wisp.png",
       "icon": "👻"
     },
     {
       "id": "tribulation-lightning-stone-beast",
       "name": "劫雷石獸",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-lightning-stone-beast.webp",
+      "image": "assets/battles/monsters-v1/tribulation-lightning-stone-beast.png",
       "icon": "🦁"
     },
     {
       "id": "tribulation-eternal-flame",
       "name": "萬劫焰靈",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-eternal-flame.webp",
+      "image": "assets/battles/monsters-v1/tribulation-eternal-flame.png",
       "icon": "🔥"
     },
     {
       "id": "tribulation-ruin-foreman",
       "name": "仙墟監工傀",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-ruin-foreman.webp",
+      "image": "assets/battles/monsters-v1/tribulation-ruin-foreman.png",
       "icon": "🤖"
     },
     {
       "id": "tribulation-fallen-immortal",
       "name": "墮落真仙",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-fallen-immortal.webp",
+      "image": "assets/battles/monsters-v1/tribulation-fallen-immortal.png",
       "icon": "🧙"
     },
     {
       "id": "tribulation-fire-war-puppet",
       "name": "劫火戰傀",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-fire-war-puppet.webp",
+      "image": "assets/battles/monsters-v1/tribulation-fire-war-puppet.png",
       "icon": "🤖"
     },
     {
       "id": "tribulation-ancient-venerable",
       "name": "萬劫古尊",
       "regionId": "tribulation_ruins",
-      "image": "assets/monsters/regions/tribulation_ruins/tribulation-ancient-venerable.webp",
+      "image": "assets/battles/monsters-v1/tribulation-ancient-venerable.png",
       "icon": "🧘"
     },
     {
       "id": "stellar-sand-beast",
       "name": "星砂靈獸",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-sand-beast.webp",
+      "image": "assets/battles/monsters-v1/stellar-sand-beast.png",
       "icon": "🦊"
     },
     {
       "id": "stellar-void-worm",
       "name": "虛空旅蟲",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-void-worm.webp",
+      "image": "assets/battles/monsters-v1/stellar-void-worm.png",
       "icon": "🐛"
     },
     {
       "id": "stellar-orbit-guard",
       "name": "星軌巡衛",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-orbit-guard.webp",
+      "image": "assets/battles/monsters-v1/stellar-orbit-guard.png",
       "icon": "🛡️"
     },
     {
       "id": "stellar-galaxy-whale",
       "name": "銀河鯨影",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-galaxy-whale.webp",
+      "image": "assets/battles/monsters-v1/stellar-galaxy-whale.png",
       "icon": "🐋"
     },
     {
       "id": "stellar-meteor-hound",
       "name": "流星獵犬",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-meteor-hound.webp",
+      "image": "assets/battles/monsters-v1/stellar-meteor-hound.png",
       "icon": "🐕"
     },
     {
       "id": "stellar-rift-walker",
       "name": "斷界行者",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-rift-walker.webp",
+      "image": "assets/battles/monsters-v1/stellar-rift-walker.png",
       "icon": "🚶"
     },
     {
       "id": "stellar-stardust-puppet",
       "name": "星塵傀儡",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-stardust-puppet.webp",
+      "image": "assets/battles/monsters-v1/stellar-stardust-puppet.png",
       "icon": "🤖"
     },
     {
       "id": "stellar-void-raven",
       "name": "幽空渡鴉",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-void-raven.webp",
+      "image": "assets/battles/monsters-v1/stellar-void-raven.png",
       "icon": "🐦"
     },
     {
       "id": "stellar-gate-general",
       "name": "星門守將",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-gate-general.webp",
+      "image": "assets/battles/monsters-v1/stellar-gate-general.png",
       "icon": "🪖"
     },
     {
       "id": "stellar-void-raider",
       "name": "虛空掠奪者",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-void-raider.webp",
+      "image": "assets/battles/monsters-v1/stellar-void-raider.png",
       "icon": "👤"
     },
     {
       "id": "stellar-xuanji-beast",
       "name": "璇璣星獸",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-xuanji-beast.webp",
+      "image": "assets/battles/monsters-v1/stellar-xuanji-beast.png",
       "icon": "🦁"
     },
     {
       "id": "stellar-ferryman",
       "name": "星河擺渡使",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-ferryman.webp",
+      "image": "assets/battles/monsters-v1/stellar-ferryman.png",
       "icon": "⛵"
     },
     {
       "id": "stellar-star-devourer",
       "name": "吞星天獸",
       "regionId": "stellar_road",
-      "image": "assets/monsters/regions/stellar_road/stellar-star-devourer.webp",
+      "image": "assets/battles/monsters-v1/stellar-star-devourer.png",
       "icon": "🐲"
     },
     {
       "id": "void-court-remnant-soldier",
       "name": "仙庭殘兵",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-remnant-soldier.webp",
+      "image": "assets/battles/monsters-v1/void-court-remnant-soldier.png",
       "icon": "🪖"
     },
     {
       "id": "void-court-runaway-sword",
       "name": "失控飛劍",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-runaway-sword.webp",
+      "image": "assets/battles/monsters-v1/void-court-runaway-sword.png",
       "icon": "🗡️"
     },
     {
       "id": "void-court-jade-puppet",
       "name": "玉階仙傀",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-jade-puppet.webp",
+      "image": "assets/battles/monsters-v1/void-court-jade-puppet.png",
       "icon": "🗿"
     },
     {
       "id": "void-court-heaven-patrol",
       "name": "天庭巡卒",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-heaven-patrol.webp",
+      "image": "assets/battles/monsters-v1/void-court-heaven-patrol.png",
       "icon": "🛡️"
     },
     {
       "id": "void-court-treasure-fragment",
       "name": "靈寶殘片",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-treasure-fragment.webp",
+      "image": "assets/battles/monsters-v1/void-court-treasure-fragment.png",
       "icon": "💠"
     },
     {
       "id": "void-court-cloud-sword-attendant",
       "name": "雲闕劍侍",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-cloud-sword-attendant.webp",
+      "image": "assets/battles/monsters-v1/void-court-cloud-sword-attendant.png",
       "icon": "⚔️"
     },
     {
       "id": "void-court-law-guard",
       "name": "太虛法衛",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-law-guard.webp",
+      "image": "assets/battles/monsters-v1/void-court-law-guard.png",
       "icon": "🛡️"
     },
     {
       "id": "void-court-relic-attendant",
       "name": "仙庭遺侍",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-relic-attendant.webp",
+      "image": "assets/battles/monsters-v1/void-court-relic-attendant.png",
       "icon": "👤"
     },
     {
       "id": "void-court-sky-general",
       "name": "玄穹天將",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-sky-general.webp",
+      "image": "assets/battles/monsters-v1/void-court-sky-general.png",
       "icon": "👑"
     },
     {
       "id": "void-court-chaotic-furnace",
       "name": "失序丹爐",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-chaotic-furnace.webp",
+      "image": "assets/battles/monsters-v1/void-court-chaotic-furnace.png",
       "icon": "⚗️"
     },
     {
       "id": "void-court-law-enforcer",
       "name": "仙庭執法使",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-law-enforcer.webp",
+      "image": "assets/battles/monsters-v1/void-court-law-enforcer.png",
       "icon": "⚖️"
     },
     {
       "id": "void-court-boundary-general",
       "name": "太虛鎮界將",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-boundary-general.webp",
+      "image": "assets/battles/monsters-v1/void-court-boundary-general.png",
       "icon": "🗡️"
     },
     {
       "id": "void-court-relic-emperor",
       "name": "仙庭遺皇",
       "regionId": "grand_void_court",
-      "image": "assets/monsters/regions/grand_void_court/void-court-relic-emperor.webp",
+      "image": "assets/battles/monsters-v1/void-court-relic-emperor.png",
       "icon": "👑"
     },
     {
       "id": "nine-heavens-divine-soldier",
       "name": "九霄神卒",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-divine-soldier.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-divine-soldier.png",
       "icon": "🪖"
     },
     {
       "id": "nine-heavens-thunder-drake",
       "name": "雷部龍裔",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-thunder-drake.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-thunder-drake.png",
       "icon": "🐉"
     },
     {
       "id": "nine-heavens-law-light",
       "name": "法則光靈",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-law-light.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-law-light.png",
       "icon": "✨"
     },
     {
       "id": "nine-heavens-divine-tortoise",
       "name": "神域玄龜",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-divine-tortoise.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-divine-tortoise.png",
       "icon": "🐢"
     },
     {
       "id": "nine-heavens-punishment-spear",
       "name": "天罰靈槍",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-punishment-spear.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-punishment-spear.png",
       "icon": "🔱"
     },
     {
       "id": "nine-heavens-feather-guard",
       "name": "九霄羽衛",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-feather-guard.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-feather-guard.png",
       "icon": "🪽"
     },
     {
       "id": "nine-heavens-cloud-dragon-envoy",
       "name": "雲龍使徒",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-cloud-dragon-envoy.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-cloud-dragon-envoy.png",
       "icon": "🐲"
     },
     {
       "id": "nine-heavens-rune-puppet",
       "name": "神紋戰偶",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-rune-puppet.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-rune-puppet.png",
       "icon": "🤖"
     },
     {
       "id": "nine-heavens-law-executor",
       "name": "神律執行者",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-law-executor.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-law-executor.png",
       "icon": "⚖️"
     },
     {
       "id": "nine-heavens-golden-dragon-general",
       "name": "金鱗龍將",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-golden-dragon-general.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-golden-dragon-general.png",
       "icon": "🐉"
     },
     {
       "id": "nine-heavens-punishment-avatar",
       "name": "天罰化身",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-punishment-avatar.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-punishment-avatar.png",
       "icon": "⚡"
     },
     {
       "id": "nine-heavens-divine-guard",
       "name": "九霄神衛",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-divine-guard.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-divine-guard.png",
       "icon": "🛡️"
     },
     {
       "id": "nine-heavens-responsive-dragon",
       "name": "九霄應龍",
       "regionId": "nine_heavens_domain",
-      "image": "assets/monsters/regions/nine_heavens_domain/nine-heavens-responsive-dragon.webp",
+      "image": "assets/battles/monsters-v1/nine-heavens-responsive-dragon.png",
       "icon": "🐲"
     },
     {
       "id": "chaos-young-beast",
       "name": "混沌幼獸",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-young-beast.webp",
+      "image": "assets/battles/monsters-v1/chaos-young-beast.png",
       "icon": "🦁"
     },
     {
       "id": "chaos-outer-spirit",
       "name": "界外邪靈",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-outer-spirit.webp",
+      "image": "assets/battles/monsters-v1/chaos-outer-spirit.png",
       "icon": "👁️"
     },
     {
       "id": "chaos-ancient-shadow",
       "name": "古神碎影",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-ancient-shadow.webp",
+      "image": "assets/battles/monsters-v1/chaos-ancient-shadow.png",
       "icon": "🌑"
     },
     {
       "id": "chaos-seaeye-squid",
       "name": "海眼巨魷",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-seaeye-squid.webp",
+      "image": "assets/battles/monsters-v1/chaos-seaeye-squid.png",
       "icon": "🦑"
     },
     {
       "id": "chaos-faceless-traveler",
       "name": "無面旅者",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-faceless-traveler.webp",
+      "image": "assets/battles/monsters-v1/chaos-faceless-traveler.png",
       "icon": "👤"
     },
     {
       "id": "chaos-mist-demon",
       "name": "混沌霧妖",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-mist-demon.webp",
+      "image": "assets/battles/monsters-v1/chaos-mist-demon.png",
       "icon": "🌫️"
     },
     {
       "id": "chaos-rift-parasite",
       "name": "斷界寄生體",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-rift-parasite.webp",
+      "image": "assets/battles/monsters-v1/chaos-rift-parasite.png",
       "icon": "🪱"
     },
     {
       "id": "chaos-ancient-remains",
       "name": "太古殘骨",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-ancient-remains.webp",
+      "image": "assets/battles/monsters-v1/chaos-ancient-remains.png",
       "icon": "🦴"
     },
     {
       "id": "chaos-evil-god-scion",
       "name": "邪神眷屬",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-evil-god-scion.webp",
+      "image": "assets/battles/monsters-v1/chaos-evil-god-scion.png",
       "icon": "👹"
     },
     {
       "id": "chaos-tide-lord",
       "name": "混沌潮主",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-tide-lord.webp",
+      "image": "assets/battles/monsters-v1/chaos-tide-lord.png",
       "icon": "🌊"
     },
     {
       "id": "chaos-ancient-warframe",
       "name": "古神戰骸",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-ancient-warframe.webp",
+      "image": "assets/battles/monsters-v1/chaos-ancient-warframe.png",
       "icon": "🦾"
     },
     {
       "id": "chaos-sea-tombkeeper",
       "name": "界海守墓人",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-sea-tombkeeper.webp",
+      "image": "assets/battles/monsters-v1/chaos-sea-tombkeeper.png",
       "icon": "⚰️"
     },
     {
       "id": "chaos-progenitor-dragon",
       "name": "混沌祖龍",
       "regionId": "chaos_sea",
-      "image": "assets/monsters/regions/chaos_sea/chaos-progenitor-dragon.webp",
+      "image": "assets/battles/monsters-v1/chaos-progenitor-dragon.png",
       "icon": "🐉"
     },
     {

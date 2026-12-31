@@ -55,7 +55,8 @@ fs.mkdirSync(out,{recursive:true});
     await p.screenshot({path:out+label+'.png'});
  }
  await p.click('[data-skill=lie-yan-jian-qi]');
- await p.clock.runFor(700);
+ // 命中時間跟著技能動畫走（約 1.2 秒），等到結算為止。
+ for(let ms=0;ms<3000&&!await p.evaluate(()=>PixelATB.current?.move?.resolved);ms+=20)await p.clock.runFor(20);
  assert(await p.evaluate(()=>PixelATB.current.move.command.skill.id==='lie-yan-jian-qi'&&PixelATB.current.move.resolved));
  await p.screenshot({path:out+'fire.png'});
  assert.deepEqual(errors,[]);

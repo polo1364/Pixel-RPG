@@ -63,7 +63,8 @@ async function battle(browser,role){
             await p.setViewportSize({width,height});await p.clock.runFor(60);
             if(name!=='desktop')await shot(name);
         }
-        await p.clock.runFor(565);
+        // 絕招命中時間依職業動畫而定（約 1.1～1.6 秒），等到結算為止。
+        for(let ms=0;ms<3000&&!await p.evaluate(()=>PixelATB.current?.move?.resolved);ms+=20)await p.clock.runFor(20);
         const move=await p.evaluate(()=>PixelATB.current.move);
         assert.ok(move.resolved);
         assert.equal(await p.locator('.atb-reveal').count(),0);

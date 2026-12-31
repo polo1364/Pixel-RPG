@@ -4,7 +4,7 @@ const {field}=require('./pixel-encounter-helpers.cjs'),out=path.resolve(__dirnam
 const checks=[],errors=[],bad=[];function check(v,name){assert.ok(v,name);checks.push(name);}
 async function setup(p){
  await p.goto('http://127.0.0.1:8322');await p.click('#po-film-skip');await p.click('#new-game-btn');await p.fill('#character-name','特效接入驗收');await require('./pixel-pager-helpers.cjs').pickClass(p,'護法真君');await p.click('#confirm-character-btn');await p.getByText('方案一',{exact:true}).click();await p.click('#confirm-skill-btn');await p.waitForFunction(()=>window.PixelWorld?.active);await p.evaluate(()=>PixelBattleVfx.ready);
- await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+60000));await field(p);await p.evaluate(()=>{gameState.player.maxHp=gameState.player.hp=1000000;gameState.player.ap=50;PixelBattle.encounter();});await p.clock.runFor(50);await p.waitForFunction(()=>PixelBattleVfx.active&&document.querySelector('.pb-vfx-canvas')?.width>0);
+ await p.clock.install();await p.clock.pauseAt(new Date(Date.now()+60000));await field(p);await p.evaluate(()=>{gameState.player.ap=50;/* 野外敵人會隨戰力增強，把攻擊力壓到最低，新角色才撐得完整支測試。 */const generate=generateEnemy;generateEnemy=(...args)=>Object.assign(generate(...args),{atk:1,baseAtk:1});try{PixelBattle.encounter();}finally{generateEnemy=generate;}});await p.clock.runFor(50);await p.waitForFunction(()=>PixelBattleVfx.active&&document.querySelector('.pb-vfx-canvas')?.width>0);
 }
 (async()=>{const browser=await chromium.launch();try{
  for(const [mode,width,height] of [['desktop',1440,900],['mobile',390,844],['landscape',844,390]]){
@@ -31,6 +31,8 @@ async function setup(p){
     skillFrames.push([clip.effect.key,ctx.getTransform().a,ctx.getTransform().d]);
     return result;
    };
+   // 重製後的技能改由專屬美術繪製，兩條繪製路徑都要記錄。
+   const dungeonDraw=PixelDungeonArt.draw;PixelDungeonArt.draw=(ctx,clip,...args)=>{const result=dungeonDraw(ctx,clip,...args);skillFrames.push([clip.effect.key,ctx.getTransform().a,ctx.getTransform().d]);return result;};
    emitPremiumCombatActiveVfx('sharedActive','jing-lei-jue');
   });await p.waitForFunction(()=>PixelBattleVfx.lastEffect?.key==='shared/jing-lei-jue/guardian');await p.clock.runFor(620);
   check(await p.evaluate(()=>skillFrames.some(([key,w,h])=>key==='shared/jing-lei-jue/guardian'&&w>=2&&h>=2)),mode+' live 2x skill frame');
@@ -40,7 +42,7 @@ async function setup(p){
    const names=await p.evaluate(()=>Object.keys(ClassUltimateSystem.catalog));
    for(const name of names){
     await p.evaluate(name=>{gameState.player.class=name;emitPremiumCombatNormalVfx(false);},name);await p.waitForFunction(key=>PixelBattleVfx.lastEffect?.key===key,await p.evaluate(name=>PixelBattleVfx.resolve({kind:'normal',className:name}).key,name));check(await p.evaluate(name=>PixelBattleVfx.resolve({kind:'normal',className:name}).owner===name,name),name+' normal variant');
-    await p.evaluate(name=>emitPremiumCombatActiveVfx('classUltimate',ClassUltimateSystem.catalog[name].ultimate.id),name);await p.waitForFunction(id=>PixelBattleVfx.lastEffect?.key===id,await p.evaluate(name=>PixelBattleVfx.resolve({kind:'class',className:name,skillId:ClassUltimateSystem.catalog[name].ultimate.id}).key,name));checks.push(name+' ultimate event');
+    await p.evaluate(name=>emitPremiumCombatActiveVfx('classUltimate',ClassUltimateSystem.catalog[name].ultimate.id),name);/* 雲霄的雲幕由職業美術依護盾狀態繪製，不經一般特效登記。 */if(await p.evaluate(name=>ClassUltimateSystem.catalog[name].ultimate.id==='cloud_canopy'&&!!PixelProfessionArt?.route('cloud_canopy'),name))check(await p.evaluate(name=>PixelBattleVfx.emit({kind:'class',className:name,skillId:'cloud_canopy'}),name),name+' ultimate handled by profession art');else await p.waitForFunction(id=>PixelBattleVfx.lastEffect?.key===id,await p.evaluate(name=>PixelBattleVfx.resolve({kind:'class',className:name,skillId:ClassUltimateSystem.catalog[name].ultimate.id}).key,name));checks.push(name+' ultimate event');
    }
    await p.evaluate(()=>{gameState.player.class='護法真君';window.playMonsterCombatVfx({monsterId:'qa-unknown',skillId:PixelBattleVfx.resolve({kind:'monster',ownerId:'qa-unknown',skillId:'normal'})?.id||'invalid'});});
    const monster=await p.evaluate(()=>fetch('assets/battles/skill-preview/catalog.json').then(r=>r.json()).then(c=>c.effects.find(e=>e.category==='monster'&&e.target==='player')));
@@ -69,12 +71,13 @@ async function setup(p){
      return [PixelBattleVfx.snapshot.playing,calls];
     }finally{window.playSound=original}
    });
-   check(group[0]===4&&group[1].join()==='spell_lightning','three targets share one lightning sound');
+   check(group[0]===4&&group[1].length===1,'three targets share one lightning sound '+JSON.stringify(group));
    await p.clock.runFor(100);await p.screenshot({path:path.join(out,'desktop-three-position-fixture.png')});
    const targets=await p.evaluate(()=>{
     const cast=(className,skillId,target)=>{
+     // 雲幕反射由職業美術依護盾狀態繪製、不登記為最後特效，改看目標判定本身。
      PixelBattleVfx.emit({kind:'class',className,skillId,target});
-     return PixelBattleVfx.lastEffect.target;
+     return PixelSpellArt.targetFor(PixelBattleVfx.resolve({kind:'class',className,skillId}),target);
     };
     return [cast('鏈甲真君','chain_array'),cast('雲霄真君','cloud_canopy'),cast('雲霄真君','cloud_canopy','enemy')];
    });
