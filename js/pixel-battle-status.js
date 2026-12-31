@@ -31,24 +31,24 @@
         }
         const timed=(key,name,kind,value,unit,field,extra)=>{if(value)add(key,name,kind,value,unit,value[field],extra);};
         const list=(values,key,kind,unit,field)=>{if(Array.isArray(values))values.forEach(value=>{if(value)timed(key+':'+(value.name||value.type||''),value.name||names[value.type]||'持續效果',kind,value,unit,field);});};
-        if(Array.isArray(entity.buffs))entity.buffs.forEach(value=>{if(value)timed('buff:'+(value.name||value.type||''),value.name||'持續效果',Number(value.value)<0?'debuff':'buff',value,['battle_buff','both_regen_potion','atk','def','crit','exp','gold','drop','enemy_atk_debuff','hp_regen_potion'].includes(value.type)?'battle':'round',value.type==='guardian'?undefined:'duration');});
+        if(Array.isArray(entity.buffs))entity.buffs.forEach(value=>{if(value)timed('buff:'+(value.name||value.type||''),value.name||'持續效果',Number(value.value)<0?'debuff':'buff',value,['battle_buff','both_regen_potion','atk','def','crit','exp','gold','drop','enemy_atk_debuff','hp_regen_potion'].includes(value.type)?'battle':'player',value.type==='guardian'?undefined:'duration');});
         if(side==='player'){
             list(entity.zodiacBuffs,'zodiac','buff','round','remainingTurns');list(entity.companionBuffs,'companion','buff','round','remainingTurns');
             list(entity.monsterSkillDebuffs,'monsterDebuff','debuff','player','remainingActions');
             Object.entries(entity.monsterSkillDots||{}).forEach(([name,effect])=>timed('monsterDot:'+name,name,'debuff',effect,'player','remainingActions'));
-            Object.entries(entity.elementalEffects||{}).forEach(([key,effect])=>timed('element:'+key,names[key]||'元素減益','debuff',effect,'round','duration'));
+            Object.entries(entity.elementalEffects||{}).forEach(([key,effect])=>timed('element:'+key,names[key]||'元素減益','debuff',effect,'player','duration'));
         }
         if(Array.isArray(entity.debuffs)){
             // Enemy array debuffs are reduced by updateDebuffDuration. Player array
             // debuffs have no autonomous tick in the production loop: don't invent one.
             entity.debuffs.forEach(effect=>{if(!effect)return;const key=effect.type||'unknown',name=effect.name||names[key]||'特殊減益';
-                if(side==='enemy')timed('debuff:'+key,name,'debuff',effect,'round','duration');
+                if(side==='enemy')timed('debuff:'+key,name,'debuff',effect,['speed_down','frost','all_down'].includes(key)?'round':'enemy','duration');
                 else if(Number(effect.duration)>0)add('debuff:'+key,name,'debuff',effect,'condition',undefined,{detail:'此效果由淨化或原解除條件移除；沒有固定逐回合倒數。'});
             });
         }
         // Legacy named properties can coexist on an array, so enumerate them explicitly.
         for(const key of ['bleed','stun','poison','defReduce','slow']){
-            const effect=entity.debuffs?.[key];if(!effect)continue;
+            const effect=entity.debuffs?.[key]||(side==='enemy'?entity[{bleed:'zodiacBleed',stun:'zodiacStun'}[key]]:null);if(!effect)continue;
             if(side==='enemy'&&['bleed','stun'].includes(key))timed('legacy:'+key,names[key],'debuff',effect,key==='stun'?'enemy':'round','duration');
             else add('legacy:'+key,names[key],'debuff',effect,'condition',undefined,{detail:'依原效果解除條件持續，不推算回合倒數。'});
         }

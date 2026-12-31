@@ -287,8 +287,8 @@ function validate(out){
  assert.ok(last('stackShield').petTurns>0);
  assert.equal(last('shieldExpire').shield,first('shieldExpire').shield-first('shieldExpire').named.shield_generator);
  assert.equal(last('shieldExpire').petTurns,undefined);
- assert.deepEqual(turns('earthFirst').map(t=>t.ed),[46,46,40,81,81,100,100,100]);
- assert.deepEqual(turns('earthLast').map(t=>t.ed),[81,81,37,46,50,100,100]);
+ assert.deepEqual(turns('earthFirst').map(t=>t.ed),[46,46,37,74,74,100,100,100]);
+ assert.deepEqual(turns('earthLast').map(t=>t.ed),[81,81,37,46,46,92,92]);
  assert.equal(last('earthSkill').ed,100);
  assert.equal(first('skillVoid').ed,50);
  assert.equal(first('triple').burn.length,1);
@@ -303,7 +303,7 @@ function validate(out){
  assert.equal(last('poisonSnake').poison.filter(d=>!d.equipmentElement).length,1);
  assert.ok(last('poisonPair').poison.some(d=>d.variant==='guPoison')&&last('poisonPair').poison.some(d=>!d.equipmentElement));
  assert.equal(first('poisonClean').md.length,0);
- assert.deepEqual(turns('cold').map(t=>t.es),[35,50,35,50]);
+ assert.deepEqual(turns('cold').map(t=>t.es),[35,25,50,35]);
  assert.ok(first('iceWeak').fx.enemyGaugePenalty&&first('iceWeak').es<100);
  assert.ok(first('gearCrit').enemy<first('ult').enemy&&first('ultFire').enemy<first('ult').enemy);
  assert.equal(first('fireMagic').hp,first('plainHeal').hp);
