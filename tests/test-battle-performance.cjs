@@ -30,7 +30,7 @@ async function enter(page) {
         generateEnemy=region=>{
             for(let i=0;i<500;i++){
                 const e=generate(region,false);
-                if(e.catalogId==='azure-iron-wolf')return {...e,hp:1e8,maxHp:1e8,speed:145,dodge:0,affixes:[]};
+                if(e.catalogId==='azure-iron-wolf')return {...e,hp:1e8,maxHp:1e8,atk:1,baseAtk:1,speed:145,dodge:0,affixes:[]};
             }
             throw Error('Wolf unavailable');
         };
