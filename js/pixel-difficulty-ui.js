@@ -13,7 +13,7 @@
         }
         return group;
     }
-    const explanation='開始後永久鎖定，讀檔與輪迴也不能更改。困難：怪物血量 ×1.30／攻擊 ×1.25、戰鬥獎勵 ×1.25；地獄：血量 ×1.65／攻擊 ×1.50、獎勵 ×1.50。簡單：血量 ×0.75／攻擊 ×0.70，獎勵與普通相同。材料數量向下取整；固定任務、寶箱與首通物品不加倍。';
+    const explanation='開始後永久鎖定，讀檔與輪迴也不能更改。困難：怪物血量 ×1.30／攻擊 ×1.25、戰鬥獎勵 ×1.25；地獄：血量 ×1.65／攻擊 ×1.50、獎勵 ×1.50。簡單：血量 ×0.75／攻擊 ×0.70，獎勵與普通相同。材料數量的小數按機率進位；固定任務、寶箱與首通物品不加倍。';
     function resetDraft(){draft=root.PixelSettings?.getSnapshot().nextGameDifficulty||'normal';}
     function mountCreation(){
         resetDraft();document.getElementById('px-creation-difficulty')?.remove();
@@ -34,7 +34,7 @@
         const updateMetrics=()=>{const profile=D.profile(draft);metrics.setAttribute('aria-label',profile.name+'難度倍率');for(const [key,value] of values)value.textContent='×'+profile[key].toFixed(2);};
         updateMetrics();body.append(picker(draft,id=>{draft=id;updateMetrics();}),metrics);
         const rules=element('p');rules.className='pxd-rules';
-        rules.append(element('strong','獎勵規則'),element('span','材料數量向下取整；固定任務、寶箱與首通物品不加倍。'));
+        rules.append(element('strong','獎勵規則'),element('span','材料數量的小數按機率進位；固定任務、寶箱與首通物品不加倍。'));
         panel.append(heading,body,rules);
         document.getElementById('confirm-character-btn').before(panel);
     }

@@ -7,6 +7,11 @@ for(const [id,hp,atk,reward] of [['easy',.75,.7,1],['normal',1,1,1],['hard',1.3,
  const saved=JSON.stringify(e);D.applyEnemy(e,id);assert.equal(JSON.stringify(e),saved,'difficulty is applied once');
  const restored=JSON.parse(saved);restored.hp=12;D.applyEnemy(restored,id);assert.equal(restored.hp,12,'restored HP is preserved');
  assert.equal(D.reward(101,id),Math.floor(101*reward));
+ // 材料按機率進位：亂數低於小數部分才多給一個，整數結果不受亂數影響。
+ assert.equal(D.rewardCount(1,id,()=>0),Math.ceil(reward));assert.equal(D.rewardCount(1,id,()=>.999),1);
+ assert.equal(D.rewardCount(4,id,()=>0),4*reward);assert.equal(D.rewardCount(0,id,()=>0),0);
+ let total=0,seed=7;const rng=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<20000;i++)total+=D.rewardCount(1,id,rng);
+ assert.ok(Math.abs(total/20000-reward)<.02,id+' average material count '+total/20000);
 }
 for(const id of ['abyss',null,['hard'],{},1])assert.throws(()=>D.validate(id));D.validate(undefined);
 const data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};

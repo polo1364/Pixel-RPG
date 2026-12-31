@@ -5,7 +5,7 @@ const t=create(),h=t.h;
 const data={rewards:{exp:101,gold:[101,101],materials:{enhanceStone:5,reforgeStone:7}},firstClear:{gold:20,shards:3,materials:{enhanceStone:2}}};
 for(const [id,mult]of [['easy',1],['normal',1],['hard',1.25],['hell',1.5]]){
  t.state('護法真君',1,id);
- const r=h.context.audit.calculateDungeonRewards(data,true,{gameDifficulty:id});
+ const M=vm.runInContext('Math',h.context),random=M.random;M.random=()=>.999;let r;try{r=h.context.audit.calculateDungeonRewards(data,true,{gameDifficulty:id});}finally{M.random=random;}
  assert.equal(r.exp,Math.floor(101*mult));assert.equal(r.gold,Math.floor(101*mult)+20);
  assert.equal(r.materials.enhanceStone,Math.floor(5*mult)+2);assert.equal(r.materials.reforgeStone,Math.floor(7*mult));assert.equal(r.shards,3);
  const migrated=h.context.audit.migrateGameData(JSON.parse(JSON.stringify(h.api.getState())));assert.equal(migrated.gameDifficulty,id);

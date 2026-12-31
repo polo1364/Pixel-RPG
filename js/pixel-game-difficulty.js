@@ -23,5 +23,7 @@
         return enemy;
     }
     function reward(amount,id){const value=Number(amount);return Number.isFinite(value)&&value>0?Math.floor(value*profile(id).reward):0;}
-    return Object.freeze({profiles,validate,profile,applyEnemy,reward});
+    // 材料這類一次只給幾個的獎勵：小數部分按機率進位，否則 ×1.25、×1.5 對 1 個材料永遠沒有加成。
+    function rewardCount(amount,id,rng=Math.random){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return 0;const scaled=value*profile(id).reward,whole=Math.floor(scaled+1e-9);return whole+(rng()<scaled-whole?1:0);}
+    return Object.freeze({profiles,validate,profile,applyEnemy,reward,rewardCount});
 });
