@@ -44,7 +44,8 @@
         if(within(PREFIX_AFFIXES))return 'prefix';
         return within(INFIX_AFFIXES)?'infix':within(SUFFIX_AFFIXES)?'suffix':'prefix';
     }
-    function bareName(foe){return foe.baseName||plain(foe.cleanDisplayName||foe.name||'妖獸').replace(/^\[[^\]]+\]\s*/,'');}
+    // 副本怪的原始名字前面帶 emoji（存檔與圖鑑用它當鍵值，不改資料），顯示時濾掉。
+    function bareName(foe){return (foe.baseName||plain(foe.cleanDisplayName||foe.name||'妖獸').replace(/^\[[^\]]+\]\s*/,'')).replace(logEmoji,'');}
     function nameParts(foe){
         const source=(Array.isArray(foe.affixes)?foe.affixes:[]).filter(Boolean),affixes=source.map(affixData),slots={prefix:[],infix:[],suffix:[]};
         affixes.forEach((affix,index)=>{
