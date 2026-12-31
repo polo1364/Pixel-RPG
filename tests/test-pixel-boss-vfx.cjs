@@ -59,6 +59,7 @@ async function battle(browser,index,mode='damage'){
                 }
                 throw Error('No '+mode+' for '+boss.id);
             };
+            window.waitingLogs=0;if(!window.waitingWrapped){window.waitingWrapped=true;const log=addLog;addLog=function(type,message){if(String(message).includes('持續蓄力'))window.waitingLogs++;return log.apply(this,arguments);};}
             if(!PixelBattle.encounter())throw Error('No battle');
             return boss.id;
         },{region,mode});
@@ -93,6 +94,9 @@ async function battle(browser,index,mode='damage'){
             await nextEnemy();
             const hp=await p.evaluate(()=>gameState.player.hp);
             await p.clock.runFor(710);
+            // 蓄力要等玩家出過手才釋放；首領速度快時會連續出手維持蓄力，逐次等到釋放為止。
+            for(let i=0;i<8&&await p.evaluate(()=>PixelATB.current.charging);i++){await nextEnemy();await p.clock.runFor(710);}
+            assert.ok(await p.evaluate(()=>window.waitingLogs)<=1,label+' charge waiting is logged once');
             if(mode==='phase-interrupt'){
                 assert.ok(await p.evaluate(()=>gameState.player.hp)>=hp);
                 assert.equal(await p.evaluate(()=>phaseEnemy.skillRuntime.cooldowns[phaseEnemy.catalogId+'-awakened']),3);
