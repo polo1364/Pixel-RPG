@@ -67,6 +67,8 @@ html body #pb-screen[data-phase=result] .pb-outcome:not([hidden]) {
 #pb-screen[data-phase=result] .pb-outcome .py-materials strong {color:#ffe39a!important;}
 #pb-screen[data-phase=result] .pb-outcome .tw-choices > button > strong {color:#ffd66b!important;}
 #pb-screen[data-phase=result] .pb-outcome .tw-choices > button > small {color:#a5e8cd!important;}
+#pb-screen[data-phase=result] .pb-outcome .tw-choices > button > em.tw-stack {display:block!important;margin-top:6px!important;font-style:normal!important;font-size:12px!important;color:#9fb0c3!important;}
+#pb-screen[data-phase=result] .pb-outcome p.tw-owned {margin:8px 0 2px!important;font-size:13px!important;color:#c9d4e2!important;}
 
 /* 橫式手機高度有限，再收緊一點。 */
 @media (max-height:540px) {
