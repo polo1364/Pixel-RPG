@@ -924,3 +924,24 @@ html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > butto
 html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > button > small {font-size:10px!important;white-space:nowrap!important;}
 html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-realms > button {flex-direction:column!important;gap:0!important;}
 html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-realms > button > small {display:block!important;font-size:10px!important;line-height:1.2!important;white-space:nowrap!important;}
+/* 寫在 pxphone 層內：層內的 !important 會贏過層外的。 */
+@layer pxphone { @media (orientation:landscape) and (max-height:540px) {
+/* 迭代頁：資格與下一世所得並排，第一屏就看得到能拿什麼。 */
+/* 第一屏只放資格與下一世所得：左欄撐滿一屏高，重置／保留排到它下面，不會在畫面下緣被切一半。 */
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-columns {display:block!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-gate {float:left!important;width:232px!important;min-height:calc(100dvh - 118px)!important;margin:0 8px 0 0!important;box-sizing:border-box!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger {margin:0 0 0 240px!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger > .pi-changes {clear:left!important;margin:12px 0 -8px -250px!important;width:calc(100% + 250px)!important;max-width:none!important;box-sizing:border-box!important;padding:0 10px 6px!important;background-color:inherit!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 14px!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger > .pi-changes li {font-size:13px!important;line-height:1.45!important;margin:2px 0!important;}
+/* 最終確認列會蓋住下半部：確認時只留摘要，其餘收起，文字不會被確認列切到。 */
+html[data-px-phone] #pj-panel .pj-content.pi-iteration:has(.pi-confirm) :is(.pi-regions,.pi-gate > small,.pi-formula,.pi-changes,.pi-gear) {display:none!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration:has(.pi-confirm) .pi-gate {min-height:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-gate {padding:8px 10px!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-gate > .pu-atlas {display:none!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-gate > h4 {margin:0 0 2px!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-gate > p {margin:0!important;line-height:1.5!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-regions {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 8px!important;margin:4px 0!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-regions li {padding:1px 0!important;font-size:12px!important;border:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger {padding:8px 10px!important;}
+html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger > h4 {margin:0 0 4px!important;}
+} }
