@@ -710,6 +710,7 @@ function continueNextFloor(){
         }
     });
     const completedFloor = gameState.endlessMode.currentFloor;
+    if(completedFloor === gameState.endlessMode.talentStartFloor){advanceEndlessFloor();return;}
     if(completedFloor % 50 === 0){
         showEndlessSpecialReward();
         return;
