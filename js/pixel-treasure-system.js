@@ -1,6 +1,7 @@
 (function(root){
     'use strict';
-    const PERIOD=6*60*60*1000, OFFSET=8*60*60*1000;
+    // 每個遊戲日刷新一批；傳進來的 now 是實際遊玩累積的時間（遊戲時鐘的 played），不是現實時刻。
+    const PERIOD=typeof GAME_DAY_MS==='number'?GAME_DAY_MS:3*60*60*1000, OFFSET=0;
     const epoch=now=>Math.floor((now+OFFSET)/PERIOD);
     const nextReset=value=>(value+1)*PERIOD-OFFSET;
     const hash=value=>{let h=2166136261;for(const c of String(value))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
@@ -14,8 +15,10 @@
     function count(state,entry){return Math.floor(random(hash(state.seed+':'+state.epoch+':'+group(entry)))()*(limit(entry)+1));}
     function ensure(game,now,seed){
         let changed=false,s=game.pixelTreasure;
-        if(!s){s=game.pixelTreasure={version:1,seed,epoch:epoch(now),maps:{},previous:{},opened:{},pending:null,held:[],history:[]};changed=true;}
+        if(!s){s=game.pixelTreasure={version:1,clock:'game',seed,epoch:epoch(now),maps:{},previous:{},opened:{},pending:null,held:[],history:[]};changed=true;}
         if(s.version!==1||!Number.isSafeInteger(s.epoch)||typeof s.seed!=='string'||!s.maps||!s.previous||!s.opened||!Array.isArray(s.held)||!Array.isArray(s.history))throw Error('尋寶存檔格式不正確，請恢復備份。');
+        // 舊存檔的期別是現實的六小時制：現有寶箱留著，從目前的遊戲日重新起算。
+        if(s.clock!=='game'){s.clock='game';s.epoch=epoch(now);changed=true;}
         if(!s.pending&&epoch(now)>s.epoch){s.previous=s.maps;s.maps={};s.opened={};s.epoch=epoch(now);changed=true;}
         return {state:s,changed};
     }

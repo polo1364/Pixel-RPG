@@ -3,12 +3,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const D=require('../js/pixel-world-data.js'),N=require('../js/pixel-npc-data.js'),{sources}=require('./pixel-world-fixtures');
 const catalog=D.createCatalog(sources),pool=catalog.entries.filter(e=>['town','village','region'].includes(e.kind));
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++;};
-const start=Date.parse('2026-10-06T00:00:00+08:00'),seen=new Set();
+// 商人每累積遊玩二十四小時（八個遊戲日）換一處，時間是遊玩累積的時間。
+const DAY=24*60*60*1000,start=40*DAY,seen=new Set();
 for(let i=0;i<366;i++){
-    const now=start+i*86400000,visit=N.curiosVisit(catalog,now);seen.add(visit.mapId);
+    const now=start+i*DAY,visit=N.curiosVisit(catalog,now);seen.add(visit.mapId);
     check(pool.some(e=>e.id===visit.mapId),'only ordinary outdoor maps');
-    check(JSON.stringify(visit)===JSON.stringify(N.curiosVisit(catalog,now+86399999)),'same Taiwan date stays fixed');
-    check(visit.nextReset===now+86400000,'Taiwan midnight boundary');
+    check(JSON.stringify(visit)===JSON.stringify(N.curiosVisit(catalog,now+DAY-1)),'same game day stays fixed');
+    check(visit.nextReset===now+DAY,'game day boundary');
     check(N.curiosVisit(catalog,visit.nextReset).day===visit.day+1,'new day starts exactly at midnight');
     check(JSON.stringify(visit)===JSON.stringify(N.curiosVisit({...catalog,entries:[...catalog.entries].reverse()},now)),'catalog order does not reroll');
 }
@@ -29,12 +30,12 @@ for(const entry of pool){
 }
 let now=start;class Clock extends Date{static now(){return now;}}
 const window={PixelWorldData:D,PixelNPCData:N,PixelWorldBridge:{sources:()=>sources}};
-vm.runInNewContext(fs.readFileSync(require.resolve('../js/pixel-life.js'),'utf8'),{window,Date:Clock});
+vm.runInNewContext(fs.readFileSync(require.resolve('../js/pixel-life.js'),'utf8'),{window,Date:Clock,getGameClock:()=>({played:now})});
 const first=window.PixelLife.curiosVisit();
 check(catalog.entries.flatMap(e=>window.PixelLife.npcs(e.id)).filter(n=>n.id==='town-curios').length===1,'exactly one merchant across the full world');
 const before=window.PixelLife.npcs(first.mapId);
 check(window.PixelLife.npcs(first.mapId)===before,'same-day NPC lists use cache');
-do{now+=86400000;}while(N.curiosVisit(catalog,now).mapId===first.mapId);
+do{now+=DAY;}while(N.curiosVisit(catalog,now).mapId===first.mapId);
 const next=window.PixelLife.curiosVisit();
 check(!window.PixelLife.npcs(first.mapId).some(n=>n.id==='town-curios'),'old cached map loses merchant at rollover');
 check(window.PixelLife.npcs(next.mapId).some(n=>n.id==='town-curios'),'new cached map gains merchant at rollover');

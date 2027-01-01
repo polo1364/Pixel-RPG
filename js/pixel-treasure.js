@@ -11,14 +11,14 @@
     const save=()=>persistGameSnapshot({recordOfflineTime:false,silent:true,treasureCommit:true});
     const clone=value=>JSON.parse(JSON.stringify(value));
     function refreshHUD(){recalculateStats();updateUI();updateEquipmentSlots();root.PixelBattle?.updateMapHUD();}
-    function label(s=gameState.pixelTreasure){return s?root.PixelCountdown.until(S.nextReset(s.epoch))+'出現新寶箱':'';}
+    function label(s=gameState.pixelTreasure){return s?root.PixelCountdown.until(Date.now()+Math.max(0,S.nextReset(s.epoch)-getGameClock().played))+'出現新寶箱':'';}
     function sync(map,paused=false){
         const now=Date.now();if(paused||busy||blocked())return;
         if(lastState===gameState.pixelTreasure&&lastMap===map.id&&now-lastCheck>=0&&now-lastCheck<1000)return;
         lastCheck=now;lastMap=map.id;
         try{
             const seed=gameState.pixelTreasure?.seed||Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16)).join('-');
-            const {state:s,changed}=S.ensure(gameState,now,seed);lastState=s;
+            const {state:s,changed}=S.ensure(gameState,getGameClock().played,seed);lastState=s;
             const placed=S.place(s,map,root.PixelLife.npcs(map.id),D);
             if((changed||placed||lastError)&&!save())throw Error('尋寶存檔失敗，暫時不能開箱；請恢復儲存空間後重試。');
             lastError='';

@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict'),S=require('../js/pixel-treasure-system.js'),D=require('../js/pixel-world-data.js'),{sources}=require('./pixel-world-fixtures.js');
 const catalog=D.createCatalog(sources);let checks=0;const check=(v,label)=>{assert.ok(v,label);checks++;};
 const at=Date.parse('2026-09-30T06:00:00+08:00');
-for(const hour of [0,6,12,18]){const t=Date.parse('2026-09-30T'+String(hour).padStart(2,'0')+':00:00+08:00');check(S.epoch(t)===S.epoch(t-1)+1,'Taiwan boundary');check(S.nextReset(S.epoch(t-1))===t,'next reset');}
+// 期別改看遊玩累積的時間：每個遊戲日（遊玩三小時）一期。
+check(S.PERIOD===3*60*60*1000,'one game day per batch');for(const k of [0,1,2,7]){const t=k*S.PERIOD;check(S.epoch(t)===S.epoch(t-1)+1,'game day boundary');check(S.nextReset(S.epoch(t-1))===t,'next reset');}
+{const legacy={pixelTreasure:{version:1,seed:'old',epoch:82000,maps:{village:[{id:'82000:village:0',x:1,y:1}]},previous:{},opened:{},pending:null,held:[],history:[]}},r=S.ensure(legacy,5*S.PERIOD+1,'x');check(r.changed&&r.state.clock==='game'&&r.state.epoch===5&&r.state.maps.village.length===1,'old real-time save keeps its chests and restarts from the current game day');check(!S.ensure(legacy,5*S.PERIOD+2,'x').changed,'migration happens once');}
 const game={},s=S.ensure(game,at,'test-seed').state;check(S.ensure(game,at+1,'ignored').changed===false,'stable seed');
 for(const entry of [...catalog.entries,catalog.get('endless/999')]){
  const map=D.makeMap(entry,catalog),pool=S.candidates(map,[],D),allowed=new Set(pool.map(p=>p.x+','+p.y));

@@ -102,13 +102,13 @@
     function refreshHomes(){for(const n of serviceProviders())homes[n.id]=n.mapId;
         for(const id of ['town-shards','card-trader'])homes[id]=settlements.serviceHome('town','collection');}
     // A date-seeded draw is shared across characters and survives reloads without touching saves.
-    const curiosDay=now=>Math.floor((now+8*60*60*1000)/(24*60*60*1000));
-    function curiosVisit(catalog,now=Date.now()) {
+    /* 奇物商人每累積遊玩二十四小時（八個遊戲日）換一處；now 是實際遊玩累積的時間（遊戲時鐘的 played）。 */const CURIOS_PERIOD=24*60*60*1000,curiosDay=now=>Math.floor(now/CURIOS_PERIOD);
+    function curiosVisit(catalog,now=typeof getGameClock==='function'?getGameClock().played:0) {
         const day=curiosDay(now),pool=catalog.entries.filter(e=>['town','village','region'].includes(e.kind)&&!e.chronicle).sort((a,b)=>a.id.localeCompare(b.id,'en'));
         const D=root.PixelWorldData || require('./pixel-world-data.js');
         const entry=pool[D.hash('curios-visit:'+day)%pool.length];
         if(!entry)throw Error('沒有可供奇物商人駐留的一般地圖');
-        return {day,mapId:entry.id,name:entry.name,nextReset:(day+1)*24*60*60*1000-8*60*60*1000};
+        return {day,mapId:entry.id,name:entry.name,nextReset:(day+1)*CURIOS_PERIOD};
     }
     function location(id,fallback){refreshHomes();if(id==='town-curios')return root.PixelLife?.curiosVisit().mapId || fallback;return homes[id] || residents.find(n=>n.id===id)?.mapId || fallback;}
     const serviceLabels={shop:'看看補給',character:'整理裝備',stats:'查看屬性',workshop:'使用裝備工坊',shards:'查看碎片貨單',curios:'鑑看奇物',sets:'翻閱套裝收藏冊',save:'保存進度',codex:'查閱圖鑑',techniques:'研習功法',cards:'翻閱卡牌冊',alchemy:'使用百草丹房',pets:'照料靈獸'};

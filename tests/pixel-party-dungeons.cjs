@@ -65,9 +65,9 @@ function setup(){
     c={kind,realmId:id,constellationId:k,floorIndex:i,apCost:floor.ap,battleStartTime:Date.now()};
     gameState.currentZodiacFloor={realmId:id,constellationId:k,floorIndex:i,floor,realm};
    }else if(kind==='timeDungeon'){
-    const cycle=getCurrentTimeCycle;
-    getCurrentTimeCycle=()=>({...cycle(),name:TIME_CYCLE_DUNGEONS[id].cycleName});
-    try{challengeTimeCycleDungeon(id,{native:true})}finally{getCurrentTimeCycle=cycle}
+    const open=getOpenTimeDungeonId;
+    getOpenTimeDungeonId=()=>id;
+    try{challengeTimeCycleDungeon(id,{native:true})}finally{getOpenTimeDungeonId=open}
    }else if(kind==='tower'){
     ensureEndlessModeState();
     Object.assign(gameState.endlessMode,{active:true,unlocked:true,currentFloor:id,buffStats:{},currentPlayerHp:p.hp,lastRewardedFloor:null});

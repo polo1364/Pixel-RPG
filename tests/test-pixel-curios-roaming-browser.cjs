@@ -42,10 +42,10 @@ const economy=p=>p.evaluate(()=>JSON.stringify({gambler:gameState.gambler,invent
         check(await p.evaluate(()=>gameState.gambler.totalRolls===1&&gameState.gambler.totalFragmentsSpent===0&&gameState.player.shards===1000),mode+' nearby free draw settles exactly once');
         await p.getByRole('button',{name:'返回奇物商人',exact:true}).click();await p.getByRole('button',{name:'核對抽取',exact:true}).click();
         const before=await economy(p),old=await p.evaluate(()=>{window.oldConfirm=document.querySelector('.pcu-confirm .pj-primary');return PixelLife.curiosVisit();});
-        const midnight=await p.evaluate(v=>{const c=PixelWorldData.createCatalog(PixelWorldBridge.sources());let t=v.nextReset;while(PixelNPCData.curiosVisit(c,t).mapId===v.mapId)t+=86400000;return t;},old);
-        await p.clock.setSystemTime(new Date(midnight-1));await p.clock.runFor(0);
+        const midnight=await p.evaluate(v=>{const c=PixelWorldData.createCatalog(PixelWorldBridge.sources());let t=v.nextReset;while(PixelNPCData.curiosVisit(c,t).mapId===v.mapId)t+=86400000;return t;},old);/* 以下的時間是遊玩累積的時間，不是現實時刻 */
+        await p.evaluate(t=>setGamePlayed(t),midnight-1);await p.clock.runFor(0);
         check(await p.evaluate(v=>PixelLife.curiosVisit().mapId===v.mapId,old),mode+' old station valid until day boundary');
-        await p.clock.setSystemTime(new Date(midnight));await p.clock.runFor(80);
+        await p.evaluate(t=>setGamePlayed(t),midnight);await p.clock.runFor(80);
         const next=await p.evaluate(()=>PixelLife.curiosVisit());
         check(next.day!==old.day&&next.mapId!==old.mapId,mode+' midnight updates destination');
         check(await p.evaluate(v=>!PixelLife.npcs(v.mapId).some(n=>n.id==='town-curios'),old),mode+' old physical NPC removed');

@@ -8,7 +8,7 @@ async function setup(p,type='reward',stat=null,mapId='village',equipment=false){
  await p.evaluate(({type,stat,mapId,equipment})=>{
   PixelJourney.close();PixelLife.close();PixelWorld.leave();const S=PixelTreasureSystem,D=PixelWorldData,c=D.createCatalog(PixelWorldBridge.sources()),m=D.makeMap(c.get(mapId),c),ns=PixelLife.npcs(mapId);let found;
   for(let i=0;i<10000&&!found;i++){
-   const s=S.ensure({},Date.now(),'browser-'+i).state;S.place(s,m,ns,D);
+   const s=S.ensure({},getGameClock().played,'browser-'+i).state;S.place(s,m,ns,D);
    for(const b of S.boxes(s,m)){const r=S.outcome(s,b,gameState.player,()=>({name:'qa-equipment'}),()=>({}));if(r.type===type&&(!stat||r.penalty?.stat===stat)&&(!equipment||r.rewards.some(v=>v.item?.name==='qa-equipment'))){found={s,b};break;}}
   }if(!found)throw Error('No fixture');gameState.pixelTreasure=found.s;window.qaBox=found.b;
   const b=found.b,pos=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:(b.x+dx+.5)*32,y:(b.y+dy+.5)*32})).find(p=>D.canStand(m,p.x,p.y)&&ns.every(n=>Math.hypot(p.x-(n.x+.5)*32,p.y-(n.y+.5)*32)>20));

@@ -10,7 +10,7 @@
     ].map(n=>({...n,art:`assets/pixel-npcs/${n.id}.png`}));
     const mapNpcs=new Map();
     let npcCatalog,curiosSchedule;
-    function curiosVisit(now=Date.now()) {
+    function curiosVisit(now=getGameClock().played) {
         npcCatalog ||= root.PixelWorldData.createCatalog(root.PixelWorldBridge.sources());
         if(curiosSchedule?.day!==root.PixelNPCData.curiosDay(now)){
             if(curiosSchedule)mapNpcs.delete(curiosSchedule.mapId);

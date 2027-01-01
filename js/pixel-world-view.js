@@ -23,7 +23,7 @@
         panel.setAttribute('aria-label', '世界地圖探索');
         panel.innerHTML = `
             <header class="pw-header">
-                <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small><small id="pw-weather" hidden></small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
+                <details id="pw-task-tracker" class="pw-location"><summary><span class="pw-place"><strong id="pw-title">青雲城</strong><small id="pw-safety">安全區</small><small id="pw-weather" hidden></small><small id="pw-shichen" title="遊戲內時辰，遊玩時才流逝"></small></span><span class="pw-location-toggle" aria-hidden="true">▾</span></summary><div class="pw-location-body"><span id="pw-kind">共用城鎮</span><button id="pw-story" hidden></button><button id="pw-tutorial" hidden></button><button id="pw-sidequest" hidden></button></div></details>
                 <div id="pw-status" class="pw-traveller"><div class="pw-portrait-frame"><img id="pw-portrait" alt=""></div><div class="pw-vitals"><strong id="pw-player-name"></strong><div class="pw-meter"><span>氣血</span><progress id="pw-hp-bar" max="100" aria-label="氣血"></progress><b id="pw-hp"></b></div><div class="pw-meter pw-meter-ap"><span>體力</span><progress id="pw-ap-bar" max="100" aria-label="體力"></progress><b id="pw-ap"></b></div><div class="pw-meter pw-meter-exp"><span>歷練</span><progress id="pw-exp-bar" max="100" aria-label="角色經驗值（歷練）"></progress><b id="pw-exp"></b></div></div></div>
                 <nav aria-label="地圖選單"><button id="pw-bag" title="背包與道具"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6V4h8v2M6 7h12v14H6zM8 7V5m8 2V5M6 13h12M9 13v3h6v-3"/></svg><span>背包</span></button><button id="pw-character" title="角色裝備與人物狀態"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/></svg><span>人物</span></button><button id="pw-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v16H6zM6 3H3v4h3m13 12h2v3H6v-3M9 7h7M9 11h7M9 15h5"/></svg><span>行旅選單</span></button><button id="pw-settings" aria-label="遊戲設定" title="遊戲設定"><span class="pw-settings-icon" aria-hidden="true">⚙</span><span>設定</span></button></nav>
             </header>
@@ -221,7 +221,7 @@
             if(!force&&announcedCuriosDay===visit.day)return;
             announcedCuriosDay=visit.day;
             const text=`奇物商人今日駐留：${visit.name}`;
-            el('pw-curios-announcement').textContent=text+' · 每日更換去處';
+            el('pw-curios-announcement').textContent=text+' · 每八個遊戲日更換去處';
             message(text+'，可向藏珍閣詢問行蹤。');
             root.addLog?.('系統',text+'。');
             if(document.querySelector('#pj-panel[open][data-screen=curios]'))root.PixelJourney.refresh();
@@ -612,6 +612,32 @@
             }, true));
             el('pw-dialog-body').append(hint, list);
         }
+        // 客舍歇息：可以只休息，也可以歇到指定的時辰（每個現實日限次數）。
+        function restMenu() {
+            const blocked=bridge.ready();
+            if(blocked){message(blocked);return;}
+            openDialog('客舍歇息','pw-rest');
+            const now=getCurrentTimeCycle(),left=getRestSkipLeft(),note=document.createElement('p');note.className='pw-dialog-note';
+            note.textContent=`現在是${now.name}時。歇到指定時辰今日還可 ${left} / ${REST_SKIP_DAILY_LIMIT} 次（每日重置）；寶箱與奇物商人不會因此提早。`;
+            const plain=document.createElement('button');plain.type='button';plain.className='pw-rest-plain';plain.textContent='只休息 · 回滿氣血';plain.onclick=()=>{closeDialog();restAtBed();};
+            const grid=document.createElement('div');grid.className='pw-rest-grid';
+            for(const o of getRestSkipOptions()){
+                const b=document.createElement('button'),name=document.createElement('strong'),when=document.createElement('small'),tags=document.createElement('span');
+                b.type='button';b.disabled=left<=0;b.dataset.restIndex=o.index;name.textContent=o.dizhi+'時';when.textContent=`${o.tomorrow?'明日':'今日'} · ${o.name}`;
+                for(const [text,kind] of [[o.dungeon,'dungeon'],[o.timing,o.timing==='吉時'?'good':'bad']]){if(!text)continue;const tag=document.createElement('em');tag.dataset.kind=kind;tag.textContent=text;tags.append(tag);}
+                b.append(name,when,tags);b.onclick=()=>restTo(o);grid.append(b);
+            }
+            el('pw-dialog-body').append(note,plain,grid);plain.focus();
+        }
+        function restTo(option) {
+            const state=bridge.state(),player=state.player,before={hp:player.hp,rested:state.gameClock.rested,skip:state.restSkip};
+            if(!restSkipTo(option.index)){closeDialog();message('今日歇到指定時辰的次數已用完。');return;}
+            if(Number.isFinite(player.maxHp)&&player.maxHp>0)player.hp=Math.max(player.hp,player.maxHp);
+            capturePosition();closeDialog();
+            if(bridge.save())message(`一覺睡到${option.name}時，氣血已回滿，進度已保存。今日還可 ${getRestSkipLeft()} 次。`);
+            else{player.hp=before.hp;state.gameClock.rested=before.rested;state.restSkip=before.skip;recalculateStats();message('歇息未完成：存檔失敗，請重試或先匯出備份。');}
+            showWeather(true);root.PixelBattle?.updateMapHUD();
+        }
         function restAtBed() {
             const blocked=bridge.ready();
             if(blocked){message(blocked);return;}
@@ -646,7 +672,7 @@
                 if(nearStation.service==='feature'){const left=root.PixelMapFeatures.wait(bridge.state(),map.id);if(left){message(`${nearStation.label}：還要 ${root.PixelMapFeatures.waitText(left)}才能再互動。`);return;}const got=root.PixelMapFeatures.use(map,nearStation,()=>bridge.save());if(got)message(got.gain?`${nearStation.label}：獲得 ${got.gain}`:`${nearStation.label}：今天的素材已經領過，明天會再有。`);return;}
                 // 場內試煉臺直接開啟該場的挑戰選單，不必再走去找引路人；只開放這一頁。
                 if(['tower','elements','timeDungeons','dungeons'].includes(nearStation.service)){const page=nearStation.service;root.PixelServiceAccess.withContinuation(page,()=>root.PixelJourney.open(page));return;}
-                if(nearStation.service==='rest'){restAtBed();return;}
+                if(nearStation.service==='rest'){restMenu();return;}
                 if(nearStation.service==='rest-pending'){message('此處僅提供住宿登記；休養可前往青禾村客舍。');return;}
                 if(nearStation.service==='save'){capturePosition();message(bridge.save()?'進度與室內位置已保存。':'存檔失敗，請從角色名冊匯出備份。');}
                 else root.PixelLife.open(nearStation.service);
@@ -803,6 +829,7 @@
         let weatherAt=0;
         function showWeather(now){
             if(now!==true){if(now-weatherAt<1000)return;weatherAt=now;}
+            {const c=getCurrentTimeCycle(),t=c.name+'時';if(el('pw-shichen').textContent!==t)el('pw-shichen').textContent=t;}
             const badge=el('pw-weather'),text=root.PixelWeather?.label(map.id,new Date())||'';
             if(badge.textContent===text&&badge.hidden===!text)return;
             badge.textContent=text;badge.hidden=!text;

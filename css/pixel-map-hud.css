@@ -109,3 +109,19 @@
  #pixel-world .pw-header nav kbd {display:none;}
  #pw-curios-announcement {padding:3px 12px;font-size:12px;line-height:1.4;}
 }
+
+/* 遊戲內時辰與客舍歇息 */
+#pw-shichen {font-size:14px!important;line-height:1.4;color:#f3e3b5;background:#3d3222;padding:2px 7px;border:1px solid #a88b4d;border-radius:2px;white-space:nowrap;}
+#pw-shichen:empty {display:none;}
+#pw-dialog .pw-rest-plain {display:block;width:100%!important;margin:0 0 12px;padding:10px 12px!important;font-size:15px;}
+#pw-dialog .pw-rest-grid {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;}
+#pw-dialog .pw-rest-grid button {display:grid!important;height:auto!important;width:auto!important;gap:2px!important;justify-items:start;text-align:left;padding:8px 10px!important;min-height:66px!important;}
+#pw-dialog .pw-rest-grid strong {font-size:16px;}
+#pw-dialog .pw-rest-grid small {font-size:12px;opacity:.85;}
+#pw-dialog .pw-rest-grid span {display:flex;gap:4px!important;flex-wrap:wrap;min-height:18px!important;}
+#pw-dialog .pw-rest-grid em {font-style:normal;font-size:11px;line-height:1.5;padding:0 5px!important;border:1px solid;border-radius:2px;}
+#pw-dialog .pw-rest-grid em[data-kind=dungeon] {color:#bfe6c9;border-color:#5f9c70;background:#1f3a2a;}
+#pw-dialog .pw-rest-grid em[data-kind=good] {color:#ffe7a3;border-color:#b8923e;background:#3d3018;}
+#pw-dialog .pw-rest-grid em[data-kind=bad] {color:#f4b8b0;border-color:#a35a50;background:#3a1f1c;}
+#pw-dialog .pw-rest-grid button:disabled {opacity:.5;}
+@media (max-height:480px) {#pw-dialog .pw-rest-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;}#pw-dialog .pw-rest-grid button {min-height:0!important;padding:5px 7px!important;gap:0!important;}#pw-dialog .pw-rest-grid strong {font-size:14px;}#pw-dialog .pw-rest-grid small {font-size:11px;}#pw-dialog .pw-rest-plain {margin-bottom:8px;padding:7px 10px!important;}}
