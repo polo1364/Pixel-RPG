@@ -61,7 +61,7 @@ html body #pb-screen[data-phase=result] .pb-outcome:not([hidden]) {
 #pb-screen[data-phase=result][data-outcome=defeat] .pb-outcome h2 {color:#ff9d94!important;}
 #pb-screen[data-phase=result] .pb-outcome .pb-eyebrow {color:#a9dcc8!important;}
 #pb-screen[data-phase=result] .pb-outcome p {color:#dcd3e4!important;}
-#pb-screen[data-phase=result] .pb-outcome p.tw-special {color:#ffd66b!important;}
+#pb-screen[data-phase=result] .pb-outcome p:is(.tw-special,.tw-newrecord) {color:#ffd66b!important;}
 #pb-screen[data-phase=result] .pb-outcome p :is(strong,b,mark,[class^=px-]) {color:#ffe39a!important;}
 #pb-screen[data-phase=result] .pb-outcome .py-materials > h4 {color:#8fe6c2!important;}
 #pb-screen[data-phase=result] .pb-outcome .py-materials strong {color:#ffe39a!important;}

@@ -599,7 +599,9 @@ function showEndlessRewardWindow(options = {}){
     gameState.endlessMode.stats.totalKills = (gameState.endlessMode.stats.totalKills || 0) + 1;
     gameState.endlessMode.stats.totalFloors = (gameState.endlessMode.stats.totalFloors || 0) + 1;
     gameState.endlessMode.stats.averageFloor = gameState.endlessMode.stats.totalRuns > 0 ? Math.floor(gameState.endlessMode.stats.totalFloors / gameState.endlessMode.stats.totalRuns) : 0;
-    if(floor > (gameState.endlessMode.highestFloor || 0)){
+    // 刷新歷史最高層：該層靈石與歷練加倍；重打舊樓層不加。
+    const newRecord = floor > (gameState.endlessMode.highestFloor || 0);
+    if(newRecord){
         gameState.endlessMode.highestFloor = floor;
     }
     // Keep the opening ten floors, then grow linearly even on checkpoint replays.
@@ -615,11 +617,14 @@ function showEndlessRewardWindow(options = {}){
             expReward = Math.floor(expReward * (1 + gameState.endlessMode.buffStats.exp));
         }
     }
+    if(newRecord){goldReward *= 2;expReward *= 2;}
     goldReward=scaleGameBattleReward(goldReward);expReward=scaleGameBattleReward(expReward);
     gameState.player.gold = (gameState.player.gold || 0) + goldReward;
     gameState.player.exp = (gameState.player.exp || 0) + expReward;
     gameState.endlessMode.stats.totalGold = (gameState.endlessMode.stats.totalGold || 0) + goldReward;
-    const chest = generateEndlessChest(floor, gameState.stats?.currentWinStreak || 0);
+    let chest = generateEndlessChest(floor, gameState.stats?.currentWinStreak || 0);
+    // 每 10 層守護者的寶箱保底稀有以上：抽到凡品或優良就重抽。
+    if(floor % 10 === 0){for(let i = 0;i < 200 && (chest.rarity === 'common' || chest.rarity === 'uncommon');i++) chest = generateEndlessChest(floor, gameState.stats?.currentWinStreak || 0);}
     chest.amount += globalThis.ClassTalents?.rank(gameState,'support-12') || 0;
     if(chest.shardType === 'equipment'){
         gameState.player.shards = (gameState.player.shards || 0) + chest.amount;
@@ -648,7 +653,7 @@ function showEndlessRewardWindow(options = {}){
     // 更新UI
     if(typeof updateUI === 'function') updateUI();
     
-    if(options.native)return {floor,gold:goldReward,exp:expReward,chest};
+    if(options.native)return {floor,gold:goldReward,exp:expReward,chest,record:newRecord};
     // 顯示獎勵視窗
     const modal = document.getElementById('endless-reward-modal');
     if(modal){
