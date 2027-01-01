@@ -7,3 +7,4 @@
 @media(max-height:500px){.tw-hero{padding:12px 20px}.tw-hero p{margin:6px 0}.tw-step{padding:10px}.tw-stats strong{font-size:18px}}
 
 #pj-panel .tw-hero small{color:var(--xy-text)}
+.tw-foes{margin-top:10px;padding-top:8px;border-top:1px solid var(--px-line-strong)}.tw-foes h4{margin:0 0 4px}.tw-foe{display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.7}.tw-foe strong{min-width:108px}.tw-foes small{display:block;margin-top:2px}

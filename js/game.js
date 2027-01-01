@@ -7149,15 +7149,7 @@ function integrateReincarnationEffectsInCombat(){}
         }
         function generateEndlessMonster(floor, isBoss = false){
             // 敵人強度只看樓層：比照同等級野外妖獸，每 10 層比照野外首領；不看玩家數值，裝備、等級與增益才有用。
-            const baseLevel = 20 + floor;
-            let baseAtk = Math.floor(baseLevel * 6.5);
-            let baseDef = Math.floor(baseLevel * 0.3);
-            let baseHp = baseLevel * 30;
-            if(isBoss){
-                baseAtk = Math.floor(baseAtk * 1.6);
-                baseDef = Math.floor(baseDef * 1.4);
-                baseHp = baseHp * 6;
-            }
+            const {level:baseLevel,atk:baseAtk,def:baseDef,hp:baseHp} = endlessFloorBase(floor, isBoss);
             const monsterTypes = [
                 {name:'劍士',icon:'⚔️',atk:1.15,def:0.95,hp:0.95},
                 {name:'騎士',icon:'🛡️',atk:0.95,def:1.15,hp:1.05},
@@ -7211,6 +7203,13 @@ function integrateReincarnationEffectsInCombat(){}
             // 戰鬥只讀 affixEffects.dodgeChance；把顯示的閃避率接上去，玩家的命中可以抵銷。
             if(enemy.dodge > 0) enemy.affixEffects = {dodgeChance: enemy.dodge / 100};
             return enemy;
+        }
+        // 某一層的基準數值（未含怪物類型、精英與詞綴的浮動）；登塔頁也用它預告敵人強度。
+        function endlessFloorBase(floor, isBoss = floor % 10 === 0){
+            const level = 20 + floor;
+            let atk = Math.floor(level * 6.5), def = Math.floor(level * 0.3), hp = level * 30;
+            if(isBoss){atk = Math.floor(atk * 1.6);def = Math.floor(def * 1.4);hp = hp * 6;}
+            return {level,atk,def,hp};
         }
         /* [removed dead code] endlessBattle / applyEndlessBuffs / endlessVictory / endlessDefeat — 這些函式被 game2.js 版本覆蓋，從未被呼叫 */
         function endEndlessMode(defeated){gameState.endlessMode.active = false;if(!defeated){addLog('無盡模式','你選擇了退出挑戰。');}
