@@ -916,3 +916,11 @@ html[data-px-phone] body.pixel-onboarding #character-creation #class-selection .
 }
 }
 }
+/* 五行秘境：十五層排成三列一眼看完；領域按鈕補上精華數量。 */
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section {display:grid!important;grid-template-columns:44px repeat(5,minmax(0,1fr))!important;gap:4px!important;align-items:center!important;margin:0 0 4px!important;padding:0!important;border:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > h3 {margin:0!important;font-size:12px!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > button {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;min-height:44px!important;margin:0!important;padding:2px!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > button > strong {font-size:13px!important;white-space:nowrap!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-route > section > button > small {font-size:10px!important;white-space:nowrap!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-realms > button {flex-direction:column!important;gap:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pe5-realm .pe5-realms > button > small {display:block!important;font-size:10px!important;line-height:1.2!important;white-space:nowrap!important;}
