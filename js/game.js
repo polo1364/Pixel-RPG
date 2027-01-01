@@ -7148,20 +7148,15 @@ function integrateReincarnationEffectsInCombat(){}
             showEndlessChallengeModal();
         }
         function generateEndlessMonster(floor, isBoss = false){
-            const region = REGIONS[gameState.region] || REGIONS[0];
-            const baseLevel = 30 + Math.floor(floor * 1.5);
-            const levelMultiplier = 1 + (floor - 1) * 0.05;
-            const hpMultiplier = 1 + (floor - 1) * 0.08;
-            const playerAtk = gameState.player.atk || 10;
-            const playerDef = gameState.player.def || 5;
-            const playerMaxHp = gameState.player.maxHp || 100;
-            let baseAtk = Math.floor(playerAtk * levelMultiplier * 0.8);
-            let baseDef = Math.floor(playerDef * levelMultiplier * 0.7);
-            let baseHp = Math.floor(playerMaxHp * levelMultiplier * hpMultiplier * 0.6);
+            // 敵人強度只看樓層：比照同等級野外妖獸，每 10 層比照野外首領；不看玩家數值，裝備、等級與增益才有用。
+            const baseLevel = 20 + floor;
+            let baseAtk = Math.floor(baseLevel * 6.5);
+            let baseDef = Math.floor(baseLevel * 0.3);
+            let baseHp = baseLevel * 30;
             if(isBoss){
-                baseAtk = Math.floor(baseAtk * 1.3);
-                baseDef = Math.floor(baseDef * 1.3);
-                baseHp = Math.floor(baseHp * 2.5);
+                baseAtk = Math.floor(baseAtk * 1.6);
+                baseDef = Math.floor(baseDef * 1.4);
+                baseHp = baseHp * 6;
             }
             const monsterTypes = [
                 {name:'劍士',icon:'⚔️',atk:1.15,def:0.95,hp:0.95},
