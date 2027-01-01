@@ -578,6 +578,8 @@ function getShardIcon(shardType){const icons={'equipment':'🔷','card':'🎴','
 function getShardName(shardType){const names={'equipment':'裝備碎片','card':'卡牌碎片','companion':'隨從碎片','elemental':'元素碎片','dragon':'龍族碎片','mecha':'機械族碎片','void':'虛空族碎片','reincarnation':'輪迴碎片'};return names[shardType]||'未知碎片';}
 
 function addShardToInventory(shardType,amount){
+    // 輪迴碎片只有一種：併進迭代的輪迴碎片，可兌換輪迴套裝。
+    if(shardType==='reincarnation'){if(!gameState.iteration)gameState.iteration={};gameState.iteration.reincarnationShards=(Number(gameState.iteration.reincarnationShards)||0)+amount;return;}
     if(!gameState.player.shardsByType){gameState.player.shardsByType={};}
     if(!gameState.player.shardsByType[shardType]){gameState.player.shardsByType[shardType]=0;}
     gameState.player.shardsByType[shardType]+=amount;
