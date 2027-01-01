@@ -7208,6 +7208,8 @@ function integrateReincarnationEffectsInCombat(){}
                     }
                 }
             }
+            // 戰鬥只讀 affixEffects.dodgeChance；把顯示的閃避率接上去，玩家的命中可以抵銷。
+            if(enemy.dodge > 0) enemy.affixEffects = {dodgeChance: enemy.dodge / 100};
             return enemy;
         }
         /* [removed dead code] endlessBattle / applyEndlessBuffs / endlessVictory / endlessDefeat — 這些函式被 game2.js 版本覆蓋，從未被呼叫 */
