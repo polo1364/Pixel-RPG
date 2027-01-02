@@ -49,3 +49,11 @@
 更新 `js/cultivation-system.js`、`js/cultivation-expanded-ui.js`、`js/game.js` 的點數及原生呼叫支援；`js/pixel-journey.js`、`js/pixel-world-view.js`、`js/pixel-life.js`、`js/pixel-ui-art.js`、`index.html` 的入口與快取版本；README、功能對照表及入口清單。
 
 既有檔案修改前備份後綴：`.bak.20260929-185737-391209`。未 commit、push 或部署，未修改 Idle-RPG。
+
+## 2027-01-02 後續調整
+
+- 道途效果表顯示實際生效的數字：攻擊、防禦、氣血、暴擊傷害、穿透、減傷已乘修行成長倍率 1.55。原本互相矛盾的兩句說明改成一句。
+- 丹道的煉丹效率、煉丹成功率，以及器道的鍛造效率、法道的技能傷害，像素版沒有任何程式讀取，表上標「（尚未生效）」。
+- 器道的鍛造成功率有用在法寶煉製，提示改成實際情況。
+- 頁首寫出悟道點來源：一般戰鬥勝利給該場歷練的一成，渡劫不給。
+- 驗收：`node tests/test-enlightenment-shown-values.cjs`（15 項）。

@@ -12,12 +12,16 @@
     const quote=n=>root.CultivationSystem.learnNode(state(),n.id,progress());
     const pathLevel=id=>gameState.player.enlightenment?.paths?.[id]??0;
     const currentEffect=(path,l)=>path.effects.filter(e=>e.level<=l).at(-1)?.bonus||{};
-    function formatBonus(k,v){const fractional=['skillDamage','alchemyEfficiency','forgingEfficiency','alchemySuccessRate','forgingSuccessRate'].includes(k),unit=['atk','def','hp'].includes(k)?'':'%';return `+${Number(((v||0)*(fractional?100:1)).toFixed(2))}${unit}`;}
+    // 結算時這些屬性會再乘修行成長倍率，表上顯示實際生效的數字。
+    const scaledStats=['atk','def','hp','critDmg','armorPen','dmgRed'];
+    // 像素版沒有任何地方讀取的道途數值。
+    const idleStats=['skillDamage','alchemyEfficiency','forgingEfficiency','alchemySuccessRate'];
+    function formatBonus(k,v){const fractional=['skillDamage','alchemyEfficiency','forgingEfficiency','alchemySuccessRate','forgingSuccessRate'].includes(k),unit=['atk','def','hp'].includes(k)?'':'%',scale=scaledStats.includes(k)?PLAYER_PROGRESSION_BALANCE.cultivationCombatScale:1;return `+${Number(((v||0)*(fractional?100:1)*scale).toFixed(2))}${unit}`;}
     function pathArt(id){const n=el('span','pe-path-art'),i=8+Object.keys(ENLIGHTENMENT_PATHS).indexOf(id);n.style.backgroundImage='url("assets/cultivation/technique-enlightenment-atlas.webp")';n.style.backgroundPosition=`${i%4*100/3}% ${Math.floor(i/4)*100/3}%`;n.setAttribute('aria-hidden','true');return n;}
     function reset(){mode='nodes';category='combat';selected=null;pathId='sword';pending=null;}
     function signature(){return JSON.stringify([gameState.player.class,state().enlightenment,gameState.player.enlightenment?.paths,progress().realm,progress().region]);}
     function pathReason(path){const l=pathLevel(path.id);return !Number.isInteger(l)||l<0||l>path.maxLevel?'道途層數無效，請載入有效存檔。':l>=path.maxLevel?'已達二十層圓滿':state().enlightenment.points<path.costs[l]?`還需 ${path.costs[l]-state().enlightenment.points} 悟道點`:'';}
-    function render(container=host,feedback=notify){host=container;notify=feedback;host.replaceChildren();host.classList.add('pe-enlightenment');root.PixelAudio?.preloadStudy?.();const s=state(),top=el('header','pe-header');top.append(el('small','','觀心悟道 / 一念一程'),el('h3','','悟道堂 · 星蓮臺'),el('strong','pe-points',`悟道點數 ${s.enlightenment.points}`));host.append(top);
+    function render(container=host,feedback=notify){host=container;notify=feedback;host.replaceChildren();host.classList.add('pe-enlightenment');root.PixelAudio?.preloadStudy?.();const s=state(),top=el('header','pe-header');top.append(el('small','','觀心悟道 / 一念一程'),el('h3','','悟道堂 · 星蓮臺'),el('strong','pe-points',`悟道點數 ${s.enlightenment.points}`),el('small','pe-source','戰鬥勝利可得：該場歷練的一成'));host.append(top);
         const tabs=el('nav','pe-tabs');for(const[id,label]of [['nodes','四系節點'],['paths','五條道途']]){const b=button(label,()=>{mode=id;selected=null;render();host.querySelector('.pe-tabs [aria-current=page]')?.focus();});b.setAttribute('aria-current',mode===id?'page':'false');tabs.append(b);}host.append(tabs);
         if(mode==='nodes')renderNodes(s);else renderPaths();if(pending)confirmation();
     }
@@ -61,8 +65,8 @@
             const gap=cost-state().enlightenment.points;
             body.append(el('p','pe-goal','下一個效果層 · 第 '+goal.level+' 層，累計需 '+cost+' 點'+(gap>0?'，尚缺 '+gap+' 點':'，點數足夠')));
         }
-        const now=currentEffect(p,l),next=currentEffect(p,Math.min(20,l+1)),table=el('table','pe-effects'),heading=el('tr');['道途數值','目前','下一層'].forEach(t=>heading.append(el('th','',t)));table.append(heading);for(const k of new Set([...Object.keys(now),...Object.keys(next)])){const fmt=v=>formatBonus(k,v);const tr=el('tr');tr.append(el('th','',(names[k]||k)+(k==='skillDamage'?'（尚未生效）':'')),el('td','',fmt(now[k])),el('td','',l>=20?'圓滿':fmt(next[k])));table.append(tr);}body.append(table,el('p','pe-rule','實際能力另計成長倍率與屬性上限。未到下一個效果層數時，升層不增加表列數值。'));
-        body.append(el('p','pe-warning',['alchemy','forging'].includes(pathId)?'丹器道效率不生效；成功率加成不適用百草丹房與百煉鍛爐。':pathId==='magic'?'法道技能傷害與特殊效果不生效；暴擊傷害加成有效。':'額外特殊效果不生效；能力以表列數值加成為準。'));
+        const now=currentEffect(p,l),next=currentEffect(p,Math.min(20,l+1)),table=el('table','pe-effects'),heading=el('tr');['道途數值','目前','下一層'].forEach(t=>heading.append(el('th','',t)));table.append(heading);for(const k of new Set([...Object.keys(now),...Object.keys(next)])){const fmt=v=>formatBonus(k,v);const tr=el('tr');tr.append(el('th','',(names[k]||k)+(idleStats.includes(k)?'（尚未生效）':'')),el('td','',fmt(now[k])),el('td','',l>=20?'圓滿':fmt(next[k])));table.append(tr);}body.append(table,el('p','pe-rule','數值已含修行成長倍率；最終屬性仍受各項上限限制。未到下一個效果層數時，升層不增加表列數值。'));
+        body.append(el('p','pe-warning',pathId==='alchemy'?'丹道的煉丹效率與煉丹成功率目前都不生效；升層仍會消耗悟道點。':pathId==='forging'?'器道的鍛造成功率只用在法寶煉製；鍛造效率不生效。':pathId==='magic'?'法道技能傷害與特殊效果不生效；暴擊傷害加成有效。':'額外特殊效果不生效。'));
         const milestones=el('details','pe-milestones');milestones.append(el('summary','','查看效果層數'));for(const e of p.effects)milestones.append(el('p','pe-rule',`第 ${e.level} 層：${Object.entries(e.bonus).map(([k,v])=>`${names[k]||k} ${formatBonus(k,v)}${k==='skillDamage'?'（尚未生效）':''}`).join('、')}`));body.append(milestones);
         if(l<20)body.append(el('strong','pe-cost',`下一層消耗 ${p.costs[l]} 悟道點`));const reason=pathReason(p);if(reason)body.append(el('p','pe-warning',reason));const b=button('領悟下一層',()=>prepare('path',p.id),'pj-primary pe-learn');b.disabled=!!reason;body.append(b);host.append(body);
     }

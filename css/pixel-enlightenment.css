@@ -36,3 +36,5 @@ html body #pj-panel .pe-enlightenment .pe-stars strong{white-space:nowrap}
  html body #pj-panel .pe-enlightenment .pvp-tools nav button{flex:1!important;min-width:0!important;margin:0;padding:5px 2px!important;font-size:13px!important}
  html body #pj-panel .pe-schools .pj-art{display:none}
 }
+/* 悟道點來源：壓在橫幅圖上，給一塊深色底才讀得清楚。 */
+html body #pj-panel .pe-enlightenment .pe-header .pe-source{padding:2px 8px!important;border-radius:4px;background:rgba(18,12,28,.78)!important;color:#ffe3aa!important;font-size:12px!important;white-space:nowrap}
