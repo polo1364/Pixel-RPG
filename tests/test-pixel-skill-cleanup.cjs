@@ -15,8 +15,8 @@ const h=harness(source),system=h.window.SharedSkillSystem;
 check(!/\bSKILLS\b|preferredSkills/.test(source),'no old table or preferred list references');
 check(!/skillData|nextCritGuaranteed/.test(source),'no obsolete guaranteed-crit skill branch');
 check(source.match(/tryTriggerPlayerSkill\(/g).length===2,'only shared active trigger and its call remain');
-check(source.includes('elementLoadout = gameState.player.elementLoadout || EquipmentElementSystem.resolveLoadout(gameState.player.equipment);'),'equipment element loadout initialized each combat turn');
-check(source.includes("productionTurnHooks.companionTurnStart = () => {const companionTurnStart = triggerCompanionSkill('turn_start');"),'companion turn-start hook retained');
+check(source.includes('elementLoadout = gameState.player.elementLoadout || EquipmentElementSystem.resolveLoadout(gameState.player.equipment,gameState);'),'equipment element loadout initialized each combat turn');
+check(source.includes("productionTurnHooks.companionTurnStart = () => {")&&source.includes("const companionTurnStart = triggerCompanionSkill('turn_start');"),'companion turn-start hook retained');
 const fixtures=[
     {skills:['hui-chun-shu','tie-gu','jing-lei-jue'],skill:'old'},
     {skill:'回春術'}, {skill:'hui-chun-shu'}, {skill:'致命一擊'},

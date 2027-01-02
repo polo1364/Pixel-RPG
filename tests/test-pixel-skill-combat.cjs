@@ -94,7 +94,7 @@ await p.evaluate(()=>{
    if(M.getSkill(b)?.template==='cleanseEnemy')e.debuffs=[{type:'atk_down',duration:3,value:10}];
    const snap=()=>clone({last:p.lastDamageTaken,hp:p.hp,max:p.maxHp,enemy:e.hp,atk:p.atk,def:p.def,speed:p.speed,accuracy:p.accuracy,dodge:p.dodge,crit:p.crit,critDmg:p.critDmg,armorPen:p.armorPen,dmgRed:p.dmgRed,comboRate:p.comboRate,lifeSteal:p.lifeSteal,shield:p.shield,bars,ea:e.atk,ed:e.def,es:e.speed,esh:e.monsterSkillShield,buf:p.buffs.length,deb:p.debuffs.length,eb:e.monsterSkillBuffs?.length,gold:p.goldBonus,exp:p.expBonus,pen:p.ignoreDefense,regen:p.hpRegen,edeb:e.debuffs,burn:e.burns,poison:e.poisons,dot:p.monsterSkillDots,md:p.monsterSkillDebuffs,counter:e.monsterCounterStance,rev:e.monsterSkillRevive,cc:p.classCombat,cd:p.sharedActiveCombat?.cooldowns,rt:p.sharedPassiveCombat?.runtime,fx:p.sharedSkillEffects,cb:p.companionBuffs});
    trace.before=snap();
-   rand=a==='monkey'&&b==='2'?.88:b==='chain_guard'?.1:sk==='yuan-su-gong-ming'||sk==='yin-xue'||pet||active||sk==='qu-ji-bi-xiong'||sk==='jing-lei-jue'||sk==='zhen-hun-yin'||a==='snake'||(lethal&&comp)||b==='assassin_step'?.001:.37;
+   rand=a==='monkey'&&b==='2'?.88:b==='chain_guard'||(lethal&&comp)?.1:sk==='yuan-su-gong-ming'||sk==='yin-xue'||pet||active||sk==='qu-ji-bi-xiong'||sk==='jing-lei-jue'||sk==='zhen-hun-yin'||a==='snake'||b==='assassin_step'?.001:.37;
    if(trace.pet){
     const {effect:e,atk}=trace.pet;
     const raw=e.type==='true_damage'?atk*e.multiplier:CombatBalance.calculateDamage(atk*(e.multiplier||0),100,(e.armorPen||0)*100,1);
