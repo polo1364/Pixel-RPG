@@ -64,6 +64,7 @@ html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > .pd-art {grid-column:1!important;grid-row:1/span 4!important;margin:0!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > :is(h3,p) {margin:0!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > .pd-bonuses {margin:6px 0!important;grid-template-columns:auto 1fr auto 1fr!important;gap:4px 14px!important;}
+html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny .pd-root-detail > .pd-bonuses {margin:6px 0!important;max-width:none!important;grid-template-columns:auto 1fr auto 1fr!important;gap:4px 14px!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > :is(.pd-timing,.pd-cost) {padding:3px 0!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-sky,.pd-fate,.pd-root-shrine) {text-align:left!important;}
 html:not([data-px-phone]) #pj-panel .pj-content.pd-destiny :is(.pd-live,.pd-fate,.pd-root-shrine) > button {text-align:center!important;justify-self:start!important;min-width:220px!important;}

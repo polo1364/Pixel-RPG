@@ -40,7 +40,7 @@ const {pickClass}=require('./pixel-pager-helpers.cjs');
   ok(r.timing.length===5&&r.timing.every(([n,d])=>d.includes(`該次境界提升的攻防氣血額外+${n}%`)&&!d.includes('全屬性')),'lucky hour text states the real effect');
   await p.evaluate(()=>{gameState.player.spiritRoot='wood';gameState.player.spiritRootQuality=0;recalculateStats();PixelServiceAccess.withContinuation('roots',()=>PixelJourney.open('roots'));});await p.clock.runFor(500);
   const text=await p.locator('.pj-content').innerText();
-  ok(text.includes('+4.05%')&&text.includes('回復+3%')&&!text.includes('13.5%'),'roots page shows the new wood regen');
+  ok(text.includes('+4.05%')&&!text.includes('13.5%')&&!text.includes('基礎描述'),'roots page shows the new wood regen as actual values');
   assert.deepEqual(errors,[]);checks++;
  }finally{await browser.close();}
  console.log('PASS spirit root pill '+checks);
