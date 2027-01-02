@@ -18,7 +18,7 @@
         const invalid=p.spiritRoot&&(!known||!Number.isInteger(quality)||quality<0||quality>4);
         return {label:known?'提升靈根品質':'檢測靈根',cost:known?'消耗 1 顆靈根丹':'免費檢測，靈根隨機顯現。',reason:invalid?'靈根資料無效，請載入有效存檔。':!known?'':quality>=4?'已達天品':count<1?'尚缺 1 顆靈根丹':'',signature:JSON.stringify([p.class,p.spiritRoot,quality,gameState.inventory])};
     }const level=p.minggeLevel||1,invalid=p.mingge&&(!MINGGE_DATA[p.mingge]||!Number.isInteger(level)||level<1||level>10);
-        return {label:p.mingge?'提升命格':'領悟命格',cost:p.mingge?`消耗 ${level*100} 功法點數`:'首次免費，隨機獲得十種命格之一。',reason:invalid?'命格資料無效，請載入有效存檔。':!p.mingge?'':level>=10?'命格已圓滿':points()<level*100?`還需 ${level*100-points()} 功法點數`:'',signature:JSON.stringify([p.class,p.mingge,level,points()])};
+        return {label:p.mingge?'提升命格':'領悟命格',cost:p.mingge?`消耗 ${level*100} 功法點數`:'首次免費，揭曉與生俱來的命格（十種之一）。',reason:invalid?'命格資料無效，請載入有效存檔。':!p.mingge?'':level>=10?'命格已圓滿':points()<level*100?`還需 ${level*100-points()} 功法點數`:'',signature:JSON.stringify([p.class,p.mingge,level,points()])};
     }
     function render(container=host,feedback=notify){host=container;notify=feedback;host.replaceChildren();host.classList.add('pd-destiny');host.dataset.kind=screen;
         const nav=el('nav','pd-tabs');for(const[id,title]of [['roots','靈根養成'],['destiny','天時命格']]){const b=button(title,()=>root.PixelJourney.open(id));b.setAttribute('aria-current',screen===id?'page':'false');nav.append(b);}host.append(nav);
