@@ -396,4 +396,6 @@ html body #pb-screen[data-phase="result"] .pb-outcome:not([hidden]){flex:0 1 aut
   #pb-screen[data-phase="result"]>.pb-footer>div>button{flex:1 1 0!important;min-width:0!important}
   #pb-screen[data-phase="result"]>.pb-footer>div>button.pb-primary,#pb-screen[data-phase="result"]>.pb-footer>div>button:only-child{min-width:0!important}
 }
+  /* 戰鬥畫面關閉後要真的收起來：上面交戰／結算兩條 display:grid 不分開關，會讓關掉的畫面留在頁面底層。 */
+  html body #pb-screen:not([open]){display:none!important}
 }
