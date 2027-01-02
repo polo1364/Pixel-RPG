@@ -41,7 +41,8 @@
         const player = getPlayer();
         return {
             realm:player?.cultivation?.realm || 'qi_refining',
-            region:typeof gameState !== 'undefined' ? Number(gameState.region) || 0 :0,
+            // 區域資格看到過的最遠區域，回前面區域或迭代後不會又鎖起來。
+            region:typeof gameState !== 'undefined' ? Math.max(Number(gameState.region) || 0,Number(gameState.stats?.maxRegion) || 0) :0,
             catalysts:player?.cultivationCatalysts || {},
         };
     }

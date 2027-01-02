@@ -80,7 +80,7 @@
         const currentRank = content.realmRanks[progress.realm] || 0;
         const requiredRank = content.realmRanks[entry.realm] || entry.tier || 1;
         if(currentRank < requiredRank) return {unlocked:false,reason:`需要${realmNames[entry.realm] || entry.realm}`};
-        if(normalizeNumber(progress.region) < entry.region) return {unlocked:false,reason:`需要完成區域 ${entry.region + 1}`};
+        if(normalizeNumber(progress.region) < entry.region) return {unlocked:false,reason:`需要到過區域 ${entry.region + 1}`};
         return {unlocked:true,reason:''};
     }
     function fail(reason,state){

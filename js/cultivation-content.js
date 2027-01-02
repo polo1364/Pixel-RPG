@@ -54,7 +54,7 @@
             source:`${tierSources[index]}取得功法殘頁後合成`,
             image:`assets/cultivation/techniques/${id}.webp`,
             maxLevel:10,
-            costs:Array.from({length:10},(_,level) => 50 * tier * Math.pow(2,level)),
+            costs:Array.from({length:10},(_,level) => 50 * tier * (level + 1)),
             milestoneLevels:[3,6,9,10],
             breakthroughCatalysts:['cf_catalyst_1_minor','cf_catalyst_2_major','cf_catalyst_3_perfect'],
             effects:Array.from({length:10},(_,level) => ({

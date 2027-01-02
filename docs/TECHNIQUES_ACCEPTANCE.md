@@ -49,3 +49,13 @@
 更新 `js/cultivation-expanded-ui.js` 的共用材料扣除與原生呼叫選項；`js/pixel-journey.js`、`js/pixel-world-view.js`、`js/pixel-life.js`、`js/pixel-ui-art.js`、`index.html` 的入口；README、功能對照表及入口清單。
 
 既有檔案修改前備份後綴：`.bak.20260929-184035-548946`。未 commit、push 或部署，未修改 Idle-RPG。
+
+## 2027-01-02 後續調整
+
+- 效果表顯示實際生效的數字（已乘修行成長倍率 1.55）；五行的技能傷害標為尚未生效。
+- 每層費用由每層加倍改成 50 × 品階 × 層數（一階修滿 2,750 點，五階 13,750 點）。已用舊費用研習的存檔不退點。
+- 擊敗區域魔尊每次給 30 功法點數與 1 份突破材料：第 1–3 區玄鐵引、第 4–6 區蘊魂玉、第 7 區起渡劫印。上面第 3 點「未新增材料掉落」已不適用。
+- 區域資格改看到過的最遠區域（`gameState.stats.maxRegion`），回前面區域或迭代後不會又鎖起來。
+- 有命中率的功法在書卷上說明戰鬥中最多只算 35%，達上限後改成警告。數值未改。
+- 手機橫式：頁首與主修併成一行，書架三欄、每屏三列整列顯示；書卷頁左右兩欄一屏看完。
+- 驗收：`node tests/test-technique-progress.cjs`（19 項）、`node tests/test-technique-shown-values.cjs`（13 項）。
