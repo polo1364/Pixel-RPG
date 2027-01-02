@@ -945,3 +945,20 @@ html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-regions li {padding:1
 html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger {padding:8px 10px!important;}
 html[data-px-phone] #pj-panel .pj-content.pi-iteration .pi-ledger > h4 {margin:0 0 4px!important;}
 } }
+
+/* 手機橫式修行頁：主按鈕排到進度旁邊，第一屏就看得到；時辰與天劫預覽各收成一行。 */
+@layer pxphone { @media (orientation:landscape) and (max-height:540px) {
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current {grid-template-columns:64px minmax(0,1fr) minmax(150px,200px)!important;padding:8px 10px!important;row-gap:2px!important;min-height:calc(100dvh - 90px)!important;align-content:start!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current-heading :is(.pr-realm-art,.pj-art) {width:64px!important;height:64px!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > .pr-advance {grid-column:3!important;grid-row:1/4!important;align-self:center!important;margin:0!important;min-height:48px!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-timing {display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:0 10px!important;margin:6px 0 2px!important;padding:4px 0!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-timing p {margin:0!important;line-height:1.5!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-trial {display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;gap:0 10px!important;margin:4px 0 0!important;align-items:center!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-trial > .pj-art {grid-column:1!important;grid-row:1/3!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-trial > :is(strong,p) {grid-column:2!important;margin:0!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > h4 {margin:2px 0!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > h4 + .pj-art + .pr-rule {grid-column:2/-1!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-trial .pj-art {width:44px!important;height:44px!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > .pj-art {width:44px!important;height:44px!important;float:none!important;margin:0!important;grid-column:1!important;justify-self:center!important;align-self:start!important;}
+html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > :is(.pr-rule,.pr-cleared,.pr-warning) {margin:2px 0!important;line-height:1.55!important;}
+} }
