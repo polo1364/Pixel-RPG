@@ -131,7 +131,7 @@
                 const before=api.preview(gameState,draft),after=api.preview(gameState,add.draft);
                 const stats={atk:'攻擊',def:'防禦',maxHp:'氣血',speed:'速度',crit:'暴擊',critDmg:'暴傷',armorPen:'穿甲',bossDmg:'魔尊傷害',dmgRed:'減傷',blockChance:'格擋',ignoreDefense:'無視防禦',expBonus:'歷練',goldBonus:'靈石',comboRate:'連擊',accuracy:'命中',eliteDmg:'精英傷害',dropBonus:'掉落',debuffResistance:'減益抗性',dotDamageReduction:'持續傷害減免'};
                 const changes=Object.keys(stats).filter(k=>Number.isFinite(before[k])&&before[k]!==after[k]).map(k=>stats[k]+' '+Number(before[k].toFixed(2))+' → '+Number(after[k].toFixed(2)));
-                if(changes.length)text.append(el('small','',changes.join('、')));
+                if(changes.length)text.append(el('small','','再加 1 階：'+changes.join('、')));
                 else if(/^(attack-(01|03|04|05|06|08|10|12|14)|defense-(01|02|03|06|08|10)|support-0[1235])$/.test(n.id))
                     text.append(el('small','','目前數值不變（已達上限或取整）'));
             }
