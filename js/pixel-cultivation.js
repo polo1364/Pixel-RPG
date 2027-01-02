@@ -11,8 +11,8 @@
         if(realm&&c.layer>=realm.maxLayers){mode=!next?'reserve':trial.required&&c.heartTrialClearance!==c.realm?'heart':config?'tribulation':'realm';}
         if(['heart','tribulation'].includes(mode)&&gameState.player.hp<=0)reason='氣血不足，請先到客舍休息或使用藥品。';
         const penalty=Math.min(2,Number(gameState.player.heartDemon?.breakthroughPenaltyStacks)||0)*5;
-        const rate=config?calculateTribulationSuccessRate(Math.max(30,90-config.difficulty*10),Number(timing?.successBonus||0)-penalty,Number(c?.breakthroughBonus)||0):100;
-        return {c,index,realm,next,timing,trial,config,mode,reason,rate,penalty};
+        const rate=config?calculateTribulationSuccessRate(Math.max(30,90-config.difficulty*10),Number(timing?.successBonus||0)-penalty+tribulationPityBonus(),Number(c?.breakthroughBonus)||0):100;
+        return {c,index,realm,next,timing,trial,config,mode,reason,rate,penalty,pity:tribulationPityBonus()};
     }
     function reset(){selected=cult()?.realm;pending=receipt=null;}
     function realmArt(r){if(r.image)return root.PixelUIArt.icon(r.image,'境');const i=CULTIVATION_REALMS.indexOf(r),n=el('span','pr-realm-art');n.style.backgroundImage='url("assets/cultivation/realm-atlas.webp")';n.style.backgroundPosition=`${i%4*100/3}% ${Math.floor(i/4)*100/3}%`;n.setAttribute('aria-hidden','true');return n;}
@@ -25,7 +25,7 @@
         const body=el('div','pr-layout'),current=el('section','pr-current');const heading=el('div','pr-current-heading');heading.append(realmArt(s.realm),el('h3','',s.next?`下一境 · ${s.next.name}`:'已達目前最高境界'));current.append(heading);
         const progress=el('progress','pr-progress');progress.max=Math.max(1,s.c.cultivationExpToNext);progress.value=s.c.cultivationExp;progress.setAttribute('aria-label','目前修為');current.append(el('p','pr-exp',`${Math.floor(s.c.cultivationExp)} / ${s.c.cultivationExpToNext} 修為`),progress);
         const timing=el('div','pr-timing');timing.append(el('strong','',`${getCurrentTimeCycle().name}時 · ${s.timing?s.timing.isAuspicious?'吉時':'凶時':'平時'}`),el('p','',s.timing?.description||'本時辰無額外突破調整。'));current.append(timing);
-        if(s.mode==='tribulation'){const preview=el('div','pr-trial');preview.append(root.PixelUIArt.icon(challengeArt({kind:'tribulation',currentRealm:s.realm.id}),'劫'),el('strong','',s.config.name),el('p','',`敵人強度 ${tribulationEnemyDifficulty(s.config).toFixed(2)} 倍 · 戰勝後突破率 ${s.rate}%`));current.append(preview,el('p','pr-rule',`突破丹加成 +${Math.round((s.c.breakthroughBonus||0)*100)}% · 心魔懲罰 −${s.penalty}%。渡劫開始消耗現有突破丹加成；戰敗或戰勝後突破失敗，損失目前修為的一半（向下取整）。成功回滿氣血並獲得 100 功法點數。`));}
+        if(s.mode==='tribulation'){const preview=el('div','pr-trial');preview.append(root.PixelUIArt.icon(challengeArt({kind:'tribulation',currentRealm:s.realm.id}),'劫'),el('strong','',s.config.name),el('p','',`敵人強度 ${tribulationEnemyDifficulty(s.config).toFixed(2)} 倍 · 戰勝後突破率 ${s.rate}%`));current.append(preview,el('p','pr-rule',`突破丹加成 +${Math.round((s.c.breakthroughBonus||0)*100)}% · 心魔懲罰 −${s.penalty}% · 失敗累加 +${s.pity}%。渡劫開始消耗現有突破丹加成；戰敗或戰勝後突破失敗，損失目前修為的一半（向下取整）。戰勝但突破失敗時，下次突破率 +15%，可一直累加，突破成功後歸零。成功回滿氣血並獲得 100 功法點數。`));}
         else if(s.mode==='heart')current.append(el('h4','',`${HeartDemonEvents.labels[s.trial.dominant]}心魔阻路`),root.PixelUIArt.icon(challengeArt({kind:'heart',dominant:s.trial.dominant}),'魔'),el('p','pr-rule',`需先挑戰心魔，難度 ${s.trial.difficulty.toFixed(2)} 倍。戰勝後主心魔 −35、其他 −10，取得本境一次渡劫資格；不消耗突破丹。戰敗損失境界所需修為的 5%，並累加原突破懲罰。`));
         else current.append(el('p','pr-rule',s.mode==='reserve'?'多餘修為存入道藏。':s.mode==='layer'?'修為足夠時提升層數與功法點數；到達試煉門檻後需先通過試煉。':'突破下一境界。'));
         if(s.c.heartTrialClearance===s.c.realm)current.append(el('p','pr-cleared','本境心魔試煉已通過：可進行一次渡劫。'));
@@ -59,7 +59,7 @@
     }
     function validChallenge(c){const i=CULTIVATION_REALMS.findIndex(r=>r.id===c.currentRealm);return i>=0&&CULTIVATION_REALMS[i+1]?.id===c.nextRealm&&['heart','tribulation'].includes(c.kind)&&(c.kind==='heart'||(!!TRIBULATION_CONFIG[c.currentRealm]&&Number.isFinite(c.successRate)&&c.successRate>=5&&c.successRate<=100&&Number.isFinite(c.attributeBonus)&&c.attributeBonus>=1&&c.attributeBonus<=3));}
     function settle(outcome,c){const prior=cult().cultivationExp;if(c.kind==='heart'){settleHeartDemonTrial(outcome);if(outcome==='victory')cult().heartTrialClearance=c.currentRealm;return {title:outcome==='victory'?'心魔試煉通過':'心魔試煉失敗',message:outcome==='victory'?'心魔已平息，可返回修行頁確認本境渡劫。':`修為損失 ${Math.max(0,prior-cult().cultivationExp)}，突破懲罰已累加。氣血狀態保留，請先休整。`};}
-        const success=settleTribulation(outcome,c);return {title:success?'渡劫成功':outcome==='victory'?'擊退天劫，破境未成':'渡劫失敗',message:success?`進入 ${CULTIVATION_REALMS.find(r=>r.id===c.nextRealm).name}，獲得 100 功法點數，氣血已回滿。`:`修為損失 ${Math.max(0,prior-cult().cultivationExp)}，突破丹加成已使用；心魔懲罰減少一層。`};
+        const success=settleTribulation(outcome,c);return {title:success?'渡劫成功':outcome==='victory'?'擊退天劫，破境未成':'渡劫失敗',message:success?`進入 ${CULTIVATION_REALMS.find(r=>r.id===c.nextRealm).name}，獲得 100 功法點數，氣血已回滿。`:`修為損失 ${Math.max(0,prior-cult().cultivationExp)}，突破丹加成已使用；心魔懲罰減少一層。${outcome==='victory'?`下次突破率 +15%（目前累加 +${tribulationPityBonus()}%）。`:''}`};
     }
     function handleKey(e){if(e.altKey||e.ctrlKey||e.metaKey)return;const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key],group=document.activeElement?.closest('.pr-realms,.pr-confirm');if(!step||!group)return;const nodes=[...group.querySelectorAll('button:enabled')],i=nodes.indexOf(document.activeElement);if(i<0)return;e.preventDefault();nodes[(i+step+nodes.length)%nodes.length]?.focus();}
     root.PixelCultivation={reset,render,handleKey,challengeArt,validChallenge,settle};
