@@ -508,6 +508,8 @@
     function getPassiveBonuses(selection, level) {
         const bonuses = {};
         getSelectedPassives(selection, level).forEach((skill) => {
+            // 有生命門檻的被動（絕境反擊）只在條件成立時於出手前套用，不算常駐加成。
+            if (skill.values.hpThresholdPercent !== undefined) return;
             Object.entries(skill.values).forEach(([key, value]) => {
                 if (constantPassiveKeys.has(key)) bonuses[key] = (Number(bonuses[key]) || 0) + (Number(value) || 0);
             });
