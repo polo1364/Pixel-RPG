@@ -77,7 +77,7 @@ body.pixel-world-active > #pj-panel[open]{display:flex!important}
 .pj-empty{padding:32px 12px;color:var(--xy-text)}
 .pj-rewards{padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pj-rewards li{padding:14px;background:var(--xy-raised);border:1px solid var(--px-ink);white-space:pre-line}
-.pj-skills{display:grid;gap:12px;margin-top:16px}.pj-skill>button{margin:10px 8px 0 0}
+.pj-skills{display:grid;gap:12px;margin-top:16px}.pj-skill-brief{display:none}.pj-skill>button{margin:10px 8px 0 0}
 #pj-panel.pj-receipt .pj-nav{display:none}
 #pj-panel.pj-receipt .pj-content{padding-top:20px}
 /* Legacy side effects may update their hidden DOM, but cannot cover the native operation sheet. */

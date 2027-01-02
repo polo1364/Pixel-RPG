@@ -962,3 +962,13 @@ html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-trial .pj-art {widt
 html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > .pj-art {width:44px!important;height:44px!important;float:none!important;margin:0!important;grid-column:1!important;justify-self:center!important;align-self:start!important;}
 html[data-px-phone] #pj-panel .pj-content.pr-cultivation .pr-current > :is(.pr-rule,.pr-cleared,.pr-warning) {margin:2px 0!important;line-height:1.55!important;}
 } }
+
+/* 出生技能清單：兩欄排開（三式或博學四式都放得下），卡片上直接看得到效果與冷卻。 */
+@layer pxphone { @media (orientation:landscape) and (max-height:540px) {
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pvp-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;gap:8px!important;align-content:start!important;}
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pj-skill-choice {display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;align-items:start!important;gap:8px!important;padding:10px!important;height:auto!important;min-height:0!important;text-align:left!important;}
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pj-skill-choice .pj-skill-art {width:56px!important;height:56px!important;}
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pj-skill-choice small {display:block!important;font-size:12px!important;line-height:1.35!important;white-space:nowrap!important;}
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pj-skill-choice strong {display:block!important;font-size:16px!important;line-height:1.3!important;margin:2px 0!important;}
+html[data-px-phone] #pj-panel .pj-list.pj-skills .pj-skill-choice .pj-skill-brief {display:block!important;font-style:normal!important;font-size:12px!important;line-height:1.5!important;margin-top:6px!important;color:var(--xy-muted,#c9c2d6)!important;white-space:normal!important;}
+} }

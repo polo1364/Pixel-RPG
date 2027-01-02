@@ -134,7 +134,7 @@
         document.body.classList.add('pixel-battle-active');document.getElementById('app-root').inert=true;
         if(phase!=='combat'&&!panel.open)panel.showModal();
         ui.portrait.src=PixelCharacterArt.get(gameState.player.class).portrait;ui.playerName.textContent=`${gameState.player.name} · ${gameState.player.class}`;ui.playerClass.textContent=gameState.player.class;ui.floatingName.textContent=gameState.player.name;ui.floatingName.title=gameState.player.name;ui.playerLevel.textContent=`Lv.${gameState.player.level}`;
-        ui.skills.replaceChildren();for(const id of gameState.player.skills||[]){const skill=getManagedSkillSystem().getScaledSkill(id,getManagedSkillLevel());const pill=node('span','',skill.name);pill.title=skill.description||skill.desc||'';ui.skills.append(pill);}
+        ui.skills.replaceChildren();for(const id of gameState.player.skills||[]){const focus=gameState.player.sharedActiveCombat||{},skill=getManagedSkillSystem().getScaledSkill(id,getManagedSkillLevel(),focus.focusId===id?focus.focusRanks:0);const pill=node('span','',skill.name);pill.title=skill.description||skill.desc||'';ui.skills.append(pill);}
         delete ui.floatingHP.dataset.hp;
         ui.arena.querySelectorAll('.pb-hp-loss,.pb-damage').forEach(n=>n.remove());
         updatePlayer(gameState.player.hp,gameState.player.maxHp);

@@ -99,7 +99,7 @@
     }
     function snapshot(player={},enemy={},systems={}){
         const shared=systems.shared||root.SharedSkillSystem,monster=systems.monster||root.MonsterSkillSystem,classes=systems.classes||root.ClassUltimateSystem;
-        const skills=(Array.isArray(player.skills)?player.skills:[]).map(id=>shared?.getScaledSkill(id,player.level||1)).filter(Boolean).map(skill=>skillRow(skill,player.sharedActiveCombat,'player'));
+        const focus=player.sharedActiveCombat||{},state=typeof gameState==='object'&&gameState?.player===player?gameState:null,owned=state&&root.ClassTalents?.skills?root.ClassTalents.skills(state):player.skills;const skills=(Array.isArray(owned)?owned:[]).map(id=>shared?.getScaledSkill(id,player.level||1,focus.focusId===id?focus.focusRanks:0)).filter(Boolean).map(skill=>skillRow(skill,player.sharedActiveCombat,'player'));
         const runtime=enemy.skillRuntime,enemySkills=(runtime?.skillIds||enemy.skillLoadout?.skillIds||[]).map(id=>monster?.getSkill(id)).filter(Boolean).map(skill=>skillRow(skill,runtime,'enemy'));
         return {player:{skills,statuses:collect(player,'player',{},classes)},enemy:{skills:enemySkills,statuses:collect(enemy,'enemy',player.sharedSkillEffects||{},classes)}};
     }

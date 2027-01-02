@@ -13,7 +13,7 @@
         ['jing-lei-jue', '驚雷訣', 4, '造成 130% + R*3% 傷害，18% + R*0.6% 機率追加 60% 傷害', (r) => ({ damagePercent: 130 + r * 3, bonusChancePercent: 18 + r * 0.6, bonusDamagePercent: 60 })],
         ['qing-mu-chan-shen', '青木纏身', 5, '造成 100% + R*2% 傷害，降低敵方攻擊 8% + R*0.3%，持續兩次出手', (r) => ({ damagePercent: 100 + r * 2, attackReductionPercent: 8 + r * 0.3, durationActions: 2 })],
         ['hou-tu-zhen-ji', '厚土震擊', 4, '造成 115% + R*2.5% 傷害，獲得最大生命 6% 的護盾', (r) => ({ damagePercent: 115 + r * 2.5, shieldMaxHpPercent: 6 })],
-        ['wu-xing-lun-zhuan', '五行輪轉', 4, '隨機觸發一種元素效果，造成 140% + R*3.5% 傷害', (r) => ({ damagePercent: 140 + r * 3.5, elementEffectCount: 1 })],
+        ['wu-xing-lun-zhuan', '五行輪轉', 4, '造成 140% + R*3.5% 的隨機五行傷害，受元素共鳴加成', (r) => ({ damagePercent: 140 + r * 3.5, wheelElement: '火冰雷木土擇一' })],
         ['hui-chun-shu', '回春術', 5, '生命低於 65% 時恢復最大生命 14% + R*0.5%', (r) => ({ hpThresholdPercent: 65, healMaxHpPercent: 14 + r * 0.5 })],
         ['jin-gang-hu-ti', '金剛護體', 5, '獲得最大生命 12% + R*0.5% 的護盾', (r) => ({ shieldMaxHpPercent: 12 + r * 0.5 })],
         ['qing-xin-jue', '清心訣', 5, '移除一個負面狀態並恢復最大生命 6% + R*0.25%', (r) => ({ debuffsRemoved: 1, healMaxHpPercent: 6 + r * 0.25 })],
@@ -86,6 +86,7 @@
         attackReductionPercent: '敵方攻擊降低',
         shieldMaxHpPercent: '最大生命護盾',
         elementEffectCount: '隨機元素效果',
+        wheelElement: '傷害屬性',
         hpThresholdPercent: '生命觸發門檻',
         healMaxHpPercent: '恢復最大生命',
         debuffsRemoved: '移除負面狀態',
@@ -133,10 +134,25 @@
         effectBonusPercent: '傷害治療護盾提高'
     };
 
-    function formatValues(values) {
+    const constantPassiveKeys = new Set([
+        'attackPercent', 'defensePercent', 'maxHpPercent', 'speed',
+        'hitChancePercent', 'critChancePercent', 'critDamagePercent',
+        'comboChancePercent', 'armorPenPercent', 'damageReductionPercent',
+        'lifestealPercent', 'dodgeChancePercent'
+    ]);
+
+    // 常駐被動在角色屬性結算時會再乘上平衡倍率，說明要顯示實際生效的數字。
+    let constantPassiveScale = 1;
+    function setConstantPassiveScale(value) {
+        const scale = Number(value);
+        constantPassiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+    }
+
+    function formatValues(values, scale = 1) {
         return Object.entries(values).map(([key, value]) => {
             const unit = key.endsWith('Percent') ? '%' : '';
-            return `${valueLabels[key] || '效果值'} ${value}${unit}`;
+            const shown = typeof value === 'number' ? Math.round(value * (constantPassiveKeys.has(key) ? scale : 1) * 100) / 100 : value;
+            return `${valueLabels[key] || '效果值'} ${shown}${unit}`;
         }).join('；');
     }
 
@@ -156,7 +172,7 @@
             ...definition,
             rank,
             values,
-            description: `${definition.name}（${rank} 階）：${formatValues(values)}`
+            description: `${definition.name}（${rank} 階）：${formatValues(values, definition.type === 'passive' && values.hpThresholdPercent === undefined ? constantPassiveScale : 1)}`
         };
     }
 
@@ -489,13 +505,6 @@
         return undefined;
     }
 
-    const constantPassiveKeys = new Set([
-        'attackPercent', 'defensePercent', 'maxHpPercent', 'speed',
-        'hitChancePercent', 'critChancePercent', 'critDamagePercent',
-        'comboChancePercent', 'armorPenPercent', 'damageReductionPercent',
-        'lifestealPercent', 'dodgeChancePercent'
-    ]);
-
     function getSelectedPassives(selection, level) {
         const ids = normalizeSelection(selection);
         const fourth = selection?.[3];
@@ -629,6 +638,11 @@
                 result.activeEffectMultiplier *= 1 + values['tian-ming-juan-gu'].effectBonusPercent / 100;
                 trigger('tian-ming-juan-gu');
             }
+        }
+        // 天命眷顧寫的是「每次出手」：普通攻擊命中時也擲一次。
+        if (event === 'beforeNormalAttack' && has('tian-ming-juan-gu') && random() * 100 < values['tian-ming-juan-gu'].procChancePercent) {
+            result.attackMultiplier *= 1 + values['tian-ming-juan-gu'].effectBonusPercent / 100;
+            trigger('tian-ming-juan-gu');
         }
         if (event === 'activeSkill' && has('ling-li-hui-xiang')) {
             safeState.lastActiveState = input.activeState || null;
@@ -1066,6 +1080,7 @@
         applyResolvedEffects,
         completeEnemyAction,
         getPassiveBonuses,
+        setConstantPassiveScale,
         applyPassiveBonusesToStats,
         createPassiveCombatState,
         resolvePassiveEvent,
