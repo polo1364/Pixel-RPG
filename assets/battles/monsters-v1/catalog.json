@@ -4992,7 +4992,7 @@
     },
     {
       "id": "tribulation-tribulation",
-      "name": "渡劫劫・風火",
+      "name": "飛昇劫・風火",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5021,7 +5021,7 @@
     },
     {
       "id": "tribulation-true-immortal",
-      "name": "地仙劫・天雷",
+      "name": "真仙劫・天雷",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5050,7 +5050,7 @@
     },
     {
       "id": "tribulation-earth-immortal",
-      "name": "天仙劫・風火",
+      "name": "地仙劫・風火",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5079,7 +5079,7 @@
     },
     {
       "id": "tribulation-heaven-immortal",
-      "name": "金仙劫・天雷",
+      "name": "天仙劫・天雷",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5108,7 +5108,7 @@
     },
     {
       "id": "tribulation-golden-immortal",
-      "name": "玄仙劫・心魔",
+      "name": "金仙劫・心魔",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5137,7 +5137,7 @@
     },
     {
       "id": "tribulation-mystic-immortal",
-      "name": "太乙金仙劫・風火",
+      "name": "玄仙劫・風火",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5166,7 +5166,7 @@
     },
     {
       "id": "tribulation-taiyi-golden-immortal",
-      "name": "大羅金仙劫・天雷",
+      "name": "太乙金仙劫・天雷",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5195,7 +5195,7 @@
     },
     {
       "id": "tribulation-daluo-golden-immortal",
-      "name": "九天玄仙劫・心魔",
+      "name": "大羅金仙劫・心魔",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5224,7 +5224,7 @@
     },
     {
       "id": "tribulation-nine-heavens-mystic-immortal",
-      "name": "神君劫・風火",
+      "name": "九天玄仙劫・風火",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",
@@ -5253,7 +5253,7 @@
     },
     {
       "id": "tribulation-divine-lord",
-      "name": "神王劫・心魔",
+      "name": "神君劫・心魔",
       "groupId": "tribulation",
       "regionId": null,
       "type": "trial",

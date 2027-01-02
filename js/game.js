@@ -406,16 +406,16 @@ const TRIBULATION_CONFIG = {
     deity_transformation:{name:'化神劫',type:'wind_fire',difficulty:3.0,enemyMultiplier:3.0},
     body_fusion:{name:'合體劫',type:'lightning',difficulty:3.5,enemyMultiplier:3.5},
     great_perfection:{name:'大乘劫',type:'heart_demon',difficulty:4.0,enemyMultiplier:4.0},
-    tribulation:{name:'渡劫劫',type:'wind_fire',difficulty:5.0,enemyMultiplier:5.0},
-    true_immortal:{name:'地仙劫',type:'lightning',difficulty:5.5,enemyMultiplier:5.5},
-    earth_immortal:{name:'天仙劫',type:'wind_fire',difficulty:6.0,enemyMultiplier:6.0},
-    heaven_immortal:{name:'金仙劫',type:'lightning',difficulty:6.5,enemyMultiplier:6.5},
-    golden_immortal:{name:'玄仙劫',type:'heart_demon',difficulty:7.0,enemyMultiplier:7.0},
-    mystic_immortal:{name:'太乙金仙劫',type:'wind_fire',difficulty:7.5,enemyMultiplier:7.5},
-    taiyi_golden_immortal:{name:'大羅金仙劫',type:'lightning',difficulty:8.0,enemyMultiplier:8.0},
-    daluo_golden_immortal:{name:'九天玄仙劫',type:'heart_demon',difficulty:8.5,enemyMultiplier:8.5},
-    nine_heavens_mystic_immortal:{name:'神君劫',type:'wind_fire',difficulty:9.0,enemyMultiplier:9.0},
-    divine_lord:{name:'神王劫',type:'heart_demon',difficulty:10.0,enemyMultiplier:10.0}
+    tribulation:{name:'飛昇劫',type:'wind_fire',difficulty:5.0,enemyMultiplier:5.0},
+    true_immortal:{name:'真仙劫',type:'lightning',difficulty:5.5,enemyMultiplier:5.5},
+    earth_immortal:{name:'地仙劫',type:'wind_fire',difficulty:6.0,enemyMultiplier:6.0},
+    heaven_immortal:{name:'天仙劫',type:'lightning',difficulty:6.5,enemyMultiplier:6.5},
+    golden_immortal:{name:'金仙劫',type:'heart_demon',difficulty:7.0,enemyMultiplier:7.0},
+    mystic_immortal:{name:'玄仙劫',type:'wind_fire',difficulty:7.5,enemyMultiplier:7.5},
+    taiyi_golden_immortal:{name:'太乙金仙劫',type:'lightning',difficulty:8.0,enemyMultiplier:8.0},
+    daluo_golden_immortal:{name:'大羅金仙劫',type:'heart_demon',difficulty:8.5,enemyMultiplier:8.5},
+    nine_heavens_mystic_immortal:{name:'九天玄仙劫',type:'wind_fire',difficulty:9.0,enemyMultiplier:9.0},
+    divine_lord:{name:'神君劫',type:'heart_demon',difficulty:10.0,enemyMultiplier:10.0}
 };
 function calculateCultivationProgressBonuses(player){
     const totals = {atk:0,def:0,hp:0,crit:0,critDmg:0,armorPen:0,dodge:0,accuracy:0,dmgRed:0,hpRegen:0,lifeSteal:0,skillDamage:0,alchemyEfficiency:0,alchemySuccessRate:0,forgingEfficiency:0,forgingSuccessRate:0};
