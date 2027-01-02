@@ -21,11 +21,17 @@
     function settle(outcome,c){record(c.dungeonId);return settleTimeCycleDungeon(outcome,c,{native:true});}
     function blocked(){if(root.PixelBattle?.active||isBattleInProgress||isExploreEncounterPending||battleEndCallback)return '戰鬥或結算期間無法開始。';if(gameState.player.hp<=0)return '氣血不足，請先休息或補給。';if(record().dailyCount>=rule().dailyLimit)return '今日通關次數已用完。';if(gameState.player.ap<rule().apCost)return `體力不足，需要 ${rule().apCost} 點。`;if(getOpenTimeDungeonId()!==selected)return `${windowText(selected)}開放。`;return '';}
     function signature(){return JSON.stringify([gameState.player.class,gameState.region,gameState.regionDifficultyById,gameState.iteration?.count,getDailySeed(),getCurrentTimeCycle().name,getOpenTimeDungeonId(),selected,record()]);}
+    // 預覽與結算一致：靈石、修為、材料都先乘遊戲難度的獎勵倍率，材料再加「寶藏嗅覺」。
+    // 材料乘出小數時結算依機率進位，這裡顯示保底的整數。
     function previewRewards(data){
-        if(!data.materials || !root.ClassTalents?.rank(gameState,'support-12'))return data;
-        const materials=Object.fromEntries(Object.entries(data.materials).map(([key,count])=>
-            [key,root.ClassTalentSystems.material(gameState,scaleGameBattleReward(count),key)]));
-        return {...data,materials};
+        const out={...data},scale=value=>root.PixelGameDifficulty.reward(value,gameState.gameDifficulty);
+        if(Array.isArray(data.gold))out.gold=data.gold.map(scale);
+        if(data.cultivationExp)out.cultivationExp=scale(data.cultivationExp);
+        if(data.materials)out.materials=Object.fromEntries(Object.entries(data.materials).map(([key,count])=>{
+            const scaled=scale(count);
+            return [key,root.ClassTalentSystems?.material(gameState,scaled,key)??scaled];
+        }));
+        return out;
     }
     function rewards(data){const box=el('div','py-rewards');for(const[key,label]of [['gold','靈石'],['exp','歷練'],['cultivationExp','基礎修為']]){if(!data[key])continue;const row=el('div','py-reward');row.append(root.PixelUIArt.icon(key==='gold'?root.PixelUIArt.resourcePath('gold'):'assets/ui-icons/cultivation.png',label[0]),el('span','',label),el('strong','',Array.isArray(data[key])?data[key].join('–'):data[key].toLocaleString()));box.append(root.PixelUIArt.rewardTone(row,label));}
         if(data.equipment){const items=Array.isArray(data.equipment)?data.equipment:[data.equipment];for(const item of items){const row=el('div','py-reward');row.append(root.PixelUIArt.icon(item.id?root.PixelUIArt.itemPath(item):'assets/ui-icons/equipment.png','裝'),el('span','',item.name||getEquipmentRarityLabel(item.rarity)+'裝備'),el('strong','',item.count?`×${item.count}`:getEquipmentRarityLabel(item.rarity)));box.append(root.PixelUIArt.rewardTone(row,item.name,getEquipmentRarityColor(item.rarity)));}}
